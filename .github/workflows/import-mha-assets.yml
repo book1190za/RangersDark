@@ -52,10 +52,11 @@ jobs:
             - Download the original SAM sprite resources for all six MHA Rangers and every catalogued evolution variant.
             - Validate each unit has body.sam, body.png, and body.plist before including it.
             - Record per-file sizes and import status in public/mha-collab/assets-manifest.json.
+            - Generate six playable character records and all 23 variant classes, with approved Ranger configs and elemental assignments.
+            - Validate generated gameplay documents against the repository gameplay schema.
 
             ## Validation
             - Full gameplay regression suite
             - Production play-site build
 
             This PR imports verified source assets only. It does not claim that the MHA collaboration is fully integrated into collection, summon, or battle gameplay.
-          labels: assets,automation
