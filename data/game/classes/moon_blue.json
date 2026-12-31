@@ -26,21 +26,15 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "animation": "attack",
-    "effects": [
-      {
-        "type": "attackUp",
-        "value": 18,
-        "duration": 2
-      }
-    ],
-    "description": "เพิ่มพลังโจมตีให้เพื่อนร่วมทีม 1 ตัว 18% เป็นเวลา 2 เทิร์น"
+    "animation": "skill2",
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "ตีลังกาขว้างระเบิด",
-    "description": "ขว้างระเบิดโจมตีศัตรูทั้งหมด สร้างความเสียหาย 125% และลดความแม่นยำ 15% เป็นเวลา 2 เทิร์น",
+    "name": "Stinky Bomb",
+    "description": "โจมตีศัตรูด้วยอาวุธลับที่หมักหมมไว้\n*สร้างความเสียหาย 350% ของพลังโจมตีลงในพื้นที่ทุกวินาที (7 วินาที)\n*ลดโอกาสเกิดคริติคอลฮิตของศัตรู 50% (7 วินาที)\n*ลดความเสียหายการโจมตีคริติคอลของศัตรู 50% (7 วินาที)",
     "icon": "",
-    "animation": "skill1",
+    "animation": "skill2",
     "target": {
       "side": "enemy",
       "count": "all",
@@ -48,32 +42,39 @@
     },
     "effects": [
       {
-        "type": "damage",
-        "value": 125,
-        "hits": 1
+        "type": "damageOverTime",
+        "value": 350,
+        "duration": 7
       },
       {
-        "type": "hitRateDown",
-        "value": 15,
-        "duration": 2
+        "type": "critRateDown",
+        "value": 50,
+        "duration": 7
+      },
+      {
+        "type": "critDamageDown",
+        "value": 50,
+        "duration": 7
       }
-    ]
-  },
-  "abilities": [
-    {
-      "id": "moon_battle_focus",
-      "name": "จิตใจนักสู้",
-      "description": "เมื่อเริ่มการต่อสู้ เพิ่มพลังโจมตีให้ทีม 8% เป็นเวลา 2 เทิร์น",
-      "trigger": "battleStart",
-      "conditions": [],
-      "effects": [
-        {
-          "type": "attackUp",
-          "value": 8,
-          "duration": 2,
-          "abilityTarget": "allAllies"
-        }
-      ]
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk1136_moon",
+      "name": {
+        "en": "Stinky Bomb",
+        "th": "ระเบิดกลิ่นเหม็น",
+        "zh": "超臭炸彈"
+      },
+      "cooldownSec": 9,
+      "probability": 0.3,
+      "range": 280,
+      "description": {
+        "en": "Inflicts negative effects on enemies with this secret weapon.\n\n*ATK per sec x 350% Area Damage (7 sec)\n*Enemy Critical Rate -50% (7 sec)\n*Enemy Critical Damage -50% (7 sec)",
+        "th": "โจมตีศัตรูด้วยอาวุธลับที่หมักหมมไว้\n*สร้างความเสียหาย 350% ของพลังโจมตีลงในพื้นที่ทุกวินาที (7 วินาที)\n*ลดโอกาสเกิดคริติคอลฮิตของศัตรู 50% (7 วินาที)\n*ลดความเสียหายการโจมตีคริติคอลของศัตรู 50% (7 วินาที)",
+        "zh": "使用準備已久的祕密武器來攻擊敵人。\n\n*每秒攻擊力×350%的範圍傷害 （7秒）\n*使敵人的爆擊機率減少50% （7秒）\n*使敵人的爆擊傷害減少50% （7秒）"
+      }
     }
-  ]
+  },
+  "abilities": [],
+  "skillEnabled": true
 }
