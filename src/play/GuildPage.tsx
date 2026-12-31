@@ -61,7 +61,7 @@ export default function GuildPage() {
   const myContribution = snapshot?.contribution
   const attempts = myContribution?.daily_date === new Date(now - 22 * 60 * 60 * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }) ? myContribution.daily_attempts : 0
   const rankedGuilds = useMemo(() => (snapshot?.guilds ?? []).slice().sort((a, b) => b.raid_points - a.raid_points || a.created_at.localeCompare(b.created_at)), [snapshot?.guilds])
-  const guildRanks = useMemo(() => (snapshot?.scores ?? []).slice().sort((a, b) => b.damage - a.damage || a.updated_at.localeCompare(b.updated_at)), [snapshot?.scores])
+  const guildRanks = useMemo(() => (snapshot?.scores ?? []).slice().sort((a, b) => b.damage - a.damage || a.first_attack_at.localeCompare(b.first_attack_at)), [snapshot?.scores])
   const rank = guild ? rankedGuilds.findIndex(item => item.id === guild.id) + 1 : 0
   const filteredGuilds = rankedGuilds.filter(item => item.name.toLowerCase().includes(search.toLowerCase())).slice(0, 30)
 
