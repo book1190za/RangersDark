@@ -103,7 +103,25 @@ export async function sendPasswordReset(email: string): Promise<void> {
   await request(`/auth/v1/recover?redirect_to=${encodeURIComponent(window.location.href.split('#')[0])}`, { method: 'POST', body: JSON.stringify({ email }) })
 }
 
+/** Verify the stored bearer token with Supabase before granting access to the game UI. */
+export async function verifySession(): Promise<AccountSession | null> {
+  if (!accountConfigured) { storeSession(null); return null }
+  const session = await validSession()
+  if (!session) return null
+  try {
+    const user = await request('/auth/v1/user', { method: 'GET' }, session.access_token)
+    if (!user?.id || user.id !== session.user.id) throw new Error('บัญชีสมาชิกไม่ถูกต้อง')
+    const verified: AccountSession = { ...session, user: { id: user.id, email: user.email } }
+    storeSession(verified)
+    return verified
+  } catch {
+    storeSession(null)
+    return null
+  }
+}
+
 export async function validSession(): Promise<AccountSession | null> {
+  if (!accountConfigured) { storeSession(null); return null }
   const session = readSession()
   if (!session) return null
   if (session.expires_at > Date.now() + 60_000) return session
