@@ -33,7 +33,7 @@ export default function AppUpdate() {
       alive = false
       window.clearInterval(timer)
     }
-  }, [applying])
+  }, [])
 
   const apply = () => {
     if (!registration?.waiting) {
