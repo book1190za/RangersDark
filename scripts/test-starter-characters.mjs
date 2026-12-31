@@ -39,7 +39,7 @@ try {
       await access('public/rangers/' + row.asset + '/' + file)
     }
   }
-  console.log('✓ Brown, Cony and James are approved playable Rangers with authored skills, abilities and complete sprite assets')
+  console.log('✓ Brown, Cony and James retain original source skill records; unsupported effects are safely disabled and sprite assets are complete')
   console.log('✓ Starter grant is fixed, waits for all three, and preserves previously owned characters')
 } finally {
   await rm(output, { force: true })
