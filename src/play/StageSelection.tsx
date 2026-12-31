@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
 import { useStageStars } from './stageProgress'
 import { stageDropFor, stageRewardsFor, STAGE_DROP_ITEMS } from './stageDrops'
+import { energyCostForStage, energyTimeToNext, loadProfile, saveProfile, type Profile } from './profile'
 
 const localized = (names: { en?: string | null; th?: string | null; zh?: string | null; jp?: string | null }, fallback: string) => {
   const lang = getLang()
@@ -21,6 +22,16 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   useLang()
   const earnedStars = useStageStars()
   const [detailStage, setDetailStage] = useState<GameplayStage | null>(null)
+  const [profile, setProfile] = useState<Profile>(() => loadProfile())
+  const [clock, setClock] = useState(Date.now())
+  useEffect(() => {
+    const refresh = () => { const next = loadProfile(); saveProfile(next); setProfile(next); setClock(Date.now()) }
+    refresh()
+    const timer = window.setInterval(refresh, 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const eta = energyTimeToNext(profile, clock)
+  const etaText = profile.energy >= profile.energyMax ? (getLang() === 'th' ? 'เต็มแล้ว' : 'FULL') : `${String(Math.floor(eta / 60000)).padStart(2,'0')}:${String(Math.floor(eta / 1000) % 60).padStart(2,'0')}`
   const chapters = useMemo(() => [...new Set(stages.map(s => s.chapter))].sort((a,b)=>a-b), [stages])
   const [chapter, setChapter] = useState(chapters[0] ?? 1)
   const orderedStages = useMemo(() => [...stages].sort((a,b)=>a.chapter-b.chapter || a.order-b.order), [stages])
@@ -31,12 +42,14 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   const detailDrop = detailStage ? stageDropFor(detailStage) : null
   const detailRewards = detailStage ? stageRewardsFor(detailStage) : null
   return <main className="ep-stage-page">
-    <div className="ep-page-heading"><button className="ep-back" onClick={onBack}>← {ui('backToMap')}</button><span className="ep-eyebrow">ADVENTURE / STAGES</span><h1>{ui('stageChooseTitle')}</h1><p>{ui('stageIntro')}</p></div>
+    <div className="ep-page-heading"><button className="ep-back" onClick={onBack}>← {ui('backToMap')}</button><span className="ep-eyebrow">ADVENTURE / STAGES</span><h1>{ui('stageChooseTitle')}</h1><p>{ui('stageIntro')}</p><div className="ep-feather-status"><img src="/items/feather.svg" alt=""/><strong>{profile.energy}/{profile.energyMax}</strong><span>ขนนก</span><small>{profile.energy >= profile.energyMax ? etaText : `อีก ${etaText} เติม 1 ขนนก`}</small><em>Lv. {profile.level} · +2 ขีดจำกัดต่อเลเวล</em></div></div>
     {!stages.length ? <p className="ep-empty">{ui('stageNone')}</p> : <>
       <div className="ep-chapter-tabs">{chapters.map(n => <button key={n} className={n===chapter?'selected':''} onClick={()=>setChapter(n)}>{ui('stageChapterLabel',{n:String(n)})}</button>)}</div>
       <div className="ep-stage-map" style={{ backgroundImage: `linear-gradient(180deg,rgba(8,13,24,.2),rgba(8,13,24,.88)),url("${rows[0]?.mapImage || '/maps/map1_full.jpg'}")` }}>
         <div className="ep-stage-grid">{rows.map(stage => {
           const drop = stageDropFor(stage)
+          const featherCost = energyCostForStage(stage.chapter)
+          const enoughFeathers = profile.energy >= featherCost
           return <article className={`ep-stage-card ${isUnlocked(stage) ? '':'is-locked'}`} key={stage.id}>
             <div className="ep-stage-number">{stage.order}</div>
             <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2><div className="ep-stage-rating" aria-label={ui('stageBestStars',{n:String(earnedStars[stage.id] ?? 0)})}>{[0, 1, 2].map(i => <b key={i} className={i < (earnedStars[stage.id] ?? 0) ? 'earned' : ''}>★</b>)}</div><p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p>
@@ -45,7 +58,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
               </div>
             </div>
             <div className="ep-stage-waves">{stage.waves.map((wave,wi)=><div className="ep-stage-wave" key={wave.id}><b>{ui('stageWaveLabel',{n:String(wi+1)})}</b><div>{wave.enemies.map(row=>{const enemy=enemyMap.get(row.enemyId);return enemy?<span key={row.slot} title={enemyName(enemy)}><img src={`/rangers/${enemy.assetVariantId}/thumb.png`} alt={enemyName(enemy)} /></span>:null})}</div></div>)}</div>
-            <button className="ep-primary" disabled={!isUnlocked(stage) || !stage.waves.length || stage.waves.some(w=>!w.enemies.length)} onClick={()=>onSelect(stage)}>{!isUnlocked(stage) ? (lang==='th'?'🔒 ต้องผ่านด่านก่อนหน้า':'🔒 Clear previous stage') : ui('stageChallenge')}</button>
+            <button className="ep-primary" disabled={!isUnlocked(stage) || !enoughFeathers || !stage.waves.length || stage.waves.some(w=>!w.enemies.length)} onClick={()=>onSelect(stage)}>{!isUnlocked(stage) ? (lang==='th'?'🔒 ต้องผ่านด่านก่อนหน้า':'🔒 Clear previous stage') : !enoughFeathers ? (lang==='th'?'ขนนกไม่พอ':'Not enough feathers') : `${ui('stageChallenge')} · 🪶 ${featherCost}`}</button>
           </article>
         })}</div>
       </div>

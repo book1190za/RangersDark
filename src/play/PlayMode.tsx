@@ -24,7 +24,7 @@ import { ENERGY_STONE_FULL } from './energyStone'
 import StageSelection from './StageSelection'
 import { recordStageStars, useStageStars } from './stageProgress'
 import { rollStageDrop, stageRewardsFor, STAGE_DROP_ITEMS, type StageDropId } from './stageDrops'
-import { loadProfile, saveProfile } from './profile'
+import { addAccountExp, energyCostForStage, loadProfile, saveProfile, spendEnergy } from './profile'
 import { starsForSurvivors } from './stageResult'
 import './player.css'
 import PWAInstall from './PWAInstall'
@@ -123,6 +123,11 @@ export default function PlayMode() {
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
     const practiceReady = cleaned.every(team => SLOT_KEYS.some(key => team[key]))
     if (selectedStage ? !playerReady : !practiceReady) return
+    const featherCost = selectedStage ? energyCostForStage(selectedStage.chapter) : 0
+    if (selectedStage && loadProfile().energy < featherCost) {
+      setMessage(`ขนนกไม่เพียงพอ ต้องใช้ ${featherCost} ขนนก · กดรอให้ฟื้นฟูตามเวลา`)
+      return
+    }
     setFormation(cleaned)
     setMessage('')
     setStage('loading')
@@ -149,6 +154,16 @@ export default function PlayMode() {
         const config = withDefaultGround(raw, assets.geometry.autoStand)
         map.set(id, { assets, config, info: null })
         setProgress({ done: i + 1, total: ids.length })
+      }
+      if (selectedStage) {
+        const spent = spendEnergy(loadProfile(), featherCost)
+        if (!spent) {
+          for (const kit of map.values()) kit.assets.dispose()
+          setMessage(`ขนนกไม่เพียงพอ ต้องใช้ ${featherCost} ขนนก`)
+          setStage('setup')
+          return
+        }
+        saveProfile(spent)
       }
       setKits(map)
       setSeed(Date.now() % 100000)
@@ -272,6 +287,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
   const [dropReward, setDropReward] = useState<StageDropId | null>(null)
   const [goldReward, setGoldReward] = useState(0)
   const [gemReward, setGemReward] = useState(0)
+  const [accountExpReward, setAccountExpReward] = useState(0)
   const earnedStars = useStageStars()
   const carryRef = useRef<{ hp: Map<string, number>; gauge: number } | null>(null)
   const advanceLock = useRef(false)
@@ -411,7 +427,9 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         const wallet = loadProfile()
         wallet.gold += rewards.gold
         if (firstClear) wallet.gem += rewards.firstClearGems
-        saveProfile(wallet)
+        const accountExp = 80 + stageDef.chapter * 20 + stageDef.order * 5
+        saveProfile(addAccountExp(wallet, accountExp))
+        setAccountExpReward(accountExp)
         setGoldReward(rewards.gold)
         setGemReward(firstClear ? rewards.firstClearGems : 0)
         recordStageStars(stageDef.id, stars)
@@ -689,7 +707,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
       {dragLine && <svg className={'ep-drag-guide' + (dragLine.mode === 'skill' ? ' energy' : '')} aria-hidden="true"><line x1={dragLine.x1} y1={dragLine.y1} x2={dragLine.x2} y2={dragLine.y2} />{dragLine.mode === 'unit' && <circle cx={dragLine.x2} cy={dragLine.y2} r="12" />}</svg>}
       {dragLine?.mode === 'skill' && <img className="ep-drag-energy-stone" src={ENERGY_STONE_FULL} style={{ left: dragLine.x2, top: dragLine.y2 }} alt="" aria-hidden="true" />}
       {detailUid && <UnitDetailModal unit={scene.battle.unit(detailUid) ?? null} scene={scene} lang={lang} onClose={() => setDetailUid(null)} />}
-      {stageComplete && <div className="ep-stage-clear"><div><span>STAGE CLEAR</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><div className="ep-stage-stars" aria-label={`${clearStars} stars`}>{[0, 1, 2].map(i => <b key={i} className={i < clearStars ? 'earned' : ''}>★</b>)}</div><p>{lang === 'th' ? `ได้รับ ${clearStars} ดาว · ตัวละครในทีมได้รับ EXP` : `Earned ${clearStars} stars · Team Rangers gained EXP`}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'รางวัลที่ได้รับ' : lang === 'zh' ? '獲得獎勵' : lang === 'jp' ? '獲得報酬' : 'REWARDS'}</h3><div><img src="/items/gold.svg" alt="" /><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><small>+{goldReward.toLocaleString('en-US')} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div>{gemReward > 0 ? <div><img src="/items/gem.svg" alt="" /><span><b>{lang === 'th' ? 'เพชร · รางวัลชนะครั้งแรก' : 'First-clear gems'}</b><small>+{gemReward} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div> : <p>{lang === 'th' ? 'เพชรรางวัลครั้งแรกของด่านนี้รับไปแล้ว' : 'First-clear gems for this stage were already claimed.'}</p>}<div><img src="/gear/exp_tome.svg" alt="" /><span><b>{lang === 'th' ? 'ตำรา EXP' : lang === 'zh' ? '經驗秘典' : lang === 'jp' ? '経験の魔導書' : 'EXP Tome'}</b><small>×1 · {lang === 'th' ? 'รับประกันทุกครั้ง' : 'Guaranteed every clear'}</small></span></div>{dropReward ? <div><img src={STAGE_DROP_ITEMS[dropReward].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[dropReward].name[lang]}</b><small>×{STAGE_DROP_ITEMS[dropReward].amount} · {lang === 'th' ? 'ไอเทมใช้งาน · เข้าคลังแล้ว' : 'Usable item · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับไอเทมโบนัส' : 'No bonus item this run'}</p>}</section><button className="ep-primary" onClick={onBack}>{lang === 'th' ? 'กลับไปจัดทีม' : 'BACK TO TEAM'}</button><button onClick={onRestart}>{lang === 'th' ? 'ท้าทายอีกครั้ง' : 'RETRY'}</button></div></div>}
+      {stageComplete && <div className="ep-stage-clear"><div><span>STAGE CLEAR</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><div className="ep-stage-stars" aria-label={`${clearStars} stars`}>{[0, 1, 2].map(i => <b key={i} className={i < clearStars ? 'earned' : ''}>★</b>)}</div><p>{lang === 'th' ? `ได้รับ ${clearStars} ดาว · ตัวละครในทีมได้รับ EXP` : `Earned ${clearStars} stars · Team Rangers gained EXP`}</p><p className="ep-account-exp-reward">+{accountExpReward} Account EXP · {lang === 'th' ? 'เพิ่มเลเวลบัญชีเพื่อขยายขีดจำกัดขนนก' : 'Level up to increase feather capacity'}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'รางวัลที่ได้รับ' : lang === 'zh' ? '獲得獎勵' : lang === 'jp' ? '獲得報酬' : 'REWARDS'}</h3><div><img src="/items/gold.svg" alt="" /><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><small>+{goldReward.toLocaleString('en-US')} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div>{gemReward > 0 ? <div><img src="/items/gem.svg" alt="" /><span><b>{lang === 'th' ? 'เพชร · รางวัลชนะครั้งแรก' : 'First-clear gems'}</b><small>+{gemReward} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div> : <p>{lang === 'th' ? 'เพชรรางวัลครั้งแรกของด่านนี้รับไปแล้ว' : 'First-clear gems for this stage were already claimed.'}</p>}<div><img src="/gear/exp_tome.svg" alt="" /><span><b>{lang === 'th' ? 'ตำรา EXP' : lang === 'zh' ? '經驗秘典' : lang === 'jp' ? '経験の魔導書' : 'EXP Tome'}</b><small>×1 · {lang === 'th' ? 'รับประกันทุกครั้ง' : 'Guaranteed every clear'}</small></span></div>{dropReward ? <div><img src={STAGE_DROP_ITEMS[dropReward].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[dropReward].name[lang]}</b><small>×{STAGE_DROP_ITEMS[dropReward].amount} · {lang === 'th' ? 'ไอเทมใช้งาน · เข้าคลังแล้ว' : 'Usable item · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับไอเทมโบนัส' : 'No bonus item this run'}</p>}</section><button className="ep-primary" onClick={onBack}>{lang === 'th' ? 'กลับไปจัดทีม' : 'BACK TO TEAM'}</button><button onClick={onRestart}>{lang === 'th' ? 'ท้าทายอีกครั้ง' : 'RETRY'}</button></div></div>}
       <RotateHint />
       {needFs && (
         <button className="fs-gate" onClick={() => enterGameFullscreen()}>
