@@ -21,5 +21,10 @@ check('Gear odds sum to 100%', rules.GACHA_GOLD_CHANCE + 15 * rules.gachaItemCha
 check('MHA characters are routed to collaboration banner', rules.isCollabGachaCharacter('mha_deku') ? 1 : 0, 1)
 check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('brown') ? 1 : 0, 0)
 check('Collaboration pool matching is case-sensitive and explicit', rules.isCollabGachaCharacter('deku') ? 1 : 0, 0)
+for (const id of ['bomby','nut','della','jane','thor','paul','baal','brown','cony','sally','leonard','frog']) {
+  check('Mascot/monster excluded from normal gacha: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 0)
+}
+check('Human Ranger remains eligible for normal gacha', rules.isNormalGachaEligible('regular_hero_duncan') ? 1 : 0, 1)
+check('MHA hero stays out of normal gacha', rules.isNormalGachaEligible('mha_deku') ? 1 : 0, 0)
 if (failed) process.exit(1)
-console.log('10 gacha and banner separation checks passed')
+console.log('24 gacha and banner separation checks passed')

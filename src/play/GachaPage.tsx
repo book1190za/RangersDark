@@ -5,7 +5,7 @@ import { addGear, getCollection, itemByUid, unlockCharacter, useCollection } fro
 import { fmtNum, loadProfile, saveProfile } from './profile'
 import { GEAR, GEAR_BY_ID, isPctStat, type GearItem } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold, isCollabGachaCharacter } from './gachaRules'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold, isCollabGachaCharacter, isNormalGachaEligible } from './gachaRules'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
 type GachaTab = 'ranger'|'collab'|'gear'
@@ -36,7 +36,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const [revealing,setRevealing]=useState(false)
  const [notice,setNotice]=useState('')
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
- const summonCharacters=useMemo(()=>characters.filter(row=>!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&!isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
+ const summonCharacters=useMemo(()=>characters.filter(row=>!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&isNormalGachaEligible(row.gameplayCharacter.id)),[characters])
  const collabCharacters=useMemo(()=>characters.filter(row=>isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
  const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct((GEAR.filter(x=>x.rarity===r).length/GEAR.length)*(1-GACHA_GOLD_CHANCE),1)})),[])
  const totalGear=collection.gear.length
