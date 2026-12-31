@@ -26,32 +26,21 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "無重力",
-    "description": "讓地上的石塊浮起並砸向敵人。\n對地面的敵人產生負面效果。\\n\\n*解除敵人的無敵技能 \\n*產生擊退效果 \\n*攻擊力×5000%的範圍傷害 ",
+    "name": "",
+    "description": "",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 140,
-        "hits": 1
-      }
-    ],
+    "effects": [],
     "animation": "skill1"
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
