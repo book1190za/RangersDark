@@ -163,7 +163,7 @@ export default function PlayMode() {
   return <div className="play-app ep-app">
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
-        <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>TURN-BASED ADVENTURE</small></button>
+        <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>DARK FANTASY TACTICAL RPG</small></button>
         <div className="ep-topbar-right"><PWAInstall /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
