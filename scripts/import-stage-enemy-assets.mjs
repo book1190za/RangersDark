@@ -147,7 +147,7 @@ if (new Set(ids).size !== 80) throw new Error('Enemy asset manifest contains dup
 const selectedById = new Map(selected.map(row => [row.id, row]))
 const enemyDir = path.join(root, 'data/game/enemies')
 const chapterEnemyFiles = (await fs.readdir(enemyDir))
-  .filter(file => /^ch\\d{2}_.+\\.json$/.test(file))
+  .filter(file => /^ch\d{2}_.+\.json$/.test(file))
   .sort()
 if (chapterEnemyFiles.length !== 80) throw new Error('Expected exactly 80 chapter enemy definitions, found ' + chapterEnemyFiles.length)
 
@@ -165,7 +165,7 @@ for (let chapter = 1; chapter <= 10; chapter++) {
   assignment.set(id, finalBossAssets[chapter - 1])
 }
 const used = new Set(finalBossAssets)
-const midBossFiles = chapterEnemyFiles.filter(file => /^ch\\d{2}_boss_mid\\.json$/.test(file))
+const midBossFiles = chapterEnemyFiles.filter(file => /^ch\d{2}_boss_mid\.json$/.test(file))
 if (midBossFiles.length !== 10) throw new Error('Expected 10 chapter mid-boss definitions, found ' + midBossFiles.length)
 const midBossCandidates = candidates
   .filter(row => selectedById.has(row.id) && !used.has(row.id))
@@ -187,7 +187,7 @@ for (const file of chapterEnemyFiles) {
   const fullPath = path.join(enemyDir, file)
   const enemy = JSON.parse(await fs.readFile(fullPath, 'utf8'))
   enemy.assetVariantId = assignment.get(file)
-  await fs.writeFile(fullPath, JSON.stringify(enemy, null, 2) + '\\n', 'utf8')
+  await fs.writeFile(fullPath, JSON.stringify(enemy, null, 2) + '\n', 'utf8')
 }
 if (new Set(assignment.values()).size !== 80) throw new Error('Campaign enemies must use 80 different monster assets')
 console.log('Assigned 80 unique enemy-only models across 10 chapters (10 final bosses, 10 mid-bosses, 60 regular enemies).')
