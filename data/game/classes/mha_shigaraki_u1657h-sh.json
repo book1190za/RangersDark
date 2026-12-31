@@ -26,19 +26,15 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "崩壞",
-    "description": "五指碰觸地面，引發地面崩塌，藉由衝擊來衝擊敵人。\\n\\n*解除敵人的增益效果 \\n*使敵人的閃避機率減少30% （5秒）\\n*每秒攻擊力×300%的範圍傷害 （5秒）",
+    "name": "Destroy Everything",
+    "description": "ยืดแขนที่ขยายขนาดมหึมาออกไปโจมตีศัตรู\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ลดพลังโจมตีของศัตรู 40% (5 วินาที)\n*ลดความเร็วในการโจมตีของศัตรู 40% (5 วินาที)\n*สร้างความเสียหาย 2400% ของพลังโจมตีลงในพื้นที่",
+    "icon": "",
+    "animation": "skill2",
     "target": {
       "side": "enemy",
       "count": "all",
@@ -46,20 +42,39 @@
     },
     "effects": [
       {
+        "type": "attackDown",
+        "value": 40,
+        "duration": 5
+      },
+      {
+        "type": "speedDown",
+        "value": 40,
+        "duration": 5
+      },
+      {
         "type": "damage",
-        "value": 140,
+        "value": 2400,
         "hits": 1
-      },
-      {
-        "type": "dispelBuffs"
-      },
-      {
-        "type": "damageOverTime",
-        "value": 25,
-        "duration": 2
       }
     ],
-    "animation": "skill1"
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk1657_sh",
+      "name": {
+        "en": "Destroy Everything",
+        "th": "ทำลายล้างทุกสิ่งทุกอย่าง",
+        "zh": "破壞殆盡"
+      },
+      "cooldownSec": 9,
+      "probability": 0.3,
+      "range": 220,
+      "description": {
+        "en": "Stretches out a super-sized arm\n and attacks enemies.\n Bad effects on enemies.\n\n*Enemy ATK -40% (5 sec)\n*Enemy ATK Speed -40% (5 sec)\n*ATK x 2400% Area Damage",
+        "th": "ยืดแขนที่ขยายขนาดมหึมาออกไปโจมตีศัตรู\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ลดพลังโจมตีของศัตรู 40% (5 วินาที)\n*ลดความเร็วในการโจมตีของศัตรู 40% (5 วินาที)\n*สร้างความเสียหาย 2400% ของพลังโจมตีลงในพื้นที่",
+        "zh": "伸出巨大化的手臂來攻擊敵人。\n對敵人產生負面效果。\n\n*使敵人的攻擊力減少40% （5秒）\n*使敵人的攻擊速度減少40% （5秒）\n*攻擊力×2400%的範圍傷害"
+      }
+    }
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": true
 }
