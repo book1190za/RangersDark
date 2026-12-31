@@ -8,7 +8,7 @@ export default function Lobby({ data, onBattle, onCharacters }: { data: RangerDa
   useLang()
   const groups = groupPlayerCharacters(data)
   const hero = data[0]
-  const headline = ui('lobbyHeadline').split('\\n')
+  const headline = ui('lobbyHeadline').split('\n')
   return <main className="ep-home">
     <section className="ep-home-copy"><span className="ep-eyebrow">RANGEREPIC / ADVENTURE BEGINS</span><h1>{headline[0]}<br /><em>{headline[1]}</em></h1><p>{ui('lobbyIntro')}</p>
       <div className="ep-home-actions"><button className="ep-primary" disabled={!data.length} onClick={onCharacters}>{ui('lobbyChoose')}</button><button className="ep-secondary" disabled={!data.length} onClick={onBattle}>{ui('lobbyBuild')}</button></div>
