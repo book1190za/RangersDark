@@ -21,7 +21,7 @@ const cases = [
   ['mha_bakugo_u1654e-ba', 'enemy', ['skillResDown'], true],
   ['mha_bakugo_u1653h-ba', 'ally', ['skillHitUp', 'skillEvadeUp', 'regen'], false],
   ['mha_bakugo_u1653u-ba', 'ally', ['skillHitUp', 'skillEvadeUp', 'regen'], false],
-  ['mha_shigaraki_u1657e-sh', 'enemy', ['evadeDown', 'burn'], true],
+  ['mha_shigaraki_u1657e-sh', 'enemy', ['evadeDown', 'burn'], false],
   ['mha_shigaraki_u1657h-sh', 'enemy', ['atkDown', 'speedDown'], true],
   ['mha_shigaraki_u1657u-sh', 'enemy', ['atkDown', 'speedDown'], true],
   ['mha_todoroki_u1655e-to', 'ally', ['critUp', 'evadeUp'], false],
