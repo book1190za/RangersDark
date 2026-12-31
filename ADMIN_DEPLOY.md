@@ -1,4 +1,4 @@
-# RangerEpic 管理後台部署
+# RANGERS DARK 管理後台部署
 
 目前玩家端繼續由 GitHub Pages 部署；本文件的 Admin Server 專門提供登入、Ranger Editor 與可寫入的 API。
 
