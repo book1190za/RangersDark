@@ -7,8 +7,8 @@
     "th": "จันทราโลหิต · อาร์คอนสีชาด",
     "jp": "紅き月 · Crimson Archon"
   },
-  "description": "Final chapter boss of Crimson Moon.",
-  "assetVariantId": "u1138h-james",
+  "description": "Final chapter boss of Crimson Moon. Uses dedicated enemy-only boss asset u91083-crow; never reuses a playable Ranger.",
+  "assetVariantId": "u91083-crow",
   "stats": {
     "hp": 9827,
     "attack": 1585,

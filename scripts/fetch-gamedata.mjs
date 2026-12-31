@@ -24,13 +24,14 @@ const SOURCES = {
 const CACHE_DIR = path.join(process.cwd(), 'data', 'warmycat')
 const REFRESH = process.argv.includes('--refresh')
 const UA = { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }
+const REQUEST_TIMEOUT_MS = 15_000
 
 async function cachedJson(name, url) {
   const file = path.join(CACHE_DIR, name + '.json')
   if (!REFRESH) {
     try { return JSON.parse(await fs.readFile(file, 'utf8')) } catch { /* ยังไม่มีไฟล์ → ดึงจากเน็ต */ }
   }
-  const res = await fetch(url, { headers: UA })
+  const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   const text = await res.text()
   await fs.mkdir(CACHE_DIR, { recursive: true })
