@@ -609,3 +609,44 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 @media(max-width:560px){.rd-account-rank-frame{gap:9px;padding:10px}.rd-rank-emblem{flex-basis:46px;width:46px;height:46px}.rd-rank-name strong{font-size:18px}.rd-rank-level strong{font-size:14px}.rd-rank-name small,.rd-rank-level small{font-size:7px}.rd-rank-reward-note{font-size:9px}}
 
 .ep-stage-clear-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}.ep-stage-clear-actions button{min-width:112px;min-height:44px;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:1}
+
+
+/* ── New Year Festival 2027 theme ───────────────────────── */
+.ep-new-year{--ep-gold:#ffd978;--ep-gold-light:#fff0b5;--ep-line:rgba(255,211,125,.28);position:relative;isolation:isolate;background:
+ radial-gradient(ellipse 70% 42% at 50% -8%,rgba(177,42,56,.28),transparent 72%),
+ radial-gradient(ellipse 50% 42% at 100% 12%,rgba(36,128,91,.20),transparent 72%),
+ radial-gradient(ellipse 44% 40% at 0% 80%,rgba(232,174,72,.12),transparent 75%),#090f18!important}
+.ep-new-year::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;background-image:
+ radial-gradient(circle at 8% 14%,#ffe7a8 0 1px,transparent 2px),
+ radial-gradient(circle at 22% 72%,#e7b75d 0 1px,transparent 2px),
+ radial-gradient(circle at 49% 10%,#fff0c2 0 1px,transparent 2px),
+ radial-gradient(circle at 78% 22%,#e9c16b 0 1px,transparent 2px),
+ radial-gradient(circle at 91% 76%,#fff0c2 0 1px,transparent 2px);
+ background-size:180px 180px,230px 230px,210px 210px,250px 250px,190px 190px}
+.ep-new-year .ep-game-shell{position:relative;z-index:1}
+.ep-new-year .ep-game-topbar{background:linear-gradient(100deg,rgba(50,18,25,.96),rgba(12,31,29,.94));border-bottom:1px solid rgba(255,211,125,.34);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.ep-new-year .ep-brand span{color:#e9bd62}
+.ep-new-year .ep-game-nav{background:linear-gradient(180deg,rgba(38,20,26,.97),rgba(12,28,29,.97));border-right:1px solid rgba(255,211,125,.18)}
+.ep-new-year .ep-game-nav button.active{color:#ffe49b;background:linear-gradient(100deg,rgba(157,49,55,.38),rgba(183,132,47,.13));box-shadow:inset 3px 0 #e7bd65}
+.ep-new-year .ep-primary,.ep-new-year .rd-cta{background:linear-gradient(130deg,#ffe6a0,#d7a447 58%,#a93d3e);border-color:#f3d58a;color:#281611;box-shadow:0 8px 25px rgba(197,133,46,.22)}
+.ep-new-year .ep-secondary,.ep-new-year .rd-ghost{border-color:rgba(238,203,127,.55);background:rgba(25,58,48,.48)}
+.ep-new-year .ep-home-copy h1 em,.ep-new-year .ep-eyebrow{color:#ffdf8d}
+.ep-new-year .ep-orbit{border-color:rgba(255,214,133,.34);background:radial-gradient(circle at 50% 58%,rgba(185,51,57,.19),rgba(28,115,78,.09) 48%,transparent 70%)}
+.ep-new-year .ep-hero-caption{border-color:rgba(255,214,133,.28);background:linear-gradient(110deg,rgba(83,27,32,.72),rgba(13,53,40,.72))}
+.ep-new-year .rd-hero{position:relative;border:1px solid rgba(255,216,137,.24);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 78% 35%,rgba(191,52,55,.22),transparent 48%),linear-gradient(120deg,rgba(56,23,29,.82),rgba(10,35,31,.88))}
+.ep-new-year .rd-kicker{color:#ffdf8d}
+.ep-new-year .rd-kicker i{background:#d84b4b;box-shadow:0 0 12px #e85c52}
+.ep-new-year .rd-hero-index{color:#ffdf8d}
+.ep-new-year .rd-account-panel,.ep-new-year .rd-home>section:not(.rd-hero){border-color:rgba(255,216,137,.2)}
+.ep-new-year .rd-gacha-head h1{color:#ffe6ac}
+.ep-new-year .rd-gacha-tabs{border-color:rgba(255,213,130,.35)}
+.ep-new-year .rd-gacha-tabs button{background:linear-gradient(130deg,#27191e,#122820);border-color:rgba(255,213,130,.2);color:#d5c8ac}
+.ep-new-year .rd-gacha-tabs button.active{background:linear-gradient(120deg,#ffe4a0,#c9913c 62%,#a23e3e);color:#25130e;border-color:#fff0bd}
+.ep-new-year .rd-gacha-tabs button.collab-active{background:linear-gradient(120deg,#f8d7a0,#b73d47 65%,#54222b);color:#fff4df}
+.ep-new-year .rd-gacha-hero{border-color:rgba(255,218,139,.55);background:radial-gradient(ellipse at 72% 45%,rgba(230,178,75,.22),transparent 40%),linear-gradient(115deg,#421f29,#142e28 65%,#251b21)}
+.ep-new-year .rd-gacha-hero.collab-banner{background:radial-gradient(ellipse at 72% 45%,rgba(185,65,75,.34),transparent 42%),linear-gradient(115deg,#3b1b2d,#152b35 62%,#30201e)}
+.ep-new-year .rd-gacha-hero.gear-banner{background:radial-gradient(ellipse at 70% 40%,rgba(62,145,105,.26),transparent 42%),linear-gradient(115deg,#1c352e,#17212b 60%,#38251e)}
+.ep-new-year .rd-gacha-actions,.ep-new-year .rd-gacha-results{border-color:rgba(255,213,130,.25);background:linear-gradient(140deg,rgba(54,25,29,.94),rgba(13,35,30,.94))}
+.ep-new-year .rd-gacha-actions button,.ep-new-year .rd-gacha-close{border-color:#e9c477;background:linear-gradient(130deg,#ffe5a0,#c9903d);color:#27170f}
+.ep-new-year .rd-gacha-pool-grid article{border-color:rgba(255,213,130,.2);background:linear-gradient(155deg,rgba(48,35,31,.96),rgba(15,37,31,.96))}
+@media(max-width:760px){.ep-new-year .ep-game-nav{background:linear-gradient(90deg,#321d25,#12342b)}.ep-new-year .rd-gacha-tabs button{font-size:11px;padding:13px 5px}}
