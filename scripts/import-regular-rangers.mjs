@@ -14,14 +14,14 @@ const classTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/cl
 // These are regular LINE Rangers from the normal roster: human/hero-costume characters,
 // not creatures, monsters, pets, or collaboration IP.
 const picks = [
-  { en: 'Hero Duncan', th: 'ดันแคนฮีโร่', role: 'fighter' },
+  { en: 'Biker gang Xan', th: 'แซนแก๊งมอเตอร์ไซค์', role: 'fighter' },
   { en: 'Power Girl Renee', th: 'เรเน่สาวพลัง', role: 'fighter' },
   { en: 'Karate CHICHI', th: 'ชิชินักคาราเต้', role: 'fighter' },
   { en: 'Ice CHERINA', th: 'เชริน่าน้ำแข็ง', role: 'mage' },
   { en: 'Freelancer Dwight', th: 'ดไวท์ฟรีแลนซ์', role: 'shooter' },
   { en: 'Native American Jessica', th: 'เจสสิก้าชนพื้นเมือง', role: 'support' },
   { en: 'Martial Artist Simon', th: 'ไซมอนนักสู้', role: 'assassin' },
-  { en: 'Ninja Luis', th: 'หลุยส์นินจา', role: 'assassin' },
+  { en: 'Sakura Ninja Luis', th: 'หลุยส์นินจาซากุระ', role: 'assassin' },
 ]
 const roleCategory = { fighter: 'str', shooter: 'agi', assassin: 'agi', mage: 'int', support: 'int', tank: 'str' }
 const roleNames = { fighter: 'Fighter', shooter: 'Shooter', assassin: 'Assassin', mage: 'Mage', support: 'Support', tank: 'Tank' }
