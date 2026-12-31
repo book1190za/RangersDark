@@ -79,6 +79,9 @@ jobs:
       - name: Test real gear enhancement economy
         run: npm run test:gear-enhance
 
+      - name: Test pre-launch database and raid security guards
+        run: npm run test:prelaunch-security
+
       - name: Build admin editor
         run: npm run build:admin
 
