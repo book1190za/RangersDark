@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react'
 import {
-  GEAR, GEAR_BY_ID, clampGearLevel, clampHeroLevel, effectiveStats, gearPassives, rollLines,
+  GEAR_BY_ID, clampGearLevel, clampHeroLevel, effectiveStats, gearPassives, rollLines,
   type GearItem, type GearSlot,
 } from '@/lib/gear'
 import type { RangerConfig, Stats } from '@/lib/rangerConfig'
@@ -66,20 +66,15 @@ export interface Collection {
   gear: GearItem[]
   /** ฮีโร่ → ช่อง → uid ของอุปกรณ์ */
   equip: Record<string, Partial<Record<GearSlot, string>>>
+  /** Unlocked gameplay characters, keyed by gameplayCharacter.id. */
+  ownedCharacters: string[]
 }
 
 const KEY = 'lr:collection'
 
 /** ของเริ่มต้น: ทุกแบบ แบบละ 5 ชิ้น · ค่าสุ่มผูกกับ uid จึงได้ผลเดิมทุกครั้ง */
 export function starterCollection(): Collection {
-  const gear: GearItem[] = []
-  GEAR.forEach((tpl, t) => {
-    for (let i = 0; i < COPIES_PER_GEAR; i++) {
-      const { subs, elem } = rollLines(tpl, (t + 1) * 1000 + i + 1)
-      gear.push({ uid: `${tpl.id}#${i + 1}`, tpl: tpl.id, level: 0, subs, elem })
-    }
-  })
-  return { v: 1, levels: {}, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear, equip: {} }
+  return { v: 1, levels: {}, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
 }
 
 function load(): Collection {
@@ -118,7 +113,7 @@ function load(): Collection {
       const pass: PassProgress = ps && typeof ps === 'object'
         ? { level: clampPassLevel(ps.level), premium: ps.premium === true, claimed: Array.isArray(ps.claimed) ? ps.claimed.filter(x => typeof x === 'string') : [] }
         : emptyPass()
-      return { v: 1, levels: raw.levels ?? {}, favorites, teams, story, pass, gear, equip }
+      return { v: 1, levels: raw.levels ?? {}, favorites, teams, story, pass, gear, equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
     }
   } catch { /* ไม่มีค่าที่จำไว้ → ของเริ่มต้น */ }
   return starterCollection()
@@ -174,6 +169,19 @@ export function heroStats(c: Collection, id: string, config: Pick<RangerConfig, 
 /** พาสซีฟทั้งหมด = ของประจำตัว + โบนัสเซ็ต */
 export function heroPassives(c: Collection, id: string, own: PassiveDef[] | undefined): PassiveDef[] {
   return [...(own ?? []), ...gearPassives(equippedItems(c, id))]
+}
+
+
+/** First visit grants up to three starter characters once; never overwrites saved ownership. */
+export function ensureStarterCharacters(ids: string[]): void {
+  if (state.ownedCharacters.length || !ids.length) return
+  commit({ ...state, ownedCharacters: [...new Set(ids.slice(0, 3))] })
+}
+export const ownsCharacter = (c: Collection, id: string): boolean => c.ownedCharacters.includes(id)
+export function unlockCharacter(id: string): boolean {
+  if (state.ownedCharacters.includes(id)) return false
+  commit({ ...state, ownedCharacters: [...state.ownedCharacters, id] })
+  return true
 }
 
 // ── เขียน ──
