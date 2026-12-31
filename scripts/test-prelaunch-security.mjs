@@ -59,3 +59,16 @@ assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call t
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPage.includes('กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'), 'Guild UI must explain why raid combat is temporarily unavailable')
 console.log('Pre-launch security guard tests passed')
+
+const cloudSaveLockdown = await fs.readFile(new URL('../supabase/migrations/20270101090000_disable_client_authored_cloud_save.sql', import.meta.url), 'utf8')
+assert.ok(cloudSaveLockdown.includes('revoke insert, update, delete, truncate, references, trigger'), 'legacy cloud-save writes must be revoked')
+assert.ok(cloudSaveLockdown.includes('grant select on table public.player_saves to authenticated'), 'authenticated owners must retain read access to legacy saves')
+
+const accountClient = await fs.readFile(new URL('../src/play/account.ts', import.meta.url), 'utf8')
+assert.ok(accountClient.includes("Promise<'local-only'>"), 'cloud progression sync must remain local-only until server actions exist')
+assert.ok(!accountClient.includes('/rest/v1/player_saves'), 'browser must not write or restore the legacy cloud save')
+assert.ok(!accountClient.includes('restoreLocalSave'), 'legacy remote payload must not overwrite local player progression')
+
+const accountUi = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
+assert.ok(accountUi.includes('บันทึกไว้ในอุปกรณ์นี้ชั่วคราว'), 'account UI must not claim cloud progression sync is active')
+assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cloud-save write loop')
