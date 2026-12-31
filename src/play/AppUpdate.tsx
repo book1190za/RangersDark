@@ -22,7 +22,7 @@ export default function AppUpdate() {
             if (worker.state === 'installed' && navigator.serviceWorker.controller) setAvailable(true)
           })
         }
-        reg.addEventListener('updatefound', onUpdateFound)
+        reg.addEventListener('updatefound', onUpdateFound, { once: true })
         await reg.update()
         if (reg.waiting && navigator.serviceWorker.controller) setAvailable(true)
       } catch { /* offline or service worker unavailable */ }
