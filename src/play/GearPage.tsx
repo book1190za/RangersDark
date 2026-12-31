@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { useCollection, equippedItems, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, setHeroLevel } from './collection'
+import { useCollection, equippedItems, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, setHeroLevel, setGearLevel } from './collection'
 import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 import './gacha-gear.css'
@@ -33,7 +33,7 @@ export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>voi
   {!hero?<p className="rd-gacha-empty">{w.owned}: 0</p>:<>
    <section className="rd-armory-stats"><h2>{w.power}</h2><div>{statKeys.map(k=><div key={k}><small>{statLabels[k]}</small><b>{fmt((stats as any)?.[k]??0)}</b></div>)}</div></section>
    <section className="rd-armory-slots"><h2>{w.equipped}</h2><div>{GEAR_SLOTS.map(s=>{const it=current&&s===slot?itemByUid(c,current):itemByUid(c,c.equip[hero.playId]?.[s]??'');return <button key={s} className={slot===s?'active':''} onClick={()=>setSlot(s)}><small>{w[s]}</small><b>{it?it.uid.split('#')[0].replaceAll('_',' ').toUpperCase():'—'}</b></button>})}</div></section>
-   <section className="rd-armory-inventory"><header><h2>{w.inventory} · {w[slot]}</h2><span>{available.length}</span></header>{available.length===0?<p className="rd-gacha-empty">{w.empty}</p>:<div className="rd-armory-grid">{available.map(it=>{const tpl=GEAR_BY_ID[it.tpl],owner=ownerOf(c,it.uid),isEquipped=current===it.uid;return <article key={it.uid} className={'rd-armory-item '+tpl.rarity}><div className="rd-armory-item-top"><img src={tpl.icon} alt=""/><div><b>{tpl.name[lang]}</b><small>{tpl.rarity.toUpperCase()} · +{it.level} · {tpl.set.toUpperCase()}</small></div></div><p>{tpl.main.stat.toUpperCase()} +{tpl.main.value}%</p><small>Options: {it.subs.map(x=>x.stat.toUpperCase()+' +'+x.value).join(' / ')}</small><footer>{owner&&owner!==hero.playId?<span>Equipped by another Ranger</span>:isEquipped?<button onClick={()=>unequipGear(hero.playId,slot)}>{w.remove}</button>:<button onClick={()=>equipGear(hero.playId,it.uid)}>{w.equip}</button>}<button className="rd-enhance" disabled={it.level>=20} onClick={()=>{const {setGearLevel}=require('./collection');setGearLevel(it.uid,it.level+1)}}>+{it.level<20?'ENHANCE':'MAX'}</button></footer></article>})}</div>}</section>
+   <section className="rd-armory-inventory"><header><h2>{w.inventory} · {w[slot]}</h2><span>{available.length}</span></header>{available.length===0?<p className="rd-gacha-empty">{w.empty}</p>:<div className="rd-armory-grid">{available.map(it=>{const tpl=GEAR_BY_ID[it.tpl],owner=ownerOf(c,it.uid),isEquipped=current===it.uid;return <article key={it.uid} className={'rd-armory-item '+tpl.rarity}><div className="rd-armory-item-top"><img src={tpl.icon} alt=""/><div><b>{tpl.name[lang]}</b><small>{tpl.rarity.toUpperCase()} · +{it.level} · {tpl.set.toUpperCase()}</small></div></div><p>{tpl.main.stat.toUpperCase()} +{tpl.main.value}%</p><small>Options: {it.subs.map(x=>x.stat.toUpperCase()+' +'+x.value).join(' / ')}</small><footer>{owner&&owner!==hero.playId?<span>Equipped by another Ranger</span>:isEquipped?<button onClick={()=>unequipGear(hero.playId,slot)}>{w.remove}</button>:<button onClick={()=>equipGear(hero.playId,it.uid)}>{w.equip}</button>}<button className="rd-enhance" disabled={it.level>=20} onClick={()=>setGearLevel(it.uid,it.level+1)}>+{it.level<20?'ENHANCE':'MAX'}</button></footer></article>})}</div>}</section>
   </>}
  </main>
 }
