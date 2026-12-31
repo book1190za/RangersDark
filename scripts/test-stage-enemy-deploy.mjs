@@ -12,6 +12,23 @@ const ids = [...new Set(enemies.map(enemy => enemy.assetVariantId))].sort()
 const nonPlayerClassIds = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
 const playableAssets = new Set(gameplay.classes.filter(cls => !nonPlayerClassIds.has(cls.id) && !nonPlayerClassIds.has(cls.characterId)).map(cls => cls.assetVariantId))
 assert.equal(enemies.length, 80, 'deployed campaign must include 80 chapter enemy definitions')
+assert.equal(adventure.stages.length, 100, 'all 100 campaign stages across 10 chapters must be deployed')
+const enemyDefinitionIds = new Set(adventure.enemies.map(enemy => enemy.id))
+for (const stage of adventure.stages) {
+  assert.ok(Array.isArray(stage.waves) && stage.waves.length > 0, stage.id + ' must have at least one enemy wave')
+  for (const wave of stage.waves) {
+    assert.ok(Array.isArray(wave.enemies) && wave.enemies.length > 0, stage.id + '/' + wave.id + ' must contain enemies')
+    for (const slot of wave.enemies) {
+      assert.ok(enemyDefinitionIds.has(slot.enemyId), stage.id + ' references missing enemy definition ' + slot.enemyId)
+    }
+  }
+}
+for (let chapter = 1; chapter <= 10; chapter++) {
+  const chapterId = String(chapter).padStart(2, '0')
+  const finale = adventure.stages.find(stage => stage.id === 'c' + chapter + '-10')
+  assert.ok(finale, 'chapter ' + chapter + ' must include its finale stage')
+  assert.ok(finale.waves.some(wave => wave.enemies.some(slot => slot.enemyId === 'ch' + chapterId + '_boss_final')), 'chapter ' + chapter + ' finale must actually spawn its dedicated final boss')
+}
 assert.equal(ids.length, 80, 'deployed campaign must include 80 visually unique enemy assets')
 
 // Every chapter finale must use its own dedicated enemy/boss asset, never a player Ranger.
