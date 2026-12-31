@@ -29,7 +29,6 @@ export default function GuildPage({ onRaidStart }: { onRaidStart: (boss: RaidBos
   const [guildName, setGuildName] = useState('')
   const [description, setDescription] = useState('')
   const [displayName, setDisplayName] = useState('Ranger')
-  const [lastDamage, setLastDamage] = useState<number | null>(null)
 
   const refresh = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true)
