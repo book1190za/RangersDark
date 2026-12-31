@@ -55,7 +55,7 @@ try {
     check('Monster, mascot, starter, collab or unknown ID excluded: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 0)
   }
   if (failed) process.exit(1)
-  console.log('45 gacha odds, empty-pool guard, exact normal allowlist, monster exclusion and banner separation checks passed')
+  console.log('49 gacha odds, skill-readiness, empty-pool guard, exact normal allowlist, monster exclusion and banner separation checks passed')
 } finally {
   await rm(outfile, { force: true })
 }
