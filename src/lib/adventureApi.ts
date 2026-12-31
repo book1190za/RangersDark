@@ -56,6 +56,6 @@ export async function loadAdventureCatalog(): Promise<{ enemies: GameplayEnemy[]
     const [enemies, stages] = await Promise.all([listGameplayEnemies(), listGameplayStages()])
     return { enemies, stages }
   }
-  if (!import.meta.env.DEV) return loadStatic()
+  if (!(import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) return loadStatic()
   try { return await loadApi() } catch { return loadStatic() }
 }
