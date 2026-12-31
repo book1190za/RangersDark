@@ -279,7 +279,7 @@ function LangSwitch() {
 
 // ────────────────────────────────────────────────────────────
 
-function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onBack, onRestart }: {
+function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onBack, onRestart, onNext }: {
   formation: Formation
   kits: Map<string, RangerKit>
   seed: number
