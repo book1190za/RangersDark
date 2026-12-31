@@ -427,7 +427,7 @@ export default defineConfig(({ mode }) => {
   const play = mode === 'play'
   const outDir = path.join(ROOT, play ? 'dist-play' : 'dist')
   const input: Record<string, string> = play
-    ? { play: path.join(ROOT, 'play.html') }
+    ? { play: path.join(ROOT, 'play.html'), archive: path.join(ROOT, 'archive.html') }
     : { main: path.join(ROOT, 'index.html'), play: path.join(ROOT, 'play.html') }
   return {
     plugins: [react(), rangerApi(), rangerIndex(), playRoutes(), ...(play ? [playOnly(outDir)] : [])],
