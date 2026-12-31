@@ -26,7 +26,7 @@ import { UI_SRC, categoryIcon, elementIcon, uiImage } from './uiAssets'
 import { lerpSAMFrame, renderSAMFrame } from '@/lib/animation/samRenderer'
 import { loadButtonRing, type RingFx } from '@/lib/effects'
 import { PANEL_FACE_ZOOM, drawFocused } from '@/lib/portrait'
-import { evolutionOf, starImageUrl } from '@/lib/rangerGrade'
+import { evolutionOf } from '@/lib/rangerGrade'
 import { ENERGY_STONE_EMPTY, ENERGY_STONE_FULL } from './energyStone'
 
 /** ข้อมูลที่ HUD อ่านจากฉาก (ฉากเป็นคนถือสถานะจริงทั้งหมด) */
@@ -172,8 +172,6 @@ const PORTRAIT = { x: 14, y: 599, w: 98, h: 109 }
  * รูปเรนเจอร์ย่อลงนิดหน่อย (FACE) ให้หน้าไม่ชนขอบกรอบ แล้ววางหน้าไว้กลางช่องมอง (เหนือแถบล่าง)
  */
 const FRAME_VIEW = { inset: 0.1, top: 0.1, bottom: 0.7, face: 0.78 }
-/** ดาวบนรูปมุมซ้ายล่าง: กว้าง (สัดส่วนของกรอบ) · ขอบล่างของดาวอยู่ที่ (สัดส่วนความสูง) */
-const PORTRAIT_STARS = { w: 0.72, bottom: 0.86 }
 /** ป้าย VS กลางบน (รูป 142×88) — สูงเท่านี้ กึ่งกลางที่ y นี้ */
 const VS_BADGE = { h: 66, cy: 44 }
 const BTN = { x: 256, y: 620, w: 118, h: 66, gap: 6 }
@@ -717,8 +715,6 @@ export class BattleHud {
       ctx.restore()
     }
     // ดาวบนสุด: อยู่กลางแถบทึบล่างของกรอบ (ย่อลงเล็กน้อย จัดกึ่งกลางแนวนอน)
-    const starW = P.w * PORTRAIT_STARS.w
-    this.drawStars(ctx, u, P.x + (P.w - starW) / 2, P.y + P.h * PORTRAIT_STARS.bottom, starW)
     if (!u.alive) {
       roundRect(ctx, P.x, P.y, P.w, P.h, 16)
       ctx.fillStyle = 'rgba(0,0,0,0.55)'
@@ -1387,7 +1383,6 @@ export class BattleHud {
     ctx.clip()
     if (face) drawFocused(ctx, face.img, face.center, x + pad + fs / 2, yy + fs / 2, fs * PANEL_FACE_ZOOM)
     ctx.restore()
-    this.drawStars(ctx, u, x + pad - 2, yy + fs + 3, fs + 4)
     const tx = x + pad + fs + 8
     ctx.textAlign = 'left'
     ctx.font = F(14)
@@ -1693,16 +1688,6 @@ export class BattleHud {
     }
     ctx.restore()
     this.boxes.push({ x: x - HIT_PAD, y: y - HIT_PAD, w: w + HIT_PAD * 2, h: h + HIT_PAD * 2, hit })
-  }
-
-  /** รูปดาว (ระดับ + Evolution) กว้าง w ชิดขอบล่างที่ bottom · ไม่มีข้อมูลระดับ/รูปยังไม่โหลด = ไม่วาด */
-  private drawStars(ctx: CanvasRenderingContext2D, u: Unit, x: number, bottom: number, w: number): void {
-    if (u.gameplayClass) return
-    const src = starImageUrl(this.s.infoOf(u)?.grade, evolutionOf(u.rangerId))
-    const img = src ? uiImage(src) : null
-    if (!img) return
-    const h = w * img.naturalHeight / img.naturalWidth
-    ctx.drawImage(img, x, bottom - h, w, h)
   }
 
   private isHover(x: number, y: number, w: number, h: number): boolean {
