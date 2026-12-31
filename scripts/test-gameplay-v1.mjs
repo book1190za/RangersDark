@@ -80,7 +80,7 @@ const baseClass = (over = {}) => ({
     ['skillResDown', 'skillResDown'], ['skillEvadeDown', 'skillEvadeDown'],
     ['evadeDown', 'evadeDown'], ['skillHitDown', 'skillHitDown'],
     ['skillHitUp', 'skillHitUp'], ['skillEvadeUp', 'skillEvadeUp'],
-    ['evadeUp', 'evadeUp'], ['speedUp', 'speedUp'],
+    ['evadeUp', 'evadeUp'],
   ]
   for (const [sourceType, legacyType] of effects) {
     const mapped = A.gameplayEffectToLegacy({ type: sourceType, value: 30, duration: 4 })
