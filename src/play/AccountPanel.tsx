@@ -87,7 +87,7 @@ export default function AccountPanel() {
       <section className="rd-account-dialog" role="dialog" aria-modal="true" aria-labelledby="rd-account-title">
         <button className="rd-account-close" type="button" onClick={() => setOpen(false)} aria-label="ปิด">×</button>
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
-        <h2 id="rd-account-title">{session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : mode === 'reset' || mode === 'update' ? 'ตั้งรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</h2>
+        <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
           : session && mode !== 'update' ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
