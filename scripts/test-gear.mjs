@@ -113,7 +113,6 @@ C.equipGear('heroB', 'haori_tide#1')
 check('คนละช่องใส่พร้อมกันได้', C.getCollection().equip.heroB, { weapon: 'katana_shade#2', armor: 'haori_tide#1' })
 C.unequipGear('heroB', 'weapon')
 check('ถอดอาวุธ เหลือเกราะ', C.getCollection().equip.heroB, { armor: 'haori_tide#1' })
-C.addEnhancementMaterials(10, 10)
 const beforeGold = JSON.parse(memory.get('lr:profile')).gold
 const blocked = C.enhanceGear('haori_tide#1', () => 0)
 check('ไม่มีหิน → ไม่ให้ตีบวก', [blocked.ok, C.itemByUid(C.getCollection(), 'haori_tide#1').level], [false, 0])
