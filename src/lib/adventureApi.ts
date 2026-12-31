@@ -39,16 +39,12 @@ export const deleteGameplayStage = async (id: string): Promise<void> => {
 }
 
 export async function loadAdventureCatalog(): Promise<{ enemies: GameplayEnemy[]; stages: GameplayStage[] }> {
-  try {
-    const [enemies, stages] = await Promise.all([listGameplayEnemies(), listGameplayStages()])
-    return { enemies, stages }
-  } catch {
-    const candidates = ['/gameplay/adventure.json', 'gameplay/adventure.json']
+  const loadStatic = async () => {
     let lastError: unknown = null
-    for (const url of [...new Set(candidates)]) {
+    for (const url of ['/gameplay/adventure.json', 'gameplay/adventure.json']) {
       try {
         const res = await fetch(url, { cache: 'no-cache' })
-        if (!res.ok) throw new Error('HTTP ' + res.status)
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url)
         const data = await res.json() as { enemies?: GameplayEnemy[]; stages?: GameplayStage[] }
         if (!Array.isArray(data.enemies) || !Array.isArray(data.stages)) throw new Error('關卡資料格式錯誤')
         return { enemies: data.enemies, stages: data.stages }
@@ -56,4 +52,10 @@ export async function loadAdventureCatalog(): Promise<{ enemies: GameplayEnemy[]
     }
     throw lastError instanceof Error ? lastError : new Error('無法載入關卡資料')
   }
+  const loadApi = async () => {
+    const [enemies, stages] = await Promise.all([listGameplayEnemies(), listGameplayStages()])
+    return { enemies, stages }
+  }
+  if (!import.meta.env.DEV) return loadStatic()
+  try { return await loadApi() } catch { return loadStatic() }
 }
