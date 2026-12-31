@@ -7,6 +7,17 @@ assert.equal(manifest.schemaVersion, 2)
 assert.equal(manifest.count, 8)
 assert.equal(manifest.characters.length, 8)
 
+const expectedNames = {
+  regular_biker_gang_xan: 'Tornado Attack',
+  regular_karate_chichi: 'Super Punch',
+  regular_ice_cherina: 'Fighting Spirit',
+  regular_freelancer_dwight: 'First Aid',
+  regular_rocker_alice: 'Magic Bombs',
+  regular_archangel_luke: 'Electric Shock',
+  regular_lifeguard_bernard: 'Uppercut',
+  regular_star_artist_hitman: 'Flame Shot',
+}
+
 const expected = {
   regular_biker_gang_xan: [{ type: 'damage', value: 450 }],
   regular_karate_chichi: [{ type: 'damage', value: 750 }],
@@ -22,6 +33,7 @@ for (const [id, effects] of Object.entries(expected)) {
   const data = JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))
   assert.deepEqual(validateClass(data, id), [], id + ' must satisfy Gameplay V1 schema')
   assert.equal(data.normalSupport.effects.length, 0, id + ' must not receive an invented second skill')
+  assert.equal(data.skill.name, expectedNames[id], id + ' must display its original skill name')
   assert.ok(data.skill.source?.code, id + ' must retain the original skill code')
   assert.ok(data.skill.source.cooldownSec > 0, id + ' must retain source cooldown')
   assert.ok(data.skill.source.probability > 0, id + ' must retain source activation probability')
