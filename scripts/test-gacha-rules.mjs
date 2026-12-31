@@ -32,7 +32,6 @@ try {
     check('Core normal LINE Ranger remains eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
   }
   for (const id of [
-    'regular_hero_duncan',
     'regular_biker_gang_xan',
     'regular_karate_chichi',
     'regular_ice_cherina',
@@ -41,10 +40,10 @@ try {
     'regular_archangel_luke',
     'regular_lifeguard_bernard',
   ]) {
-    check('Curated source-verified normal Ranger eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
+    check('Curated normal Ranger with fully implemented source skill eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
   }
   for (const id of [
-    'brown', 'cony', 'james', 'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal',
+    'regular_hero_duncan', 'brown', 'cony', 'james', 'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal',
     'leonard', 'frog', 'boss', 'mha_deku', 'unknown_future_unit',
     'regular_unknown_monster', 'regular_bomby', 'regular_leonard',
     'regular_power_girl_renee', 'regular_martial_artist_simon',
