@@ -37,7 +37,6 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
       <div className="ep-stage-map" style={{ backgroundImage: `linear-gradient(180deg,rgba(8,13,24,.2),rgba(8,13,24,.88)),url("${rows[0]?.mapImage || '/maps/map1_full.jpg'}")` }}>
         <div className="ep-stage-grid">{rows.map(stage => {
           const drop = stageDropFor(stage)
-          const rewards = stageRewardsFor(stage)
           return <article className={`ep-stage-card ${isUnlocked(stage) ? '':'is-locked'}`} key={stage.id}>
             <div className="ep-stage-number">{stage.order}</div>
             <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2><div className="ep-stage-rating" aria-label={ui('stageBestStars',{n:String(earnedStars[stage.id] ?? 0)})}>{[0, 1, 2].map(i => <b key={i} className={i < (earnedStars[stage.id] ?? 0) ? 'earned' : ''}>★</b>)}</div><p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p>
