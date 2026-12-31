@@ -47,7 +47,8 @@ async function request(path: string, init: RequestInit = {}, token?: string): Pr
 export function currentSession(): AccountSession | null { return readSession() }
 
 export async function signUp(email: string, password: string): Promise<{ session: AccountSession | null; confirmationRequired: boolean }> {
-  const body = await request('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password }) })
+  const redirectTo = window.location.origin + window.location.pathname + window.location.search
+  const body = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, { method: 'POST', body: JSON.stringify({ email, password }) })
   if (!body.access_token || !body.refresh_token || !body.user?.id) {
     return { session: null, confirmationRequired: true }
   }
