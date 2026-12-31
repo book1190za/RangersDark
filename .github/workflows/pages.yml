@@ -54,25 +54,6 @@ jobs:
           PAGES_BASE_PATH: /rangerepic/
         run: node scripts/prepare-github-pages.mjs
 
-      - name: Wait for branch Pages deployment
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for i in {1..60}; do
-            status="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&per_page=20" --jq '.workflow_runs[] | select(.name=="pages build and deployment" and .event=="dynamic") | .status' | head -n 1)"
-            conclusion="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&per_page=20" --jq '.workflow_runs[] | select(.name=="pages build and deployment" and .event=="dynamic") | .conclusion' | head -n 1)"
-            echo "branch Pages status=${status:-not-found} conclusion=${conclusion:-none}"
-            if [ "$status" = "completed" ]; then
-              break
-            fi
-            if [ "$i" -eq 60 ]; then
-              echo "Timed out waiting for branch Pages deployment" >&2
-              exit 1
-            fi
-            sleep 3
-          done
-
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
