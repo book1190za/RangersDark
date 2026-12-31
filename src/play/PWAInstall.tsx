@@ -64,7 +64,7 @@ export default function PWAInstall() {
     </button>
     {showHelp && <section className="pwa-install-help" role="dialog" aria-label={thai ? 'วิธีติดตั้งเกม' : 'Install instructions'}>
       <button type="button" className="pwa-help-close" onClick={() => setShowHelp(false)} aria-label="Close">×</button>
-      <strong>{ios ? (thai ? 'เพิ่ม RangersDark บน iPhone / iPad' : 'Add RangersDark to iPhone / iPad') : (thai ? 'ติดตั้ง RangersDark' : 'Install RangersDark')}</strong>
+      <strong>{ios ? (thai ? 'เพิ่ม RANGERS DARK บน iPhone / iPad' : 'Add RANGERS DARK to iPhone / iPad') : (thai ? 'ติดตั้ง RANGERS DARK' : 'Install RANGERS DARK')}</strong>
       {ios ? <ol>
         <li>{thai ? 'เปิดลิงก์นี้ด้วย Safari (ไม่ใช่ LINE หรือเบราว์เซอร์ในแอป)' : 'Open this game in Safari, not an in-app browser.'}</li>
         <li>{thai ? 'แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) ด้านล่าง' : 'Tap the Share button.'}</li>
@@ -74,7 +74,7 @@ export default function PWAInstall() {
         <li>{thai ? 'เปิดด้วย Chrome แล้วแตะเมนู ⋮' : 'Open in Chrome and tap the ⋮ menu.'}</li>
         <li>{thai ? 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”' : 'Choose “Install app” or “Add to Home screen”.'}</li>
       </ol>}
-      <p>{thai ? 'เมื่อติดตั้งแล้ว ให้เปิดจากไอคอน RangersDark บนหน้าจอเพื่อเล่นแบบแอป' : 'After adding it, launch the game from the RangersDark icon on your Home Screen.'}</p>
+      <p>{thai ? 'เมื่อติดตั้งแล้ว ให้เปิดจากไอคอน RANGERS DARK บนหน้าจอเพื่อเล่นแบบแอป' : 'After adding it, launch the game from the RANGERS DARK icon on your Home Screen.'}</p>
     </section>}
   </div>
 }
