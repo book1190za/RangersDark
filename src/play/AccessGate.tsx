@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import PlayMode from './PlayMode'
 import AccountPanel from './AccountPanel'
-import { accountConfigured, validSession } from './account'
+import { accountConfigured, verifySession } from './account'
 import './access-gate.css'
 
 type AccessState = 'checking' | 'signed-out' | 'signed-in'
@@ -12,7 +12,7 @@ export default function AccessGate() {
 
   useEffect(() => {
     let active = true
-    void validSession().then(session => {
+    void verifySession().then(session => {
       if (active) setAccess(session ? 'signed-in' : 'signed-out')
     }).catch(() => {
       if (active) setAccess('signed-out')
