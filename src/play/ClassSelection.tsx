@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
 import { useCollection } from './collection'
-import { CONDITION_LABEL_ZH, EFFECT_LABEL_ZH, TRIGGER_LABEL_ZH, type GameplayEffect, type LocalizedNames } from '../lib/gameplaySchema'
+import { EFFECT_LABEL_ZH, type GameplayEffect, type LocalizedNames } from '../lib/gameplaySchema'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import HeroArt from './HeroArt'
 
@@ -87,14 +87,6 @@ function Effects({ effects, ability = false }: { effects: GameplayEffect[]; abil
     const duration = effect.duration !== undefined ? ' · ' + effect.duration + (getLang() === 'th' ? ' เทิร์น' : getLang() === 'jp' ? ' ターン' : ' Round') : ''
     return <li key={i}>{ability ? scope(effect.abilityTarget ?? 'self') + ': ' : effect.targetSide ? (getLang() === 'th' ? effect.targetSide === 'enemy' ? 'ศัตรู: ' : 'ฝ่ายเรา: ' : effect.targetSide + ': ') : ''}{label}{value}{hits}{duration}</li>
   })}</ul> : <p className="ep-muted">{ui('classNoExtraEffects')}</p>
-}
-function Effects({ effects, ability = false }: { effects: GameplayEffect[]; ability?: boolean }) {
-  return effects.length ? <ul className="ep-effects">{effects.map((e, i) => <li key={i}>
-    {ability ? `${scopes[e.abilityTarget ?? 'self']}：` : e.targetSide ? `${e.targetSide === 'enemy' ? '敵方' : '我方'}：` : ''}{EFFECT_LABEL_ZH[e.type].replace('N%', `${e.value ?? 0}%`)}
-    {e.value !== undefined && !EFFECT_LABEL_ZH[e.type].includes('N%') ? ` ${e.value}${e.type === 'fixedDamage' ? '' : '%'}` : ''}
-    {e.hits !== undefined ? `・${e.hits} Hit` : ''}
-    {e.duration !== undefined ? (e.type === 'heal' && e.duration === 1 ? '・立即回復' : `・${e.duration} Round`) : ''}
-  </li>)}</ul> : <p className="ep-muted">{ui('classNoExtraEffects')}</p>
 }
 export function ClassDetails({ row }: { row: RangerData }) {
   const c = row.gameplayClass
