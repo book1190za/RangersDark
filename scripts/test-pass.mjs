@@ -35,7 +35,7 @@ for (const x of L) for (const r of [x.free, x.premium]) {
   if (r.kind === 'gear' && !G.GEAR_BY_ID[r.tpl]) missing.push(`gear:${r.tpl}`)
   if (r.kind === 'ranger') {
     const cfg = await readFile(path.join(ROOT, 'public', 'rangers', r.id, 'ranger.json'), 'utf8').then(JSON.parse).catch(() => null)
-    if (!cfg || cfg.approved !== true) missing.push(`ranger:${r.id}`)
+    if (!cfg || cfg.approved !== true || cfg.enemyOnly === true) missing.push(`ranger:${r.id}`)
   }
   if ((r.kind === 'gold' || r.kind === 'gem') && !(r.amount > 0)) missing.push(`amount:${x.level}`)
 }
