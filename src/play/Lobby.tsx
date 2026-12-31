@@ -25,14 +25,14 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam }: { data: 
   return <main className="rd-home">
     <section className="rd-hero">
       <div className="rd-hero-copy">
-        <div className="rd-kicker"><i /> DARKNESS IS RISING <span>SEASON 01</span></div>
-        <h1>FORGE YOUR<br /><em>LEGEND.</em></h1>
+        <div className="rd-kicker"><i /> NEW YEAR FESTIVAL <span>2027 CELEBRATION</span></div>
+        <h1>WELCOME<br /><em>NEW YEAR.</em></h1>
         <p>{ui('lobbyIntro')}</p>
         <div className="rd-hero-actions">
           <button className="rd-cta" disabled={!data.length} onClick={onBattle}><span>▶</span> ENTER THE BATTLE</button>
           <button className="rd-ghost" disabled={!data.length} onClick={onTeam}>BUILD YOUR SQUAD <span>↗</span></button>
         </div>
-        <div className="rd-season-note"><b>RANGERS DARK</b><span>TURN-BASED TACTICAL RPG</span></div>
+        <div className="rd-season-note"><b>RANGERS DARK</b><span>NEW YEAR · SPECIAL CELEBRATION</span></div>
       </div>
       <div className="rd-hero-art">
         <div className="rd-sigil"><span>RD</span></div>
