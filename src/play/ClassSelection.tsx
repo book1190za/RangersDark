@@ -7,7 +7,7 @@ import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import HeroArt from './HeroArt'
 
 const PREFERENCE_KEY = 'rangerepic:classes:v1'
-export const localizedName = (names: LocalizedNames, fallback: string) => names[getLang()] || names.en || names.th || names.zh || names.jp || fallback
+export const localizedName = (names: LocalizedNames, fallback: string) => names[getLang()] || names.en || fallback
 export const nameOf = (d: RangerData) => localizedName(d.gameplayClass.names, d.playId)
 export const characterNameOf = (d: RangerData) => localizedName(d.gameplayCharacter.names, d.gameplayCharacter.id)
 
@@ -54,7 +54,7 @@ export function ClassSelection({ data, initialClassId, onConfirm, onBack, confir
     })}</div>}
     {group && selected && <div className="ep-class-layout">
       <aside className="ep-class-list" aria-label={ui('selectionAvailableClasses')}>{group.classes.map(row => <button key={row.playId} className={'ep-class-option' + (row.playId === selected.playId ? ' selected' : '')} aria-pressed={row.playId === selected.playId} onClick={() => setClassId(row.playId)}>
-        <img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><span><strong>{nameOf(row)}</strong><small>{row.gameplayClass.role}</small></span>
+        <img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><span><strong>{nameOf(row)}</strong><small>{roleLabel(row.gameplayClass.role)}</small></span>
       </button>)}</aside>
       <div className="ep-class-preview"><HeroArt id={selected.item.id} config={selected.config} /><h2>{nameOf(selected)}</h2><p>{authored(group.character.description) ? group.character.description : ''}</p>
         <button className="ep-primary" onClick={() => { rememberClass(selected); onConfirm(selected) }}>{confirmLabel}</button>
@@ -76,16 +76,60 @@ const targetLabel = (key: keyof typeof words.targets) => pick(words.targets[key]
 const selectorLabel = (key: keyof typeof words.selectors) => pick(words.selectors[key])
 const hasCjk = (s: string) => /[\u3400-\u9fff]/.test(s)
 const authored = (s: string | undefined) => !!s?.trim() && (getLang() === 'zh' || !hasCjk(s))
+
+const triggerWords: Record<string, string[]> = {
+ whileOnField:['While on the field','ขณะอยู่ในสนาม','在場上時','フィールドにいる間'],
+ battleStart:['At battle start','เมื่อเริ่มการต่อสู้','戰鬥開始時','バトル開始時'],
+ roundStart:['At round start','เมื่อเริ่มเทิร์น','回合開始時','ターン開始時'],
+ roundEnd:['At round end','เมื่อจบเทิร์น','回合結束時','ターン終了時'],
+ everyNRounds:['Every N rounds','ทุก N เทิร์น','每 N 回合','Nターンごと'],
+ selfDied:['When defeated','เมื่อตัวละครนี้หมดสภาพ','自身退場時','自身が倒れた時'],
+ allyDied:['When an ally is defeated','เมื่อเพื่อนร่วมทีมหมดสภาพ','我方角色退場時','味方が倒れた時'],
+ enemyDied:['When an enemy is defeated','เมื่อศัตรูหมดสภาพ','敵方角色退場時','敵が倒れた時'],
+ damaged:['When taking damage','เมื่อได้รับความเสียหาย','受到傷害時','ダメージを受けた時'],
+ beforeDamaged:['Before taking damage','ก่อนรับความเสียหาย','受到傷害前','ダメージを受ける前'],
+ afterDamaged:['After taking damage','หลังได้รับความเสียหาย','受到傷害後','ダメージを受けた後'],
+ statusApplied:['When a status is applied','เมื่อได้รับสถานะ','被施加狀態時','状態を受けた時'],
+ hpChanged:['When HP changes','เมื่อ HP เปลี่ยน','HP變化時','HPが変化した時']
+};
+const conditionWords: Record<string, string[]> = {
+ round:['Current round','เทิร์นปัจจุบัน','目前回合','現在のターン'],
+ allyAliveCount:['Living allies','จำนวนเพื่อนร่วมทีมที่ยังอยู่','我方存活數','生存している味方数'],
+ enemyAliveCount:['Living enemies','จำนวนศัตรูที่ยังอยู่','敵方存活數','生存している敵数'],
+ selfHpPercent:['Own HP','HP ของตัวเอง','自身 HP','自身の HP'],
+ receivedDamage:['Damage received','ความเสียหายที่ได้รับ','受到的傷害','受けたダメージ'],
+ statusType:['Status type','ประเภทสถานะ','狀態類型','状態の種類'],
+ hasStatus:['Has status','มีสถานะ','持有狀態','状態を持っている'],
+ hasEffect:['Has effect','มีเอฟเฟกต์','持有效果','効果を持っている'],
+ hasShield:['Has shield','มีโล่ป้องกัน','持有護盾','シールドを持っている']
+};
+const opWords: Record<string,string[]> = {
+ '<':['<','น้อยกว่า','小於','未満'], '<=':['≤','ไม่เกิน','以下','以下'], '=':['=','เท่ากับ','等於','等しい'], '>=':['≥','ตั้งแต่','以上','以上'], '>':['>','มากกว่า','大於','超える']
+};
+const triggerLabel=(key:string)=>triggerWords[key]?.[localeIndex()] ?? (getLang()==='th'?'เมื่อเกิดเงื่อนไขพิเศษ':getLang()==='jp'?'特殊条件成立時':getLang()==='zh'?'特殊條件成立時':'When a special condition occurs');
+const conditionLabel=(c:{type:string;operator?:string;value:number|string})=>{
+ const label=conditionWords[c.type]?.[localeIndex()] ?? (getLang()==='th'?'เงื่อนไขพิเศษ':getLang()==='jp'?'特殊条件':getLang()==='zh'?'特殊條件':'Special condition');
+ if(c.type==='selfHpPercent') return label+' '+(opWords[c.operator ?? '=']?.[localeIndex()] ?? '')+' '+String(c.value)+'%';
+ if(c.type==='hasEffect'||c.type==='hasStatus'||c.type==='statusType') return label+': '+String(c.value);
+ return label+(c.operator ? ' '+(opWords[c.operator]?.[localeIndex()] ?? '')+' ' : ' ')+String(c.value);
+};
+const roleLabel=(role:string)=>{
+ const map:Record<string,string[]>={tank:['Tank','แทงก์','坦克','タンク'],fighter:['Fighter','นักสู้','戰士','ファイター'],shooter:['Shooter','มือยิง','射手','シューター'],assassin:['Assassin','นักลอบสังหาร','刺客','アサシン'],mage:['Mage','นักเวท','法師','魔法使い'],support:['Support','สนับสนุน','輔助','サポート'],'未分類':['Unassigned','ยังไม่ระบุ','未分類','未設定']};
+ return map[role]?.[localeIndex()] ?? (getLang()==='th'?'ไม่ระบุ':getLang()==='jp'?'未設定':getLang()==='zh'?'未分類':'Unassigned');
+};
+const skillNames:Record<string,string[]>={'火焰拳':['Fire Fist','หมัดเพลิง','火焰拳','炎の拳'],'終極回復':['Ultimate Healing','ฟื้นฟูขั้นสูง','終極回復','究極回復'],'正義雷射光':['Justice Laser','เลเซอร์แห่งความยุติธรรม','正義雷射光','正義のレーザー'],'焦糖爆米花':['Caramel Popcorn','ป๊อปคอร์นคาราเมล','焦糖爆米花','キャラメルポップコーン']};
+const localizedSkillName=(name?:string)=>name ? skillNames[name]?.[localeIndex()] : undefined;
+
 function Effects({ effects, ability = false }: { effects: GameplayEffect[]; ability?: boolean }) {
   const scope = (key: string) => ({ self:['Self','ตัวเอง','自身','自身'], allAllies:['All allies','เพื่อนร่วมทีมทั้งหมด','我方全體','味方全体'], allEnemies:['All enemies','ศัตรูทั้งหมด','敵方全體','敵全体'], attacker:['Attacker','ผู้โจมตี','攻擊者','攻撃者'] } as Record<string,string[]>)[key]?.[localeIndex()] ?? key
   return effects.length ? <ul className="ep-effects">{effects.map((effect, i) => {
     const template = words.effects[effect.type as keyof typeof words.effects]
-    const zh = EFFECT_LABEL_ZH[effect.type]
-    const label = template ? pick(template).replace('N%', String(effect.value ?? 0) + '%') : (getLang() === 'zh' ? zh : effect.type)
+    const zh = EFFECT_LABEL_ZH[effect.type] ?? ''
+    const label = template ? pick(template).replace('N%', String(effect.value ?? 0) + '%') : (getLang() === 'zh' ? zh : getLang() === 'th' ? 'เอฟเฟกต์พิเศษ' : getLang() === 'jp' ? '特殊効果' : 'Special effect')
     const value = effect.value !== undefined && !zh.includes('N%') ? ' ' + effect.value + (effect.type === 'fixedDamage' ? '' : '%') : ''
     const hits = effect.hits !== undefined ? ' · ' + effect.hits + (getLang() === 'th' ? ' ครั้ง' : getLang() === 'jp' ? ' 回' : ' Hit') : ''
     const duration = effect.duration !== undefined ? ' · ' + effect.duration + (getLang() === 'th' ? ' เทิร์น' : getLang() === 'jp' ? ' ターン' : ' Round') : ''
-    return <li key={i}>{ability ? scope(effect.abilityTarget ?? 'self') + ': ' : effect.targetSide ? (getLang() === 'th' ? effect.targetSide === 'enemy' ? 'ศัตรู: ' : 'ฝ่ายเรา: ' : effect.targetSide + ': ') : ''}{label}{value}{hits}{duration}</li>
+    return <li key={i}>{ability ? scope(effect.abilityTarget ?? 'self') + ': ' : effect.targetSide ? (getLang() === 'th' ? effect.targetSide === 'enemy' ? 'ศัตรู: ' : 'ฝ่ายเรา: ' : pick(effect.targetSide === 'enemy' ? ['Enemy: ','ศัตรู: ','敵方：','敵：'] : ['Ally: ','ฝ่ายเรา: ','我方：','味方：'])) : ''}{label}{value}{hits}{duration}</li>
   })}</ul> : <p className="ep-muted">{ui('classNoExtraEffects')}</p>
 }
 export function ClassDetails({ row }: { row: RangerData }) {
@@ -95,12 +139,12 @@ export function ClassDetails({ row }: { row: RangerData }) {
     <section><h3>{ui('classStats')}</h3><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
     <section><h3>{ui('classNormalAttack')}</h3><p>{targetLabel(c.normalAttack.target)} · {c.normalAttack.hits} {getLang() === 'th' ? 'ครั้ง' : getLang() === 'jp' ? '回' : 'Hit'}</p><p>{getLang() === 'th' ? 'โจมตีแต่ละครั้งสร้างความเสียหายพื้นฐาน ' + c.stats.attack.toLocaleString() + ' หน่วย และสะสมเกจสกิล +' + c.normalAttack.skillGaugeGain + '% ต่อการกระทำ 1 ครั้ง' : getLang() === 'jp' ? '1回ごとに基礎ダメージ ' + c.stats.attack.toLocaleString() + '。行動1回につきスキルゲージ+' + c.normalAttack.skillGaugeGain + '%。' : getLang() === 'zh' ? '每 Hit 造成 ' + c.stats.attack.toLocaleString() + ' 基礎傷害，每次行動技能條 +' + c.normalAttack.skillGaugeGain + '%。' : 'Each hit deals ' + c.stats.attack.toLocaleString() + ' base damage. Each action adds ' + c.normalAttack.skillGaugeGain + '% skill gauge.'}</p><Effects effects={c.normalAttack.effects ?? []} /></section>
     <section><h3>{ui('classNormalSupport')}</h3><p>{targetLabel(c.normalSupport.target)}</p><Effects effects={c.normalSupport.effects} /></section>
-    <section><h3>{c.skill.icon && <img className="ep-effect-icon" src={c.skill.icon} alt="" />}{authored(c.skill.name) ? c.skill.name : getLang() === 'th' ? 'สกิลพิเศษ' : getLang() === 'jp' ? '特殊スキル' : getLang() === 'zh' ? '技能' : 'Special Skill'}</h3>
+    <section><h3>{c.skill.icon && <img className="ep-effect-icon" src={c.skill.icon} alt="" />}{localizedSkillName(c.skill.name) ?? (authored(c.skill.name) ? c.skill.name : getLang() === 'th' ? 'สกิลพิเศษ' : getLang() === 'jp' ? '特殊スキル' : getLang() === 'zh' ? '技能' : 'Special Skill')}</h3>
       {authored(c.skill.description) ? <p className="ep-authored-description">{c.skill.description}</p> : <><p>{getLang() === 'th' ? c.skill.target.side === 'enemy' ? 'ฝ่ายศัตรู' : 'ฝ่ายเรา' : c.skill.target.side === 'enemy' ? 'Enemy' : 'Ally'} {c.skill.target.count === 'all' ? (getLang() === 'th' ? 'ทั้งหมด' : 'All') : c.skill.target.count + (getLang() === 'th' ? ' ตัว' : ' targets')} · {selectorLabel(c.skill.target.selector)}</p><Effects effects={c.skill.effects} /></>}
     </section>
     <section><h3>{ui('classAbilities')}</h3>{c.abilities.length ? c.abilities.map((a, i) => <div className="ep-ability" key={a.id}>
       <h4>{a.icon && <img className="ep-effect-icon" src={a.icon} alt="" />}{authored(a.name) ? a.name : (getLang() === 'th' ? 'ความสามารถ ' : 'Ability ') + (i + 1)}</h4>
-      {authored(a.description) ? <p className="ep-authored-description">{a.description}</p> : <><p>{getLang() === 'th' ? 'เงื่อนไขการทำงาน' : 'Activation'}: {a.trigger}</p>{a.conditions.map((condition, j) => <p key={j}>{condition.type} {condition.operator ?? ''} {String(condition.value)}</p>)}<Effects effects={a.effects} ability /></>}
+      {authored(a.description) ? <p className="ep-authored-description">{a.description}</p> : <><p>{pick(['Activation','เงื่อนไขการทำงาน','觸發條件','発動条件'])}: {triggerLabel(a.trigger)}</p>{a.conditions.map((condition, j) => <p key={j}>{conditionLabel(condition)}</p>)}<Effects effects={a.effects} ability /></>}
     </div>) : <p>{ui('classNone')}</p>}</section>
   </div>
 }
