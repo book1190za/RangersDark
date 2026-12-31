@@ -6,14 +6,14 @@ import { pathToFileURL } from 'node:url'
 import { validateClass } from './gameplay-schema.mjs'
 
 const cases = [
-  ['jessica_guardian', 'hsk2032_jessica', [['damage',3000,1],['skillResDown',50,7]]],
-  ['mha_bakugo_u1653e-ba', 'sk1653_ba', [['dispelBuffs',undefined,undefined],['skillResDown',40,3],['damage',4200,1]]],
-  ['mha_bakugo_u1654e-ba', 'sk1653_ba', [['dispelBuffs',undefined,undefined],['skillResDown',40,3],['damage',4200,1]]],
+  ['jessica_guardian', 'hsk2032_jessica', [['damage',3000,undefined],['skillResDown',50,7]]],
+  ['mha_bakugo_u1653e-ba', 'sk1653_ba', [['dispelBuffs',undefined,undefined],['skillResDown',40,3],['damage',4200,undefined]]],
+  ['mha_bakugo_u1654e-ba', 'sk1653_ba', [['dispelBuffs',undefined,undefined],['skillResDown',40,3],['damage',4200,undefined]]],
   ['mha_bakugo_u1653h-ba', 'hsk1653_ba', [['skillHitUp',40,7],['skillEvadeUp',60,7],['regen',150,7]]],
   ['mha_bakugo_u1653u-ba', 'usk1653_ba', [['skillHitUp',30,10],['skillEvadeUp',40,10],['regen',120,10]]],
   ['mha_shigaraki_u1657e-sh', 'sk1657_sh', [['dispelBuffs',undefined,undefined],['evadeDown',30,5],['burn',300,5]]],
-  ['mha_shigaraki_u1657h-sh', 'hsk1657_sh', [['atkDown',40,5],['speedDown',40,5],['damage',2400,1]]],
-  ['mha_shigaraki_u1657u-sh', 'usk1657_sh', [['atkDown',30,7],['speedDown',30,7],['damage',2000,1]]],
+  ['mha_shigaraki_u1657h-sh', 'hsk1657_sh', [['atkDown',40,5],['speedDown',40,5],['damage',2400,undefined]]],
+  ['mha_shigaraki_u1657u-sh', 'usk1657_sh', [['atkDown',30,7],['speedDown',30,7],['damage',2000,undefined]]],
   ['mha_todoroki_u1655e-to', 'sk1655_to', [['critUp',30,7],['evadeUp',30,7]]],
   ['moon_blue', 'hsk1136_moon', [['burn',350,7],['critDown',50,7],['critDmgDown',50,7]]],
   ['u2034h-sally', 'hsk2034_sally', [['burn',300,6],['skillEvadeDown',50,6],['evadeDown',50,6]]],
