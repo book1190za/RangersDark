@@ -11,6 +11,14 @@ for (const fragment of [
   'private.guild_raid_attack(bigint) from public, anon, authenticated',
 ]) assert.ok(migration.toLowerCase().includes(fragment.toLowerCase()), 'missing security migration rule: ' + fragment)
 
+const saveMigration = await fs.readFile(new URL('../supabase/migrations/20261231182513_player_save_payload_limits.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  "check (jsonb_typeof(save_data) = 'object')",
+  'octet_length(save_data::text) <= 1048576',
+  'new.updated_at := pg_catalog.now()',
+  'before insert or update on public.player_saves',
+]) assert.ok(saveMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing cloud-save hardening rule: ' + fragment)
+
 const indexMigration = await fs.readFile(new URL('../supabase/migrations/20261231180555_index_guild_foreign_keys.sql', import.meta.url), 'utf8')
 for (const indexName of [
   'guild_raid_contributions_guild_id_fk_idx',
