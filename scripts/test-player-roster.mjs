@@ -17,7 +17,8 @@ try {
   const leonard = { ...brown, id: 'leonard', names: { ...brown.names, en: 'Leonard', th: 'ลีโอนาด' } }
   const frog = { ...brown, id: 'frog', names: { ...brown.names, en: 'Frog' } }
   const enemyOnlyClass = { ...cls, id: 'enemy_only_class', assetVariantId: 'u123-cony' }
-  const catalog = { characters: [brown, cony, leonard, frog], classes: [cls, alt, enemyOnlyClass, { ...cls, id: 'leonard_test', characterId: 'leonard' }, { ...cls, id: 'frog_test', characterId: 'frog' }, { ...cls, id: 'orphan', characterId: 'missing' }, { ...cls, id: 'missing_asset', assetVariantId: 'missing' }] }
+  const disabledSkillClass = { ...cls, id: 'disabled_skill_class', skillEnabled: false }
+  const catalog = { characters: [brown, cony, leonard, frog], classes: [cls, alt, enemyOnlyClass, disabledSkillClass, { ...cls, id: 'leonard_test', characterId: 'leonard' }, { ...cls, id: 'frog_test', characterId: 'frog' }, { ...cls, id: 'orphan', characterId: 'missing' }, { ...cls, id: 'missing_asset', assetVariantId: 'missing' }] }
   const assets = [{ id: cls.assetVariantId, approved: true }, { id: 'u123-cony', approved: true }]
   const configs = new Map([[cls.assetVariantId, base], ['u123-cony', { ...base, id: 'u123-cony', enemyOnly: true }]])
   const rows = buildPlayerRoster(catalog, assets, configs)
@@ -26,6 +27,7 @@ try {
   assert.equal(rows[1].config.stats.atk, 321, 'each class retains its own combat data')
   assert.equal(rows[0].config.stats.def, 0, 'legacy defense is neutralized')
   assert.equal(buildPlayerRoster({ ...catalog, classes: [enemyOnlyClass] }, assets, configs).length, 0, 'enemy-only assets never enter the player roster even if mistakenly approved')
+  assert.equal(buildPlayerRoster({ ...catalog, classes: [disabledSkillClass] }, assets, configs).length, 0, 'classes with unsupported source skills never enter the playable roster')
   assert.equal(buildPlayerRoster({ ...catalog, classes: [] }, assets, configs).length, 0, 'empty catalog never falls back to legacy assets')
   assert.equal(buildPlayerRoster(catalog, assets.map(a => ({ ...a, approved: false })), configs).length, 0, 'unapproved assets stay hidden')
   assert.equal(buildPlayerRoster(catalog, assets, new Map()).length, 0, 'missing configs cannot produce playable rows')
