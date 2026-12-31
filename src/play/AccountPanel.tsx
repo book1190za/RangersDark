@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { accountConfigured, currentSession, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, validSession, type AccountSession } from './account'
+import { accountConfigured, currentSession, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, type AccountSession } from './account'
 import './account.css'
 
-type Mode = 'login' | 'register' | 'reset'
+type Mode = 'login' | 'register' | 'reset' | 'update'
 
 export default function AccountPanel() {
   const [session, setSession] = useState<AccountSession | null>(() => currentSession())
@@ -17,7 +17,7 @@ export default function AccountPanel() {
 
   useEffect(() => {
     let alive = true
-    void validSession().then(next => { if (alive) setSession(next) })
+    void completeAuthRedirect().then(result => { if (alive) { setSession(result.session); if (result.recovery) { setMode('update'); setOpen(true) } } })
     const refresh = window.setInterval(() => { void validSession().then(next => { if (alive) setSession(next) }) }, 60_000)
     return () => { alive = false; window.clearInterval(refresh); if (syncTimer.current) window.clearInterval(syncTimer.current) }
   }, [])
@@ -82,7 +82,7 @@ export default function AccountPanel() {
       <section className="rd-account-dialog" role="dialog" aria-modal="true" aria-labelledby="rd-account-title">
         <button className="rd-account-close" type="button" onClick={() => setOpen(false)} aria-label="ปิด">×</button>
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
-        <h2 id="rd-account-title">{session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</h2>
+        <h2 id="rd-account-title">{session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : mode === 'reset' || mode === 'update' ? 'ตั้งรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
           : session ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
@@ -93,12 +93,12 @@ export default function AccountPanel() {
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
           </div> : <form onSubmit={submit}>
             <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>
-            {mode !== 'reset' && <label>รหัสผ่าน<input type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="อย่างน้อย 8 ตัวอักษร" /></label>}
+            {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="อย่างน้อย 8 ตัวอักษร" /></label>}
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
-            <button className="rd-account-submit" type="submit" disabled={busy}>{busy ? 'กำลังดำเนินการ…' : mode === 'register' ? 'สร้างบัญชีสมาชิก' : mode === 'reset' ? 'ส่งลิงก์ตั้งรหัสผ่าน' : 'เข้าสู่ระบบ'}</button>
+            <button className="rd-account-submit" type="submit" disabled={busy}>{busy ? 'กำลังดำเนินการ…' : mode === 'register' ? 'สร้างบัญชีสมาชิก' : mode === 'reset' ? 'ส่งลิงก์ตั้งรหัสผ่าน' : mode === 'update' ? 'บันทึกรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</button>
             <div className="rd-account-links">
-              {mode !== 'login' && <button type="button" onClick={() => { setMode('login'); setMessage(''); setError('') }}>กลับไปเข้าสู่ระบบ</button>}
+              {mode !== 'login' && mode !== 'update' && <button type="button" onClick={() => { setMode('login'); setMessage(''); setError('') }}>กลับไปเข้าสู่ระบบ</button>}
               {mode === 'login' && <><button type="button" onClick={() => { setMode('register'); setMessage(''); setError('') }}>สมัครสมาชิกใหม่</button><button type="button" onClick={() => { setMode('reset'); setMessage(''); setError('') }}>ลืมรหัสผ่าน?</button></>}
             </div>
           </form>}
