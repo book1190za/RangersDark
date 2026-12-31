@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { useCollection, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, heroExp, heroExpToNext, useHeroExpItem, setHeroLevel, gearEnhancementQuote, enhanceGear } from './collection'
+import { useCollection, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, heroExp, heroExpToNext, useHeroExpItem, gearEnhancementQuote, enhanceGear } from './collection'
 import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 import { fmtNum, loadProfile } from './profile'
@@ -31,7 +31,7 @@ export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>voi
  return <main className="rd-gacha rd-armory">
   <button className="rd-gacha-back" onClick={onBack}>← BACK</button>
   <header className="rd-gacha-head"><span>RANGERSDARK / EQUIPMENT SYSTEM</span><h1>{w.title}</h1><p>{w.sub}</p><div className="rd-gacha-wallet"><b>● {fmtNum(profile.gold)} Gold</b><b>✦ {c.enhanceStones} Basic Stone</b><b>◆ {c.advancedEnhanceStones} Advanced Stone</b></div>{feedback&&<p role="status">{feedback}</p>}</header>
-  <section className="rd-armory-select"><label>{w.hero}<select value={hero?.playId??''} onChange={e=>setHeroId(e.target.value)}>{owned.map(d=><option key={d.playId} value={d.playId}>{characterNameOf(d)} · {d.gameplayClass.names.en}</option>)}</select></label>{hero&&<label>{w.level}<input type="number" min="1" max="60" value={heroLevel(c,hero.playId)} onChange={e=>setHeroLevel(hero.playId,Number(e.target.value))}/></label>}</section>
+  <section className="rd-armory-select"><label>{w.hero}<select value={hero?.playId??''} onChange={e=>setHeroId(e.target.value)}>{owned.map(d=><option key={d.playId} value={d.playId}>{characterNameOf(d)} · {d.gameplayClass.names.en}</option>)}</select></label>{hero&&<label>{w.level}<span className="rd-armory-level">Lv.{heroLevel(c,hero.playId)}</span></label>}</section>
   {!hero?<p className="rd-gacha-empty">{w.owned}: 0</p>:<>
    <section className="rd-armory-stats"><h2>{w.power}</h2><div className="rd-hero-exp"><div><b>Lv.{heroLevel(c,hero.playId)} · {heroLevel(c,hero.playId)>=60?w.max:`${heroExp(c,hero.playId).toLocaleString()} / ${heroExpToNext(heroLevel(c,hero.playId)).toLocaleString()} ${w.exp}`}</b><small className="rd-exp-item-count"><img src="/gear/exp_tome.svg" alt=""/>{w.expItem}: {c.expItems}</small></div><div className="rd-hero-exp-track"><i style={{width:`${heroLevel(c,hero.playId)>=60?100:Math.min(100,heroExp(c,hero.playId)/heroExpToNext(heroLevel(c,hero.playId))*100)}%`}}/></div><button disabled={!c.expItems||heroLevel(c,hero.playId)>=60} onClick={()=>useHeroExpItem(hero.playId)}>{w.useExp} (+250 EXP)</button></div><div>{statKeys.map(k=><div key={k}><small>{statLabels[k]}</small><b>{fmt((stats as any)?.[k]??0)}</b></div>)}</div></section>
    <section className="rd-armory-slots"><h2>{w.equipped}</h2><div>{GEAR_SLOTS.map(s=>{const it=current&&s===slot?itemByUid(c,current):itemByUid(c,c.equip[hero.playId]?.[s]??'');return <button key={s} className={slot===s?'active':''} onClick={()=>setSlot(s)}><small>{w[s]}</small><b>{it?it.uid.split('#')[0].replaceAll('_',' ').toUpperCase():'—'}</b></button>})}</div></section>
