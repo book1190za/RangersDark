@@ -10,12 +10,10 @@ export default function AppUpdate() {
     if (!('serviceWorker' in navigator)) return
     let alive = true
     let timer = 0
-    let current: ServiceWorkerRegistration | null = null
     const check = async () => {
       try {
         const reg = await navigator.serviceWorker.ready
         if (!alive) return
-        current = reg
         setRegistration(reg)
         if (reg.waiting && navigator.serviceWorker.controller) setAvailable(true)
         await reg.update()
@@ -32,7 +30,6 @@ export default function AppUpdate() {
       alive = false
       window.clearInterval(timer)
       navigator.serviceWorker.removeEventListener('controllerchange', onController)
-      current = null
     }
   }, [applying])
 
