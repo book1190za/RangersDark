@@ -66,6 +66,36 @@ export async function signOut(): Promise<void> {
   finally { storeSession(null) }
 }
 
+export async function completeAuthRedirect(): Promise<{ session: AccountSession | null; recovery: boolean }> {
+  const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : ''
+  const params = new URLSearchParams(hash)
+  const accessToken = params.get('access_token')
+  const refreshToken = params.get('refresh_token')
+  if (!accessToken || !refreshToken) return { session: await validSession(), recovery: false }
+  try {
+    const user = await request('/auth/v1/user', { method: 'GET' }, accessToken)
+    const session: AccountSession = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Date.now() + Number(params.get('expires_in') ?? 3600) * 1000,
+      user,
+    }
+    storeSession(session)
+    const recovery = params.get('type') === 'recovery'
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
+    return { session, recovery }
+  } catch {
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
+    return { session: await validSession(), recovery: false }
+  }
+}
+
+export async function updatePassword(password: string): Promise<void> {
+  const session = await validSession()
+  if (!session) throw new Error('ลิงก์ตั้งรหัสผ่านหมดอายุ กรุณาขอลิงก์ใหม่')
+  await request('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) }, session.access_token)
+}
+
 export async function sendPasswordReset(email: string): Promise<void> {
   await request('/auth/v1/recover', { method: 'POST', body: JSON.stringify({ email, redirect_to: window.location.href.split('#')[0] }) })
 }
