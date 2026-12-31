@@ -75,7 +75,7 @@ export async function attackGuildBoss(): Promise<{ damage: number; remaining_hp:
   return rpc('guild_raid_attack')
 }
 
-/** Merge newly paid server-side raid diamonds into the local profile without replacing other local progress. */
+/** Merge newly paid server-side raid diamonds into the local profile exactly once. */
 export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void> {
   if (!currentSession()) return
   const pending = rewards.filter(item => !localStorage.getItem('rd:guild-reward:' + item.id))
@@ -89,9 +89,12 @@ export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void
   const localProfile = JSON.parse(localStorage.getItem('lr:profile') ?? '{}') as { gem?: number }
   const remoteGem = Math.max(0, Number(remoteProfile.gem) || 0)
   const localGem = Math.max(0, Number(localProfile.gem) || 0)
-  if (remoteGem > localGem) {
-    localStorage.setItem('lr:profile', JSON.stringify({ ...localProfile, gem: remoteGem }))
-  }
-  await syncPlayerSave('push')
+  const rewardTotal = pending.reduce((sum, item) => sum + Math.max(0, Number(item.diamonds) || 0), 0)
+  const alreadySynced = Math.max(0, remoteGem - localGem)
+  const stillDue = Math.max(0, rewardTotal - alreadySynced)
+  const mergedGem = Math.max(localGem, remoteGem) + stillDue
+  localStorage.setItem('lr:profile', JSON.stringify({ ...localProfile, gem: mergedGem }))
   pending.forEach(item => localStorage.setItem('rd:guild-reward:' + item.id, '1'))
+  // If the network is temporarily unavailable, the normal account cloud-sync loop will retry.
+  await syncPlayerSave('push').catch(() => undefined)
 }
