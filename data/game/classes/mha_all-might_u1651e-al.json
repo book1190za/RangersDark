@@ -26,45 +26,21 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "勝利站姿",
-    "description": "舉起拳頭擺出動作。\n 讓夥伴獲得正面效果。\\n\\n*為範圍內夥伴形成防護罩 （10秒）\\n*提升體力300% （10秒）\\n*解除夥伴的持續負面狀態 （10秒）\\n*將所受技能傷害的300%反射為物理傷害 （10秒）",
+    "name": "",
+    "description": "",
     "target": {
       "side": "ally",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "shield",
-        "value": 35,
-        "duration": 1
-      },
-      {
-        "type": "heal",
-        "value": 20,
-        "duration": 1
-      },
-      {
-        "type": "cleanseDebuffs"
-      },
-      {
-        "type": "reflect",
-        "value": 25,
-        "duration": 2
-      }
-    ],
+    "effects": [],
     "animation": "skill1"
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
