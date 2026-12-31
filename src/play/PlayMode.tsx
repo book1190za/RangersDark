@@ -25,13 +25,12 @@ import StageSelection from './StageSelection'
 import { recordStageStars } from './stageProgress'
 import { starsForSurvivors } from './stageResult'
 import './player.css'
-import LineRangersMode from './LineRangersMode'
 
-type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'line-rangers'
-const PATH: Record<Page, string> = { lobby: '/lobby', stages: '/stages', setup: '/team', characters: '/characters', 'line-rangers': '/line-rangers' }
+type Page = 'lobby' | 'stages' | 'setup' | 'characters'
+const PATH: Record<Page, string> = { lobby: '/lobby', stages: '/stages', setup: '/team', characters: '/characters' }
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/line-rangers') ? 'line-rangers' : path.endsWith('/stages') ? 'stages' : path.endsWith('/team') ? 'setup' : path.endsWith('/characters') ? 'characters' : 'lobby'
+  return path.endsWith('/stages') ? 'stages' : path.endsWith('/team') ? 'setup' : path.endsWith('/characters') ? 'characters' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -163,7 +162,6 @@ export default function PlayMode() {
     setKits(null)
     setStage('setup')
   }
-  if (stage === 'line-rangers') return <LineRangersMode data={data} enemies={enemies} onBack={() => setStage('lobby')} />
   if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} />
 
   return <div className="play-app ep-app">
@@ -174,7 +172,7 @@ export default function PlayMode() {
     {notice && <p className="ep-notice" role="status">{notice}</p>}
     {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
       : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('line-rangers')} />
+      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} />
       : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
       : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
         setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
