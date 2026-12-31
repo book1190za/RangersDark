@@ -73,6 +73,9 @@ jobs:
       - name: Audit original hard/extreme stage enemy asset catalog
         run: npm run catalog:audit-stage-enemies
 
+      - name: Import 80 original Hard/Extreme enemy sprite sets
+        run: npm run import:stage-enemies
+
       - name: Import curated normal human-style LINE Rangers as playable characters
         run: node scripts/import-regular-rangers.mjs
 
