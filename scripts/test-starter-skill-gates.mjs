@@ -23,13 +23,26 @@ const expected = {
   'mha_shigaraki_u1657u-sh': 'usk1657_sh',
 }
 
+const sourceBackedButGated = new Set([
+  'mha_shigaraki_u1657h-sh',
+  'mha_shigaraki_u1657u-sh',
+])
+
 for (const [id, sourceCode] of Object.entries(expected)) {
   const cls = JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))
   assert.equal(cls.skillEnabled, false, id + ': unsupported source skill must remain gated')
   assert.equal(cls.skill?.source?.code, sourceCode, id + ': original source skill metadata must be retained')
-  assert.deepEqual(cls.skill.effects, [], id + ': no invented Skill 1 effects')
+  if (sourceBackedButGated.has(id)) {
+    assert.deepEqual(
+      cls.skill.effects.map(effect => effect.type),
+      ['attackDown', 'speedDown', 'damage'],
+      id + ': preserve documented source effects as metadata while the skill is disabled',
+    )
+  } else {
+    assert.deepEqual(cls.skill.effects, [], id + ': unsupported skill must not gain fabricated effects')
+  }
   assert.deepEqual(cls.normalSupport.effects, [], id + ': no invented second support action')
   assert.deepEqual(cls.abilities, [], id + ': no unverified passive abilities')
 }
-console.log('✓ Starter, unsupported collaboration and speed-effect Rangers retain original skill references without fabricated combat effects')
-console.log('✓ Unsupported skills remain gated while the characters stay in the playable roster')
+console.log('✓ Unsupported Rangers retain original source skill metadata without fabricated effects')
+console.log('✓ Skills with unsupported engine mechanics remain gated while characters stay playable')
