@@ -27,6 +27,11 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev
 
+      - name: Report all dependency advisories, including build tools
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=JSON.parse(require('fs').readFileSync('npm-audit.json','utf8')); const rows=Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:(v.via||[]).map(x=>typeof x==='string'?x:x.title)})); console.log(JSON.stringify({counts:a.metadata?.vulnerabilities,packages:rows},null,2))"
+
       - name: Sync complete LINE Rangers reference catalog
         id: catalog_sync
         run: npm run catalog:sync
