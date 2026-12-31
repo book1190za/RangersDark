@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  attackGuildBoss, createGuild, joinGuild, leaveGuild, loadGuildSnapshot, manageGuildMember,
+  attackGuildBoss, createGuild, joinGuild, leaveGuild, loadGuildSnapshot, manageGuildMember, transferGuildLeadership, disbandGuild,
   reconcileGuildRewards, type GuildSnapshot, type GuildMember,
 } from './guildApi'
 import './guild.css'
@@ -81,6 +81,14 @@ export default function GuildPage() {
     if (!window.confirm('ยืนยันออกจากกิล? คะแนนกิลเรดที่คุณทำไว้ในรอบนี้จะถูกหักออก')) return
     void run(leaveGuild, 'ออกจากกิลแล้ว')
   }
+  const transfer = (target: GuildMember) => {
+    if (!window.confirm('โอนตำแหน่งหัวหน้ากิลให้ ' + target.display_name + ' ? คุณจะกลายเป็นสมาชิกทั่วไป')) return
+    void run(() => transferGuildLeadership(target.user_id), 'โอนตำแหน่งหัวหน้ากิลแล้ว')
+  }
+  const disband = () => {
+    if (!window.confirm('ยืนยันยุบกิล ' + (guild?.name ?? '') + ' ? สมาชิกทุกคนจะถูกนำออก และคะแนนรอบนี้จะถูกลบ')) return
+    void run(disbandGuild, 'ยุบกิลเรียบร้อยแล้ว')
+  }
   const attack = async () => {
     setBusy(true); setError(''); setMessage(''); setLastDamage(null)
     try {
@@ -142,11 +150,12 @@ export default function GuildPage() {
           <div className="guild-member-head"><b>สมาชิกกิล</b><span>{snapshot.members.length} คน</span></div>
           <div className="guild-member-list">{snapshot.members.map(item => <div className="guild-member-row" key={item.user_id}><span className="guild-member-avatar">{item.role === 'leader' ? '♛' : item.role === 'officer' ? '✦' : '♙'}</span><span><b>{item.display_name}</b><small>{item.role === 'leader' ? 'หัวหน้ากิล' : item.role === 'officer' ? 'รองหัวหน้า' : 'สมาชิก'}</small></span>
             {member && member.role === 'leader' && item.role === 'member' && <button onClick={() => manage(item, 'promote')} disabled={busy} title="แต่งตั้งรองหัวหน้า">＋</button>}
+            {member && member.role === 'leader' && item.user_id !== member.user_id && <button onClick={() => transfer(item)} disabled={busy} title="โอนตำแหน่งหัวหน้ากิล">♛</button>}
             {member && member.role === 'leader' && item.role === 'officer' && <button onClick={() => manage(item, 'demote')} disabled={busy} title="ปลดรองหัวหน้า">−</button>}
             {member && (member.role === 'leader' || member.role === 'officer') && item.role !== 'leader' && item.user_id !== member.user_id && <button className="kick" onClick={() => manage(item, 'kick')} disabled={busy} title="นำออกจากกิล">×</button>}
           </div>)}</div>
           {member?.role !== 'leader' && <button className="guild-leave" onClick={leave} disabled={busy}>ออกจากกิล</button>}
-          {member?.role === 'leader' && <small className="guild-footnote">หัวหน้ากิลต้องโอนตำแหน่งก่อนจึงจะออกจากกิลได้</small>}
+          {member?.role === 'leader' && <div className="guild-leader-actions"><small className="guild-footnote">โอนตำแหน่งหัวหน้าก่อนออกจากกิล หรือยุบกิลหากต้องการปิดถาวร</small><button className="guild-disband" onClick={disband} disabled={busy}>ยุบกิล</button></div>}
         </article> : <article className="guild-panel guild-create-card">
           <span className="guild-eyebrow">FIND YOUR ALLIES</span><h2>เริ่มต้นกิลของคุณ</h2><p>สร้างกิลใหม่ หรือค้นหากิลที่เปิดรับสมาชิก สูงสุด 50 คนต่อกิล</p>
           <label className="guild-field">ชื่อที่ใช้แสดงในกิล<input value={displayName} maxLength={24} onChange={e => setDisplayName(e.target.value)} placeholder="ชื่อผู้เล่น" /></label>
