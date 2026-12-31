@@ -15,9 +15,9 @@ try {
   assert.deepEqual(starterCharactersToGrant(['brown', 'cony', 'james'], ['brown', 'cony', 'james', 'regular_hero_duncan']), [], 'repeat visits preserve existing ownership')
 
   const expected = [
-    { id: 'brown', classFile: 'brown_test.json', asset: 'u1134h-brown' },
-    { id: 'cony', classFile: 'cony.json', asset: 'u1137h-cony' },
-    { id: 'james', classFile: 'james.json', asset: 'u1138h-james' },
+    { id: 'brown', classFile: 'brown_test.json', asset: 'u1134h-brown', rawType: 'BUFF' },
+    { id: 'cony', classFile: 'cony.json', asset: 'u1137h-cony', rawType: 'BUFF' },
+    { id: 'james', classFile: 'james.json', asset: 'u1138h-james', rawType: 'CLEAN_UNBEAT' },
   ]
   for (const row of expected) {
     const character = JSON.parse(await readFile('data/game/characters/' + row.id + '.json', 'utf8'))
@@ -31,6 +31,8 @@ try {
     assert.ok(gameplayClass.normalAttack && gameplayClass.skill, row.id + ' must have normal attack and source skill record')
     assert.ok(gameplayClass.skill.source?.code, row.id + ' must retain the exact original source skill code')
     assert.ok(gameplayClass.skill.source?.description?.en, row.id + ' must retain the original English skill description')
+    assert.equal(gameplayClass.skill.source?.raw?.skillCode, gameplayClass.skill.source.code, row.id + ' raw source skill code must match')
+    assert.equal(gameplayClass.skill.source?.raw?.skillType, row.rawType, row.id + ' raw source skill type must be preserved')
     assert.equal(gameplayClass.skillEnabled, false, row.id + ' unsupported original mechanics must stay disabled, not be replaced with invented effects')
     assert.deepEqual(gameplayClass.skill.effects, [], row.id + ' must not use invented substitute effects')
     assert.deepEqual(gameplayClass.normalSupport.effects, [], row.id + ' must not receive an invented second support skill')
