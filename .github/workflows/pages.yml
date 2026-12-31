@@ -75,6 +75,12 @@ jobs:
       - name: Build admin editor
         run: npm run build:admin
 
+      - name: Configure public Supabase runtime
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: node scripts/write-supabase-config.mjs
+
       - name: Build play-only site
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
