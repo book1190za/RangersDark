@@ -5,7 +5,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const ROOT = process.cwd()
-const output = path.join(ROOT, 'node_modules', '.tmp-source-skill-battle.mjs')
+const outputDir = path.join(ROOT, 'node_modules', '.tmp-source-skill-battle')
 const rules = {
   schemaVersion: 1, skillGaugeMax: 100, defaultNormalAttackGaugeGain: 5,
   defaultCritDamageMultiplier: 3, critRateMin: 0, critRateMax: 100,
@@ -32,11 +32,11 @@ const cases = [
 try {
   await build({
     entryPoints: ['src/play/battle.ts', 'src/lib/gameplayAdapter.ts'],
-    bundle: true, format: 'esm', platform: 'node', outdir: path.join(ROOT, 'node_modules', '.tmp-source-skill-battle'),
+    bundle: true, format: 'esm', platform: 'node', outdir: outputDir,
     logLevel: 'silent', alias: { '@': path.join(ROOT, 'src') },
   })
-  const battlePath = path.join(ROOT, 'node_modules', '.tmp-source-skill-battle', 'battle.js')
-  const adapterPath = path.join(ROOT, 'node_modules', '.tmp-source-skill-battle', 'gameplayAdapter.js')
+  const battlePath = path.join(outputDir, 'battle.js')
+  const adapterPath = path.join(outputDir, 'gameplayAdapter.js')
   const { Battle } = await import(pathToFileURL(battlePath).href + '?v=' + Date.now())
   const A = await import(pathToFileURL(adapterPath).href + '?v=' + Date.now())
   const enemyClass = {
@@ -84,5 +84,5 @@ try {
   console.log('✓ 11 source-verified Ranger skills resolve through the real battle engine')
   console.log('✓ Source buffs, debuffs, damage-over-time and healing statuses are applied to the intended side')
 } finally {
-  await rm(output, { force: true, recursive: true })
+  await rm(outputDir, { force: true, recursive: true })
 }
