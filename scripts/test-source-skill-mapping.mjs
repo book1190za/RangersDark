@@ -8,6 +8,7 @@ import { validateClass } from './gameplay-schema.mjs'
 const cases = [
   ['jessica_guardian', 'hsk2032_jessica', [['damage',3000,1],['skillResDown',50,7]]],
   ['mha_bakugo_u1653e-ba', 'sk1653_ba', [['dispelBuffs',undefined,undefined],['skillResDown',40,3],['damage',4200,1]]],
+  ['mha_bakugo_u1654e-ba', 'sk1653_ba', [['dispelBuffs',undefined,undefined],['skillResDown',40,3],['damage',4200,1]]],
   ['mha_bakugo_u1653h-ba', 'hsk1653_ba', [['skillHitUp',40,7],['skillEvadeUp',60,7],['regen',150,7]]],
   ['mha_bakugo_u1653u-ba', 'usk1653_ba', [['skillHitUp',30,10],['skillEvadeUp',40,10],['regen',120,10]]],
   ['mha_shigaraki_u1657e-sh', 'sk1657_sh', [['dispelBuffs',undefined,undefined],['evadeDown',30,5],['burn',300,5]]],
