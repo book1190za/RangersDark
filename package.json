@@ -30,6 +30,8 @@
     "catalog:sync": "node scripts/import-ranger-catalog.mjs",
     "test:profile-gem-grant": "node scripts/test-profile-gem-grant.mjs",
     "catalog:readiness": "node scripts/build-ranger-readiness.mjs",
+    "test:prelaunch-security": "node scripts/test-prelaunch-security.mjs",
+    "test:auth-redirect": "node scripts/test-auth-redirect.mjs",
     "import:stage-enemies": "node scripts/import-stage-enemy-assets.mjs"
   },
   "dependencies": {
