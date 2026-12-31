@@ -159,6 +159,7 @@ export interface GameplaySkill {
   source?: {
     provider: string
     code: string
+    name?: { en?: string | null; th?: string | null; zh?: string | null }
     cooldownSec: number | null
     probability: number | null
     range: number | null
