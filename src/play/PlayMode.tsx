@@ -1,5 +1,5 @@
 // Player frontend: only authored Gameplay classes enter the roster or battle.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { listRangers, loadRangerConfig } from '@/lib/rangerApi'
 import { loadRangerAssets } from '@/lib/rangerAssets'
 import { migrateRangerConfig, withDefaultGround, type ActionName, type Row } from '@/lib/rangerConfig'
