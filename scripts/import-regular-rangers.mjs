@@ -56,14 +56,15 @@ function sourceSkillToGameplay(skill, rangerName) {
   }
   if (stun) effects.push({ type: 'stun', value: 100, duration: Number(stun[1]), targetSide: 'enemy' })
   if (slow) {
+    // RangerEpic is turn-based: the original move-speed and attack-speed reductions
+    // are represented by its single turn-speed debuff; the full source text stays attached.
     effects.push({ type: 'speedDown', value: Number(slow[1]), duration: Number(slow[3]), targetSide: 'enemy' })
-    effects.push({ type: 'attackDown', value: Number(slow[2]), duration: Number(slow[3]), targetSide: 'enemy' })
   }
 
   // These eight selected source records are deliberately restricted to effects supported by the battle engine.
   // Unknown source effects fail the build instead of being silently replaced with generic damage or buffs.
   const bulletLines = description.match(/\*/g) || []
-  const expectedEffectCount = bulletLines.length + (slow ? 1 : 0)
+  const expectedEffectCount = bulletLines.length
   if (!effects.length || effects.length !== expectedEffectCount) {
     throw new Error(rangerName + ' source skill contains unsupported or unmapped mechanics: ' + description)
   }
