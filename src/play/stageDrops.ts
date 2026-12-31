@@ -34,6 +34,17 @@ const CHAPTER_POOLS: StageDropId[][] = [
   ['exp_tome', 'basic_stone'], ['basic_stone', 'exp_tome'], ['exp_tome', 'basic_stone'], ['basic_stone', 'exp_tome'],
 ]
 
+/** Currency rewards are shown before battle and granted only after a successful clear. */
+export function stageRewardsFor(stage: Pick<GameplayStage, 'chapter' | 'order'>) {
+  const chapter = Math.max(1, Math.floor(stage.chapter || 1))
+  const order = Math.max(1, Math.floor(stage.order || 1))
+  return {
+    gold: 400 + chapter * 100 + order * 50,
+    // First-clear gems scale gently by chapter; boss milestones add a small bonus.
+    firstClearGems: 5 + chapter + (order % 5 === 0 ? 5 : 0),
+  }
+}
+
 /** Story stages drop usable progression materials, never equipment. Boss stages have a wider pool. */
 export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'order'>) {
   const chapter = Math.max(1, Math.floor(stage.chapter || 1))
