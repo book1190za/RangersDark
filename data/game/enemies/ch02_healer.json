@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch02_healer",
+  "names": {
+    "zh": "餘燼峽谷 · Flame Oracle",
+    "en": "Ember Canyon Mender",
+    "th": "หุบเขาเพลิง · นักพยากรณ์เพลิง",
+    "jp": "残り火の峡谷 · Flame Oracle"
+  },
+  "description": "Chapter 2 campaign enemy.",
+  "assetVariantId": "u2032h-jessica",
+  "stats": {
+    "hp": 1572,
+    "attack": 39,
+    "critRate": 1.2,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Field Mend",
+    "description": "Chapter 2 enemy skill.",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 10,
+        "duration": 1,
+        "targetSide": "ally"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 40,
+  "abilities": []
+}

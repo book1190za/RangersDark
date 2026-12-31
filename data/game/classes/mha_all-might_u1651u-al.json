@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_all-might_u1651u-al",
+  "characterId": "mha_all-might",
+  "assetVariantId": "u1651u-al",
+  "role": "Tank",
+  "names": {
+    "zh": "No.1英雄 歐爾麥特",
+    "en": "All Might · 終極進化8星",
+    "th": "ออลไมท์ · 終極進化8星",
+    "jp": "オールマイト · 終極進化8星"
+  },
+  "stats": {
+    "hp": 2294,
+    "attack": 385,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "超越極限",
+    "description": "緊握光輝，\n使出強力的重擊。\n對敵人產生負面效果。\\n\\n*解除敵人的無敵技能 \\n*電暈敵人 （9秒）\\n*將敵人Ranger移動到後方 \\n*絕對命中（※對於技能無效機率、特定的技能、能力、才能和特化效果有可能不會發動）",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 320,
+        "hits": 1
+      },
+      {
+        "type": "stun",
+        "value": 100,
+        "duration": 1
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "ch04_control",
+  "names": {
+    "zh": "霜縛群峰 · Glacier Colossus",
+    "en": "Frostbound Peaks Disruptor",
+    "th": "ยอดเขาน้ำแข็ง · ยักษ์ธารน้ำแข็ง",
+    "jp": "氷結の峰 · Glacier Colossus"
+  },
+  "description": "Chapter 4 campaign enemy.",
+  "assetVariantId": "u91028-paul",
+  "stats": {
+    "hp": 1930,
+    "attack": 58,
+    "critRate": 3.5999999999999996,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 2,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成2次攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Thunder Lock",
+    "description": "Chapter 4 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "stun",
+        "duration": 4,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 30,
+  "abilities": [
+    {
+      "id": "ability_1",
+      "name": "力量限制",
+      "description": "索爾不喜歡其他人對他使用暴力，因此他受到超過100點的傷害時，會產生持續5回合的200點護盾",
+      "icon": "",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "receivedDamage",
+          "operator": ">",
+          "value": 100
+        }
+      ],
+      "effects": [
+        {
+          "type": "shield",
+          "value": 500,
+          "duration": 5,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ]
+}

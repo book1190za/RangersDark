@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c5-9",
+  "chapter": 5,
+  "order": 9,
+  "names": {
+    "en": "Cursed Wastes — King's Approach",
+    "th": "ดินแดนต้องสาป — ทางสู่ราชัน",
+    "zh": "詛咒荒原 — 王者之路",
+    "jp": "呪われた荒野 — 王への道"
+  },
+  "description": "Chapter 5 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_05.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch05_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch05_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch05_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch05_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch05_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch05_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

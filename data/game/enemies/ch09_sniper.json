@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch09_sniper",
+  "names": {
+    "zh": "星界裂隙 · Star Eater",
+    "en": "Astral Rift Marksman",
+    "th": "รอยแยกดารา · ผู้กลืนดวงดาว",
+    "jp": "星界の裂け目 · Star Eater"
+  },
+  "description": "Chapter 9 campaign enemy.",
+  "assetVariantId": "u91005-nut",
+  "stats": {
+    "hp": 2088,
+    "attack": 278,
+    "critRate": 9.6,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Dark Pulse",
+    "description": "Chapter 9 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "attackDown",
+        "value": 30,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 30,
+  "abilities": []
+}

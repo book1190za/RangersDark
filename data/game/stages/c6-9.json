@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c6-9",
+  "chapter": 6,
+  "order": 9,
+  "names": {
+    "en": "Skyforge Citadel — King's Approach",
+    "th": "ป้อมช่างฟ้า — ทางสู่ราชัน",
+    "zh": "天空鍛造要塞 — 王者之路",
+    "jp": "天空鍛冶要塞 — 王への道"
+  },
+  "description": "Chapter 6 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_06.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch06_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch06_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch06_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

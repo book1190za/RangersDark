@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch02_boss_mid",
+  "names": {
+    "zh": "餘燼峽谷 · Flame Oracle",
+    "en": "Ember Canyon Guardian",
+    "th": "หุบเขาเพลิง · นักพยากรณ์เพลิง",
+    "jp": "残り火の峡谷 · Flame Oracle"
+  },
+  "description": "Chapter guardian of Ember Canyon.",
+  "assetVariantId": "u91022-thor",
+  "stats": {
+    "hp": 2948,
+    "attack": 550,
+    "critRate": 21.5,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Guardian's Wrath",
+    "description": "A devastating area attack from Ember Canyon Guardian.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 32
+}

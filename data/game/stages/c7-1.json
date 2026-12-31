@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c7-1",
+  "chapter": 7,
+  "order": 1,
+  "names": {
+    "en": "Verdant Abyss — Border Patrol",
+    "th": "หุบเหวพฤกษา — ด่านชายแดน",
+    "zh": "翠綠深淵 — 邊境巡邏",
+    "jp": "緑の深淵 — 国境警備"
+  },
+  "description": "Chapter 7 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_07.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch07_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

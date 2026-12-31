@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "c3-3",
+  "chapter": 3,
+  "order": 3,
+  "names": {
+    "en": "Sunken Kingdom — Ambush Point",
+    "th": "อาณาจักรจมบาดาล — จุดซุ่มโจมตี",
+    "zh": "沉沒王國 — 伏擊點",
+    "jp": "沈没王国 — 待ち伏せ地点"
+  },
+  "description": "Chapter 3 · Stage 3/10. 2 waves.",
+  "mapImage": "/maps/chapter_03.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch03_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch03_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_healer",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c2-6",
+  "chapter": 2,
+  "order": 6,
+  "names": {
+    "en": "Ember Canyon — Warden's Path",
+    "th": "หุบเขาเพลิง — เส้นทางผู้คุม",
+    "zh": "餘燼峽谷 — 守衛之路",
+    "jp": "残り火の峡谷 — 番人の道"
+  },
+  "description": "Chapter 2 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_02.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch02_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch02_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

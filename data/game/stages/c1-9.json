@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c1-9",
+  "chapter": 1,
+  "order": 9,
+  "names": {
+    "en": "Whispering Woods — King's Approach",
+    "th": "ป่ากระซิบ — ทางสู่ราชัน",
+    "zh": "細語森林 — 王者之路",
+    "jp": "ささやきの森 — 王への道"
+  },
+  "description": "Chapter 1 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_01.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch01_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch01_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch01_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

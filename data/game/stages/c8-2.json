@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "c8-2",
+  "chapter": 8,
+  "order": 2,
+  "names": {
+    "en": "Crimson Moon — Broken Trail",
+    "th": "จันทราโลหิต — เส้นทางแตกหัก",
+    "zh": "猩紅之月 — 破碎小徑",
+    "jp": "紅き月 — 砕けた道"
+  },
+  "description": "Chapter 8 · Stage 2/10. 1 waves.",
+  "mapImage": "/maps/chapter_08.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch08_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch08_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch08_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

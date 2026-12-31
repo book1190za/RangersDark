@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch04_sniper",
+  "names": {
+    "zh": "霜縛群峰 · Glacier Scout",
+    "en": "Frostbound Peaks Marksman",
+    "th": "ยอดเขาน้ำแข็ง · หน่วยลาดตระเวนธารน้ำแข็ง",
+    "jp": "氷結の峰 · Glacier Scout"
+  },
+  "description": "Chapter 4 campaign enemy.",
+  "assetVariantId": "u91003-bomby",
+  "stats": {
+    "hp": 1158,
+    "attack": 154,
+    "critRate": 3.5999999999999996,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Dark Pulse",
+    "description": "Chapter 4 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "attackDown",
+        "value": 30,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 30,
+  "abilities": []
+}

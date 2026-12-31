@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "ch10_mob",
+  "names": {
+    "zh": "日蝕王座 · Dread Knight",
+    "en": "Eclipse Throne Raider",
+    "th": "บัลลังก์สุริยคราส · อัศวินหายนะ",
+    "jp": "蝕の玉座 · Dread Knight"
+  },
+  "description": "Chapter 10 campaign enemy.",
+  "assetVariantId": "u91011-della",
+  "stats": {
+    "hp": 2464,
+    "attack": 265,
+    "critRate": 15.799999999999999,
+    "critDamage": 3,
+    "hitRate": 90
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "attack",
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "skill": null,
+  "abilities": [
+    {
+      "id": "ability_1",
+      "name": "蹦蹦炸彈",
+      "description": "當體力低於50%時，攻擊力提升30%",
+      "icon": "",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "selfHpPercent",
+          "operator": "<=",
+          "value": 50
+        }
+      ],
+      "effects": [
+        {
+          "type": "attackUp",
+          "value": 30,
+          "duration": 1,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 20
+}

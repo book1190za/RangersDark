@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c8-6",
+  "chapter": 8,
+  "order": 6,
+  "names": {
+    "en": "Crimson Moon — Warden's Path",
+    "th": "จันทราโลหิต — เส้นทางผู้คุม",
+    "zh": "猩紅之月 — 守衛之路",
+    "jp": "紅き月 — 番人の道"
+  },
+  "description": "Chapter 8 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_08.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch08_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch08_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch08_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch08_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch08_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch08_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

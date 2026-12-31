@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-1",
+  "chapter": 4,
+  "order": 1,
+  "names": {
+    "en": "Frostbound Peaks — Border Patrol",
+    "th": "ยอดเขาน้ำแข็ง — ด่านชายแดน",
+    "zh": "霜縛群峰 — 邊境巡邏",
+    "jp": "氷結の峰 — 国境警備"
+  },
+  "description": "Chapter 4 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

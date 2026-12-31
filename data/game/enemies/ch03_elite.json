@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "ch03_elite",
+  "names": {
+    "zh": "沉沒王國 · Tide Siren",
+    "en": "Sunken Kingdom Elite",
+    "th": "อาณาจักรจมบาดาล · ไซเรนวารี",
+    "jp": "沈没王国 · Tide Siren"
+  },
+  "description": "Chapter 3 campaign enemy.",
+  "assetVariantId": "u1090h-boss",
+  "stats": {
+    "hp": 1843,
+    "attack": 142,
+    "critRate": 7.4,
+    "critDamage": 3,
+    "hitRate": 90
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "attack",
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "skill": null,
+  "abilities": [
+    {
+      "id": "ability_1",
+      "name": "蹦蹦炸彈",
+      "description": "當體力低於50%時，攻擊力提升30%",
+      "icon": "",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "selfHpPercent",
+          "operator": "<=",
+          "value": 50
+        }
+      ],
+      "effects": [
+        {
+          "type": "attackUp",
+          "value": 30,
+          "duration": 1,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 30
+}

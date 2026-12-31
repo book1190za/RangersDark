@@ -1,0 +1,24 @@
+{
+  "id": "u1658e-ur",
+  "name": {
+    "en": "Ochaco Uraraka",
+    "th": "อุรารากะ โอชาโกะ",
+    "zh": "麗日御茶子",
+    "jp": "麗日お茶子"
+  },
+  "grade": 8,
+  "tier": "base8",
+  "suggest": {
+    "element": "wood",
+    "category": "int",
+    "role": "support"
+  },
+  "stats": {
+    "hp": {
+      "initial": 66800
+    },
+    "atk": {
+      "initial": 4120
+    }
+  }
+}

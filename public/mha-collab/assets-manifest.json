@@ -1,0 +1,790 @@
+{
+  "schemaVersion": 1,
+  "source": "LINE Rangers Handbook resource directories",
+  "importedAt": "2026-12-31T10:47:25.231Z",
+  "status": "gameplay-integrated",
+  "characterCount": 6,
+  "unitCount": 23,
+  "results": [
+    {
+      "id": "u1649e-mi",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 54737
+        },
+        {
+          "name": "body.png",
+          "bytes": 140542
+        },
+        {
+          "name": "body.sam",
+          "bytes": 180126
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 24963
+        },
+        {
+          "name": "bul.png",
+          "bytes": 55259
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 11540
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1462
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 4394
+        }
+      ]
+    },
+    {
+      "id": "u1649h-mi",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 64991
+        },
+        {
+          "name": "body.png",
+          "bytes": 183389
+        },
+        {
+          "name": "body.sam",
+          "bytes": 197653
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 24964
+        },
+        {
+          "name": "bul.png",
+          "bytes": 60152
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 11540
+        },
+        {
+          "name": "bul3.plist",
+          "bytes": 38323
+        },
+        {
+          "name": "bul3.png",
+          "bytes": 155446
+        },
+        {
+          "name": "bul3.sam",
+          "bytes": 34364
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1516
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 4935
+        }
+      ]
+    },
+    {
+      "id": "u1649u-mi",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 64991
+        },
+        {
+          "name": "body.png",
+          "bytes": 192146
+        },
+        {
+          "name": "body.sam",
+          "bytes": 197833
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 24965
+        },
+        {
+          "name": "bul.png",
+          "bytes": 63576
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 11540
+        },
+        {
+          "name": "bul3.plist",
+          "bytes": 38318
+        },
+        {
+          "name": "bul3.png",
+          "bytes": 158148
+        },
+        {
+          "name": "bul3.sam",
+          "bytes": 33631
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1516
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 5277
+        }
+      ]
+    },
+    {
+      "id": "u1650e-mi",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 64992
+        },
+        {
+          "name": "body.png",
+          "bytes": 195481
+        },
+        {
+          "name": "body.sam",
+          "bytes": 197833
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 24966
+        },
+        {
+          "name": "bul.png",
+          "bytes": 66484
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 11540
+        },
+        {
+          "name": "bul3.plist",
+          "bytes": 38318
+        },
+        {
+          "name": "bul3.png",
+          "bytes": 168113
+        },
+        {
+          "name": "bul3.sam",
+          "bytes": 34004
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1516
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 6117
+        }
+      ]
+    },
+    {
+      "id": "u1653e-ba",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 64149
+        },
+        {
+          "name": "body.png",
+          "bytes": 220527
+        },
+        {
+          "name": "body.sam",
+          "bytes": 216042
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 3193
+        },
+        {
+          "name": "bul.png",
+          "bytes": 9976
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 8947
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1478
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 5798
+        }
+      ]
+    },
+    {
+      "id": "u1653h-ba",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 78809
+        },
+        {
+          "name": "body.png",
+          "bytes": 272457
+        },
+        {
+          "name": "body.sam",
+          "bytes": 274398
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 3193
+        },
+        {
+          "name": "bul.png",
+          "bytes": 9976
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 8947
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1505
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 6311
+        }
+      ]
+    },
+    {
+      "id": "u1653u-ba",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 78809
+        },
+        {
+          "name": "body.png",
+          "bytes": 272347
+        },
+        {
+          "name": "body.sam",
+          "bytes": 274398
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 3193
+        },
+        {
+          "name": "bul.png",
+          "bytes": 9976
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 8947
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1505
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 6389
+        }
+      ]
+    },
+    {
+      "id": "u1654e-ba",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 78809
+        },
+        {
+          "name": "body.png",
+          "bytes": 276050
+        },
+        {
+          "name": "body.sam",
+          "bytes": 274398
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 3193
+        },
+        {
+          "name": "bul.png",
+          "bytes": 9976
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 8947
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1505
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 6279
+        }
+      ]
+    },
+    {
+      "id": "u1655e-to",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 64522
+        },
+        {
+          "name": "body.png",
+          "bytes": 186588
+        },
+        {
+          "name": "body.sam",
+          "bytes": 250633
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4993
+        },
+        {
+          "name": "bul.png",
+          "bytes": 11320
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 3140
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1462
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 16931
+        }
+      ]
+    },
+    {
+      "id": "u1655h-to",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 82076
+        },
+        {
+          "name": "body.png",
+          "bytes": 326149
+        },
+        {
+          "name": "body.sam",
+          "bytes": 307849
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4993
+        },
+        {
+          "name": "bul.png",
+          "bytes": 11320
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 3140
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1528
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 17916
+        }
+      ]
+    },
+    {
+      "id": "u1655u-to",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 81713
+        },
+        {
+          "name": "body.png",
+          "bytes": 329917
+        },
+        {
+          "name": "body.sam",
+          "bytes": 303189
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4993
+        },
+        {
+          "name": "bul.png",
+          "bytes": 11320
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 3140
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1528
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 17965
+        }
+      ]
+    },
+    {
+      "id": "u1656e-to",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 81661
+        },
+        {
+          "name": "body.png",
+          "bytes": 330427
+        },
+        {
+          "name": "body.sam",
+          "bytes": 303113
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4993
+        },
+        {
+          "name": "bul.png",
+          "bytes": 11320
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 3140
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1528
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 17862
+        }
+      ]
+    },
+    {
+      "id": "u1658e-ur",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 40077
+        },
+        {
+          "name": "body.png",
+          "bytes": 119312
+        },
+        {
+          "name": "body.sam",
+          "bytes": 128449
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1490
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 7262
+        }
+      ]
+    },
+    {
+      "id": "u1658h-ur",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 56493
+        },
+        {
+          "name": "body.png",
+          "bytes": 193857
+        },
+        {
+          "name": "body.sam",
+          "bytes": 183559
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1518
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 7199
+        }
+      ]
+    },
+    {
+      "id": "u1658u-ur",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 56493
+        },
+        {
+          "name": "body.png",
+          "bytes": 193910
+        },
+        {
+          "name": "body.sam",
+          "bytes": 183559
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1518
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 7293
+        }
+      ]
+    },
+    {
+      "id": "u1659e-ur",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 56493
+        },
+        {
+          "name": "body.png",
+          "bytes": 189629
+        },
+        {
+          "name": "body.sam",
+          "bytes": 183559
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1518
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 7289
+        }
+      ]
+    },
+    {
+      "id": "u1657e-sh",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 57109
+        },
+        {
+          "name": "body.png",
+          "bytes": 1505045
+        },
+        {
+          "name": "body.sam",
+          "bytes": 154556
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1485
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 18714
+        }
+      ]
+    },
+    {
+      "id": "u1657h-sh",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 65956
+        },
+        {
+          "name": "body.png",
+          "bytes": 1829617
+        },
+        {
+          "name": "body.sam",
+          "bytes": 186860
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1513
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 19668
+        }
+      ]
+    },
+    {
+      "id": "u1657u-sh",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 65603
+        },
+        {
+          "name": "body.png",
+          "bytes": 1832127
+        },
+        {
+          "name": "body.sam",
+          "bytes": 186810
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1513
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 19671
+        }
+      ]
+    },
+    {
+      "id": "u1651e-al",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 35972
+        },
+        {
+          "name": "body.png",
+          "bytes": 79084
+        },
+        {
+          "name": "body.sam",
+          "bytes": 228661
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1481
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 9721
+        }
+      ]
+    },
+    {
+      "id": "u1651h-al",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 52788
+        },
+        {
+          "name": "body.png",
+          "bytes": 126587
+        },
+        {
+          "name": "body.sam",
+          "bytes": 304214
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1509
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 9252
+        }
+      ]
+    },
+    {
+      "id": "u1651u-al",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 52788
+        },
+        {
+          "name": "body.png",
+          "bytes": 124536
+        },
+        {
+          "name": "body.sam",
+          "bytes": 304214
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1509
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 9423
+        }
+      ]
+    },
+    {
+      "id": "u1652e-al",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 52788
+        },
+        {
+          "name": "body.png",
+          "bytes": 125796
+        },
+        {
+          "name": "body.sam",
+          "bytes": 304214
+        },
+        {
+          "name": "gamedata.json",
+          "bytes": 1509
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 9423
+        }
+      ]
+    }
+  ],
+  "playableCharacterCount": 6,
+  "playableClassCount": 23
+}

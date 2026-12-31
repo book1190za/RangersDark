@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch05_healer",
+  "names": {
+    "zh": "詛咒荒原 · Plague Shaman",
+    "en": "Cursed Wastes Mender",
+    "th": "ดินแดนต้องสาป · หมอผีโรคระบาด",
+    "jp": "呪われた荒野 · Plague Shaman"
+  },
+  "description": "Chapter 5 campaign enemy.",
+  "assetVariantId": "u1090h-boss",
+  "stats": {
+    "hp": 2688,
+    "attack": 67,
+    "critRate": 4.8,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Field Mend",
+    "description": "Chapter 5 enemy skill.",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 10,
+        "duration": 1,
+        "targetSide": "ally"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 40,
+  "abilities": []
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch03_boss_mid",
+  "names": {
+    "zh": "沉沒王國 · Abyss Guard",
+    "en": "Sunken Kingdom Guardian",
+    "th": "อาณาจักรจมบาดาล · องครักษ์ห้วงลึก",
+    "jp": "沈没王国 · Abyss Guard"
+  },
+  "description": "Chapter guardian of Sunken Kingdom.",
+  "assetVariantId": "u1137h-cony",
+  "stats": {
+    "hp": 3645,
+    "attack": 680,
+    "critRate": 23,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Guardian's Wrath",
+    "description": "A devastating area attack from Sunken Kingdom Guardian.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 32
+}

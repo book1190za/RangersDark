@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c10-9",
+  "chapter": 10,
+  "order": 9,
+  "names": {
+    "en": "Eclipse Throne — King's Approach",
+    "th": "บัลลังก์สุริยคราส — ทางสู่ราชัน",
+    "zh": "日蝕王座 — 王者之路",
+    "jp": "蝕の玉座 — 王への道"
+  },
+  "description": "Chapter 10 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_10.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch10_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch10_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch10_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch10_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch10_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch10_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

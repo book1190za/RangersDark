@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-4",
+  "chapter": 4,
+  "order": 4,
+  "names": {
+    "en": "Frostbound Peaks — Forgotten Camp",
+    "th": "ยอดเขาน้ำแข็ง — ค่ายที่สาบสูญ",
+    "zh": "霜縛群峰 — 遺忘營地",
+    "jp": "氷結の峰 — 忘れられた野営地"
+  },
+  "description": "Chapter 4 · Stage 4/10. 2 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_poison",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

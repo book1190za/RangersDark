@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c8-5",
+  "chapter": 8,
+  "order": 5,
+  "names": {
+    "en": "Crimson Moon — Guardian's Trial",
+    "th": "จันทราโลหิต — บททดสอบผู้พิทักษ์",
+    "zh": "猩紅之月 — 守護者試煉",
+    "jp": "紅き月 — 守護者の試練"
+  },
+  "description": "Chapter 8 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_08.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch08_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch08_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch08_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch08_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch08_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch08_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

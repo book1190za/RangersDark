@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch05_boss_mid",
+  "names": {
+    "zh": "詛咒荒原 · Plague Shaman",
+    "en": "Cursed Wastes Guardian",
+    "th": "ดินแดนต้องสาป · หมอผีโรคระบาด",
+    "jp": "呪われた荒野 · Plague Shaman"
+  },
+  "description": "Chapter guardian of Cursed Wastes.",
+  "assetVariantId": "u91028-paul",
+  "stats": {
+    "hp": 5040,
+    "attack": 941,
+    "critRate": 26,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Guardian's Wrath",
+    "description": "A devastating area attack from Cursed Wastes Guardian.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 32
+}

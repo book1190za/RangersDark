@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "ch02_poison",
+  "names": {
+    "zh": "餘燼峽谷 · Ash Raider",
+    "en": "Ember Canyon Plaguebearer",
+    "th": "หุบเขาเพลิง · โจรเถ้าถ่าน",
+    "jp": "残り火の峡谷 · Ash Raider"
+  },
+  "description": "Chapter 2 campaign enemy.",
+  "assetVariantId": "u91003-bomby",
+  "stats": {
+    "hp": 1310,
+    "attack": 33,
+    "critRate": 9.2,
+    "critDamage": 1.8,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "description": "對1名敵人造成3次攻擊力100%的傷害",
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "chargeTurns": 2,
+    "effects": [],
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill1",
+    "effects": []
+  },
+  "skill": {
+    "name": "Venom Burst",
+    "description": "Chapter 2 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "chargeTurns": 0,
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 500,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "poison",
+        "value": 5,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 15,
+  "abilities": []
+}

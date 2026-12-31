@@ -1,0 +1,24 @@
+{
+  "id": "u1651h-al",
+  "name": {
+    "en": "All Might",
+    "th": "ออลไมท์",
+    "zh": "和平的象徵 歐爾麥特",
+    "jp": "オールマイト"
+  },
+  "grade": 8,
+  "tier": "hyper",
+  "suggest": {
+    "element": "fire",
+    "category": "str",
+    "role": "tank"
+  },
+  "stats": {
+    "hp": {
+      "initial": 2155100
+    },
+    "atk": {
+      "initial": 875230
+    }
+  }
+}

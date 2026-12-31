@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c6-1",
+  "chapter": 6,
+  "order": 1,
+  "names": {
+    "en": "Skyforge Citadel — Border Patrol",
+    "th": "ป้อมช่างฟ้า — ด่านชายแดน",
+    "zh": "天空鍛造要塞 — 邊境巡邏",
+    "jp": "天空鍛冶要塞 — 国境警備"
+  },
+  "description": "Chapter 6 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_06.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch06_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

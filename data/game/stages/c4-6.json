@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-6",
+  "chapter": 4,
+  "order": 6,
+  "names": {
+    "en": "Frostbound Peaks — Warden's Path",
+    "th": "ยอดเขาน้ำแข็ง — เส้นทางผู้คุม",
+    "zh": "霜縛群峰 — 守衛之路",
+    "jp": "氷結の峰 — 番人の道"
+  },
+  "description": "Chapter 4 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch04_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

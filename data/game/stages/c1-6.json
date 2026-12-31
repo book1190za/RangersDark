@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c1-6",
+  "chapter": 1,
+  "order": 6,
+  "names": {
+    "en": "Whispering Woods — Warden's Path",
+    "th": "ป่ากระซิบ — เส้นทางผู้คุม",
+    "zh": "細語森林 — 守衛之路",
+    "jp": "ささやきの森 — 番人の道"
+  },
+  "description": "Chapter 1 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_01.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch01_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch01_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

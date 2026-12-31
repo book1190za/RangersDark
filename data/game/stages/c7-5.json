@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c7-5",
+  "chapter": 7,
+  "order": 5,
+  "names": {
+    "en": "Verdant Abyss — Guardian's Trial",
+    "th": "หุบเหวพฤกษา — บททดสอบผู้พิทักษ์",
+    "zh": "翠綠深淵 — 守護者試煉",
+    "jp": "緑の深淵 — 守護者の試練"
+  },
+  "description": "Chapter 7 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_07.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch07_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch07_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

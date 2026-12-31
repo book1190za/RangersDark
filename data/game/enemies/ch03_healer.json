@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch03_healer",
+  "names": {
+    "zh": "沉沒王國 · Abyss Guard",
+    "en": "Sunken Kingdom Mender",
+    "th": "อาณาจักรจมบาดาล · องครักษ์ห้วงลึก",
+    "jp": "沈没王国 · Abyss Guard"
+  },
+  "description": "Chapter 3 campaign enemy.",
+  "assetVariantId": "u91030-baal",
+  "stats": {
+    "hp": 1944,
+    "attack": 49,
+    "critRate": 2.4,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Field Mend",
+    "description": "Chapter 3 enemy skill.",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 10,
+        "duration": 1,
+        "targetSide": "ally"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 40,
+  "abilities": []
+}

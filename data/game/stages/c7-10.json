@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "c7-10",
+  "chapter": 7,
+  "order": 10,
+  "names": {
+    "en": "Verdant Abyss — Chapter Finale",
+    "th": "หุบเหวพฤกษา — ศึกตัดสินบท",
+    "zh": "翠綠深淵 — 章末決戰",
+    "jp": "緑の深淵 — 章の最終決戦"
+  },
+  "description": "Chapter 7 · Stage 10/10 · BOSS. 3 waves.",
+  "mapImage": "/maps/chapter_07.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch07_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch07_poison",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch07_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_boss_final",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_control",
+          "slot": "back-0"
+        },
+        {
+          "enemyId": "ch07_healer",
+          "slot": "back-1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "status": "gameplay-integrated",
+  "characterCount": 6,
+  "playableClassCount": 23,
+  "generatedAt": "2026-12-31T10:47:25.296Z",
+  "playableClasses": [
+    {
+      "character": "deku",
+      "id": "u1649e-mi",
+      "classId": "mha_deku_u1649e-mi",
+      "element": "wood",
+      "role": "fighter",
+      "grade": 8
+    },
+    {
+      "character": "deku",
+      "id": "u1649h-mi",
+      "classId": "mha_deku_u1649h-mi",
+      "element": "wood",
+      "role": "fighter",
+      "grade": 8
+    },
+    {
+      "character": "deku",
+      "id": "u1649u-mi",
+      "classId": "mha_deku_u1649u-mi",
+      "element": "wood",
+      "role": "fighter",
+      "grade": 8
+    },
+    {
+      "character": "deku",
+      "id": "u1650e-mi",
+      "classId": "mha_deku_u1650e-mi",
+      "element": "wood",
+      "role": "fighter",
+      "grade": 9
+    },
+    {
+      "character": "bakugo",
+      "id": "u1653e-ba",
+      "classId": "mha_bakugo_u1653e-ba",
+      "element": "fire",
+      "role": "shooter",
+      "grade": 8
+    },
+    {
+      "character": "bakugo",
+      "id": "u1653h-ba",
+      "classId": "mha_bakugo_u1653h-ba",
+      "element": "fire",
+      "role": "shooter",
+      "grade": 8
+    },
+    {
+      "character": "bakugo",
+      "id": "u1653u-ba",
+      "classId": "mha_bakugo_u1653u-ba",
+      "element": "fire",
+      "role": "shooter",
+      "grade": 8
+    },
+    {
+      "character": "bakugo",
+      "id": "u1654e-ba",
+      "classId": "mha_bakugo_u1654e-ba",
+      "element": "fire",
+      "role": "shooter",
+      "grade": 9
+    },
+    {
+      "character": "todoroki",
+      "id": "u1655e-to",
+      "classId": "mha_todoroki_u1655e-to",
+      "element": "water",
+      "role": "mage",
+      "grade": 8
+    },
+    {
+      "character": "todoroki",
+      "id": "u1655h-to",
+      "classId": "mha_todoroki_u1655h-to",
+      "element": "water",
+      "role": "mage",
+      "grade": 8
+    },
+    {
+      "character": "todoroki",
+      "id": "u1655u-to",
+      "classId": "mha_todoroki_u1655u-to",
+      "element": "water",
+      "role": "mage",
+      "grade": 8
+    },
+    {
+      "character": "todoroki",
+      "id": "u1656e-to",
+      "classId": "mha_todoroki_u1656e-to",
+      "element": "water",
+      "role": "mage",
+      "grade": 9
+    },
+    {
+      "character": "ochaco",
+      "id": "u1658e-ur",
+      "classId": "mha_ochaco_u1658e-ur",
+      "element": "wood",
+      "role": "support",
+      "grade": 8
+    },
+    {
+      "character": "ochaco",
+      "id": "u1658h-ur",
+      "classId": "mha_ochaco_u1658h-ur",
+      "element": "wood",
+      "role": "support",
+      "grade": 8
+    },
+    {
+      "character": "ochaco",
+      "id": "u1658u-ur",
+      "classId": "mha_ochaco_u1658u-ur",
+      "element": "wood",
+      "role": "support",
+      "grade": 8
+    },
+    {
+      "character": "ochaco",
+      "id": "u1659e-ur",
+      "classId": "mha_ochaco_u1659e-ur",
+      "element": "wood",
+      "role": "support",
+      "grade": 9
+    },
+    {
+      "character": "shigaraki",
+      "id": "u1657e-sh",
+      "classId": "mha_shigaraki_u1657e-sh",
+      "element": "water",
+      "role": "assassin",
+      "grade": 8
+    },
+    {
+      "character": "shigaraki",
+      "id": "u1657h-sh",
+      "classId": "mha_shigaraki_u1657h-sh",
+      "element": "water",
+      "role": "assassin",
+      "grade": 8
+    },
+    {
+      "character": "shigaraki",
+      "id": "u1657u-sh",
+      "classId": "mha_shigaraki_u1657u-sh",
+      "element": "water",
+      "role": "assassin",
+      "grade": 8
+    },
+    {
+      "character": "all-might",
+      "id": "u1651e-al",
+      "classId": "mha_all-might_u1651e-al",
+      "element": "fire",
+      "role": "tank",
+      "grade": 8
+    },
+    {
+      "character": "all-might",
+      "id": "u1651h-al",
+      "classId": "mha_all-might_u1651h-al",
+      "element": "fire",
+      "role": "tank",
+      "grade": 8
+    },
+    {
+      "character": "all-might",
+      "id": "u1651u-al",
+      "classId": "mha_all-might_u1651u-al",
+      "element": "fire",
+      "role": "tank",
+      "grade": 8
+    },
+    {
+      "character": "all-might",
+      "id": "u1652e-al",
+      "classId": "mha_all-might_u1652e-al",
+      "element": "fire",
+      "role": "tank",
+      "grade": 9
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "workflowRunId": 52950651489,
+    "checks": [
+      "npm test",
+      "npm run build:play -- --base=/rangerepic/"
+    ]
+  }
+}

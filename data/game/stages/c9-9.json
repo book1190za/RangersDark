@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c9-9",
+  "chapter": 9,
+  "order": 9,
+  "names": {
+    "en": "Astral Rift — King's Approach",
+    "th": "รอยแยกดารา — ทางสู่ราชัน",
+    "zh": "星界裂隙 — 王者之路",
+    "jp": "星界の裂け目 — 王への道"
+  },
+  "description": "Chapter 9 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_09.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch09_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch09_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch09_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch09_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch09_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

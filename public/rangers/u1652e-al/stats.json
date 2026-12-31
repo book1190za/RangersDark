@@ -1,0 +1,24 @@
+{
+  "id": "u1652e-al",
+  "name": {
+    "en": "All Might",
+    "th": "ออลไมท์",
+    "zh": "我為人人 歐爾麥特",
+    "jp": "オールマイト"
+  },
+  "grade": 9,
+  "tier": "base8",
+  "suggest": {
+    "element": "fire",
+    "category": "str",
+    "role": "tank"
+  },
+  "stats": {
+    "hp": {
+      "initial": 4035400
+    },
+    "atk": {
+      "initial": 1489890
+    }
+  }
+}

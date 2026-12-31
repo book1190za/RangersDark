@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "RangerBook data sourced from LINE Rangers official game resources; archive URLs from LINE Rangers Handbook update log",
   "retrievedAt": "2026-12-31",
-  "status": "reference-only-assets-not-yet-downloaded",
+  "status": "playable-gameplay-integrated",
   "characters": [
     {
       "key": "deku",

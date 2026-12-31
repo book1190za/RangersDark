@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "ch01_poison",
+  "names": {
+    "zh": "細語森林 · Mossfang",
+    "en": "Whispering Woods Plaguebearer",
+    "th": "ป่ากระซิบ · เขี้ยวมอส",
+    "jp": "ささやきの森 · Mossfang"
+  },
+  "description": "Chapter 1 campaign enemy.",
+  "assetVariantId": "u2034h-sally",
+  "stats": {
+    "hp": 1000,
+    "attack": 25,
+    "critRate": 8,
+    "critDamage": 1.8,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "description": "對1名敵人造成3次攻擊力100%的傷害",
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "chargeTurns": 2,
+    "effects": [],
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill1",
+    "effects": []
+  },
+  "skill": {
+    "name": "Venom Burst",
+    "description": "Chapter 1 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "chargeTurns": 0,
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 500,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "poison",
+        "value": 5,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 15,
+  "abilities": []
+}

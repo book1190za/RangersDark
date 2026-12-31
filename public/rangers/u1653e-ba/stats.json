@@ -1,0 +1,24 @@
+{
+  "id": "u1653e-ba",
+  "name": {
+    "en": "Katsuki Bakugo",
+    "th": "บาคุโก คัตสึกิ",
+    "zh": "爆豪勝己",
+    "jp": "爆豪勝己"
+  },
+  "grade": 8,
+  "tier": "base8",
+  "suggest": {
+    "element": "fire",
+    "category": "int",
+    "role": "shooter"
+  },
+  "stats": {
+    "hp": {
+      "initial": 89400
+    },
+    "atk": {
+      "initial": 6310
+    }
+  }
+}

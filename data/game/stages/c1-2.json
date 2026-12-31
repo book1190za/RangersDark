@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "c1-2",
+  "chapter": 1,
+  "order": 2,
+  "names": {
+    "en": "Whispering Woods — Broken Trail",
+    "th": "ป่ากระซิบ — เส้นทางแตกหัก",
+    "zh": "細語森林 — 破碎小徑",
+    "jp": "ささやきの森 — 砕けた道"
+  },
+  "description": "Chapter 1 · Stage 2/10. 1 waves.",
+  "mapImage": "/maps/chapter_01.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch01_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

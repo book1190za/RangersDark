@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch09_boss_mid",
+  "names": {
+    "zh": "星界裂隙 · Astral Keeper",
+    "en": "Astral Rift Guardian",
+    "th": "รอยแยกดารา · ผู้พิทักษ์ดารา",
+    "jp": "星界の裂け目 · Astral Keeper"
+  },
+  "description": "Chapter guardian of Astral Rift.",
+  "assetVariantId": "u2032h-jessica",
+  "stats": {
+    "hp": 7830,
+    "attack": 1462,
+    "critRate": 32,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Guardian's Wrath",
+    "description": "A devastating area attack from Astral Rift Guardian.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 32
+}

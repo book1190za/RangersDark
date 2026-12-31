@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_todoroki_u1656e-to",
+  "characterId": "mha_todoroki",
+  "assetVariantId": "u1656e-to",
+  "role": "Mage",
+  "names": {
+    "zh": "半凍半燃 轟焦凍",
+    "en": "Shoto Todoroki · 9星",
+    "th": "โทโดโรกิ โชโตะ · 9星",
+    "jp": "轟焦凍 · 9星"
+  },
+  "stats": {
+    "hp": 2090,
+    "attack": 338,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "大冰海嘯",
+    "description": "迅速接近敵人，用蓄力進行攻擊。\n 將敵人封在冰裡。\n 對敵人產生負面效果。\\n\\n*妨礙敵人持續回復 （7秒）\\n*將木屬性敵人變為無屬性 （7秒）\\n*將水屬性敵人變為無屬性 （7秒）\\n*攻擊力×4400%的範圍傷害",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 320,
+        "hits": 1
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

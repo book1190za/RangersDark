@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch05_sniper",
+  "names": {
+    "zh": "詛咒荒原 · Dune Stalker",
+    "en": "Cursed Wastes Marksman",
+    "th": "ดินแดนต้องสาป · ผู้ล่าเนินทราย",
+    "jp": "呪われた荒野 · Dune Stalker"
+  },
+  "description": "Chapter 5 campaign enemy.",
+  "assetVariantId": "u91022-thor",
+  "stats": {
+    "hp": 1344,
+    "attack": 179,
+    "critRate": 4.8,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Dark Pulse",
+    "description": "Chapter 5 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "attackDown",
+        "value": 30,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 30,
+  "abilities": []
+}

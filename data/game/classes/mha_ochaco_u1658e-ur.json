@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_ochaco_u1658e-ur",
+  "characterId": "mha_ochaco",
+  "assetVariantId": "u1658e-ur",
+  "role": "Support",
+  "names": {
+    "zh": "麗日御茶子",
+    "en": "Ochaco Uraraka · 8星",
+    "th": "อุรารากะ โอชาโกะ · 8星",
+    "jp": "麗日お茶子 · 8星"
+  },
+  "stats": {
+    "hp": 1961,
+    "attack": 274,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "笑容無敵",
+    "description": "當場轉一圈展現燦爛笑容。\n讓自己獲得正面效果。\\n\\n*形成防護罩 （5秒）\\n*提升技能命中率40% （12秒）\\n*提升技能閃避機率40% （12秒）",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "shield",
+        "value": 35,
+        "duration": 1
+      },
+      {
+        "type": "critRateUp",
+        "value": 20,
+        "duration": 2
+      },
+      {
+        "type": "damageReduction",
+        "value": 15,
+        "duration": 2
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

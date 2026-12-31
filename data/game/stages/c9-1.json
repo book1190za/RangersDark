@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c9-1",
+  "chapter": 9,
+  "order": 1,
+  "names": {
+    "en": "Astral Rift — Border Patrol",
+    "th": "รอยแยกดารา — ด่านชายแดน",
+    "zh": "星界裂隙 — 邊境巡邏",
+    "jp": "星界の裂け目 — 国境警備"
+  },
+  "description": "Chapter 9 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_09.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch09_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

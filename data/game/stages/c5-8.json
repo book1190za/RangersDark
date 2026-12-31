@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "c5-8",
+  "chapter": 5,
+  "order": 8,
+  "names": {
+    "en": "Cursed Wastes — Last Stronghold",
+    "th": "ดินแดนต้องสาป — ป้อมปราการสุดท้าย",
+    "zh": "詛咒荒原 — 最後堡壘",
+    "jp": "呪われた荒野 — 最後の砦"
+  },
+  "description": "Chapter 5 · Stage 8/10. 3 waves.",
+  "mapImage": "/maps/chapter_05.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch05_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch05_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch05_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch05_poison",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c2-7",
+  "chapter": 2,
+  "order": 7,
+  "names": {
+    "en": "Ember Canyon — Shattered Gate",
+    "th": "หุบเขาเพลิง — ประตูพังทลาย",
+    "zh": "餘燼峽谷 — 破碎之門",
+    "jp": "残り火の峡谷 — 砕けた門"
+  },
+  "description": "Chapter 2 · Stage 7/10. 2 waves.",
+  "mapImage": "/maps/chapter_02.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch02_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch02_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

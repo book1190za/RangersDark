@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c2-1",
+  "chapter": 2,
+  "order": 1,
+  "names": {
+    "en": "Ember Canyon — Border Patrol",
+    "th": "หุบเขาเพลิง — ด่านชายแดน",
+    "zh": "餘燼峽谷 — 邊境巡邏",
+    "jp": "残り火の峡谷 — 国境警備"
+  },
+  "description": "Chapter 2 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_02.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch02_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

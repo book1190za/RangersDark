@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c1-4",
+  "chapter": 1,
+  "order": 4,
+  "names": {
+    "en": "Whispering Woods — Forgotten Camp",
+    "th": "ป่ากระซิบ — ค่ายที่สาบสูญ",
+    "zh": "細語森林 — 遺忘營地",
+    "jp": "ささやきの森 — 忘れられた野営地"
+  },
+  "description": "Chapter 1 · Stage 4/10. 2 waves.",
+  "mapImage": "/maps/chapter_01.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch01_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch01_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch01_healer",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch01_poison",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}
