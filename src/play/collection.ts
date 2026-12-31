@@ -17,6 +17,7 @@ import type { PassiveDef } from '@/lib/passives'
 import { ui } from './uiText'
 import { clampPassLevel } from '@/lib/seasonPass'
 import { loadProfile, saveProfile } from './profile'
+import { starterCharactersToGrant } from './starterCharacters'
 
 export const COPIES_PER_GEAR = 5
 /** จัดเซ็ตทีมได้สูงสุดกี่ทีม */
@@ -183,10 +184,11 @@ export function heroPassives(c: Collection, id: string, own: PassiveDef[] | unde
 }
 
 
-/** First visit grants up to three starter characters once; never overwrites saved ownership. */
+/** Grant the fixed Brown, Cony and James starter trio without removing existing ownership. */
 export function ensureStarterCharacters(ids: string[]): void {
-  if (state.ownedCharacters.length || !ids.length) return
-  commit({ ...state, ownedCharacters: [...new Set(ids.slice(0, 3))] })
+  const missing = starterCharactersToGrant(ids, state.ownedCharacters)
+  if (!missing.length) return
+  commit({ ...state, ownedCharacters: [...state.ownedCharacters, ...missing] })
 }
 export const ownsCharacter = (c: Collection, id: string): boolean => c.ownedCharacters.includes(id)
 export function unlockCharacter(id: string): boolean {
