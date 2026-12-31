@@ -20,7 +20,7 @@ export function rememberClass(row: RangerData) {
   try { localStorage.setItem(PREFERENCE_KEY, JSON.stringify({ ...readChoices(), [row.gameplayCharacter.id]: row.playId })) } catch { /* selection still works without storage */ }
 }
 
-export function ClassSelection({ data, initialClassId, onConfirm, onBack, confirmLabel = '使用此職業' }: {
+export function ClassSelection({ data, initialClassId, onConfirm, onBack, confirmLabel = ui('teamConfirmAdd') }: {
   data: RangerData[]; initialClassId?: string | null; onConfirm: (row: RangerData) => void; onBack: () => void; confirmLabel?: string
 }) {
   useLang()
@@ -36,22 +36,22 @@ export function ClassSelection({ data, initialClassId, onConfirm, onBack, confir
   }
   return <section className="ep-selection">
     <div className="ep-page-heading">
-      <button className="ep-back" onClick={() => group ? setCharacterId(null) : onBack()}>← {group ? '返回角色列表' : '返回'}</button>
+      <button className="ep-back" onClick={() => group ? setCharacterId(null) : onBack()}>← {group ? ui('selectionBackCharacters') : ui('selectionBack')}</button>
       <span className="ep-eyebrow">{group ? '02 / CLASS' : '01 / CHARACTER'}</span>
-      <h1>{group ? `${localizedName(group.character.names, group.character.id)}・選擇職業` : '選擇角色'}</h1>
-      <p>{group ? '選擇職業，查看戰鬥數值與行動效果。' : '選擇一名角色，查看目前可使用的職業。'}</p>
+      <h1>{group ? ui('selectionClassTitle',{name:localizedName(group.character.names, group.character.id)}) : ui('selectionCharacterTitle')}</h1>
+      <p>{group ? ui('selectionClassIntro') : ui('selectionCharacterIntro')}</p>
     </div>
-    {!groups.length && <p className="ep-empty">目前沒有可使用的角色職業。</p>}
+    {!groups.length && <p className="ep-empty">{ui('selectionNoCharacters')}</p>}
     {!group && <div className="ep-character-grid">{groups.map(g => {
       const row = g.classes.find(d => d.playId === readChoices()[g.character.id]) ?? g.classes[0]
       return <button className="ep-character-card" key={g.character.id} onClick={() => chooseCharacter(g.character.id)}>
         <span className="ep-character-art"><img src={`/rangers/${row.item.id}/thumb.png`} alt="" /></span>
         <strong>{localizedName(g.character.names, g.character.id)}</strong>
-        <span>{g.classes.length} 個職業</span><span className="ep-card-link">選擇職業 →</span>
+        <span>{ui('selectionClassCount',{n:String(g.classes.length)})}</span><span className="ep-card-link">{ui('selectionChooseClass')}</span>
       </button>
     })}</div>}
     {group && selected && <div className="ep-class-layout">
-      <aside className="ep-class-list" aria-label="可用職業">{group.classes.map(row => <button key={row.playId} className={'ep-class-option' + (row.playId === selected.playId ? ' selected' : '')} aria-pressed={row.playId === selected.playId} onClick={() => setClassId(row.playId)}>
+      <aside className="ep-class-list" aria-label={ui('selectionAvailableClasses')}>{group.classes.map(row => <button key={row.playId} className={'ep-class-option' + (row.playId === selected.playId ? ' selected' : '')} aria-pressed={row.playId === selected.playId} onClick={() => setClassId(row.playId)}>
         <img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><span><strong>{nameOf(row)}</strong><small>{row.gameplayClass.role}</small></span>
       </button>)}</aside>
       <div className="ep-class-preview"><HeroArt id={selected.item.id} config={selected.config} /><h2>{nameOf(selected)}</h2><p>{group.character.description}</p>
@@ -71,25 +71,25 @@ function Effects({ effects, ability = false }: { effects: GameplayEffect[]; abil
     {e.value !== undefined && !EFFECT_LABEL_ZH[e.type].includes('N%') ? ` ${e.value}${e.type === 'fixedDamage' ? '' : '%'}` : ''}
     {e.hits !== undefined ? `・${e.hits} Hit` : ''}
     {e.duration !== undefined ? (e.type === 'heal' && e.duration === 1 ? '・立即回復' : `・${e.duration} Round`) : ''}
-  </li>)}</ul> : <p className="ep-muted">無額外效果</p>
+  </li>)}</ul> : <p className="ep-muted">{ui('classNoExtraEffects')}</p>
 }
 export function ClassDetails({ row }: { row: RangerData }) {
   const c = row.gameplayClass
-  const stats = [['體力', c.stats.hp.toLocaleString()], ['攻擊力', c.stats.attack.toLocaleString()], ['爆擊機率', `${c.stats.critRate}%`], ['爆擊傷害', `${c.stats.critDamage} 倍`], ['命中率', `${c.stats.hitRate}%`]]
+  const stats = [[ui('classHp'), c.stats.hp.toLocaleString()], [ui('classAttack'), c.stats.attack.toLocaleString()], [ui('classCritRate'), `${c.stats.critRate}%`], [ui('classCritDamage'), `${c.stats.critDamage}x`], [ui('classHitRate'), `${c.stats.hitRate}%`]]
   return <div className="ep-details">
-    <section><h3>基礎數值</h3><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
-    <section><h3>普通攻擊</h3><p>{targets[c.normalAttack.target]}・{c.normalAttack.hits} Hit</p><p>每 Hit 造成 {c.stats.attack.toLocaleString()} 基礎傷害，每次行動技能條 +{c.normalAttack.skillGaugeGain}%。</p><Effects effects={c.normalAttack.effects ?? []} /></section>
-    <section><h3>普通輔助</h3><p>{targets[c.normalSupport.target]}</p><Effects effects={c.normalSupport.effects} /></section>
+    <section><h3>{ui('classStats')}</h3><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
+    <section><h3>{ui('classNormalAttack')}</h3><p>{targets[c.normalAttack.target]}・{c.normalAttack.hits} Hit</p><p>每 Hit 造成 {c.stats.attack.toLocaleString()} 基礎傷害，每次行動技能條 +{c.normalAttack.skillGaugeGain}%。</p><Effects effects={c.normalAttack.effects ?? []} /></section>
+    <section><h3>{ui('classNormalSupport')}</h3><p>{targets[c.normalSupport.target]}</p><Effects effects={c.normalSupport.effects} /></section>
     <section><h3>{c.skill.icon && <img className="ep-effect-icon" src={c.skill.icon} alt="" />}{c.skill.name?.trim() || '技能'}</h3>
       {c.skill.description?.trim()
         ? <p className="ep-authored-description">{c.skill.description}</p>
         : <><p>{c.skill.target.side === 'enemy' ? '敵方' : '我方'} {c.skill.target.count === 'all' ? '全體' : `${c.skill.target.count} 名`}・{selectors[c.skill.target.selector]}</p><Effects effects={c.skill.effects} /></>}
     </section>
-    <section><h3>能力</h3>{c.abilities.length ? c.abilities.map((a, i) => <div className="ep-ability" key={a.id}>
+    <section><h3>{ui('classAbilities')}</h3>{c.abilities.length ? c.abilities.map((a, i) => <div className="ep-ability" key={a.id}>
       <h4>{a.icon && <img className="ep-effect-icon" src={a.icon} alt="" />}{a.name?.trim() || `能力 ${i + 1}`}</h4>
       {a.description?.trim()
         ? <p className="ep-authored-description">{a.description}</p>
         : <>{<p>{TRIGGER_LABEL_ZH[a.trigger].replace('N', String(a.triggerValue ?? 1))}</p>}{a.conditions.map((condition, j) => <p key={j}>{CONDITION_LABEL_ZH[condition.type]} {condition.operator ?? ''} {typeof condition.value === 'string' && condition.value in EFFECT_LABEL_ZH ? EFFECT_LABEL_ZH[condition.value as keyof typeof EFFECT_LABEL_ZH] : String(condition.value)}</p>)}<Effects effects={a.effects} ability /></>}
-    </div>) : <p>無</p>}</section>
+    </div>) : <p>{ui('classNone')}</p>}</section>
   </div>
 }
