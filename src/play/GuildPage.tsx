@@ -37,13 +37,7 @@ export default function GuildPage() {
     try {
       const next = await loadGuildSnapshot()
       setSnapshot(next)
-      const restored = await reconcileGuildRewards()
-      if (restored && sessionStorage.getItem('rd:guild-reward-reload') !== '1') {
-        sessionStorage.setItem('rd:guild-reward-reload', '1')
-        window.location.reload()
-        return
-      }
-      sessionStorage.removeItem('rd:guild-reward-reload')
+      await reconcileGuildRewards(next.rewards)
     } catch (err) {
       const text = err instanceof Error ? err.message : 'โหลดข้อมูลกิลไม่สำเร็จ'
       if (text === 'LOGIN_REQUIRED' || text.includes('กรุณาเข้าสู่ระบบ')) setError('กรุณาเข้าสู่ระบบผ่านปุ่มบัญชีสมาชิกด้านบนก่อนใช้งานกิล')
