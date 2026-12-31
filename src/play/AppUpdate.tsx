@@ -16,6 +16,13 @@ export default function AppUpdate() {
         if (!alive) return
         setRegistration(reg)
         if (reg.waiting && navigator.serviceWorker.controller) setAvailable(true)
+        const onUpdateFound = () => {
+          const worker = reg.installing
+          worker?.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) setAvailable(true)
+          })
+        }
+        reg.addEventListener('updatefound', onUpdateFound)
         await reg.update()
         if (reg.waiting && navigator.serviceWorker.controller) setAvailable(true)
       } catch { /* offline or service worker unavailable */ }
