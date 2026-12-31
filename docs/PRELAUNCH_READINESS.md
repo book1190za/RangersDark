@@ -14,7 +14,7 @@
 ## Automated checks
 
 - Source skill audit runs in PR and Pages workflows.
-- Full PR CI passed on head `bd48ab67` (run `53018569955`), including the 80-enemy import with unique thumbnails, 100-stage validation, and deploy-output checks that require all 80 sprite/animation sets in the built site. The pinned-manifest revision is undergoing a fresh CI run.
+- Full PR CI passed on head `7e0702ce` (run `53018842114`), including the pinned 80-model manifest, unique thumbnail hashes, 100-stage validation, and deploy-output checks for all 80 sprite/animation sets. A workflow-only cache/artifact review change is undergoing a fresh CI run.
 - Signup confirmation and password-reset redirects are checked against `https://rangersdark.pages.dev/`.
 - Production npm dependencies are audited; the PR workflow applies available non-breaking npm fixes and persists the lockfile.
 - Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
