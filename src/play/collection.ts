@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react'
 import {
-  GEAR_BY_ID, clampGearLevel, clampHeroLevel, effectiveStats, gearPassives, rollLines,
+  GEAR_BY_ID, clampHeroLevel, effectiveStats, gearPassives, rollLines,
   type GearItem, type GearSlot,
 } from '@/lib/gear'
 import type { RangerConfig, Stats } from '@/lib/rangerConfig'
