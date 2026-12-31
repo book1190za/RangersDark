@@ -28,7 +28,7 @@ import './player.css'
 import PWAInstall from './PWAInstall'
 import GachaPage from './GachaPage'
 import GearPage from './GearPage'
-import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel } from './collection'
+import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems } from './collection'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear'
 const pageFromPath = (): Page => {
@@ -387,12 +387,16 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         setWaveIndex(i => i + 1)
       } else {
         const stars = starsForSurvivors([...carry.hp.values()].filter(hp => hp > 0).length)
+        // Clear rewards: every Ranger selected for this stage receives EXP; grant one usable EXP item.
+        const activeIds = [...new Set(SLOT_KEYS.map(key => formation[0][key]).filter((id): id is string => !!id).map(id => data.find(row => row.playId === id)?.playId).filter((id): id is string => !!id))]
+        for (const id of activeIds) grantHeroExp(id, 120)
+        addExpItems(1)
         recordStageStars(stageDef.id, stars)
         setClearStars(stars)
         setStageComplete(true)
       }
     })
-  }, [revision, scene, stageDef, stageComplete, waveIndex])
+  }, [revision, scene, stageDef, stageComplete, waveIndex, formation, data])
 
   useEffect(() => { scene.speed = speed }, [scene, speed])
   useEffect(() => { scene.auto = auto }, [scene, auto])
