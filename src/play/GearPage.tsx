@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { useCollection, equippedItems, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, setHeroLevel, setGearLevel } from './collection'
+import { useCollection, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, setHeroLevel, setGearLevel } from './collection'
 import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 import './gacha-gear.css'
