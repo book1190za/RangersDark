@@ -151,8 +151,13 @@ export async function syncPlayerSave(mode: 'login' | 'push' = 'login'): Promise<
   const local = collectLocalSave()
   if (mode === 'login') {
     if (Array.isArray(rows) && rows.length && rows[0].save_data && typeof rows[0].save_data === 'object') {
-      restoreLocalSave(rows[0].save_data as Record<string, string>)
-      return 'restored'
+      const remote = rows[0].save_data as Record<string, string>
+      const stable = (value: Record<string, string>) => JSON.stringify(Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))))
+      if (stable(local) !== stable(remote)) {
+        restoreLocalSave(remote)
+        return 'restored'
+      }
+      return 'synced'
     }
     await request(`/rest/v1/${SAVE_TABLE}`, {
       method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
