@@ -35,7 +35,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
  const summonCharacters=useMemo(()=>characters.filter(row=>!FREE_STARTER_IDS.has(row.gameplayCharacter.id)),[characters])
  const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct(GEAR.filter(x=>x.rarity===r).length,GEAR.length)})),[])
- const owned=collection.ownedCharacters.length,totalGear=collection.gear.length
+ const totalGear=collection.gear.length
  useEffect(()=>{if(!revealing)return;if(revealed>=results.length){setRevealing(false);return}const timer=window.setTimeout(()=>setRevealed(n=>Math.min(results.length,n+1)),430);return()=>window.clearTimeout(timer)},[revealing,revealed,results.length])
  const draw=(count:number)=>{
   if(revealing)return
