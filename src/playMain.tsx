@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client'
 import './styles.css'
 import './play/play.css'
 import PlayMode from './play/PlayMode'
+import PWAInstall from './play/PWAInstall'
 import './play/player-polish.css'
 import './play/battle-polish.css'
 import { preloadFonts } from './lib/fonts'
@@ -14,6 +15,13 @@ import { installNoZoom } from './play/screen'
 void preloadFonts()
 installGameCursor()
 installNoZoom()
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register(new URL('../sw.js', import.meta.url), { scope: import.meta.env.BASE_URL })
+      .catch(error => console.warn('Ranger Epic offline support could not start:', error))
+  }, { once: true })
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
