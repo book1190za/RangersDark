@@ -401,8 +401,8 @@ function rangerIndex(): Plugin {
         readJson(RULES_FILE, DEFAULT_BATTLE_RULES),
       ])
       this.emitFile({ type: 'asset', fileName: 'rangers/index.json', source: JSON.stringify({ rangers }) })
-      const playerCharacters = characters.filter((character: { id?: string }) => !NON_PLAYER_CLASS_IDS.has(character.id ?? ''))
-      const playerClasses = classes.filter((cls: { id?: string; characterId?: string }) =>
+      const playerCharacters = (characters as Array<{ id?: string }>).filter(character => !NON_PLAYER_CLASS_IDS.has(character.id ?? ''))
+      const playerClasses = (classes as Array<{ id?: string; characterId?: string }>).filter(cls =>
         !NON_PLAYER_CLASS_IDS.has(cls.id ?? '') && !NON_PLAYER_CLASS_IDS.has(cls.characterId ?? ''),
       )
       this.emitFile({
