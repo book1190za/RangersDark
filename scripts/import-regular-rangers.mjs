@@ -78,7 +78,8 @@ function sourceSkillToGameplay(skill, rangerName) {
       cooldownSec: skill.cooldownSec ?? null,
       probability: skill.probability ?? null,
       range: skill.range ?? null,
-      description: skill.description,\n      raw: skill.source ?? null,
+      description: skill.description,
+      raw: skill.source ?? null,
     },
   }
 }
