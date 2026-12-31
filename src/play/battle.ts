@@ -965,8 +965,7 @@ export class Battle {
       : clamp(this.effSkillEvade(target) - this.effSkillHit(attacker), 0, CAPS.skillEvade)
   }
   resistChance(target: Unit): number {
-    // Gameplay V1 has no hidden Skill Resistance.
-    return target.gameplayClass ? 0 : clamp(this.effSkillRes(target), 0, CAPS.skillRes)
+    return clamp(this.effSkillRes(target), 0, CAPS.skillRes)
   }
 
   // ── เทิร์น ──
