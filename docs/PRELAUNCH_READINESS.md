@@ -20,6 +20,7 @@
 
 ## Launch blockers
 
+0. Eighteen source-backed player classes still have original effects that the current battle engine cannot reproduce exactly. Keep them disabled until each full effect is implemented and tested, or remove those classes from the playable roster before public launch.
 1. Guild Raid currently accepts client-reported damage in `guild_raid_attack(p_damage)`. A modified client can forge a result. Replace this with server-authoritative battle result validation before enabling public score/reward competition.
 2. `player_saves` lets an authenticated user update their own JSON save. Progression, collection, and economy are therefore not server-authoritative. Move valuable state changes behind validated server-side actions before monetized/public launch.
 3. Auth redirect configuration is statically tested, but a real inbox → email confirmation → canonical site → login → cloud-save end-to-end test remains outstanding.
