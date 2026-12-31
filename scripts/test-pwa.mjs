@@ -21,6 +21,9 @@ assert.match(html, /apple-touch-icon\.png/i, 'iOS home screen icon link is requi
 assert.match(html, /manifest\.webmanifest/i, 'Web app manifest must be linked')
 assert.match(html, /pwa-192\.png|pwa-icon\.svg/i, 'App icon must be linked')
 assert.match(sw, /addEventListener\(['"]fetch['"]/i, 'Service worker must handle fetch requests')
+assert.match(sw, /addEventListener\(['"]message['"]/i, 'Service worker must accept explicit update activation messages')
+assert.match(sw, /SKIP_WAITING/, 'Service worker must support the in-app update action')
+assert.doesNotMatch(sw, /await self\.skipWaiting\(\)/, 'New service workers must wait for player confirmation')
 for (const file of ['apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png']) {
   const bytes = await fs.readFile(path.join(root, file))
   assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], file + ' must be a valid PNG')
