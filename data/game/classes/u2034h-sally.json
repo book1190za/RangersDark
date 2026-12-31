@@ -3,12 +3,12 @@
   "id": "u2034h-sally",
   "characterId": "sally",
   "assetVariantId": "u2034h-sally",
-  "role": "未分類",
+  "role": "fighter",
   "names": {
     "zh": "綠衣Ranger莎莉",
-    "en": "",
-    "th": "",
-    "jp": ""
+    "en": "Green Outfit Sally",
+    "th": "แซลลี่ชุดเขียว",
+    "jp": "グリーン衣装サリー"
   },
   "stats": {
     "hp": 700,

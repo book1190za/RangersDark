@@ -3,12 +3,12 @@
   "id": "james",
   "characterId": "james",
   "assetVariantId": "u1138h-james",
-  "role": "未分類",
+  "role": "fighter",
   "names": {
     "zh": "終極紫衣詹姆士",
-    "en": "",
-    "th": "",
-    "jp": ""
+    "en": "Ultimate Purple Outfit James",
+    "th": "เจมส์ชุดม่วงขั้นสุดยอด",
+    "jp": "究極パープル衣装ジェームズ"
   },
   "stats": {
     "hp": 800,

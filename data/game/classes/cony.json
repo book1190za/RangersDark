@@ -3,12 +3,12 @@
   "id": "cony",
   "characterId": "cony",
   "assetVariantId": "u1137h-cony",
-  "role": "未分類",
+  "role": "fighter",
   "names": {
     "zh": "終極粉紅衣兔兔",
-    "en": "",
-    "th": "",
-    "jp": ""
+    "en": "Ultimate Pink Outfit Cony",
+    "th": "โคนี่ชุดชมพูขั้นสุดยอด",
+    "jp": "究極ピンク衣装コニー"
   },
   "stats": {
     "hp": 900,

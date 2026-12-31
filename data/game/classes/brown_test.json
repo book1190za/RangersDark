@@ -3,12 +3,12 @@
   "id": "brown_test",
   "characterId": "brown",
   "assetVariantId": "u1134h-brown",
-  "role": "未分類",
+  "role": "fighter",
   "names": {
     "zh": "終極黑衣熊大",
-    "en": "",
-    "th": "",
-    "jp": ""
+    "en": "Ultimate Black Outfit Brown",
+    "th": "บราวน์ชุดดำขั้นสุดยอด",
+    "jp": "究極ブラック衣装ブラウン"
   },
   "stats": {
     "hp": 1000,
