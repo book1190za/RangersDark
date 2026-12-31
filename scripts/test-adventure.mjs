@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { STAGE_ENEMY_ASSET_IDS, validateEnemy, validateStage } from './adventure-schema.mjs'
 
 const root = path.resolve(process.cwd())
@@ -48,10 +49,14 @@ for (const enemy of enemies) {
   assert.ok(Array.isArray(enemy.abilities), enemy.id + ' abilities must be an array')
 }
 
+const uniqueMonsterThumbs = new Set()
 for (const assetId of STAGE_ENEMY_ASSET_IDS) {
   const cfg = JSON.parse(await fs.readFile(path.join(rangerDir, assetId, 'ranger.json'), 'utf8'))
   assert.equal(cfg.enemyOnly, true, assetId + ' must be explicitly enemy-only')
   assert.equal(cfg.approved, false, assetId + ' must not be approved as a playable Ranger')
+  const thumbHash = createHash('sha256').update(await fs.readFile(path.join(rangerDir, assetId, 'thumb.png'))).digest('hex')
+  assert.ok(!uniqueMonsterThumbs.has(thumbHash), assetId + ' duplicates another monster thumbnail')
+  uniqueMonsterThumbs.add(thumbHash)
   for (const file of ['body.sam', 'body.png', 'body.plist', 'thumb.png']) await fs.access(path.join(rangerDir, assetId, file))
 }
 for (let chapter = 1; chapter <= 10; chapter++) {
