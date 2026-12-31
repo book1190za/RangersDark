@@ -35,6 +35,8 @@ for (const [id, effects] of Object.entries(expected)) {
   assert.equal(data.normalSupport.effects.length, 0, id + ' must not receive an invented second skill')
   assert.equal(data.skill.name, expectedNames[id], id + ' must display its original skill name')
   assert.ok(data.skill.source?.code, id + ' must retain the original skill code')
+  assert.equal(data.skill.source.name?.en, expectedNames[id], id + ' must retain the English source skill name')
+  assert.ok(data.skill.source.name?.th, id + ' must retain the Thai source skill name')
   assert.ok(data.skill.source.cooldownSec > 0, id + ' must retain source cooldown')
   assert.ok(data.skill.source.probability > 0, id + ' must retain source activation probability')
   assert.ok(data.skill.source.description?.en, id + ' must retain source description')
