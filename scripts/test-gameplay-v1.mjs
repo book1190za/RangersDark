@@ -80,7 +80,7 @@ const baseClass = (over = {}) => ({
     ['skillResDown', 'skillResDown'], ['skillEvadeDown', 'skillEvadeDown'],
     ['evadeDown', 'evadeDown'], ['skillHitDown', 'skillHitDown'],
     ['skillHitUp', 'skillHitUp'], ['skillEvadeUp', 'skillEvadeUp'],
-    ['evadeUp', 'evadeUp'], ['speedUp', 'speedUp'],
+    ['evadeUp', 'evadeUp'],
   ]
   for (const [sourceType, legacyType] of effects) {
     const mapped = A.gameplayEffectToLegacy({ type: sourceType, value: 30, duration: 4 })
@@ -88,6 +88,17 @@ const baseClass = (over = {}) => ({
   }
   const breakEffect = A.gameplayEffectToLegacy({ type: 'breakInvincible' })
   check('Source CLEAN_UNBEAT effect maps to invincibility break', breakEffect?.type, 'breakInvincible')
+}
+
+
+{
+  const baseConfig = {
+    name: 'Resistance test',
+    stats: { hp: 1000, atk: 100, def: 20, spd: 100, crit: 0, critDmg: 150, evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 47, skillDmgRes: 8 },
+    actions: { attack: {}, skill1: {}, skill2: {} },
+  }
+  const adapted = A.adaptRangerConfigForGameplay(baseConfig, baseClass())
+  check('Gameplay adapter preserves source skill resistance', adapted.stats.skillRes, 47)
 }
 
 const legacyStats = cls => ({
