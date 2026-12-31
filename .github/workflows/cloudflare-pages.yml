@@ -1,4 +1,4 @@
-name: Deploy RangersDark to Cloudflare Pages
+name: Deploy RANGERS DARK to Cloudflare Pages
 
 on:
   push:
