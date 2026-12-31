@@ -75,9 +75,23 @@ export async function attackGuildBoss(): Promise<{ damage: number; remaining_hp:
   return rpc('guild_raid_attack')
 }
 
-/** Apply server-issued diamond rewards to the local save before the periodic cloud sync can overwrite them. */
-export async function reconcileGuildRewards(): Promise<boolean> {
-  if (!currentSession()) return false
-  const result = await syncPlayerSave('login')
-  return result === 'restored'
+/** Merge newly paid server-side raid diamonds into the local profile without replacing other local progress. */
+export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void> {
+  if (!currentSession()) return
+  const pending = rewards.filter(item => !localStorage.getItem('rd:guild-reward:' + item.id))
+  if (!pending.length) return
+  const session = await validSession()
+  if (!session) return
+  const saved = await rows<{ save_data: Record<string, string> }>('player_saves?select=save_data&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1')
+  const rawRemote = saved[0]?.save_data?.['lr:profile']
+  if (!rawRemote) return
+  const remoteProfile = JSON.parse(rawRemote) as { gem?: number }
+  const localProfile = JSON.parse(localStorage.getItem('lr:profile') ?? '{}') as { gem?: number }
+  const remoteGem = Math.max(0, Number(remoteProfile.gem) || 0)
+  const localGem = Math.max(0, Number(localProfile.gem) || 0)
+  if (remoteGem > localGem) {
+    localStorage.setItem('lr:profile', JSON.stringify({ ...localProfile, gem: remoteGem }))
+  }
+  await syncPlayerSave('push')
+  pending.forEach(item => localStorage.setItem('rd:guild-reward:' + item.id, '1'))
 }
