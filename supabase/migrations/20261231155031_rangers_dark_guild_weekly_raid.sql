@@ -58,10 +58,10 @@ create table if not exists public.guild_raid_scores (
   guild_id uuid not null references public.guilds(id) on delete cascade,
   damage bigint not null default 0 check(damage>=0),
   boss_hp_remaining bigint not null default 5000000 check(boss_hp_remaining>=0),
-  attacks integer not null default 0,updated_at timestamptz not null default now(),
+  attacks integer not null default 0,first_attack_at timestamptz not null default now(),updated_at timestamptz not null default now(),
   primary key(cycle_id,guild_id)
 );
-create index if not exists guild_raid_scores_rank_idx on public.guild_raid_scores(cycle_id,damage desc,updated_at asc);
+create index if not exists guild_raid_scores_rank_idx on public.guild_raid_scores(cycle_id,damage desc,first_attack_at asc);
 
 create table if not exists public.guild_raid_contributions (
   cycle_id uuid not null references public.guild_raid_cycles(id) on delete cascade,
@@ -132,7 +132,7 @@ begin
     if v_cycle.ends_at>now() then return v_cycle.id; end if;
     v_cycle_id:=v_cycle.id;v_previous:=v_cycle.boss_id;
     with ranked as (
-      select s.guild_id,row_number() over(order by s.damage desc,s.updated_at asc,s.guild_id asc)::integer as guild_rank
+      select s.guild_id,row_number() over(order by s.damage desc,s.first_attack_at asc,s.guild_id asc)::integer as guild_rank
       from public.guild_raid_scores s where s.cycle_id=v_cycle_id and s.damage>0
     ), reward_rows as (
       insert into public.guild_raid_rewards(cycle_id,guild_id,user_id,guild_rank,diamonds)
