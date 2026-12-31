@@ -57,35 +57,44 @@ export const loadGameplayRules = async (): Promise<BattleRulesV1> =>
 /**
  * Player-side gameplay catalog loader.
  *
- * - Dev/admin: reads the live /api/gameplay endpoints.
- * - Static player build (GitHub Pages): falls back to gameplay/index.json emitted by Vite.
+ * Static Cloudflare/GitHub Pages builds must read the generated catalog first:
+ * these hosts do not provide the editor's /api/gameplay endpoints. In Vite dev,
+ * prefer the live API so edits are immediately visible.
  */
 export async function loadGameplayCatalog(): Promise<GameplayCatalog> {
-  try {
+  const loadStatic = async (): Promise<GameplayCatalog> => {
+    let lastError: unknown = null
+    for (const url of ['/gameplay/index.json', 'gameplay/index.json']) {
+      try {
+        const res = await fetch(url, { cache: 'no-cache' })
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url)
+        return checkedCatalog(await res.json() as GameplayCatalog)
+      } catch (error) {
+        lastError = error
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('無法載入靜態角色職業資料')
+  }
+
+  const loadApi = async (): Promise<GameplayCatalog> => {
     const [characters, classes, rules] = await Promise.all([
       listGameplayCharacters(),
       listGameplayClasses(),
       loadGameplayRules(),
     ])
     return checkedCatalog({ characters, classes, rules })
-  } catch {
-    // Relative path works for both /rangerepic/team on GitHub Pages and local /team.
-    // Keep an absolute fallback for hosts mounted at the domain root.
-    const candidates = [
-      '/gameplay/index.json',
-      'gameplay/index.json',
-    ]
-    let lastError: unknown = null
-    for (const url of [...new Set(candidates)]) {
-      try {
-        const res = await fetch(url, { cache: 'no-cache' })
-        if (!res.ok) throw new Error('HTTP ' + res.status)
-        return checkedCatalog(await res.json() as GameplayCatalog)
-      } catch (error) {
-        lastError = error
-      }
+  }
+
+  if (import.meta.env.DEV) {
+    try { return await loadApi() } catch { return loadStatic() }
+  }
+
+  // Production is a static site. Avoid requesting nonexistent /api routes first.
+  try { return await loadStatic() } catch (staticError) {
+    try { return await loadApi() } catch (apiError) {
+      const detail = staticError instanceof Error ? staticError.message : String(staticError)
+      throw new Error('角色職業資料載入失敗：' + detail + '；API fallback: ' + (apiError instanceof Error ? apiError.message : String(apiError)))
     }
-    throw lastError instanceof Error ? lastError : new Error('無法載入 Gameplay Data')
   }
 }
 
