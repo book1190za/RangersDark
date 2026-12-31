@@ -1,51 +1,70 @@
 import type { GameplayStage } from '@/lib/adventureSchema'
-import { GEAR_BY_ID, GEAR } from '@/lib/gear'
 
-export interface StageDrop {
-  id: string
-  chance: number
-  firstClearGuaranteed: boolean
-  pool: string[]
+export type StageDropId = 'exp_tome' | 'basic_stone' | 'advanced_stone'
+
+export interface StageDropItem {
+  id: StageDropId
+  name: Record<'en' | 'th' | 'zh' | 'jp', string>
+  icon: string
+  amount: number
+  description: Record<'en' | 'th' | 'zh' | 'jp', string>
 }
 
-const CHAPTER_POOLS = [
-  ['bouquet_spring', 'bandana_star', 'katana_breeze', 'brush_flame', 'cookie_brown', 'tux_masque', 'boots_gale', 'chime_frost'],
-  ['brush_flame', 'coat_crimson', 'katana_blaze', 'chime_frost', 'sword_dawn', 'boots_gale', 'blade_frost', 'haori_tide'],
-  ['tux_masque', 'katana_shade', 'plate_dawn', 'sword_dawn', 'boots_gale', 'blade_frost', 'haori_tide', 'katana_blaze'],
-] as const
+export const STAGE_DROP_ITEMS: Record<StageDropId, StageDropItem> = {
+  exp_tome: {
+    id: 'exp_tome', name: { en: 'EXP Tome', th: 'ตำรา EXP', zh: '經驗秘典', jp: '経験の魔導書' },
+    icon: '/gear/exp_tome.svg', amount: 1,
+    description: { en: 'Adds 250 Hero EXP when used.', th: 'ใช้แล้วเพิ่ม EXP ให้ฮีโร่ 250 หน่วย', zh: '使用後增加 250 英雄經驗。', jp: '使用するとヒーローEXPを250獲得。' },
+  },
+  basic_stone: {
+    id: 'basic_stone', name: { en: 'Basic Enhance Stone', th: 'หินตีบวกพื้นฐาน', zh: '基礎強化石', jp: '基本強化石' },
+    icon: '/items/basic_stone.svg', amount: 2,
+    description: { en: 'Used to enhance gear from +1 to +10.', th: 'ใช้ตีบวกอุปกรณ์ระดับ +1 ถึง +10', zh: '用於強化 +1 至 +10 裝備。', jp: '+1～+10の装備強化に使用。' },
+  },
+  advanced_stone: {
+    id: 'advanced_stone', name: { en: 'Advanced Enhance Stone', th: 'หินตีบวกชั้นสูง', zh: '高級強化石', jp: '上級強化石' },
+    icon: '/items/advanced_stone.svg', amount: 1,
+    description: { en: 'Used to enhance gear from +11 to +20.', th: 'ใช้ตีบวกอุปกรณ์ระดับ +11 ถึง +20', zh: '用於強化 +11 至 +20 裝備。', jp: '+11～+20の装備強化に使用。' },
+  },
+}
 
-/** Each chapter/order gets its own pool and replay chance; boss milestones are more rewarding. */
-export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'order'>): StageDrop {
+const CHAPTER_POOLS: StageDropId[][] = [
+  ['exp_tome', 'basic_stone'],
+  ['exp_tome', 'basic_stone', 'advanced_stone'],
+  ['basic_stone', 'advanced_stone', 'exp_tome'],
+]
+
+/** Story stages drop usable progression materials, never equipment. Boss stages have a wider pool. */
+export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'order'>) {
   const chapter = Math.max(1, Math.min(3, Math.floor(stage.chapter || 1)))
   const order = Math.max(1, Math.floor(stage.order || 1))
-  const pool = CHAPTER_POOLS[chapter - 1]
-  const offset = (order - 1) % pool.length
-  const rotated = [...pool.slice(offset), ...pool.slice(0, offset)]
-  const size = order % 5 === 0 ? 4 : order >= 8 ? 3 : 2
+  const base = CHAPTER_POOLS[chapter - 1]
+  const pool: StageDropId[] = order % 5 === 0
+    ? [...base]
+    : base.filter(id => id !== 'advanced_stone')
   const stageIndex = (chapter - 1) * 10 + (order - 1)
   const chance = 0.08 + stageIndex * 0.018
-  return {
-    id: stage.id,
-    chance: Math.round(chance * 100) / 100,
-    firstClearGuaranteed: true,
-    pool: rotated.slice(0, size).filter(id => !!GEAR_BY_ID[id]),
-  }
+  return { id: stage.id, chance: Math.min(0.62, Math.round(chance * 100) / 100), firstClearGuaranteed: true, pool }
 }
 
-export function rollStageGearDrop(
+export function rollStageDrop(
   stage: Pick<GameplayStage, 'id' | 'chapter' | 'order'>,
   firstClear: boolean,
   random: () => number = Math.random,
-): string | null {
+): StageDropId | null {
   const drop = stageDropFor(stage)
-  if (!drop.pool.length) return null
-  if (!firstClear && random() >= drop.chance) return null
+  if (!drop.pool.length || (!firstClear && random() >= drop.chance)) return null
   return drop.pool[Math.min(drop.pool.length - 1, Math.floor(random() * drop.pool.length))]
 }
 
 export function validateStageDropCatalog(stages: Pick<GameplayStage, 'id' | 'chapter' | 'order'>[]): boolean {
-  return stages.every(stage => {
-    const drop = stageDropFor(stage)
-    return drop.pool.length > 0 && drop.pool.every(id => !!GEAR_BY_ID[id]) && drop.chance > 0 && drop.chance < 1
-  }) && new Set(stages.map(stage => stageDropFor(stage).chance)).size > 1 && GEAR.length === 15
+  return stages.length > 0
+    && stages.every(stage => {
+      const drop = stageDropFor(stage)
+      return drop.pool.length > 0
+        && drop.pool.every(id => Object.prototype.hasOwnProperty.call(STAGE_DROP_ITEMS, id))
+        && drop.chance > 0 && drop.chance < 1
+        && (stage.order % 5 === 0 || !drop.pool.includes('advanced_stone'))
+    })
+    && new Set(stages.map(stage => stageDropFor(stage).chance)).size > 1
 }
