@@ -1,42 +1,41 @@
 import { useEffect, useState } from 'react'
 
-const KEY = 'rangerepic:stage-stars'
-export type StageStars = Record<string, number>
+const KEY = 'rangerepic:stage-clears'
+const LEGACY_KEY = 'rangerepic:stage-stars'
+export type StageClears = Record<string, boolean>
 
-const clampStars = (stars: number): number => Math.max(1, Math.min(3, Math.floor(stars)))
-
-function load(): StageStars {
+function load(): StageClears {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>
+    // Migrate old star scores into simple clear flags so existing stage unlocks remain intact.
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY) ?? '{}') as Record<string, unknown>
     return Object.fromEntries(Object.entries(raw).flatMap(([id, value]) =>
-      typeof value === 'number' && Number.isFinite(value) && value > 0 ? [[id, clampStars(value)]] : []))
+      (value === true || (typeof value === 'number' && Number.isFinite(value) && value > 0)) ? [[id, true]] : []))
   } catch {
     return {}
   }
 }
 
-let state: StageStars = load()
-const listeners = new Set<(stars: StageStars) => void>()
+let state: StageClears = load()
+const listeners = new Set<(clears: StageClears) => void>()
 
-function publish(next: StageStars): void {
+function publish(next: StageClears): void {
   state = next
   try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* persistence is optional */ }
   for (const listener of listeners) listener(next)
 }
 
-export function useStageStars(): StageStars {
-  const [stars, setStars] = useState(state)
+export function useStageClears(): StageClears {
+  const [clears, setClears] = useState(state)
   useEffect(() => {
-    listeners.add(setStars)
-    setStars(state)
-    return () => { listeners.delete(setStars) }
+    listeners.add(setClears)
+    setClears(state)
+    return () => { listeners.delete(setClears) }
   }, [])
-  return stars
+  return clears
 }
 
-/** Keep the best clear rating for each stage. */
-export function recordStageStars(stageId: string, stars: number): void {
-  const next = clampStars(stars)
-  if ((state[stageId] ?? 0) >= next) return
-  publish({ ...state, [stageId]: next })
+/** Mark a stage as cleared. A clear is binary; there is no star rating. */
+export function recordStageClear(stageId: string): void {
+  if (state[stageId]) return
+  publish({ ...state, [stageId]: true })
 }
