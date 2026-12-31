@@ -91,6 +91,7 @@ jobs:
           node scripts/prepare-github-pages.mjs
           node scripts/split-ranger-catalog.mjs dist-play
           node scripts/test-ranger-catalog-deploy.mjs dist-play
+          node --input-type=module -e "import fs from 'node:fs'; const p='dist-play/gameplay/index.json'; if (!fs.existsSync(p)) throw new Error('Missing static gameplay catalog: '+p); const d=JSON.parse(fs.readFileSync(p,'utf8')); if (!Array.isArray(d.characters) || !Array.isArray(d.classes) || d.rules?.schemaVersion !== 1) throw new Error('Invalid static gameplay catalog'); console.log('Static gameplay catalog verified:', d.characters.length, 'characters,', d.classes.length, 'classes')"
           printf '/* /index.html 200\n' > dist-play/_redirects
 
       - name: Test installable PWA output (iOS and Android)
