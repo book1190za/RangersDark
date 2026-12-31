@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { getLang } from './i18n'
-import { useLang } from './uiText'
+import { ui, useLang } from './uiText'
 import { CONDITION_LABEL_ZH, EFFECT_LABEL_ZH, TRIGGER_LABEL_ZH, type GameplayEffect, type LocalizedNames } from '../lib/gameplaySchema'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import HeroArt from './HeroArt'
