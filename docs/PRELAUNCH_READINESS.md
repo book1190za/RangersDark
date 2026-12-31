@@ -19,6 +19,7 @@
 - Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
 - Stage enemies use a dedicated eight-asset monster catalog; schema, loader, combat adapter, and tests reject player Ranger artwork in campaign enemy slots.
 - Supabase migration `prelaunch_security_hardening` is applied and verified: anonymous access to player saves/guild tables is revoked; authenticated save deletion is revoked; client-callable guild raid damage RPC is revoked.
+- Supabase migration `index_guild_foreign_keys` is applied; all six foreign-key indexes flagged by the database advisor now exist. Low-volume unused-index notices are expected until data grows.
 
 ## Launch blockers
 
