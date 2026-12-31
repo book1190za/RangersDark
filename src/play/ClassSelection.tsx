@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
+import { useCollection } from './collection'
 import { CONDITION_LABEL_ZH, EFFECT_LABEL_ZH, TRIGGER_LABEL_ZH, type GameplayEffect, type LocalizedNames } from '../lib/gameplaySchema'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import HeroArt from './HeroArt'
@@ -27,7 +28,8 @@ export function ClassSelection({ data, initialClassId, onConfirm, onBack, confir
   const initial = data.find(d => d.playId === initialClassId)
   const [characterId, setCharacterId] = useState<string | null>(initial?.gameplayCharacter.id ?? null)
   const [classId, setClassId] = useState<string | null>(initial?.playId ?? null)
-  const groups = groupPlayerCharacters(data)
+  const collection = useCollection()
+  const groups = groupPlayerCharacters(data).filter(g => collection.ownedCharacters.includes(g.character.id))
   const group = groups.find(g => g.character.id === characterId)
   const selected = group?.classes.find(d => d.playId === classId) ?? group?.classes[0]
   const chooseCharacter = (id: string) => {
