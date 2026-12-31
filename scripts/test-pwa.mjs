@@ -12,7 +12,7 @@ assert.equal(manifest.short_name, 'RANGERS DARK', 'PWA short name must use the o
 assert.equal(manifest.display, 'standalone', 'PWA must launch as a standalone app')
 assert.match(html, /apple-mobile-web-app-title[\"'] content=[\"']RANGERS DARK/i, 'iOS app title must use the official brand')
 assert.match(sw, /const CACHE_PREFIX = ['\"]rangers-dark-pwa-/, 'Service worker cache prefix must use the official brand')
-assert.match(sw, /const CACHE_NAME = CACHE_PREFIX \+ ['\"]v1/, 'Service worker cache version must be refreshed')
+assert.match(sw, /const CACHE_NAME = CACHE_PREFIX \+ ['\"]v2/, 'Service worker cache version must be refreshed')
 assert.ok(manifest.start_url.startsWith(manifest.scope), 'start_url must be inside manifest scope')
 assert.ok(manifest.icons.some(icon => icon.sizes === '192x192' && icon.type === 'image/png'))
 assert.ok(manifest.icons.some(icon => icon.sizes === '512x512' && icon.type === 'image/png'))
