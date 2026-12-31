@@ -25,18 +25,12 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "effects": [
-      {
-        "type": "attackUp",
-        "value": 18,
-        "duration": 2
-      }
-    ],
-    "description": "เพิ่มพลังโจมตีให้เพื่อนร่วมทีม"
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "ยิงแม่นยำ",
-    "description": "โจมตีศัตรูที่มี HP ต่ำที่สุดอย่างแม่นยำ",
+    "name": "",
+    "description": "",
     "icon": "",
     "animation": "skill1",
     "target": {
@@ -44,13 +38,8 @@
       "count": 1,
       "selector": "lowestHp"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 175,
-        "hits": 1
-      }
-    ]
+    "effects": []
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
