@@ -26,37 +26,38 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "一連串歲月",
-    "description": "背後顯現8人的氣勢，\n 黑鞭延伸而出。\n 讓夥伴獲得正面效果。\\n\\n*提升技能發動率40% （7秒）\\n*提升移動速度140% （7秒）",
+    "name": "Across the Ages",
+    "description": "ออร่าของทั้ง 8 คนปรากฏขึ้นด้านหลัง พร้อมกับแส้ดำที่ยืดขยายออกไป\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*เพิ่มอัตราการใช้ทักษะ 40% (7 วินาที)\n*เพิ่มความเร็วการเคลื่อนที่ 140% (7 วินาที)",
     "target": {
       "side": "ally",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "critRateUp",
-        "value": 20,
-        "duration": 2
+    "effects": [],
+    "animation": "skill1",
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk1649_mi",
+      "name": {
+        "en": "Across the Ages",
+        "th": "ช่วงเวลาต่อเนื่อง",
+        "zh": "一連串歲月"
       },
-      {
-        "type": "attackUp",
-        "value": 12,
-        "duration": 2
+      "cooldownSec": 9,
+      "probability": 0.25,
+      "range": 350,
+      "description": {
+        "en": "Auras of 8 people appear behind,\nand Blackwhip extends.\nGood effects on allies.\n\n*Skill Use Rate +40% (7 sec)\n*Move Speed +140% (7 sec)",
+        "th": "ออร่าของทั้ง 8 คนปรากฏขึ้นด้านหลัง พร้อมกับแส้ดำที่ยืดขยายออกไป\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*เพิ่มอัตราการใช้ทักษะ 40% (7 วินาที)\n*เพิ่มความเร็วการเคลื่อนที่ 140% (7 วินาที)",
+        "zh": "背後顯現8人的氣勢，黑鞭延伸而出。\n讓夥伴獲得正面效果。\n\n*提升技能發動率40%（7秒）\n*提升移動速度140%（7秒）"
       }
-    ],
-    "animation": "skill1"
+    }
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
