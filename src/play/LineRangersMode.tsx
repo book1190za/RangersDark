@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameplayEnemy } from '@/lib/adventureSchema'
 import type { RangerData } from './playerRoster'
-import { characterNameOf, nameOf, localizedName } from './ClassSelection'
+import { characterNameOf, localizedName } from './ClassSelection'
 import { LineRangersBattle, LINE_RANGERS_FIELD, type RangerDefinition, type RangerRole } from './lineRangers/engine'
 import './line-rangers.css'
 
@@ -14,7 +14,7 @@ const roleOf = (role: string): RangerRole => {
 }
 const makeRanger = (row: RangerData): RangerDefinition => ({
   id: row.playId, assetId: row.item.id, name: characterNameOf(row),
-  role: roleOf(row.config.role || row.gameplayClass.role || ''),
+  role: roleOf(row.config.role || ''),
   cost: Math.max(60, Math.min(300, Math.round(row.gameplayClass.stats.hp / 8 + row.gameplayClass.stats.attack / 2))),
   hp: Math.max(100, row.gameplayClass.stats.hp), attack: Math.max(10, row.gameplayClass.stats.attack),
   range: roleOf(row.config.role || row.gameplayClass.role || '') === 'ranged' || roleOf(row.config.role || row.gameplayClass.role || '') === 'support' ? 175 : 48,
