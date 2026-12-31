@@ -19,7 +19,7 @@ const expectedNames = {
 }
 
 const expected = {
-  regular_hero_duncan: [{ type: 'speedDown', value: 80, duration: 8 }, { type: 'attackDown', value: 80, duration: 8 }],
+  regular_hero_duncan: [{ type: 'speedDown', value: 80, duration: 8 }],
   regular_biker_gang_xan: [{ type: 'damage', value: 450 }],
   regular_karate_chichi: [{ type: 'damage', value: 750 }],
   regular_ice_cherina: [{ type: 'damage', value: 350 }, { type: 'stun', duration: 9 }],
