@@ -31,15 +31,32 @@
     "effects": []
   },
   "skill": {
-    "name": "",
-    "description": "",
+    "name": "Great Glacial Aegir",
+    "description": "ประชิดศัตรูอย่างรวดเร็วแล้วโจมตีด้วยพลังที่สะสมไว้จากนั้นจึงผนึกศัตรูไว้ด้วยน้ำแข็ง\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ขัดขวางการฟื้นฟูพลังชีวิตต่อเนื่องของศัตรู (7 วินาที)\n*เปลี่ยนศัตรูธาตุไม้เป็นธาตุไร้ธาตุ (7 วินาที)\n*เปลี่ยนศัตรูธาตุน้ำเป็นธาตุไร้ธาตุ (7 วินาที)\n*สร้างความเสียหาย 4400% ของพลังโจมตีลงในพื้นที่",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
     "effects": [],
-    "animation": "skill1"
+    "animation": "skill1",
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk1655_to",
+      "name": {
+        "en": "Great Glacial Aegir",
+        "th": "คลื่นยักษ์น้ำแข็ง",
+        "zh": "大冰海嘯"
+      },
+      "cooldownSec": 9,
+      "probability": 0.3,
+      "range": 360,
+      "description": {
+        "en": "Quickly closes in on enemies, attacks with charged-up power and traps them in ice.\nBad effects on enemies.\n\n*Negates enemies' regen (7 sec)\n*Changes Wood elemental enemies to None (7 sec)\n*Changes Water elemental enemies to None (7 sec)\n*ATK x 4400% Area Damage",
+        "th": "ประชิดศัตรูอย่างรวดเร็วแล้วโจมตีด้วยพลังที่สะสมไว้จากนั้นจึงผนึกศัตรูไว้ด้วยน้ำแข็ง\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ขัดขวางการฟื้นฟูพลังชีวิตต่อเนื่องของศัตรู (7 วินาที)\n*เปลี่ยนศัตรูธาตุไม้เป็นธาตุไร้ธาตุ (7 วินาที)\n*เปลี่ยนศัตรูธาตุน้ำเป็นธาตุไร้ธาตุ (7 วินาที)\n*สร้างความเสียหาย 4400% ของพลังโจมตีลงในพื้นที่",
+        "zh": "迅速接近敵人，用蓄力進行攻擊並將敵人封在冰裡。\n對敵人產生負面效果。\n\n*妨礙敵人持續回復（7秒）\n*將木屬性敵人變為無屬性（7秒）\n*將水屬性敵人變為無屬性（7秒）\n*攻擊力×4400%的範圍傷害"
+      }
+    }
   },
   "abilities": [],
   "skillEnabled": false
