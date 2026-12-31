@@ -25,18 +25,12 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "effects": [
-      {
-        "type": "damageReduction",
-        "value": 15,
-        "duration": 2
-      }
-    ],
-    "description": "ลดความเสียหายที่เพื่อนร่วมทีมได้รับ"
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "เปลวเพลิงพิทักษ์",
-    "description": "โจมตีและเพิ่มการป้องกันให้ตัวเอง",
+    "name": "",
+    "description": "",
     "icon": "",
     "animation": "skill1",
     "target": {
@@ -44,18 +38,8 @@
       "count": 1,
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 145,
-        "hits": 1
-      },
-      {
-        "type": "damageReduction",
-        "value": 15,
-        "duration": 2
-      }
-    ]
+    "effects": []
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
