@@ -33,7 +33,8 @@
     "catalog:audit-skills": "node scripts/audit-gameplay-source-skills.mjs",
     "test:auth-redirect": "node scripts/test-auth-redirect.mjs",
     "test:prelaunch-security": "node scripts/test-prelaunch-security.mjs",
-    "catalog:audit-stage-enemies": "node scripts/audit-stage-enemy-candidates.mjs"
+    "catalog:audit-stage-enemies": "node scripts/audit-stage-enemy-candidates.mjs",
+    "import:stage-enemies": "node scripts/import-stage-enemy-assets.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
