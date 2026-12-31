@@ -122,7 +122,8 @@ export function adaptRangerConfigForGameplay(base: RangerConfig, cls: GameplayCl
     hit: cls.stats.hitRate,
     skillEvade: 0,
     skillHit: cls.stats.hitRate,
-    skillRes: 0,
+    // Preserve source Ranger resistance stats so source skill-resistance effects have real gameplay impact.
+    skillRes: Math.max(0, base.stats.skillRes),
     skillDmgRes: 0,
   }
 
