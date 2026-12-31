@@ -14,7 +14,7 @@ export default function App() {
   return (
     <div className="app">
       <nav className="topnav">
-        <b>LINE Rangers 回合制戰鬥</b>
+        <b>RANGERS DARK</b>
         <button className={view === 'assets' ? 'sel' : ''} onClick={() => setView('assets')}>圖資管理</button>
         <button className={view === 'gameplay' ? 'sel' : ''} onClick={() => setView('gameplay')}>角色數據管理</button>
         <button className={view === 'catalog' ? 'sel' : ''} onClick={() => setView('catalog')}>คลังตัวละครต้นฉบับ</button>
