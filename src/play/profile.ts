@@ -12,6 +12,8 @@ export interface Profile {
   energy: number
   energyMax: number
   energyUpdatedAt: number
+  /** Reward IDs atomically credited into this local profile. */
+  processedGuildRewardIds: string[]
 }
 
 const KEY = 'lr:profile'
@@ -43,6 +45,7 @@ export const DEFAULT_PROFILE: Profile = {
   energy: BASE_ENERGY_MAX,
   energyMax: BASE_ENERGY_MAX,
   energyUpdatedAt: Date.now(),
+  processedGuildRewardIds: [],
 }
 
 export const expToNext = (level: number): number => 100 + Math.max(0, level - 1) * 80
@@ -84,6 +87,9 @@ export function loadProfile(): Profile {
         energy: Math.max(0, Math.min(max, Math.floor(Number(raw.energy ?? max)))),
         energyMax: max,
         energyUpdatedAt: Number(raw.energyUpdatedAt) || Date.now(),
+        processedGuildRewardIds: Array.isArray(raw.processedGuildRewardIds)
+          ? [...new Set(raw.processedGuildRewardIds.filter((id): id is string => typeof id === 'string' && id.length > 0))].slice(-5000)
+          : [],
       }
       const recovered = recoverEnergy(migrated)
       // Persist the marker with the grant so reloads never duplicate the bonus.
@@ -94,8 +100,8 @@ export function loadProfile(): Profile {
   return { ...DEFAULT_PROFILE }
 }
 
-export function saveProfile(profile: Profile): void {
-  try { localStorage.setItem(KEY, JSON.stringify(profile)) } catch { /* local save may be unavailable */ }
+export function saveProfile(profile: Profile): boolean {
+  try { localStorage.setItem(KEY, JSON.stringify(profile)); return true } catch { return false }
 }
 
 export function addAccountExp(profile: Profile, amount: number): Profile {

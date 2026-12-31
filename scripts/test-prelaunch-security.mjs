@@ -73,8 +73,12 @@ const accountUi = await fs.readFile(new URL('../src/play/AccountPanel.tsx', impo
 assert.ok(accountUi.includes('บันทึกไว้ในอุปกรณ์นี้ชั่วคราว'), 'account UI must not claim cloud progression sync is active')
 assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cloud-save write loop')
 
+const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
 const guildRewards = guildApi.slice(guildApi.indexOf('export async function reconcileGuildRewards'), guildApi.indexOf('export async function transferGuildLeadership'))
 assert.ok(guildRewards.includes('loadProfile()') && guildRewards.includes('saveProfile('), 'paid guild rewards must credit the active local profile')
 assert.ok(!guildRewards.includes('player_saves'), 'guild reward credit must not depend on the retired cloud-save table')
 assert.ok(!guildRewards.includes('syncPlayerSave'), 'guild reward credit must not attempt disabled cloud sync')
-assert.ok(guildRewards.includes("'rd:guild-reward:' + item.id"), 'guild rewards must retain per-reward duplicate guards')
+assert.ok(guildRewards.includes('processedGuildRewardIds'), 'guild rewards must use profile-persisted duplicate guards')
+assert.ok(guildRewards.includes('if (!saveProfile(nextProfile))'), 'guild reward claim must report local storage failures instead of silently losing rewards')
+assert.ok(profile.includes('processedGuildRewardIds'), 'profile schema must persist claimed guild reward IDs')
+assert.ok(profile.includes('export function saveProfile(profile: Profile): boolean'), 'profile save must report whether the local write succeeded')

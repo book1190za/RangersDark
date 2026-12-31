@@ -81,26 +81,32 @@ export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage:
 }
 
 /**
- * Apply already-paid guild rewards to this device's local profile once.
- * Legacy cloud saves are read-only now, so rewards must not depend on a
- * player_saves row or pretend that this local credit is cloud-authoritative.
+ * Apply already-paid guild rewards to this device's profile exactly once.
+ * Currency and processed reward IDs are committed in the same localStorage
+ * write, so a reload between the credit and a separate marker cannot double-pay.
  */
 export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void> {
   const session = await validSession()
   if (!session) return
+
+  const profile = loadProfile()
+  const processed = new Set(profile.processedGuildRewardIds)
   const pending = rewards.filter(item =>
-    !localStorage.getItem('rd:guild-reward:' + item.id)
+    !processed.has(item.id)
     && Number.isFinite(Number(item.diamonds))
     && Number(item.diamonds) > 0
   )
   if (!pending.length) return
 
   const rewardTotal = pending.reduce((sum, item) => sum + Math.floor(Number(item.diamonds)), 0)
-  const profile = loadProfile()
-  saveProfile({ ...profile, gem: Math.max(0, Math.floor(profile.gem)) + rewardTotal })
-
-  // Mark only after the profile write succeeds; failures leave rewards retryable.
-  pending.forEach(item => localStorage.setItem('rd:guild-reward:' + item.id, '1'))
+  const nextProfile = {
+    ...profile,
+    gem: Math.max(0, Math.floor(profile.gem)) + rewardTotal,
+    processedGuildRewardIds: [...processed, ...pending.map(item => item.id)].slice(-5000),
+  }
+  if (!saveProfile(nextProfile)) {
+    throw new Error('บันทึกรางวัลกิลลงอุปกรณ์ไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บแล้วลองใหม่')
+  }
 }
 
 export async function transferGuildLeadership(userId: string): Promise<void> {
