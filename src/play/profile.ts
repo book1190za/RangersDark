@@ -100,8 +100,8 @@ export function loadProfile(): Profile {
   return { ...DEFAULT_PROFILE }
 }
 
-export function saveProfile(profile: Profile): void {
-  try { localStorage.setItem(KEY, JSON.stringify(profile)) } catch { /* local save may be unavailable */ }
+export function saveProfile(profile: Profile): boolean {
+  try { localStorage.setItem(KEY, JSON.stringify(profile)); return true } catch { return false }
 }
 
 export function addAccountExp(profile: Profile, amount: number): Profile {
