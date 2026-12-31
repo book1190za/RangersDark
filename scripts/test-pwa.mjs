@@ -1,0 +1,23 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+
+const root = path.resolve(process.argv[2] || 'dist-play')
+const read = file => fs.readFile(path.join(root, file), 'utf8')
+const manifest = JSON.parse(await read('manifest.webmanifest'))
+const html = await read('index.html')
+const sw = await read('sw.js')
+assert.equal(manifest.display, 'standalone', 'PWA must launch as a standalone app')
+assert.ok(manifest.start_url.startsWith(manifest.scope), 'start_url must be inside manifest scope')
+assert.ok(manifest.icons.some(icon => icon.sizes === '192x192' && icon.type === 'image/png'))
+assert.ok(manifest.icons.some(icon => icon.sizes === '512x512' && icon.type === 'image/png'))
+assert.match(html, /apple-mobile-web-app-capable["'] content=["']yes/i, 'iOS standalone metadata is required')
+assert.match(html, /apple-touch-icon\.png/i, 'iOS home screen icon link is required')
+assert.match(html, /manifest\.webmanifest/i, 'Web app manifest must be linked')
+assert.match(html, /pwa-192\.png|pwa-icon\.svg/i, 'App icon must be linked')
+assert.match(sw, /addEventListener\(['"]fetch['"]/i, 'Service worker must handle fetch requests')
+for (const file of ['apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png']) {
+  const bytes = await fs.readFile(path.join(root, file))
+  assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], file + ' must be a valid PNG')
+}
+console.log('PWA artifact checks passed: manifest, iOS metadata, PNG icons and service worker.')
