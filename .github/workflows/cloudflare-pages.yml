@@ -34,8 +34,7 @@ jobs:
           path: |
             public/rangers/u91*
             public/rangers/u92*
-            public/rangers/u1090h-boss
-          key: stage-enemy-assets-${{ hashFiles('data/reference/stage-enemy-catalog.json', 'data/game/stage-enemy-assets.json', 'scripts/import-stage-enemy-assets.mjs', 'public/rangers/u91003-bomby/ranger.json') }}
+          key: stage-enemy-assets-${{ hashFiles('data/reference/stage-enemy-catalog.json', 'data/game/stage-enemy-assets.json', 'scripts/import-stage-enemy-assets.mjs', 'public/rangers/u91003-bomby/ranger.json', 'public/rangers/u1090h-boss/ranger.json') }}
           restore-keys: |
             stage-enemy-assets-
 
