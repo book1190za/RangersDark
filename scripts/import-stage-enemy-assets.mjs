@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { fetchRanger } from './fetch-ranger.mjs'
 
 const root = process.cwd()
@@ -110,17 +111,21 @@ async function prepare(row) {
       skill2: actionFrom(template.actions.skill2, parsed.clips, ['s2_attack_ready', 'skill2_ready', 's_attack_ready'], ['s2_attack', 'skill2', 's2_attack_1', 's_attack', attack]),
     }
     await fs.writeFile(path.join(dir, 'ranger.json'), JSON.stringify(cfg, null, 2) + '\n', 'utf8')
-    return { ok: true, id: row.id, mode: row.sourceMode || 'hard', clips: Object.keys(parsed.clips).length }
+    const thumbHash = createHash('sha256').update(await fs.readFile(path.join(dir, 'thumb.png'))).digest('hex')
+    return { ok: true, id: row.id, mode: row.sourceMode || 'hard', clips: Object.keys(parsed.clips).length, thumbHash }
   } catch (error) {
     return { ok: false, id: row.id, reason: error instanceof Error ? error.message : String(error) }
   }
 }
 let cursor = 0
 const results = []
+const seenThumbHashes = new Set()
 const workers = Array.from({ length: 4 }, async () => {
   while (cursor < candidates.length && results.filter(row => row.ok).length < 80) {
     const row = candidates[cursor++]
-    const result = await prepare(row)
+    let result = await prepare(row)
+    if (result.ok && seenThumbHashes.has(result.thumbHash)) result = { ok: false, id: row.id, reason: 'duplicate monster thumbnail; looking for a visually distinct model' }
+    if (result.ok) seenThumbHashes.add(result.thumbHash)
     results.push(result)
     if (results.length % 10 === 0 || result.ok) {
       const ok = results.filter(x => x.ok).length
