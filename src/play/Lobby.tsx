@@ -3,7 +3,7 @@ import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import { accountRank, expToNext, loadProfile, saveProfile, type Profile } from './profile'
 import HeroArt from './HeroArt'
 import { nameOf } from './ClassSelection'
-import { ui, useLang } from './uiText'
+import { useLang } from './uiText'
 import './player.css'
 import './lobby-clean.css'
 
