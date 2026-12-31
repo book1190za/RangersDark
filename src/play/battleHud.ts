@@ -818,7 +818,7 @@ export class BattleHud {
     if (u.gameplayClass) {
       const lang = getLang()
       if (a === 'skill1') {
-        const sourceName = u.gameplayClass.skill.source?.name
+        const sourceName = u.gameplayClass?.skill.source?.name
         return (lang === 'th' ? sourceName?.th : lang === 'zh' ? sourceName?.zh : sourceName?.en) || u.gameplayClass.skill.name || (lang === 'zh' ? '能量石招式' : lang === 'th' ? 'ท่าพลังงาน' : 'Energy Move')
       }
       return u.gameplayClass.normalSupport.description || (lang === 'zh' ? '普通輔助' : lang === 'th' ? 'ช่วยเหลือปกติ' : 'Normal Support')
@@ -999,9 +999,9 @@ export class BattleHud {
     ctx.textAlign = 'center'
     ctx.font = F(12)
     ctx.fillStyle = ready ? '#ffe1a2' : '#c5d6de'
-    const skillNames = u.gameplayClass.skill.source?.name
+    const skillNames = u.gameplayClass?.skill.source?.name
     const skillLabel = getLang() === 'th' ? skillNames?.th : getLang() === 'zh' ? skillNames?.zh : skillNames?.en
-    ctx.fillText(ready ? 'READY' : fit(ctx, skillLabel || u.gameplayClass.skill.name || 'ENERGY', 142), cx, y - 17)
+    ctx.fillText(ready ? 'READY' : fit(ctx, skillLabel || u.gameplayClass?.skill.name || 'ENERGY', 142), cx, y - 17)
     ctx.font = F(13)
     ctx.fillStyle = ready ? '#ffe6b3' : C.text
     ctx.fillText(`${pct}%`, cx, y + h + 19)
