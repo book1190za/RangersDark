@@ -1,0 +1,66 @@
+name: Import original MHA Ranger assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-mha-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: import-mha-assets
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download and validate all MHA unit variants
+        run: node scripts/fetch-mha-assets.mjs
+
+      - name: Generate playable MHA characters, classes and approved Ranger configs
+        run: node scripts/import-mha-gameplay.mjs
+
+      - name: Run gameplay regression tests
+        run: npm test
+
+      - name: Build playable site
+        run: npm run build:play -- --base=/rangerepic/
+
+      - name: Create asset import pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/import-mha-original-assets
+          delete-branch: true
+          commit-message: Import original MHA Ranger sprite assets
+          title: Import original MHA Ranger sprite and animation assets
+          body: |
+            ## Summary
+            - Download the original SAM sprite resources for all six MHA Rangers and every catalogued evolution variant.
+            - Validate each unit has body.sam, body.png, and body.plist before including it.
+            - Record per-file sizes and import status in public/mha-collab/assets-manifest.json.
+            - Generate six playable character records and all 23 variant classes, with approved Ranger configs and elemental assignments.
+            - Validate generated gameplay documents against the repository gameplay schema.
+
+            ## Validation
+            - Full gameplay regression suite
+            - Production play-site build
+
+            This PR imports verified source assets only. It does not claim that the MHA collaboration is fully integrated into collection, summon, or battle gameplay.
