@@ -34,7 +34,7 @@ for (let i = 0; i < chunks.length; i++) {
   names.push(name)
 }
 for (const file of await fs.readdir(catalogDir)) {
-  if (/^entries-\\d{3}\\.json$/.test(file) && !names.includes(file)) {
+  if (/^entries-\d{3}\.json$/.test(file) && !names.includes(file)) {
     await fs.rm(path.join(catalogDir, file), { force: true })
   }
 }
@@ -42,6 +42,6 @@ const count = catalog.entries.length
 delete catalog.entries
 catalog.chunks = names
 catalog.chunked = true
-await fs.writeFile(indexPath, JSON.stringify(catalog, null, 2) + '\\n')
+await fs.writeFile(indexPath, JSON.stringify(catalog, null, 2) + '\n')
 console.log('Split ' + count + ' Rangers into ' + chunks.length + ' files; largest chunk ' +
   Math.max(...chunks.map(rows => Buffer.byteLength(JSON.stringify({ entries: rows })))).toLocaleString() + ' bytes')
