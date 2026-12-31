@@ -23,7 +23,7 @@ export default function RangerCatalog() {
   const [element, setElement] = useState('all')
   const [selected, setSelected] = useState<string | null>(null)
   useEffect(() => {
-    fetch('/ranger-catalog/index.json').then(r => {
+    fetch('./ranger-catalog/index.json').then(r => {
       if (!r.ok) throw new Error('ยังไม่มีข้อมูลคลัง กรุณารัน npm run catalog:sync')
       return r.json()
     }).then(setCatalog).catch(e => setError(e instanceof Error ? e.message : String(e)))
