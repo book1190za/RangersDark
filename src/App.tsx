@@ -3,11 +3,12 @@ import { useState } from 'react'
 import RangerEditor from './editor/RangerEditor'
 import GameplayEditor from './editor/GameplayEditor'
 import AdventureEditor from './editor/AdventureEditor'
+import RangerCatalog from './editor/RangerCatalog'
 import { ELANGS, ELANG_LABEL, e, setELang, useELang } from './editor/i18n'
 
 export default function App() {
   useELang()
-  const [view, setView] = useState<'assets' | 'gameplay' | 'enemies' | 'stages'>('assets')
+  const [view, setView] = useState<'assets' | 'gameplay' | 'catalog' | 'enemies' | 'stages'>('assets')
   const showLogout = typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)
 
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <b>LINE Rangers 回合制戰鬥</b>
         <button className={view === 'assets' ? 'sel' : ''} onClick={() => setView('assets')}>圖資管理</button>
         <button className={view === 'gameplay' ? 'sel' : ''} onClick={() => setView('gameplay')}>角色數據管理</button>
+        <button className={view === 'catalog' ? 'sel' : ''} onClick={() => setView('catalog')}>คลังตัวละครต้นฉบับ</button>
         <button className={view === 'enemies' ? 'sel' : ''} onClick={() => setView('enemies')}>敵人數據管理</button>
         <button className={view === 'stages' ? 'sel' : ''} onClick={() => setView('stages')}>關卡數據管理</button>
         <button onClick={() => window.open('/play.html', '_blank', 'noopener')}>{e('navPlay')}</button>
@@ -27,7 +29,7 @@ export default function App() {
         )}
       </nav>
       <div className="page">
-        {view === 'assets' ? <RangerEditor /> : view === 'gameplay' ? <GameplayEditor /> : view === 'enemies' ? <AdventureEditor mode="enemies" /> : <AdventureEditor mode="stages" />}
+        {view === 'assets' ? <RangerEditor /> : view === 'gameplay' ? <GameplayEditor /> : view === 'catalog' ? <RangerCatalog /> : view === 'enemies' ? <AdventureEditor mode="enemies" /> : <AdventureEditor mode="stages" />}
       </div>
     </div>
   )
