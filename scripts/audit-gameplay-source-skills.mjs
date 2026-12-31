@@ -52,6 +52,33 @@ console.log('Player roster source audit: ' + summary.playerSourceVerified + '/' 
 for (const row of report.filter(row => ['brown_test', 'cony', 'james'].includes(row.classId))) {
   console.log('STARTER SOURCE DETAIL ' + row.classId + ': ' + JSON.stringify(row.sourceSkillDetails))
 }
+for (const row of report.filter(row => row.playerRosterEligible && row.sourceSkillVerified && !row.skillEnabled)) {
+  const details = row.sourceSkillDetails.map(skill => ({
+    code: skill.code,
+    name: skill.name,
+    description: skill.description,
+    raw: skill.raw ? {
+      skillType: skill.raw.skillType,
+      targetType: skill.raw.targetType,
+      targetCondition: skill.raw.skillTargetConditionType,
+      factorType: skill.raw.factorType,
+      factorApplyType: skill.raw.factorApplyType,
+      factor: skill.raw.factor,
+      subFactorType: skill.raw.subFactorType,
+      subFactorApplyType: skill.raw.subFactorApplyType,
+      subFactor: skill.raw.subFactor,
+      buffFactorType: skill.raw.buffFactorType,
+      subSkills: (skill.raw.subSkills || []).map(sub => ({
+        skillCode: sub.skillCode, skillType: sub.skillType, targetType: sub.targetType,
+        targetCondition: sub.skillTargetConditionType, factorType: sub.factorType,
+        factorApplyType: sub.factorApplyType, factor: sub.factor,
+        subFactorType: sub.subFactorType, subFactorApplyType: sub.subFactorApplyType,
+        subFactor: sub.subFactor, buffFactorType: sub.buffFactorType,
+      })),
+    } : null,
+  }))
+  console.log('DISABLED SOURCE SKILL ' + row.classId + ' [' + row.assetVariantId + ']: ' + JSON.stringify(details))
+}
 for (const row of report.filter(row => row.playerRosterEligible && !row.sourceSkillVerified)) {
   console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + JSON.stringify(row.sourceSkillDetails))
 }
