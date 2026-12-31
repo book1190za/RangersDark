@@ -30,14 +30,26 @@ const json = async <T>(res: Response): Promise<T> => {
 }
 
 
-export const listRangers = () =>
-  fetch('/api/rangers').then(json<{ rangers: RangerListItem[] }>).then(d => d.rangers)
-    // ไม่มี dev server (หน้าเล่นที่ build แล้ว) → รายชื่อไฟล์นิ่งที่สร้างตอน build
-    .catch(() => fetch('/rangers/index.json').then(json<{ rangers: RangerListItem[] }>).then(d => d.rangers))
+const loadStaticRangerList = () =>
+  fetch('/rangers/index.json', { cache: 'no-cache' }).then(json<{ rangers: RangerListItem[] }>).then(d => d.rangers)
 
-export const loadRangerConfig = (id: string) =>
-  fetch(`/api/ranger/${id}`).then(json<{ ranger: RangerConfig | null }>).then(d => d.ranger)
-    .catch(() => fetch(`/rangers/${encodeURIComponent(id)}/ranger.json`).then(r => (r.ok ? r.json() as Promise<RangerConfig> : null)).catch(() => null))
+export const listRangers = () => {
+  // Cloudflare Pages is static hosting: do not call editor-only /api endpoints in production.
+  if (!import.meta.env.DEV) return loadStaticRangerList()
+  return fetch('/api/rangers').then(json<{ rangers: RangerListItem[] }>).then(d => d.rangers).catch(loadStaticRangerList)
+}
+
+const loadStaticRangerConfig = (id: string) =>
+  fetch(`/rangers/${encodeURIComponent(id)}/ranger.json`, { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() as Promise<RangerConfig> : null)
+    .catch(() => null)
+
+export const loadRangerConfig = (id: string) => {
+  if (!import.meta.env.DEV) return loadStaticRangerConfig(id)
+  return fetch(`/api/ranger/${encodeURIComponent(id)}`)
+    .then(json<{ ranger: RangerConfig | null }>).then(d => d.ranger)
+    .catch(() => loadStaticRangerConfig(id))
+}
 
 export const saveRangerConfig = (cfg: RangerConfig) =>
   fetch(`/api/ranger/${cfg.id}`, {
