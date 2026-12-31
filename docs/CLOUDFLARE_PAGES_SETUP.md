@@ -5,7 +5,7 @@ The Cloudflare Pages build serves the game at the domain root (no `/RangersDark/
 ## One-time account setup
 
 1. Create a free Cloudflare account at https://dash.cloudflare.com/sign-up.
-2. Open **My Profile → API Tokens → Create Token**. Use the **Edit Cloudflare Workers** template, scoped to the account that will host Pages. Keep the token private.
+2. Open **My Profile → API Tokens → Create Token → Custom Token → Get started**. Under Permissions choose **Account → Cloudflare Pages → Edit** for the account that will host the site. Keep the token private.
 3. In Cloudflare, open **Workers & Pages** and find the account ID in the account overview/sidebar.
 4. In GitHub repository **Settings → Secrets and variables → Actions → Secrets**, add:
    - `CLOUDFLARE_API_TOKEN` — the API token from step 2.
