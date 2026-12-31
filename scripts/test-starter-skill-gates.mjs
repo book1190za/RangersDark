@@ -19,6 +19,8 @@ const expected = {
   'mha_ochaco_u1659e-ur': 'hsk1658_ur',
   'mha_todoroki_u1655h-to': 'hsk1655_to',
   'mha_todoroki_u1655u-to': 'usk1655_to',
+  'mha_shigaraki_u1657h-sh': 'hsk1657_sh',
+  'mha_shigaraki_u1657u-sh': 'usk1657_sh',
 }
 
 for (const [id, sourceCode] of Object.entries(expected)) {
@@ -29,5 +31,5 @@ for (const [id, sourceCode] of Object.entries(expected)) {
   assert.deepEqual(cls.normalSupport.effects, [], id + ': no invented second support action')
   assert.deepEqual(cls.abilities, [], id + ': no unverified passive abilities')
 }
-console.log('✓ Starter and unsupported collaboration Rangers retain original skill references without fabricated combat effects')
+console.log('✓ Starter, unsupported collaboration and speed-effect Rangers retain original skill references without fabricated combat effects')
 console.log('✓ Unsupported skills remain gated while the characters stay in the playable roster')
