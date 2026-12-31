@@ -26,7 +26,8 @@
     "test:pwa": "node scripts/test-pwa.mjs dist-play",
     "test:stage-drops": "node scripts/test-stage-drops.mjs",
     "test:gear-enhance": "node scripts/test-gear.mjs",
-    "test:legacy-stages": "node scripts/test-stages.mjs"
+    "test:legacy-stages": "node scripts/test-stages.mjs",
+    "catalog:sync": "node scripts/import-ranger-catalog.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
