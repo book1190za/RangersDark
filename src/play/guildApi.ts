@@ -10,7 +10,7 @@ export type Guild = { id: string; name: string; description: string; leader_id: 
 export type GuildMember = { guild_id: string; user_id: string; display_name: string; role: 'leader' | 'officer' | 'member'; joined_at: string; last_active_at: string }
 export type RaidBoss = { id: string; name: string; asset_variant_id: string; description: string; base_hp: number }
 export type RaidCycle = { id: string; boss_id: string; starts_at: string; ends_at: string; status: string }
-export type RaidScore = { cycle_id: string; guild_id: string; damage: number; boss_hp_remaining: number; attacks: number; updated_at: string; first_attack_at: string }
+export type RaidScore = { cycle_id: string; guild_id: string; damage: number; boss_hp_remaining: number; boss_hp_total: number; attacks: number; updated_at: string; first_attack_at: string }
 export type RaidContribution = { cycle_id: string; guild_id: string; user_id: string; damage: number; attacks: number; daily_attempts: number; daily_date: string }
 export type RaidReward = { id: string; cycle_id: string; guild_id: string; guild_rank: number; diamonds: number; created_at: string }
 
@@ -73,8 +73,10 @@ export async function leaveGuild(): Promise<void> { await rpc('guild_leave') }
 export async function manageGuildMember(userId: string, action: 'promote' | 'demote' | 'kick'): Promise<void> {
   await rpc('guild_manage_member', { p_target: userId, p_action: action })
 }
-export async function attackGuildBoss(): Promise<{ damage: number; remaining_hp: number; boss_hp: number; daily_attempts: number; daily_limit: number }> {
-  return rpc('guild_raid_attack')
+export async function attackGuildBoss(damage: number): Promise<{ damage: number; remaining_hp: number; boss_hp: number; daily_attempts: number; daily_limit: number }> {
+  const reported = Math.floor(Number(damage))
+  if (!Number.isFinite(reported) || reported <= 0) throw new Error('การต่อสู้ครั้งนี้ไม่สร้างความเสียหายให้บอส')
+  return rpc('guild_raid_attack', { p_damage: reported })
 }
 
 /** Merge newly paid server-side raid diamonds into the local profile exactly once. */
