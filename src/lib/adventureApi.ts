@@ -1,4 +1,10 @@
-import type { GameplayEnemy, GameplayStage } from './adventureSchema'
+import { STAGE_ENEMY_ASSET_IDS, type GameplayEnemy, type GameplayStage } from './adventureSchema'
+
+function assertDedicatedMonsterAssets(enemies: GameplayEnemy[]): GameplayEnemy[] {
+  const invalid = enemies.filter(enemy => !(STAGE_ENEMY_ASSET_IDS as readonly string[]).includes(enemy.assetVariantId))
+  if (invalid.length) throw new Error('Stage enemies may only use dedicated monster assets: ' + invalid.map(enemy => `${enemy.id}=${enemy.assetVariantId}`).join(', '))
+  return enemies
+}
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -47,14 +53,14 @@ export async function loadAdventureCatalog(): Promise<{ enemies: GameplayEnemy[]
         if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url)
         const data = await res.json() as { enemies?: GameplayEnemy[]; stages?: GameplayStage[] }
         if (!Array.isArray(data.enemies) || !Array.isArray(data.stages)) throw new Error('關卡資料格式錯誤')
-        return { enemies: data.enemies, stages: data.stages }
+        return { enemies: assertDedicatedMonsterAssets(data.enemies), stages: data.stages }
       } catch (error) { lastError = error }
     }
     throw lastError instanceof Error ? lastError : new Error('無法載入關卡資料')
   }
   const loadApi = async () => {
     const [enemies, stages] = await Promise.all([listGameplayEnemies(), listGameplayStages()])
-    return { enemies, stages }
+    return { enemies: assertDedicatedMonsterAssets(enemies), stages }
   }
   if (!(import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) return loadStatic()
   try { return await loadApi() } catch { return loadStatic() }

@@ -16,7 +16,7 @@ const T=[
 ['Eclipse Throne','บัลลังก์สุริยคราส','日蝕王座','蝕の玉座',['Dread Knight','Eclipse Wraith','Night Sovereign','The Eternal Eclipse'],['อัศวินหายนะ','วิญญาณคราส','จอมราชันรัตติกาล','สุริยคราสนิรันดร์']]
 ]
 const N=[['Border Patrol','ด่านชายแดน','邊境巡邏','国境警備'],['Broken Trail','เส้นทางแตกหัก','破碎小徑','砕けた道'],['Ambush Point','จุดซุ่มโจมตี','伏擊點','待ち伏せ地点'],['Forgotten Camp','ค่ายที่สาบสูญ','遺忘營地','忘れられた野営地'],["Guardian's Trial",'บททดสอบผู้พิทักษ์','守護者試煉','守護者の試練'],["Warden's Path",'เส้นทางผู้คุม','守衛之路','番人の道'],['Shattered Gate','ประตูพังทลาย','破碎之門','砕けた門'],['Last Stronghold','ป้อมปราการสุดท้าย','最後堡壘','最後の砦'],["King's Approach",'ทางสู่ราชัน','王者之路','王への道'],['Chapter Finale','ศึกตัดสินบท','章末決戰','章の最終決戦']]
-const A=['mob','sniper','healer','control','poison','elite'],assets=['u91003-bomby','u91005-nut','u91011-della','u91022-thor','u91028-paul','u1090h-boss','u1134h-brown','u1136h-moon','u1137h-cony','u1138h-james','u2032h-jessica','u2034h-sally','u91017-jane','u91030-baal']
+const A=['mob','sniper','healer','control','poison','elite'],assets=["u91003-bomby","u91005-nut","u91011-della","u91017-jane","u91022-thor","u91028-paul","u91030-baal","u1090h-boss"]
 const base={mob:await read(path.join(ED,'training_croc.json')),sniper:await read(path.join(ED,'u91005-nut.json')),healer:await read(path.join(ED,'u91011-della.json')),control:await read(path.join(ED,'u91022-thor.json')),poison:await read(path.join(ED,'u91028-paul.json')),boss:await read(path.join(ED,'training_boss.json'))}
 const P=[['#071b1b','#24553f','#b1a66a'],['#260f0a','#85391f','#f6a13a'],['#061b2b','#145b73','#75d7d0'],['#101b32','#52779c','#d8efff'],['#1b111b','#5b293d','#d18b59'],['#10182d','#315d7d','#7bd8ef'],['#0d2019','#286047','#9edb80'],['#260d20','#7d2146','#ff6f7d'],['#10112d','#393d8b','#a8b8ff'],['#130d20','#4b285d','#f3c76b']]
 await fs.mkdir(MD,{recursive:true})
@@ -31,5 +31,19 @@ for(let order=1;order<=10;order++){const id='c'+ch+'-'+order,w=[];const add=(n,t
 }
 for(const f of oldStages.filter(x=>/^training_\d+\.json$/.test(x)))await fs.rm(path.join(SD,f),{force:true})
 }
+
+// Hard boundary: campaign enemies must use dedicated monster assets only.
+const MONSTER_ASSET_IDS=["u91003-bomby","u91005-nut","u91011-della","u91017-jane","u91022-thor","u91028-paul","u91030-baal","u1090h-boss"]
+const ENEMY_ARCHETYPES=['mob','sniper','healer','control','poison','elite','boss_mid','boss_final']
+for(const file of await fs.readdir(ED)){
+  const match=file.match(/^ch(\\d{2})_(mob|sniper|healer|control|poison|elite|boss_mid|boss_final)\\.json$/)
+  if(!match) continue
+  const enemy=await read(path.join(ED,file))
+  const chapter=Number(match[1])
+  const archetypeIndex=ENEMY_ARCHETYPES.indexOf(match[2])
+  enemy.assetVariantId=MONSTER_ASSET_IDS[(chapter-1+archetypeIndex)%MONSTER_ASSET_IDS.length]
+  await write(path.join(ED,file),enemy)
+}
+
 const ef=(await fs.readdir(ED)).filter(f=>/^ch\d\d_.*\.json$/.test(f)),sf=(await fs.readdir(SD)).filter(f=>/^c\d+-\d+\.json$/.test(f)),enemies=await Promise.all(ef.map(f=>read(path.join(ED,f)))),stages=await Promise.all(sf.map(f=>read(path.join(SD,f))))
 stages.sort((a,b)=>a.chapter-b.chapter||a.order-b.order);await write(path.join(PD,'adventure.json'),{enemies,stages});console.log('Campaign ready: '+stages.length+' stages, '+enemies.length+' enemies, 10 chapter maps')

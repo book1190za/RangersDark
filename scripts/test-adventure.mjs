@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { validateEnemy, validateStage } from './adventure-schema.mjs'
+import { STAGE_ENEMY_ASSET_IDS, validateEnemy, validateStage } from './adventure-schema.mjs'
 
 const root = path.resolve(process.cwd())
 const enemiesDir = path.join(root, 'data', 'game', 'enemies')
 const stagesDir = path.join(root, 'data', 'game', 'stages')
+const classesDir = path.join(root, 'data', 'game', 'classes')
+const rangerDir = path.join(root, 'public', 'rangers')
 
 async function docs(dir) {
   const names = (await fs.readdir(dir)).filter(name => name.endsWith('.json')).sort()
@@ -14,6 +16,9 @@ async function docs(dir) {
 
 const enemies = await docs(enemiesDir)
 const stages = await docs(stagesDir)
+const classes = await docs(classesDir)
+const nonPlayerClassIds = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+const playerAssetIds = new Set(classes.filter(c => !nonPlayerClassIds.has(c.id) && !nonPlayerClassIds.has(c.characterId)).map(c => c.assetVariantId).filter(Boolean))
 assert.ok(enemies.length > 0, 'expected at least one enemy')
 assert.equal(stages.length, 100, 'campaign must contain exactly 100 stages')
 assert.ok(stages.length > 0, 'expected at least one stage')
@@ -31,8 +36,21 @@ for (let chapter = 1; chapter <= 10; chapter++) {
 
 for (const enemy of enemies) {
   assert.deepEqual(validateEnemy(enemy, enemy.id), [], 'invalid enemy ' + enemy.id)
+  assert.ok(STAGE_ENEMY_ASSET_IDS.includes(enemy.assetVariantId), enemy.id + ' must use dedicated monster art')
+  assert.ok(!playerAssetIds.has(enemy.assetVariantId), enemy.id + ' must never reuse a playable Ranger asset')
   assert.ok(enemy.normalAttack, enemy.id + ' must have normalAttack')
   assert.ok(Array.isArray(enemy.abilities), enemy.id + ' abilities must be an array')
+}
+
+for (const assetId of STAGE_ENEMY_ASSET_IDS) {
+  const cfg = JSON.parse(await fs.readFile(path.join(rangerDir, assetId, 'ranger.json'), 'utf8'))
+  assert.equal(cfg.approved, true, assetId + ' monster asset must be approved')
+  await fs.access(path.join(rangerDir, assetId, 'body.sam'))
+}
+for (let chapter = 1; chapter <= 10; chapter++) {
+  const rows = enemies.filter(enemy => enemy.id.startsWith('ch' + String(chapter).padStart(2, '0') + '_'))
+  assert.equal(rows.length, 8, 'chapter ' + chapter + ' must define 8 enemy archetypes')
+  assert.equal(new Set(rows.map(enemy => enemy.assetVariantId)).size, 8, 'chapter ' + chapter + ' must use 8 visually distinct monster assets')
 }
 
 const enemyIds = new Set(enemies.map(enemy => enemy.id))
