@@ -164,3 +164,5 @@
 .ep-detail-sections{display:grid;gap:10px}.ep-detail-sections article{padding:14px;border-radius:14px;background:#060c16a8;border:1px solid #ffffff16}.ep-detail-sections h3{margin:0 0 8px;color:#f7c84b;font-size:15px}.ep-detail-sections p{margin:5px 0;color:#cfdae9;line-height:1.65;white-space:pre-wrap}
 .ep-detail-status>div{display:flex;gap:6px;flex-wrap:wrap}.ep-detail-status span{padding:6px 9px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1c;font-size:12px}
 @media(max-width:760px){.ep-unit-detail-backdrop{padding:10px}.ep-unit-detail{width:calc(100vw - 20px);max-height:calc(100vh - 20px);padding:16px}.ep-unit-detail>header h2{font-size:21px}.ep-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ep-target-hint{bottom:100px;font-size:11px;max-width:90vw;overflow:hidden;text-overflow:ellipsis}}
+
+.ep-game-tag{font-size:11px;letter-spacing:2px;color:#eac479;font-weight:800;text-align:center;padding:10px 16px;border:1px solid #eac47944;border-radius:999px;background:#eac4790d;white-space:nowrap}
