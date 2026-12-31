@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "moon_blue",
+  "characterId": "moon",
+  "assetVariantId": "u1136h-moon",
+  "role": "mage",
+  "names": {
+    "zh": "終極藍衣饅頭人",
+    "en": "Ultra Blue Moon",
+    "th": "มูนชุดน้ำเงิน",
+    "jp": "ウルトラブルームーン"
+  },
+  "stats": {
+    "hp": 880,
+    "attack": 105,
+    "critRate": 8,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "skillGaugeGain": 5,
+    "animation": "attack",
+    "description": "โจมตีศัตรู 1 ตัวด้วยพลังโจมตี 100%"
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "attack",
+    "effects": [
+      {
+        "type": "attackUp",
+        "value": 18,
+        "duration": 2
+      }
+    ],
+    "description": "เพิ่มพลังโจมตีให้เพื่อนร่วมทีม 1 ตัว 18% เป็นเวลา 2 เทิร์น"
+  },
+  "skill": {
+    "name": "ตีลังกาขว้างระเบิด",
+    "description": "ขว้างระเบิดโจมตีศัตรูทั้งหมด สร้างความเสียหาย 125% และลดความแม่นยำ 15% เป็นเวลา 2 เทิร์น",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 125,
+        "hits": 1
+      },
+      {
+        "type": "hitRateDown",
+        "value": 15,
+        "duration": 2
+      }
+    ]
+  },
+  "abilities": [
+    {
+      "id": "moon_battle_focus",
+      "name": "จิตใจนักสู้",
+      "description": "เมื่อเริ่มการต่อสู้ เพิ่มพลังโจมตีให้ทีม 8% เป็นเวลา 2 เทิร์น",
+      "trigger": "battleStart",
+      "conditions": [],
+      "effects": [
+        {
+          "type": "attackUp",
+          "value": 8,
+          "duration": 2,
+          "abilityTarget": "allAllies"
+        }
+      ]
+    }
+  ]
+}
