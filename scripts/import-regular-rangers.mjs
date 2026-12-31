@@ -35,11 +35,11 @@ function sourceSkillToGameplay(skill, rangerName) {
   }
   const description = String(skill.description.en)
   const effects = []
-  const heal = description.match(/HP\\s+recovers\\s+([\\d.]+)%\\/sec\\s+for\\s+(\\d+)\\s*sec/i)
-  const damage = description.match(/ATK\\s*[×x]\\s*([\\d.]+)%\\s*(?:Area\\s*)?Damage(?:\\s*per\\s*sec)?/i)
-  const dot = /Area\\s+Damage\\s+per\\s+sec/i.test(description)
-  const dotDuration = description.match(/per\\s+sec\\s*\\((\\d+)\\s*sec\\)/i)
-  const stun = description.match(/Stun\\s*\\((\\d+)\\s*sec\\)/i)
+  const heal = description.match(/HP\s+recovers\s+([\d.]+)%\/sec\s+for\s+(\d+)\s*sec/i)
+  const damage = description.match(/ATK\s*[×x]\s*([\d.]+)%\s*(?:Area\s*)?Damage(?:\s*per\s*sec)?/i)
+  const dot = /Area\s+Damage\s+per\s+sec/i.test(description)
+  const dotDuration = description.match(/per\s+sec\s*\((\d+)\s*sec\)/i)
+  const stun = description.match(/Stun\s*\((\d+)\s*sec\)/i)
 
   if (heal) {
     effects.push({ type: 'heal', value: Number(heal[1]), duration: Number(heal[2]), targetSide: 'ally' })
@@ -56,12 +56,12 @@ function sourceSkillToGameplay(skill, rangerName) {
 
   // These eight selected source records are deliberately restricted to effects supported by the battle engine.
   // Unknown source effects fail the build instead of being silently replaced with generic damage or buffs.
-  const bulletLines = description.split(/\\r?\\n/).filter(line => /^\\s*\\*/.test(line))
+  const bulletLines = description.split(/\r?\n/).filter(line => /^\s*\*/.test(line))
   if (!effects.length || effects.length !== bulletLines.length) {
     throw new Error(rangerName + ' source skill contains unsupported or unmapped mechanics: ' + description)
   }
   const targetSide = heal ? 'ally' : 'enemy'
-  const isArea = /Area\\s+Damage/i.test(description)
+  const isArea = /Area\s+Damage/i.test(description)
   return {
     name: skill.name.en,
     description: skill.description.th || skill.description.en,
@@ -117,7 +117,7 @@ for (const pick of picks) {
   }
   const characterErrors = validateCharacter(characterDoc, characterId)
   if (characterErrors.length) throw new Error(characterId + ': ' + characterErrors.join('; '))
-  await fs.writeFile(path.join(root, 'data/game/characters', characterId + '.json'), JSON.stringify(characterDoc, null, 2) + '\\n')
+  await fs.writeFile(path.join(root, 'data/game/characters', characterId + '.json'), JSON.stringify(characterDoc, null, 2) + '\n')
 
   const ranger = {
     ...rangerTemplate,
@@ -128,7 +128,7 @@ for (const pick of picks) {
     role: pick.role,
     approved: true,
   }
-  await fs.writeFile(path.join(dir, 'ranger.json'), JSON.stringify(ranger, null, 2) + '\\n')
+  await fs.writeFile(path.join(dir, 'ranger.json'), JSON.stringify(ranger, null, 2) + '\n')
 
   const attack = Math.max(120, Math.min(360, Math.round((Number(entry.stats?.atk || 30000) / 30000) * 180)))
   const classId = characterId
@@ -154,7 +154,7 @@ for (const pick of picks) {
   }
   const classErrors = validateClass(classDoc, classId)
   if (classErrors.length) throw new Error(classId + ': ' + classErrors.join('; '))
-  await fs.writeFile(path.join(root, 'data/game/classes', classId + '.json'), JSON.stringify(classDoc, null, 2) + '\\n')
+  await fs.writeFile(path.join(root, 'data/game/classes', classId + '.json'), JSON.stringify(classDoc, null, 2) + '\n')
   results.push({
     id, characterId, classId, name: pick.en, element, role: pick.role, grade: entry.grade,
     skillCode: sourceSkill.code, skillName: sourceSkill.name.en,
@@ -169,5 +169,5 @@ const manifest = {
   count: results.length,
   characters: results,
 }
-await fs.writeFile(path.join(root, 'public/ranger-catalog/regular-playable.json'), JSON.stringify(manifest, null, 2) + '\\n')
+await fs.writeFile(path.join(root, 'public/ranger-catalog/regular-playable.json'), JSON.stringify(manifest, null, 2) + '\n')
 console.log('Imported ' + results.length + ' Normal Gacha Rangers with source-mapped skills and original sprite animations.')
