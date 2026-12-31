@@ -41,7 +41,7 @@ function sourceSkillToGameplay(skill, rangerName) {
   const dot = /Area\s+Damage\s+per\s+sec/i.test(description)
   const dotDuration = description.match(/per\s+sec\s*\((\d+)\s*sec\)/i)
   const stun = description.match(/Stun\s*\((\d+)\s*sec\)/i)
-  const slow = description.match(/Move Speed\s+([\d.]+)%\s+Down,\s*Attack Speed\s+([\d.]+)%\s+Down\s*\((\d+)\s*sec\)/i)
+  const slow = description.match(/Move Speed\s+([\d.]+)%\s+Down,(?:\\n|\s)*Attack Speed\s+([\d.]+)%\s+Down\s*\((\d+)\s*sec\)/i)
 
   if (heal) {
     effects.push({ type: 'heal', value: Number(heal[1]), duration: Number(heal[2]), targetSide: 'ally' })
