@@ -4,6 +4,9 @@ import type { RangerListItem } from '../lib/rangerApi'
 import type { RangerConfig } from '../lib/rangerConfig'
 import { adaptRangerConfigForGameplay } from '../lib/gameplayAdapter'
 
+/** Monster/mascot and source-unverified units are not player characters. */
+export const NON_PLAYER_CLASS_IDS = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+
 export interface RangerData {
   playId: string
   item: RangerListItem
@@ -17,6 +20,7 @@ export function buildPlayerRoster(catalog: GameplayCatalog, assets: RangerListIt
   const characters = new Map(catalog.characters.map(c => [c.id, c]))
   const items = new Map(assets.filter(a => a.approved).map(a => [a.id, a]))
   return catalog.classes.flatMap(cls => {
+    if (NON_PLAYER_CLASS_IDS.has(cls.id) || NON_PLAYER_CLASS_IDS.has(cls.characterId)) return []
     const character = characters.get(cls.characterId)
     const item = items.get(cls.assetVariantId)
     const config = configs.get(cls.assetVariantId)
