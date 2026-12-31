@@ -73,6 +73,7 @@ const accountUi = await fs.readFile(new URL('../src/play/AccountPanel.tsx', impo
 assert.ok(accountUi.includes('บันทึกไว้ในอุปกรณ์นี้ชั่วคราว'), 'account UI must not claim cloud progression sync is active')
 assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cloud-save write loop')
 
+const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
 const guildRewards = guildApi.slice(guildApi.indexOf('export async function reconcileGuildRewards'), guildApi.indexOf('export async function transferGuildLeadership'))
 assert.ok(guildRewards.includes('loadProfile()') && guildRewards.includes('saveProfile('), 'paid guild rewards must credit the active local profile')
 assert.ok(!guildRewards.includes('player_saves'), 'guild reward credit must not depend on the retired cloud-save table')
