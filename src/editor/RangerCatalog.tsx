@@ -27,10 +27,24 @@ export default function RangerCatalog() {
   const [readiness, setReadiness] = useState<Readiness | null>(null)
   const [status, setStatus] = useState('all')
   useEffect(() => {
-    fetch('./ranger-catalog/index.json').then(r => {
-      if (!r.ok) throw new Error('ยังไม่มีข้อมูลคลัง กรุณารัน npm run catalog:sync')
-      return r.json()
-    }).then(setCatalog).catch(e => setError(e instanceof Error ? e.message : String(e)))
+    const loadCatalog = async () => {
+      const response = await fetch('./ranger-catalog/index.json')
+      if (!response.ok) throw new Error('ยังไม่มีข้อมูลคลัง กรุณารัน npm run catalog:sync')
+      const manifest = await response.json() as Catalog & { chunks?: string[] }
+      if (Array.isArray(manifest.chunks) && manifest.chunks.length) {
+        const parts = await Promise.all(manifest.chunks.map(async file => {
+          const part = await fetch('./ranger-catalog/' + file)
+          if (!part.ok) throw new Error('โหลดข้อมูลคลังไม่ครบ: ' + file)
+          const data = await part.json() as { entries?: Entry[] }
+          if (!Array.isArray(data.entries)) throw new Error('รูปแบบข้อมูลคลังไม่ถูกต้อง: ' + file)
+          return data.entries
+        }))
+        manifest.entries = parts.flat()
+      }
+      if (!Array.isArray(manifest.entries)) throw new Error('รูปแบบข้อมูลคลังไม่ถูกต้อง')
+      setCatalog(manifest)
+    }
+    loadCatalog().catch(e => setError(e instanceof Error ? e.message : String(e)))
     fetch('./ranger-catalog/readiness.json').then(r => { if (!r.ok) throw new Error('missing'); return r.json() }).then(setReadiness).catch(() => {})
   }, [])
   const filtered = useMemo(() => (catalog?.entries || []).filter(entry => {
