@@ -1,0 +1,47 @@
+// Audits every playable Gameplay class against the complete LINE Rangers source catalog.
+// This is deliberately read-only: missing source records are reported, never replaced with invented skills.
+import fs from 'node:fs/promises'
+import path from 'node:path'
+
+const root = process.cwd()
+const catalog = JSON.parse(await fs.readFile(path.join(root, 'public/ranger-catalog/index.json'), 'utf8'))
+const classRoot = path.join(root, 'data/game/classes')
+const files = (await fs.readdir(classRoot)).filter(file => file.endsWith('.json')).sort()
+const byUnitId = new Map((catalog.entries || []).map(entry => [String(entry.id), entry]))
+const report = []
+for (const file of files) {
+  const cls = JSON.parse(await fs.readFile(path.join(classRoot, file), 'utf8'))
+  const source = byUnitId.get(String(cls.assetVariantId))
+  const sourceSkills = (source?.skills || []).filter(skill => skill?.code)
+  const currentCode = cls.skill?.source?.code ? String(cls.skill.source.code) : null
+  const matched = currentCode ? sourceSkills.find(skill => String(skill.code) === currentCode) : null
+  report.push({
+    classId: cls.id,
+    characterId: cls.characterId,
+    assetVariantId: cls.assetVariantId,
+    sourceUnitFound: Boolean(source),
+    sourceUnitName: source?.name?.en || null,
+    sourceSkillCodes: sourceSkills.map(skill => String(skill.code)),
+    currentSkillCode: currentCode,
+    currentSkillName: cls.skill?.name || null,
+    sourceSkillVerified: Boolean(matched),
+    reason: !source ? 'source-unit-not-found' : !sourceSkills.length ? 'source-has-no-skill-record' : !currentCode ? 'gameplay-skill-has-no-source-code' : !matched ? 'source-skill-code-mismatch' : 'verified',
+  })
+}
+const summary = {
+  schemaVersion: 1,
+  generatedAt: new Date().toISOString(),
+  source: catalog.source || 'LINE Rangers reference catalog',
+  totalClasses: report.length,
+  sourceVerified: report.filter(row => row.sourceSkillVerified).length,
+  unverified: report.filter(row => !row.sourceSkillVerified).length,
+  policy: 'Audit only. Never invent or auto-substitute a skill. Unverified classes require manual source review before launch.',
+  entries: report,
+}
+const out = path.join(root, 'public/ranger-catalog/gameplay-skill-audit.json')
+await fs.writeFile(out, JSON.stringify(summary, null, 2) + '\n', 'utf8')
+console.log('Source skill audit: ' + summary.sourceVerified + '/' + summary.totalClasses + ' Gameplay classes verified.')
+for (const row of report.filter(row => !row.sourceSkillVerified)) {
+  console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + (row.sourceSkillCodes.join(', ') || 'none'))
+}
+console.log('No skills were invented, replaced, or modified by this audit.')
