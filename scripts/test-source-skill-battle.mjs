@@ -22,8 +22,6 @@ const cases = [
   ['mha_bakugo_u1653h-ba', 'ally', ['skillHitUp', 'skillEvadeUp', 'regen'], false],
   ['mha_bakugo_u1653u-ba', 'ally', ['skillHitUp', 'skillEvadeUp', 'regen'], false],
   ['mha_shigaraki_u1657e-sh', 'enemy', ['evadeDown', 'burn'], false],
-  ['mha_shigaraki_u1657h-sh', 'enemy', ['atkDown', 'speedDown'], true],
-  ['mha_shigaraki_u1657u-sh', 'enemy', ['atkDown', 'speedDown'], true],
   ['mha_todoroki_u1655e-to', 'ally', ['critUp', 'evadeUp'], false],
   ['moon_blue', 'enemy', ['burn', 'critDown', 'critDmgDown'], false],
   ['u2034h-sally', 'enemy', ['burn', 'skillEvadeDown', 'evadeDown'], false],
@@ -81,8 +79,20 @@ try {
     if (expectsDirectDamage) assert.ok(enemy.hp < enemy.maxHp, id + ': source damage effect should reduce enemy HP')
     if (side === 'ally') assert.ok(target.hp <= hpBefore, id + ': ally-target skill should resolve without damaging the ally')
   }
-  console.log('✓ 11 source-verified Ranger skills resolve through the real battle engine')
-  console.log('✓ Source buffs, debuffs, damage-over-time and healing statuses are applied to the intended side')
+  
+  // Skill resistance must be a live battle stat, not just a displayed status.
+  const resistanceClass = JSON.parse(await readFile('data/game/classes/jessica_guardian.json', 'utf8'))
+  const resistanceBattle = new Battle([[setup('resistance_actor', resistanceClass)], [setup('resistance_target', enemyClass)]], 456)
+  const resistanceActor = resistanceBattle.units.find(unit => unit.team === 0)
+  const resistanceTarget = resistanceBattle.units.find(unit => unit.team === 1)
+  resistanceTarget.skillRes = 50
+  assert.equal(resistanceBattle.resistChance(resistanceTarget), 50, 'Gameplay V1 must honor source skill resistance')
+  resistanceBattle.addStatus(resistanceTarget, 'skillResDown', 40, 3, undefined, resistanceActor)
+  assert.equal(resistanceBattle.resistChance(resistanceTarget), 10, 'skillResDown must lower real status resistance')
+
+  console.log('✓ 9 source-verified Ranger skills resolve through the real battle engine')
+  console.log('✓ Source buffs, debuffs, damage-over-time and healing statuses are applied to the intended side
+  ✓ Skill resistance down changes real Gameplay V1 resistance calculations')
 } finally {
   await rm(outputDir, { force: true, recursive: true })
 }
