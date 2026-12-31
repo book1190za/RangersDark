@@ -261,6 +261,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
   onRestart: () => void
 }) {
   const lang = useLang()
+  const collection = useCollection()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [revision, force] = useState(0)
   const rerender = useCallback(() => force(n => n + 1), [])
@@ -310,9 +311,9 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         category: d.config.category,
         role: d.config.role,
         skills: d.config.skills,
-        stats: d.config.stats,
-        passives: [],
-        level: 1,
+        stats: heroStats(collection, d.playId, d.config),
+        passives: heroPassives(collection, d.playId, d.config.passives),
+        level: heroLevel(collection, d.playId),
       }]
     }
     const setups = (team: Team): UnitSetup[] => SLOT_KEYS.flatMap(k => {
@@ -365,7 +366,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
       battle.gameplayGauge[0] = carryRef.current.gauge
     }
     return new BattleScene(battle, kits, thumbs, rerender)
-  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex])
+  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection])
 
   // เปิดให้เครื่องมือตรวจภาพเรียก scene ได้ (เช่นสั่งเดินเฟรมแล้วดัมพ์ภาพ) — ใช้ตอนพัฒนา
   useEffect(() => {
