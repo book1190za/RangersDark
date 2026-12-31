@@ -45,7 +45,12 @@ export default function AccountPanel() {
       if (mode === 'reset') {
         await sendPasswordReset(email.trim())
         setMessage('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว กรุณาตรวจกล่องจดหมาย')
-      } else if (mode === 'update') {\n        await updatePassword(password)\n        setPassword('')\n        setMode('login')\n        setMessage('เปลี่ยนรหัสผ่านสำเร็จแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่')\n      } else if (mode === 'register') {
+      } else if (mode === 'update') {
+        await updatePassword(password)
+        setPassword('')
+        setMode('login')
+        setMessage('เปลี่ยนรหัสผ่านสำเร็จแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่')
+      } else if (mode === 'register') {
         const result = await signUp(email.trim(), password)
         if (result.session) {
           setSession(result.session)
