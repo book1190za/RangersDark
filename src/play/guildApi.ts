@@ -1,4 +1,5 @@
-import { accountConfigured, currentSession, validSession, syncPlayerSave, type AccountSession } from './account'
+import { accountConfigured, validSession, type AccountSession } from './account'
+import { loadProfile, saveProfile } from './profile'
 
 declare global {
   interface Window { RANGERSDARK_SUPABASE?: { url?: string; anonKey?: string } }
@@ -79,28 +80,27 @@ export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage:
   throw new Error('SERVER_AUTHORITATIVE_RAID_DISABLED: ระบบกิลเรดจะเปิดอีกครั้งเมื่อเซิร์ฟเวอร์ตรวจสอบผลการต่อสู้ได้')
 }
 
-/** Merge newly paid server-side raid diamonds into the local profile exactly once. */
+/**
+ * Apply already-paid guild rewards to this device's local profile once.
+ * Legacy cloud saves are read-only now, so rewards must not depend on a
+ * player_saves row or pretend that this local credit is cloud-authoritative.
+ */
 export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void> {
-  if (!currentSession()) return
-  const pending = rewards.filter(item => !localStorage.getItem('rd:guild-reward:' + item.id))
-  if (!pending.length) return
   const session = await validSession()
   if (!session) return
-  const saved = await rows<{ save_data: Record<string, string> }>('player_saves?select=save_data&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1')
-  const rawRemote = saved[0]?.save_data?.['lr:profile']
-  if (!rawRemote) return
-  const remoteProfile = JSON.parse(rawRemote) as { gem?: number }
-  const localProfile = JSON.parse(localStorage.getItem('lr:profile') ?? '{}') as { gem?: number }
-  const remoteGem = Math.max(0, Number(remoteProfile.gem) || 0)
-  const localGem = Math.max(0, Number(localProfile.gem) || 0)
-  const rewardTotal = pending.reduce((sum, item) => sum + Math.max(0, Number(item.diamonds) || 0), 0)
-  const alreadySynced = Math.max(0, remoteGem - localGem)
-  const stillDue = Math.max(0, rewardTotal - alreadySynced)
-  const mergedGem = Math.max(localGem, remoteGem) + stillDue
-  localStorage.setItem('lr:profile', JSON.stringify({ ...localProfile, gem: mergedGem }))
+  const pending = rewards.filter(item =>
+    !localStorage.getItem('rd:guild-reward:' + item.id)
+    && Number.isFinite(Number(item.diamonds))
+    && Number(item.diamonds) > 0
+  )
+  if (!pending.length) return
+
+  const rewardTotal = pending.reduce((sum, item) => sum + Math.floor(Number(item.diamonds)), 0)
+  const profile = loadProfile()
+  saveProfile({ ...profile, gem: Math.max(0, Math.floor(profile.gem)) + rewardTotal })
+
+  // Mark only after the profile write succeeds; failures leave rewards retryable.
   pending.forEach(item => localStorage.setItem('rd:guild-reward:' + item.id, '1'))
-  // If the network is temporarily unavailable, the normal account cloud-sync loop will retry.
-  await syncPlayerSave('push').catch(() => undefined)
 }
 
 export async function transferGuildLeadership(userId: string): Promise<void> {
