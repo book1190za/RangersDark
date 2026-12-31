@@ -85,7 +85,7 @@ export async function loadGameplayCatalog(): Promise<GameplayCatalog> {
     return checkedCatalog({ characters, classes, rules })
   }
 
-  if (import.meta.env.DEV) {
+  if ((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) {
     try { return await loadApi() } catch { return loadStatic() }
   }
 
