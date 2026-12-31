@@ -96,13 +96,13 @@ check('เซ็ตหน้ากาก 3 ชิ้น → คริ +8 · ค�
 
 // ── กระเป๋าเริ่มต้น + ใส่/ถอด ──
 const start = C.starterCollection()
-check('กระเป๋าเริ่มต้น 75 ชิ้น (15 แบบ × 5)', start.gear.length, 75)
-check('uid ไม่ซ้ำกัน', new Set(start.gear.map(g => g.uid)).size, 75)
-check('แบบละ 5 ชิ้นพอดี', G.GEAR.every(t => start.gear.filter(g => g.tpl === t.id).length === 5), true)
-check('ของแบบเดียวกัน 5 ชิ้นค่าสุ่มไม่เหมือนกันหมด', G.GEAR.every(t => new Set(start.gear.filter(g => g.tpl === t.id).map(g => JSON.stringify(g.subs))).size > 1), true)
-check('เริ่มต้น +0 ทุกชิ้น · ยังไม่มีใครใส่', [start.gear.every(g => g.level === 0), Object.keys(start.equip).length], [true, 0])
+check('กระเป๋าใหม่เริ่มว่าง', start.gear.length, 0)
+check('ยังไม่มีอุปกรณ์สวมใส่', Object.keys(start.equip).length, 0)
 
 C.resetCollection()
+for (const id of ['katana_blaze','katana_shade','haori_tide']) C.addGear(id)
+check('ได้รับอุปกรณ์จากระบบดรอป/สุ่มเข้ากระเป๋า', C.getCollection().gear.length, 3)
+check('uid ของอุปกรณ์ไม่ซ้ำกัน', new Set(C.getCollection().gear.map(g => g.uid)).size, 3)
 C.equipGear('heroA', 'katana_blaze#1')
 check('ใส่อาวุธให้ A', C.getCollection().equip.heroA, { weapon: 'katana_blaze#1' })
 C.equipGear('heroA', 'katana_shade#2')
