@@ -24,7 +24,7 @@ export function buildPlayerRoster(catalog: GameplayCatalog, assets: RangerListIt
     const identity = [character.id, character.names?.en, character.names?.th, character.names?.zh, character.names?.jp, cls.id, cls.assetVariantId, config.id]
       .filter((value): value is string => typeof value === 'string').join(' ').toLowerCase()
     // Leonard is the frog character; exclude it from every player-facing gameplay roster.
-    if (/leonard|ลีโอนาด|\\bfrog\\b|\\btoad\\b|กบ/.test(identity)) return []
+    if (/leonard|ลีโอนาด|\bfrog\b|\btoad\b|กบ/.test(identity)) return []
     return [{ playId: cls.id, item, config: adaptRangerConfigForGameplay(config, cls), gameplayClass: cls, gameplayCharacter: character }]
   })
 }
