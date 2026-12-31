@@ -18,7 +18,7 @@ import { ui, useLang } from './uiText'
 import { loadGameplayCatalog } from '@/lib/gameplayApi'
 import { DEFAULT_BATTLE_RULES, type BattleRulesV1 } from '@/lib/gameplaySchema'
 import { loadAdventureCatalog } from '@/lib/adventureApi'
-import { enemyAsCombatClass, type GameplayEnemy, type GameplayStage } from '@/lib/adventureSchema'
+import { enemyAsCombatClass, newGameplayStage, type GameplayEnemy, type GameplayStage } from '@/lib/adventureSchema'
 import { adaptRangerConfigForGameplay } from '@/lib/gameplayAdapter'
 import { ENERGY_STONE_FULL } from './energyStone'
 import StageSelection from './StageSelection'
@@ -32,6 +32,7 @@ import AccountPanel from './AccountPanel'
 import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
+import { attackGuildBoss, type RaidBoss } from './guildApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems, addEnhancementMaterials } from './collection'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild'
@@ -68,6 +69,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [stages, setStages] = useState<GameplayStage[]>([])
   const [assetItems, setAssetItems] = useState<Awaited<ReturnType<typeof listRangers>>>([])
   const [selectedStage, setSelectedStage] = useState<GameplayStage | null>(null)
+  const [raidMode, setRaidMode] = useState(false)
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
   const [ready, setReady] = useState(false)
@@ -135,8 +137,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
     const practiceReady = cleaned.every(team => SLOT_KEYS.some(key => team[key]))
     if (targetStage ? !playerReady : !practiceReady) return
-    const featherCost = targetStage ? energyCostForStage(targetStage.chapter) : 0
-    if (targetStage && loadProfile().energy < featherCost) {
+    const featherCost = targetStage && !raidMode ? energyCostForStage(targetStage.chapter) : 0
+    if (targetStage && !raidMode && loadProfile().energy < featherCost) {
       setMessage(`ขนนกไม่เพียงพอ ต้องใช้ ${featherCost} ขนนก · กดรอให้ฟื้นฟูตามเวลา`)
       setStage('setup')
       return
@@ -168,7 +170,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         map.set(id, { assets, config, info: null })
         setProgress({ done: i + 1, total: ids.length })
       }
-      if (targetStage) {
+      if (targetStage && !raidMode) {
         const spent = spendEnergy(loadProfile(), featherCost)
         if (!spent) {
           for (const kit of map.values()) kit.assets.dispose()
@@ -190,9 +192,26 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const backToSetup = () => {
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
+    if (raidMode) { setRaidMode(false); setSelectedStage(null); setStage('guild') }
+    else setStage('setup')
+  }
+  const startGuildRaid = (boss: RaidBoss) => {
+    const enemy = enemies.find(item => item.assetVariantId === boss.asset_variant_id)
+    if (!enemy) { setMessage('ไม่พบข้อมูลศัตรูของบอสประจำสัปดาห์ จึงยังเริ่มกิลเรดไม่ได้'); return }
+    const raidStage = newGameplayStage('guild-raid-' + boss.id)
+    raidStage.chapter = 0
+    raidStage.order = 0
+    raidStage.names = { th: boss.name, en: boss.name, zh: boss.name, jp: boss.name }
+    raidStage.description = boss.description
+    raidStage.mapImage = stages[0]?.mapImage ?? '/maps/map1_full.jpg'
+    raidStage.waves = [{ id: 'guild-boss', name: boss.name, enemies: [{ enemyId: enemy.id, slot: 'front-0' }] }]
+    setRaidMode(true)
+    setSelectedStage(raidStage)
+    setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} onNext={() => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} onRaidComplete={async () => (await attackGuildBoss()).damage} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} onNext={() => {
+    if (raidMode) { backToSetup(); return }
     const ordered = [...stages].sort((a, b) => a.chapter - b.chapter || a.order - b.order)
     const index = ordered.findIndex(item => item.id === selectedStage?.id)
     const next = index >= 0 ? ordered[index + 1] : undefined
@@ -231,7 +250,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'gear' ? <GearPage data={data} onBack={() => setStage('lobby')} />
-            : stage === 'guild' ? <GuildPage />
+            : stage === 'guild' ? <GuildPage onRaidStart={startGuildRaid} />
             : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
               setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
               setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
@@ -300,6 +319,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
   rules: BattleRulesV1
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
+  isGuildRaid: boolean
+  onRaidComplete: () => Promise<number>
   onBack: () => void
   onRestart: () => void
   onNext: () => void
@@ -311,6 +332,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
   const rerender = useCallback(() => force(n => n + 1), [])
   const [waveIndex, setWaveIndex] = useState(0)
   const [stageComplete, setStageComplete] = useState(false)
+  const [raidDamage, setRaidDamage] = useState(0)
+  const [raidError, setRaidError] = useState('')
   const [dropReward, setDropReward] = useState<StageDropId | null>(null)
   const [goldReward, setGoldReward] = useState(0)
   const [gemReward, setGemReward] = useState(0)
@@ -435,6 +458,9 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         carryRef.current = carry
         setWaveIndex(i => i + 1)
       } else {
+        if (isGuildRaid) {
+          void onRaidComplete().then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
+        } else {
         // Clear rewards: every Ranger selected for this stage receives EXP; grant one usable EXP item.
         const activeIds = [...new Set(SLOT_KEYS.map(key => formation[0][key]).filter((id): id is string => !!id).map(id => data.find(row => row.playId === id)?.playId).filter((id): id is string => !!id))]
         for (const id of activeIds) grantHeroExp(id, 120)
@@ -460,9 +486,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         setGemReward(firstClear ? rewards.firstClearGems : 0)
         recordStageClear(stageDef.id)
         setStageComplete(true)
+        }
       }
     })
-  }, [revision, scene, stageDef, stageComplete, waveIndex, formation, data, clearedStages])
+  }, [revision, scene, stageDef, stageComplete, waveIndex, formation, data, clearedStages, isGuildRaid, onRaidComplete])
 
   useEffect(() => { scene.speed = speed }, [scene, speed])
   useEffect(() => { scene.auto = auto }, [scene, auto])
@@ -732,7 +759,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
       {dragLine && <svg className={'ep-drag-guide' + (dragLine.mode === 'skill' ? ' energy' : '')} aria-hidden="true"><line x1={dragLine.x1} y1={dragLine.y1} x2={dragLine.x2} y2={dragLine.y2} />{dragLine.mode === 'unit' && <circle cx={dragLine.x2} cy={dragLine.y2} r="12" />}</svg>}
       {dragLine?.mode === 'skill' && <img className="ep-drag-energy-stone" src={ENERGY_STONE_FULL} style={{ left: dragLine.x2, top: dragLine.y2 }} alt="" aria-hidden="true" />}
       {detailUid && <UnitDetailModal unit={scene.battle.unit(detailUid) ?? null} scene={scene} lang={lang} onClose={() => setDetailUid(null)} />}
-      {stageComplete && <div className="ep-stage-clear"><div><span>STAGE CLEAR</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><p>{lang === 'th' ? 'ผ่านด่านสำเร็จ · ตัวละครในทีมได้รับ EXP' : 'Stage cleared · Team Rangers gained EXP'}</p><p className="ep-account-exp-reward">+{accountExpReward} Account EXP · {lang === 'th' ? 'เพิ่มเลเวลบัญชีเพื่อขยายขีดจำกัดขนนก' : 'Level up to increase feather capacity'}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'รางวัลที่ได้รับ' : lang === 'zh' ? '獲得獎勵' : lang === 'jp' ? '獲得報酬' : 'REWARDS'}</h3><div><img src="/items/gold.svg" alt="" /><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><small>+{goldReward.toLocaleString('en-US')} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div>{gemReward > 0 ? <div><img src="/items/gem.svg" alt="" /><span><b>{lang === 'th' ? 'เพชร · รางวัลชนะครั้งแรก' : 'First-clear gems'}</b><small>+{gemReward} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div> : <p>{lang === 'th' ? 'เพชรรางวัลครั้งแรกของด่านนี้รับไปแล้ว' : 'First-clear gems for this stage were already claimed.'}</p>}<div><img src="/gear/exp_tome.svg" alt="" /><span><b>{lang === 'th' ? 'ตำรา EXP' : lang === 'zh' ? '經驗秘典' : lang === 'jp' ? '経験の魔導書' : 'EXP Tome'}</b><small>×1 · {lang === 'th' ? 'รับประกันทุกครั้ง' : 'Guaranteed every clear'}</small></span></div>{dropReward ? <div><img src={STAGE_DROP_ITEMS[dropReward].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[dropReward].name[lang]}</b><small>×{STAGE_DROP_ITEMS[dropReward].amount} · {lang === 'th' ? 'ไอเทมใช้งาน · เข้าคลังแล้ว' : 'Usable item · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับไอเทมโบนัส' : 'No bonus item this run'}</p>}</section><div className="ep-stage-clear-actions"><button type="button" className="ep-primary" onClick={onBack}>{lang === 'th' ? 'ปิด' : 'CLOSE'}</button><button type="button" onClick={onRestart}>{lang === 'th' ? 'เล่นซ้ำ' : 'RETRY'}</button><button type="button" onClick={onNext}>{lang === 'th' ? 'ถัดไป' : 'NEXT STAGE'}</button></div></div></div>}
+      {stageComplete && <div className="ep-stage-clear"><div><span>{isGuildRaid ? 'GUILD RAID CLEAR' : 'STAGE CLEAR'}</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><p>{isGuildRaid ? (raidError || 'ปราบบอสสำเร็จ · ส่งผลการต่อสู้เข้าคะแนนกิลแล้ว') : (lang === 'th' ? 'ผ่านด่านสำเร็จ · ตัวละครในทีมได้รับ EXP' : 'Stage cleared · Team Rangers gained EXP')}</p>{isGuildRaid ? <p className="ep-account-exp-reward">สร้างความเสียหายสะสมรอบนี้จากการต่อสู้: {raidDamage.toLocaleString('en-US')} DMG</p> : <><p className="ep-account-exp-reward">+{accountExpReward} Account EXP · {lang === 'th' ? 'เพิ่มเลเวลบัญชีเพื่อขยายขีดจำกัดขนนก' : 'Level up to increase feather capacity'}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'รางวัลที่ได้รับ' : lang === 'zh' ? '獲得獎勵' : lang === 'jp' ? '獲得報酬' : 'REWARDS'}</h3><div><img src="/items/gold.svg" alt="" /><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><small>+{goldReward.toLocaleString('en-US')} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div>{gemReward > 0 ? <div><img src="/items/gem.svg" alt="" /><span><b>{lang === 'th' ? 'เพชร · รางวัลชนะครั้งแรก' : 'First-clear gems'}</b><small>+{gemReward} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div> : <p>{lang === 'th' ? 'เพชรรางวัลครั้งแรกของด่านนี้รับไปแล้ว' : 'First-clear gems for this stage were already claimed.'}</p>}<div><img src="/gear/exp_tome.svg" alt="" /><span><b>{lang === 'th' ? 'ตำรา EXP' : lang === 'zh' ? '經驗秘典' : lang === 'jp' ? '経験の魔導書' : 'EXP Tome'}</b><small>×1 · {lang === 'th' ? 'รับประกันทุกครั้ง' : 'Guaranteed every clear'}</small></span></div>{dropReward ? <div><img src={STAGE_DROP_ITEMS[dropReward].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[dropReward].name[lang]}</b><small>×{STAGE_DROP_ITEMS[dropReward].amount} · {lang === 'th' ? 'ไอเทมใช้งาน · เข้าคลังแล้ว' : 'Usable item · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับไอเทมโบนัส' : 'No bonus item this run'}</p>}</section></> }<div className="ep-stage-clear-actions"><button type="button" className="ep-primary" onClick={onBack}>{lang === 'th' ? 'ปิด' : 'CLOSE'}</button><button type="button" onClick={onRestart}>{lang === 'th' ? 'เล่นซ้ำ' : 'RETRY'}</button>{!isGuildRaid && <button type="button" onClick={onNext}>{lang === 'th' ? 'ถัดไป' : 'NEXT STAGE'}</button>}</div></div></div>}
       <RotateHint />
       {needFs && (
         <button className="fs-gate" onClick={() => enterGameFullscreen()}>
