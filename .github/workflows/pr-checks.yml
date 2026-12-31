@@ -38,6 +38,9 @@ jobs:
       - name: Import curated normal human-style LINE Rangers as playable characters
         run: node scripts/import-regular-rangers.mjs
 
+      - name: Audit every playable skill against original LINE Rangers source data
+        run: npm run catalog:audit-skills
+
       - name: Build character asset and gameplay readiness matrix
         run: npm run catalog:readiness
 
