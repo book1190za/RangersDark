@@ -59,7 +59,7 @@ export default function GuildPage() {
   const damage = score?.damage ?? 0
   const hpPercent = snapshot?.boss.base_hp ? Math.max(0, Math.min(100, remainingHp / snapshot.boss.base_hp * 100)) : 100
   const myContribution = snapshot?.contribution
-  const attempts = myContribution?.daily_date === new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }) ? myContribution.daily_attempts : 0
+  const attempts = myContribution?.daily_date === new Date(now - 22 * 60 * 60 * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }) ? myContribution.daily_attempts : 0
   const rankedGuilds = useMemo(() => (snapshot?.guilds ?? []).slice().sort((a, b) => b.raid_points - a.raid_points || a.created_at.localeCompare(b.created_at)), [snapshot?.guilds])
   const guildRanks = useMemo(() => (snapshot?.scores ?? []).slice().sort((a, b) => b.damage - a.damage || a.updated_at.localeCompare(b.updated_at)), [snapshot?.scores])
   const rank = guild ? rankedGuilds.findIndex(item => item.id === guild.id) + 1 : 0
@@ -113,7 +113,7 @@ export default function GuildPage() {
           <div className="guild-boss-top"><div><span className="guild-eyebrow">WEEKLY GUILD RAID</span><h2>{snapshot.boss.name}</h2><p>{snapshot.boss.description}</p></div><div className="guild-boss-badge">BOSS <b>01</b></div></div>
           <div className="guild-boss-art"><div className="guild-boss-aura" /><img src={'/rangers/' + snapshot.boss.asset_variant_id + '/thumb.png'} alt={snapshot.boss.name} onError={event => { (event.currentTarget as HTMLImageElement).style.visibility = 'hidden' }} /><span>WEEKLY GUARDIAN</span></div>
           <div className="guild-boss-hp"><div><span>บอสคงเหลือ</span><b>{fmt(remainingHp)} <small>/ {fmt(snapshot.boss.base_hp)} HP</small></b></div><div className="guild-hp-track"><i style={{ width: hpPercent + '%' }} /></div><div className="guild-boss-meta"><span>ความเสียหายสะสมของกิล <b>{fmt(damage)}</b></span><span>เปลี่ยนบอสใน <b>{timeLeft(snapshot.cycle.ends_at, now)}</b></span></div></div>
-          {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 00:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={busy || attempts >= 3 || remainingHp <= 0} onClick={() => void attack()}>{busy ? 'กำลังโจมตี…' : remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : '⚔ โจมตีบอส'}</button></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
+          {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 22:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={busy || attempts >= 3 || remainingHp <= 0} onClick={() => void attack()}>{busy ? 'กำลังโจมตี…' : remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : '⚔ โจมตีบอส'}</button></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
           {lastDamage !== null && <div className="guild-last-hit">⚡ โจมตีครั้งล่าสุด <b>{fmt(lastDamage)}</b> DMG</div>}
         </article>
 
