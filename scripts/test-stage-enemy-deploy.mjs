@@ -13,6 +13,16 @@ const nonPlayerClassIds = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'pau
 const playableAssets = new Set(gameplay.classes.filter(cls => !nonPlayerClassIds.has(cls.id) && !nonPlayerClassIds.has(cls.characterId)).map(cls => cls.assetVariantId))
 assert.equal(enemies.length, 80, 'deployed campaign must include 80 chapter enemy definitions')
 assert.equal(ids.length, 80, 'deployed campaign must include 80 visually unique enemy assets')
+
+// Every chapter finale must use its own dedicated enemy/boss asset, never a player Ranger.
+const finalBosses = adventure.enemies.filter(enemy => /^ch\\d{2}_boss_final$/.test(enemy.id))
+assert.equal(finalBosses.length, 10, 'all 10 chapters must define a final boss')
+const finalBossAssets = finalBosses.map(enemy => enemy.assetVariantId)
+assert.equal(new Set(finalBossAssets).size, 10, 'each chapter must have a visually distinct final boss asset')
+for (const asset of finalBossAssets) {
+  assert.ok(ids.includes(asset), 'final boss asset ' + asset + ' must be in the dedicated monster asset manifest')
+  assert.ok(!['u1136h-moon', 'u1137h-cony', 'u1138h-james'].includes(asset), 'final boss must never reuse starter/player Ranger art: ' + asset)
+}
 const uniqueMonsterThumbs = new Set()
 for (const id of ids) {
   assert.ok(!playableAssets.has(id), id + ' must not overlap a playable Ranger asset')
