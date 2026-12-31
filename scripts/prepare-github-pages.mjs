@@ -4,7 +4,7 @@ import path from 'node:path'
 const OUT_DIR = path.resolve('dist-play')
 
 function normalizeBase(value) {
-  const parts = String(value || '/rangerepic/').split('/').filter(Boolean)
+  const parts = String(value || '/RangersDark/').split('/').filter(Boolean)
   return `/${parts.join('/')}/`
 }
 
@@ -47,7 +47,7 @@ function rewrite(text) {
   text = prefixQuotedPath(text, '/manifest.webmanifest', `${base}manifest.webmanifest`)
 
   // The play UI uses pathname-based routes. GitHub Pages project sites live
-  // under /rangerepic/, so keep those routes inside the repository base path.
+  // under /RangersDark/, so keep those routes inside the repository base path.
   for (const route of ['/lobby', '/stages', '/team', '/characters']) {
     text = prefixQuotedPath(text, route, `${baseNoSlash}${route}`)
   }
