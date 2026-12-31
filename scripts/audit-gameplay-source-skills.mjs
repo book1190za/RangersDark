@@ -8,6 +8,7 @@ const catalog = JSON.parse(await fs.readFile(path.join(root, 'public/ranger-cata
 const classRoot = path.join(root, 'data/game/classes')
 const files = (await fs.readdir(classRoot)).filter(file => file.endsWith('.json')).sort()
 const byUnitId = new Map((catalog.entries || []).map(entry => [String(entry.id), entry]))
+const NON_PLAYER_CLASS_IDS = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
 const report = []
 for (const file of files) {
   const cls = JSON.parse(await fs.readFile(path.join(classRoot, file), 'utf8'))
@@ -17,6 +18,7 @@ for (const file of files) {
   const matched = currentCode ? sourceSkills.find(skill => String(skill.code) === currentCode) : null
   report.push({
     classId: cls.id,
+    playerRosterEligible: !NON_PLAYER_CLASS_IDS.has(cls.id) && !NON_PLAYER_CLASS_IDS.has(cls.characterId),
     characterId: cls.characterId,
     assetVariantId: cls.assetVariantId,
     sourceUnitFound: Boolean(source),
@@ -35,17 +37,19 @@ const summary = {
   generatedAt: new Date().toISOString(),
   source: catalog.source || 'LINE Rangers reference catalog',
   totalClasses: report.length,
-  sourceVerified: report.filter(row => row.sourceSkillVerified).length,
-  sourceVerifiedEnabled: report.filter(row => row.sourceSkillVerified && row.skillEnabled).length,
-  sourceVerifiedDisabled: report.filter(row => row.sourceSkillVerified && !row.skillEnabled).length,
-  unverified: report.filter(row => !row.sourceSkillVerified).length,
+  playerRosterClasses: report.filter(row => row.playerRosterEligible).length,
+  playerSourceVerified: report.filter(row => row.playerRosterEligible && row.sourceSkillVerified).length,
+  playerSourceVerifiedEnabled: report.filter(row => row.playerRosterEligible && row.sourceSkillVerified && row.skillEnabled).length,
+  playerSourceVerifiedDisabled: report.filter(row => row.playerRosterEligible && row.sourceSkillVerified && !row.skillEnabled).length,
+  excludedNonPlayers: report.filter(row => !row.playerRosterEligible).length,
+  unverifiedPlayerClasses: report.filter(row => row.playerRosterEligible && !row.sourceSkillVerified).length,
   policy: 'Audit only. Never invent or auto-substitute a skill. Unverified classes require manual source review before launch.',
   entries: report,
 }
 const out = path.join(root, 'public/ranger-catalog/gameplay-skill-audit.json')
 await fs.writeFile(out, JSON.stringify(summary, null, 2) + '\n', 'utf8')
-console.log('Source skill audit: ' + summary.sourceVerified + '/' + summary.totalClasses + ' have a matching original skill code; ' + summary.sourceVerifiedEnabled + ' enabled, ' + summary.sourceVerifiedDisabled + ' safely disabled pending unsupported effects, ' + summary.unverified + ' without a verifiable source skill.')
-for (const row of report.filter(row => !row.sourceSkillVerified)) {
+console.log('Player roster source audit: ' + summary.playerSourceVerified + '/' + summary.playerRosterClasses + ' have a matching original skill code; ' + summary.playerSourceVerifiedEnabled + ' enabled, ' + summary.playerSourceVerifiedDisabled + ' safely disabled pending unsupported effects; ' + summary.excludedNonPlayers + ' monster/mascot classes excluded.')
+for (const row of report.filter(row => row.playerRosterEligible && !row.sourceSkillVerified)) {
   console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + JSON.stringify(row.sourceSkillDetails))
 }
 console.log('No skills were invented, replaced, or modified by this audit.')
