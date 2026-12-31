@@ -26,6 +26,9 @@ jobs:
       - name: Sync complete LINE Rangers reference catalog
         run: npm run catalog:sync
 
+      - name: Build character asset and gameplay readiness matrix
+        run: npm run catalog:readiness
+
       - name: Validate isolated unreleased character archive
         run: node scripts/test-ranger-catalog.mjs
 
