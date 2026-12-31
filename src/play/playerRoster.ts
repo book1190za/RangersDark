@@ -3,6 +3,7 @@ import type { GameplayCharacter, GameplayClass } from '../lib/gameplaySchema'
 import type { RangerListItem } from '../lib/rangerApi'
 import type { RangerConfig } from '../lib/rangerConfig'
 import { adaptRangerConfigForGameplay } from '../lib/gameplayAdapter'
+import { isReleasedCharacter } from './releaseRoster'
 
 export interface RangerData {
   playId: string
@@ -20,7 +21,7 @@ export function buildPlayerRoster(catalog: GameplayCatalog, assets: RangerListIt
     const character = characters.get(cls.characterId)
     const item = items.get(cls.assetVariantId)
     const config = configs.get(cls.assetVariantId)
-    if (!character || !item || !config) return []
+    if (!character || !item || !config || !isReleasedCharacter(character.id)) return []
     const identity = [character.id, character.names?.en, character.names?.th, character.names?.zh, character.names?.jp, cls.id, cls.assetVariantId, config.id]
       .filter((value): value is string => typeof value === 'string').join(' ').toLowerCase()
     // Leonard is the frog character; exclude it from every player-facing gameplay roster.
