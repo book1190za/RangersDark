@@ -75,6 +75,7 @@ function sourceSkillToGameplay(skill, rangerName) {
     source: {
       provider: 'LINE Rangers reference catalog',
       code: skill.code,
+      name: skill.name,
       cooldownSec: skill.cooldownSec ?? null,
       probability: skill.probability ?? null,
       range: skill.range ?? null,
