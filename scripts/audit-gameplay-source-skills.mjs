@@ -26,6 +26,7 @@ for (const file of files) {
     currentSkillCode: currentCode,
     currentSkillName: cls.skill?.name || null,
     sourceSkillVerified: Boolean(matched),
+    skillEnabled: cls.skillEnabled !== false,
     reason: !source ? 'source-unit-not-found' : !sourceSkills.length ? 'source-has-no-skill-record' : !currentCode ? 'gameplay-skill-has-no-source-code' : !matched ? 'source-skill-code-mismatch' : 'verified',
   })
 }
@@ -35,13 +36,15 @@ const summary = {
   source: catalog.source || 'LINE Rangers reference catalog',
   totalClasses: report.length,
   sourceVerified: report.filter(row => row.sourceSkillVerified).length,
+  sourceVerifiedEnabled: report.filter(row => row.sourceSkillVerified && row.skillEnabled).length,
+  sourceVerifiedDisabled: report.filter(row => row.sourceSkillVerified && !row.skillEnabled).length,
   unverified: report.filter(row => !row.sourceSkillVerified).length,
   policy: 'Audit only. Never invent or auto-substitute a skill. Unverified classes require manual source review before launch.',
   entries: report,
 }
 const out = path.join(root, 'public/ranger-catalog/gameplay-skill-audit.json')
 await fs.writeFile(out, JSON.stringify(summary, null, 2) + '\n', 'utf8')
-console.log('Source skill audit: ' + summary.sourceVerified + '/' + summary.totalClasses + ' Gameplay classes verified.')
+console.log('Source skill audit: ' + summary.sourceVerified + '/' + summary.totalClasses + ' have a matching original skill code; ' + summary.sourceVerifiedEnabled + ' enabled, ' + summary.sourceVerifiedDisabled + ' safely disabled pending unsupported effects, ' + summary.unverified + ' without a verifiable source skill.')
 for (const row of report.filter(row => !row.sourceSkillVerified)) {
   console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + JSON.stringify(row.sourceSkillDetails))
 }
