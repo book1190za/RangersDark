@@ -3,6 +3,8 @@ import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
 import { useStageStars } from './stageProgress'
+import { stageDropFor } from './stageDrops'
+import { GEAR_BY_ID } from '@/lib/gear'
 
 const localized = (names: { en?: string | null; th?: string | null; zh?: string | null; jp?: string | null }, fallback: string) => {
   const lang = getLang()
@@ -30,7 +32,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
       <div className="ep-stage-map" style={{ backgroundImage: `linear-gradient(180deg,rgba(8,13,24,.2),rgba(8,13,24,.88)),url("${rows[0]?.mapImage || '/maps/map1_full.jpg'}")` }}>
         <div className="ep-stage-grid">{rows.map(stage => <article className="ep-stage-card" key={stage.id}>
           <div className="ep-stage-number">{stage.order}</div>
-          <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2><div className="ep-stage-rating" aria-label={ui('stageBestStars',{n:String(earnedStars[stage.id] ?? 0)})}>{[0, 1, 2].map(i => <b key={i} className={i < (earnedStars[stage.id] ?? 0) ? 'earned' : ''}>★</b>)}</div><p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p></div>
+          <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2><div className="ep-stage-rating" aria-label={ui('stageBestStars',{n:String(earnedStars[stage.id] ?? 0)})}>{[0, 1, 2].map(i => <b key={i} className={i < (earnedStars[stage.id] ?? 0) ? 'earned' : ''}>★</b>)}</div><p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p><div className="ep-stage-drop-preview"><small>{getLang() === 'th' ? 'ของดรอป' : getLang() === 'zh' ? '掉落' : getLang() === 'jp' ? 'ドロップ' : 'DROPS'} · {Math.round(stageDropFor(stage).chance*100)}%</small><div>{stageDropFor(stage).pool.map(id => <img key={id} src={GEAR_BY_ID[id].icon} alt={GEAR_BY_ID[id].name[getLang()]} title={GEAR_BY_ID[id].name[getLang()]}/>)}</div></div></div>
           <div className="ep-stage-waves">{stage.waves.map((wave,wi)=><div className="ep-stage-wave" key={wave.id}><b>{ui('stageWaveLabel',{n:String(wi+1)})}</b><div>{wave.enemies.map(row=>{const enemy=enemyMap.get(row.enemyId);return enemy?<span key={row.slot} title={enemyName(enemy)}><img src={`/rangers/${enemy.assetVariantId}/thumb.png`} alt={enemyName(enemy)} /></span>:null})}</div></div>)}</div>
           <button className="ep-primary" disabled={!stage.waves.length || stage.waves.some(w=>!w.enemies.length)} onClick={()=>onSelect(stage)}>{ui('stageChallenge')}</button>
         </article>)}</div>
