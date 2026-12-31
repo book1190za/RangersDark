@@ -118,7 +118,7 @@ export default function PlayMode() {
     try { localStorage.setItem(FORMATION_KEY, JSON.stringify(formation)) } catch { /* optional persistence */ }
   }, [formation, ready])
 
-  const start = async (stageOverride: GameplayStage | null = targetStage) => {
+  const start = async (stageOverride: GameplayStage | null = selectedStage) => {
     const targetStage = stageOverride
     const cleaned = cleanFormation(formation, data)
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
@@ -127,6 +127,7 @@ export default function PlayMode() {
     const featherCost = targetStage ? energyCostForStage(targetStage.chapter) : 0
     if (targetStage && loadProfile().energy < featherCost) {
       setMessage(`ขนนกไม่เพียงพอ ต้องใช้ ${featherCost} ขนนก · กดรอให้ฟื้นฟูตามเวลา`)
+      setStage('setup')
       return
     }
     setFormation(cleaned)
