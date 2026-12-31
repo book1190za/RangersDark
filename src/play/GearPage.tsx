@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { useCollection, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, heroExp, heroExpToNext, useHeroExpItem, setHeroLevel, setGearLevel } from './collection'
+import { useCollection, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, heroExp, heroExpToNext, useHeroExpItem, setHeroLevel, gearEnhancementQuote, enhanceGear } from './collection'
 import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
+import { fmtNum, loadProfile } from './profile'
 
 const words={
  en:{title:'ARMORY',sub:'Equip weapons, armor and accessories. Every option affects battle stats.',hero:'RANGER',level:'LEVEL',inventory:'INVENTORY',equipped:'EQUIPPED',weapon:'Weapon',armor:'Armor',acc:'Accessory',equip:'EQUIP',remove:'REMOVE',empty:'No gear in this slot.',hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',crit:'CRIT',critDmg:'CRIT DMG',hit:'HIT',evade:'EVADE',skillHit:'SKILL HIT',skillRes:'SKILL RES',power:'Effective stats',owned:'Owned Rangers',exp:'EXP',expItem:'EXP item',useExp:'USE EXP ITEM',toNext:'to next level',max:'MAX LEVEL'},
@@ -15,6 +16,8 @@ const statKeys=['hp','atk','def','spd','crit','critDmg','hit','evade','skillHit'
 export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>void}){
  const lang=(getLang() in words?getLang():'en') as keyof typeof words, w=words[lang]
  const c=useCollection()
+ const [profile,setProfile]=useState(loadProfile)
+ const [feedback,setFeedback]=useState('')
  const owned=data.filter(d=>c.ownedCharacters.includes(d.gameplayCharacter.id))
  const [heroId,setHeroId]=useState(owned[0]?.playId??'')
  const hero=owned.find(d=>d.playId===heroId)??owned[0]
@@ -24,14 +27,15 @@ export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>voi
  const stats=hero?heroStats(c,hero.playId,hero.config):null
  const statLabels:Record<string,string>={hp:w.hp,atk:w.atk,def:w.def,spd:w.spd,crit:w.crit,critDmg:w.critDmg,hit:w.hit,evade:w.evade,skillHit:w.skillHit,skillRes:w.skillRes}
  const fmt=(n:number)=>Number.isInteger(n)?n.toLocaleString():n.toFixed(1)
+ const enhancementText=(uid:string)=>gearEnhancementQuote(uid)
  return <main className="rd-gacha rd-armory">
   <button className="rd-gacha-back" onClick={onBack}>← BACK</button>
-  <header className="rd-gacha-head"><span>RANGERSDARK / EQUIPMENT SYSTEM</span><h1>{w.title}</h1><p>{w.sub}</p></header>
+  <header className="rd-gacha-head"><span>RANGERSDARK / EQUIPMENT SYSTEM</span><h1>{w.title}</h1><p>{w.sub}</p><div className="rd-gacha-wallet"><b>● {fmtNum(profile.gold)} Gold</b><b>✦ {c.enhanceStones} Basic Stone</b><b>◆ {c.advancedEnhanceStones} Advanced Stone</b></div>{feedback&&<p role="status">{feedback}</p>}</header>
   <section className="rd-armory-select"><label>{w.hero}<select value={hero?.playId??''} onChange={e=>setHeroId(e.target.value)}>{owned.map(d=><option key={d.playId} value={d.playId}>{characterNameOf(d)} · {d.gameplayClass.names.en}</option>)}</select></label>{hero&&<label>{w.level}<input type="number" min="1" max="60" value={heroLevel(c,hero.playId)} onChange={e=>setHeroLevel(hero.playId,Number(e.target.value))}/></label>}</section>
   {!hero?<p className="rd-gacha-empty">{w.owned}: 0</p>:<>
    <section className="rd-armory-stats"><h2>{w.power}</h2><div className="rd-hero-exp"><div><b>Lv.{heroLevel(c,hero.playId)} · {heroLevel(c,hero.playId)>=60?w.max:`${heroExp(c,hero.playId).toLocaleString()} / ${heroExpToNext(heroLevel(c,hero.playId)).toLocaleString()} ${w.exp}`}</b><small className="rd-exp-item-count"><img src="/gear/exp_tome.svg" alt=""/>{w.expItem}: {c.expItems}</small></div><div className="rd-hero-exp-track"><i style={{width:`${heroLevel(c,hero.playId)>=60?100:Math.min(100,heroExp(c,hero.playId)/heroExpToNext(heroLevel(c,hero.playId))*100)}%`}}/></div><button disabled={!c.expItems||heroLevel(c,hero.playId)>=60} onClick={()=>useHeroExpItem(hero.playId)}>{w.useExp} (+250 EXP)</button></div><div>{statKeys.map(k=><div key={k}><small>{statLabels[k]}</small><b>{fmt((stats as any)?.[k]??0)}</b></div>)}</div></section>
    <section className="rd-armory-slots"><h2>{w.equipped}</h2><div>{GEAR_SLOTS.map(s=>{const it=current&&s===slot?itemByUid(c,current):itemByUid(c,c.equip[hero.playId]?.[s]??'');return <button key={s} className={slot===s?'active':''} onClick={()=>setSlot(s)}><small>{w[s]}</small><b>{it?it.uid.split('#')[0].replaceAll('_',' ').toUpperCase():'—'}</b></button>})}</div></section>
-   <section className="rd-armory-inventory"><header><h2>{w.inventory} · {w[slot]}</h2><span>{available.length}</span></header>{available.length===0?<p className="rd-gacha-empty">{w.empty}</p>:<div className="rd-armory-grid">{available.map(it=>{const tpl=GEAR_BY_ID[it.tpl],owner=ownerOf(c,it.uid),isEquipped=current===it.uid;return <article key={it.uid} className={'rd-armory-item '+tpl.rarity}><div className="rd-armory-item-top"><img src={tpl.icon} alt=""/><div><b>{tpl.name[lang]}</b><small>{tpl.rarity.toUpperCase()} · +{it.level} · {tpl.set.toUpperCase()}</small></div></div><p>{tpl.main.stat.toUpperCase()} +{tpl.main.value}%</p><small>Options: {it.subs.map(x=>x.stat.toUpperCase()+' +'+x.value).join(' / ')}</small><footer>{owner&&owner!==hero.playId?<span>Equipped by another Ranger</span>:isEquipped?<button onClick={()=>unequipGear(hero.playId,slot)}>{w.remove}</button>:<button onClick={()=>equipGear(hero.playId,it.uid)}>{w.equip}</button>}<button className="rd-enhance" disabled={it.level>=20} onClick={()=>setGearLevel(it.uid,it.level+1)}>+{it.level<20?'ENHANCE':'MAX'}</button></footer></article>})}</div>}</section>
+   <section className="rd-armory-inventory"><header><h2>{w.inventory} · {w[slot]}</h2><span>{available.length}</span></header>{available.length===0?<p className="rd-gacha-empty">{w.empty}</p>:<div className="rd-armory-grid">{available.map(it=>{const tpl=GEAR_BY_ID[it.tpl],owner=ownerOf(c,it.uid),isEquipped=current===it.uid;return <article key={it.uid} className={'rd-armory-item '+tpl.rarity}><div className="rd-armory-item-top"><img src={tpl.icon} alt=""/><div><b>{tpl.name[lang]}</b><small>{tpl.rarity.toUpperCase()} · +{it.level} · {tpl.set.toUpperCase()}</small></div></div><p>{tpl.main.stat.toUpperCase()} +{tpl.main.value}%</p><small>Options: {it.subs.map(x=>x.stat.toUpperCase()+' +'+x.value).join(' / ')}</small><div className="rd-enhance-info"><small>Gold: {enhancementText(it.uid)?.gold.toLocaleString() ?? '—'} · {enhancementText(it.uid)?.basicStones ?? 0} Basic Stone · {enhancementText(it.uid)?.advancedStones ?? 0} Advanced Stone</small><small>Success: {Math.round((enhancementText(it.uid)?.successRate ?? 0)*100)}% · Next: +{Math.min(20,it.level+1)}</small></div><footer>{owner&&owner!==hero.playId?<span>Equipped by another Ranger</span>:isEquipped?<button onClick={()=>unequipGear(hero.playId,slot)}>{w.remove}</button>:<button onClick={()=>equipGear(hero.playId,it.uid)}>{w.equip}</button>}<button className="rd-enhance" disabled={it.level>=20 || profile.gold<(enhancementText(it.uid)?.gold??Infinity) || c.enhanceStones<(enhancementText(it.uid)?.basicStones??0) || c.advancedEnhanceStones<(enhancementText(it.uid)?.advancedStones??0)} onClick={()=>{const result=enhanceGear(it.uid);setProfile(loadProfile());setFeedback(result.ok?(result.success?'สำเร็จ! '+it.uid+' +'+result.level:'ตีบวกไม่สำเร็จ · ระดับยังคง +'+result.level):({'max-level':'ถึงระดับสูงสุดแล้ว','not-enough-gold':'Gold ไม่เพียงพอ','not-enough-stones':'หินตีบวกไม่เพียงพอ','missing-item':'ไม่พบอุปกรณ์'} as Record<string,string>)[result.reason]);}}>{it.level>=20?'MAX':'ENHANCE'}</button></footer></article>})}</div>}</section>
   </>}
  </main>
 }

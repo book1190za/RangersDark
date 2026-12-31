@@ -25,12 +25,13 @@ import StageSelection from './StageSelection'
 import { recordStageStars, useStageStars } from './stageProgress'
 import { rollStageGearDrop } from './stageDrops'
 import { GEAR_BY_ID } from '@/lib/gear'
+import { loadProfile, saveProfile } from './profile'
 import { starsForSurvivors } from './stageResult'
 import './player.css'
 import PWAInstall from './PWAInstall'
 import GachaPage from './GachaPage'
 import GearPage from './GearPage'
-import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems, addGear } from './collection'
+import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems, addGear, addEnhancementMaterials } from './collection'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear'
 const pageFromPath = (): Page => {
@@ -397,6 +398,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         addExpItems(1)
         const gearDrop = rollStageGearDrop(stageDef, !earnedStars[stageDef.id])
         if (gearDrop) { addGear(gearDrop); setDropReward(gearDrop) }
+        addEnhancementMaterials(1, stageDef.order % 5 === 0 ? 1 : 0)
+        const wallet = loadProfile()
+        wallet.gold += 400 + stageDef.chapter * 100 + stageDef.order * 50
+        saveProfile(wallet)
         recordStageStars(stageDef.id, stars)
         setClearStars(stars)
         setStageComplete(true)
