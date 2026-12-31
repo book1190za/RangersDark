@@ -381,6 +381,8 @@ export class Battle {
   private abilityEventStack = new Set<string>()
   private abilityEventDepth = 0
   turn = 0
+  /** Total damage dealt to opposing units, including damage absorbed by shields. */
+  damageDealt: [number, number] = [0, 0]
   private rand: () => number
 
   /** แถวพิเศษของแต่ละทีม (ไม่อยู่ใน units — ไม่มีเทิร์น ไม่โดนตี) */
@@ -1595,6 +1597,7 @@ export class Battle {
       this.dispatchGameplayAbilityEvent('beforeDamaged', { subject: target, attacker, damage })
     }
 
+    const absorbedBefore = o.shieldAbsorbed
     let left = damage
     if (!ignoreShield) {
       // Multiple Gameplay V1 shield layers can coexist; consume oldest layers first.
@@ -1612,6 +1615,9 @@ export class Battle {
     const hpBefore = target.hp
     target.hp = Math.max(0, target.hp - left)
     const actualDamage = Math.max(0, hpBefore - target.hp)
+    if (attacker && attacker.team !== target.team) {
+      this.damageDealt[attacker.team] += actualDamage + Math.max(0, o.shieldAbsorbed - absorbedBefore)
+    }
 
     if (target.gameplayClass && actualDamage > 0) {
       const event = { subject: target, attacker, damage: actualDamage, hpBefore, hpAfter: target.hp }
