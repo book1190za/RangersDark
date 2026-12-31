@@ -3,8 +3,6 @@ name: Import original MHA Ranger assets
 on:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/import-mha-assets.yml'
   workflow_dispatch:
 
 permissions:
@@ -63,4 +61,4 @@ jobs:
             - Full gameplay regression suite
             - Production play-site build
 
-            This PR imports verified source assets only. It does not claim that the MHA collaboration is fully integrated into collection, summon, or battle gameplay.
+            This PR contains original sprite assets plus generated playable character/class records and approved Ranger configs for collection, summon and battle.
