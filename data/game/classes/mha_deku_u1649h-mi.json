@@ -26,37 +26,21 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "底特律爆碎風五重",
-    "description": "迅速朝敵人飛跳，\n 使勁地揮出拳頭。\n 對敵人產生負面效果。\\n\\n*解除敵人的持續無敵狀態 （5秒）\\n*使敵人的技能閃避機率減少70% （7秒）\\n*對部分敵人產生恐怖效果 （7秒）\\n*攻擊力×4600%的範圍傷害",
+    "name": "",
+    "description": "",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 320,
-        "hits": 1
-      },
-      {
-        "type": "stun",
-        "value": 100,
-        "duration": 1
-      }
-    ],
+    "effects": [],
     "animation": "skill1"
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
