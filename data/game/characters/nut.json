@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nut",
+  "names": {
+    "zh": "堅果",
+    "en": "Nut",
+    "th": "นัท",
+    "jp": "ナット"
+  },
+  "description": "Nut — shooter Ranger, wood element."
+}

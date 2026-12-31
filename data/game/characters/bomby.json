@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "bomby",
+  "names": {
+    "zh": "炸彈",
+    "en": "Bomby",
+    "th": "บอมบี้",
+    "jp": "ボンビー"
+  },
+  "description": "Bomby — mage Ranger, fire element."
+}

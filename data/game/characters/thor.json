@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "thor",
+  "names": {
+    "zh": "索爾",
+    "en": "Thor",
+    "th": "ธอร์",
+    "jp": "トール"
+  },
+  "description": "Thor — tank Ranger, water element."
+}

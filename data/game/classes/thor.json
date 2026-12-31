@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "thor",
+  "characterId": "thor",
+  "assetVariantId": "u91022-thor",
+  "role": "tank",
+  "names": {
+    "zh": "索爾",
+    "en": "Thor",
+    "th": "ธอร์",
+    "jp": "トール"
+  },
+  "stats": {
+    "hp": 1320,
+    "attack": 115,
+    "critRate": 5,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "skillGaugeGain": 5,
+    "description": "Thor โจมตีศัตรู 1 ตัว"
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "effects": [
+      {
+        "type": "damageReduction",
+        "value": 15,
+        "duration": 2
+      }
+    ],
+    "description": "ลดความเสียหายที่เพื่อนร่วมทีมได้รับ"
+  },
+  "skill": {
+    "name": "ค้อนสายฟ้า",
+    "description": "โจมตีศัตรูและทำให้ชะงัก",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 155,
+        "hits": 1
+      },
+      {
+        "type": "stun",
+        "duration": 1
+      }
+    ]
+  },
+  "abilities": []
+}

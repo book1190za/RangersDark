@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "nut",
+  "characterId": "nut",
+  "assetVariantId": "u91005-nut",
+  "role": "shooter",
+  "names": {
+    "zh": "堅果",
+    "en": "Nut",
+    "th": "นัท",
+    "jp": "ナット"
+  },
+  "stats": {
+    "hp": 820,
+    "attack": 130,
+    "critRate": 12,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "skillGaugeGain": 5,
+    "description": "Nut โจมตีศัตรู 1 ตัว"
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "effects": [
+      {
+        "type": "attackUp",
+        "value": 18,
+        "duration": 2
+      }
+    ],
+    "description": "เพิ่มพลังโจมตีให้เพื่อนร่วมทีม"
+  },
+  "skill": {
+    "name": "ยิงแม่นยำ",
+    "description": "โจมตีศัตรูที่มี HP ต่ำที่สุดอย่างแม่นยำ",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "lowestHp"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 175,
+        "hits": 1
+      }
+    ]
+  },
+  "abilities": []
+}
