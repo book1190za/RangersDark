@@ -22,6 +22,7 @@ for (const file of files) {
     sourceUnitFound: Boolean(source),
     sourceUnitName: source?.name?.en || null,
     sourceSkillCodes: sourceSkills.map(skill => String(skill.code)),
+    sourceSkillDetails: sourceSkills.map(skill => ({ code: String(skill.code), name: skill.name, description: skill.description, cooldownSec: skill.cooldownSec, probability: skill.probability, range: skill.range })),
     currentSkillCode: currentCode,
     currentSkillName: cls.skill?.name || null,
     sourceSkillVerified: Boolean(matched),
@@ -42,6 +43,6 @@ const out = path.join(root, 'public/ranger-catalog/gameplay-skill-audit.json')
 await fs.writeFile(out, JSON.stringify(summary, null, 2) + '\n', 'utf8')
 console.log('Source skill audit: ' + summary.sourceVerified + '/' + summary.totalClasses + ' Gameplay classes verified.')
 for (const row of report.filter(row => !row.sourceSkillVerified)) {
-  console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + (row.sourceSkillCodes.join(', ') || 'none'))
+  console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + JSON.stringify(row.sourceSkillDetails))
 }
 console.log('No skills were invented, replaced, or modified by this audit.')
