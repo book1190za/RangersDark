@@ -56,6 +56,47 @@
         "en": "Shoots the light of justice from the eyes, inflicting harmful effects on enemies.\n\n*Cancels enemy invincibility skills\n*Changes enemy types (Duration: Level × 0.05 sec)",
         "th": "ยิงลำแสงแห่งความยุติธรรมจากตาเพื่อสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกทักษะอมตะของศัตรู\n*เปลี่ยนประเภทของศัตรู (ระยะเวลา: เลเวล × 0.05 วินาที)",
         "zh": "從眼睛發射正義光線來攻擊，並對敵人產生負面效果。\n\n*解除敵人的無敵技能\n*敵軍變身（持續時間：級數×0.05秒）"
+      },
+      "raw": {
+        "skillCode": "hsk1138_james",
+        "skillType": "CLEAN_UNBEAT",
+        "skillTargetConditionType": null,
+        "targetType": "RSEARCH",
+        "range": 350,
+        "nameCode": "hsk1138_james_nm",
+        "descriptionCode": "hsk1138_james_desc",
+        "factorType": "NONE",
+        "factorApplyType": "NONE",
+        "factor": 0,
+        "subFactorType": "NONE",
+        "subFactorApplyType": "NONE",
+        "subFactor": 0,
+        "buffFactorType": "NONE",
+        "probability": 0.4000000059604645,
+        "subSkills": [
+          {
+            "skillCode": "hsk1138_james_a",
+            "skillType": "POLYMORPH",
+            "skillTargetConditionType": null,
+            "targetType": "RSEARCH",
+            "range": 350,
+            "nameCode": "hsk1138_james_nm",
+            "descriptionCode": "",
+            "factorType": "NONE",
+            "factorApplyType": "NONE",
+            "factor": 0,
+            "subFactorType": "LEVEL",
+            "subFactorApplyType": "MUL",
+            "subFactor": 0.05000000074505806,
+            "buffFactorType": "NONE",
+            "probability": 0.4000000059604645,
+            "subSkills": null,
+            "iconResourcePath": "",
+            "skillDelayTime": 9
+          }
+        ],
+        "iconResourcePath": "skill_icon_hsk1138_james.png",
+        "skillDelayTime": 9
       }
     }
   },
