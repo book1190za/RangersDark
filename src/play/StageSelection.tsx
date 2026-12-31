@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
-import { useStageStars } from './stageProgress'
+import { useStageClears } from './stageProgress'
 import { stageDropFor, stageRewardsFor, STAGE_DROP_ITEMS } from './stageDrops'
 import { energyCostForStage, energyTimeToNext, loadProfile, saveProfile, type Profile } from './profile'
 
@@ -20,7 +20,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   onBack: () => void
 }) {
   useLang()
-  const earnedStars = useStageStars()
+  const clearedStages = useStageClears()
   const [detailStage, setDetailStage] = useState<GameplayStage | null>(null)
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
   const [clock, setClock] = useState(Date.now())
@@ -36,7 +36,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   const [chapter, setChapter] = useState(chapters[0] ?? 1)
   const orderedStages = useMemo(() => [...stages].sort((a,b)=>a.chapter-b.chapter || a.order-b.order), [stages])
   const rows = orderedStages.filter(s => s.chapter === chapter)
-  const isUnlocked = (stage: GameplayStage) => { const index = orderedStages.findIndex(s => s.id === stage.id); return index === 0 || (index > 0 && !!earnedStars[orderedStages[index - 1].id]) }
+  const isUnlocked = (stage: GameplayStage) => { const index = orderedStages.findIndex(s => s.id === stage.id); return index === 0 || (index > 0 && !!clearedStages[orderedStages[index - 1].id]) }
   const enemyMap = useMemo(() => new Map(enemies.map(e => [e.id, e])), [enemies])
   const lang = getLang()
   const detailDrop = detailStage ? stageDropFor(detailStage) : null
@@ -52,7 +52,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
           const enoughFeathers = profile.energy >= featherCost
           return <article className={`ep-stage-card ${isUnlocked(stage) ? '':'is-locked'}`} key={stage.id}>
             <div className="ep-stage-number">{stage.order}</div>
-            <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2><div className="ep-stage-rating" aria-label={ui('stageBestStars',{n:String(earnedStars[stage.id] ?? 0)})}>{[0, 1, 2].map(i => <b key={i} className={i < (earnedStars[stage.id] ?? 0) ? 'earned' : ''}>★</b>)}</div><p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p>
+            <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2>{clearedStages[stage.id] && <span className="ep-stage-cleared">{lang === 'th' ? 'ผ่านแล้ว' : 'CLEARED'}</span>}<p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p>
               <div className="ep-stage-drop-preview"><small>{lang === 'th' ? 'ของดรอป' : lang === 'zh' ? '掉落' : lang === 'jp' ? 'ドロップ' : 'DROPS'} · {Math.round(drop.chance*100)}%</small><div>{drop.pool.map(id => <img key={id} src={STAGE_DROP_ITEMS[id].icon} alt={STAGE_DROP_ITEMS[id].name[lang]} title={STAGE_DROP_ITEMS[id].name[lang]}/>)}</div>
                 <button type="button" className="ep-drop-details" onClick={() => setDetailStage(stage)}>{lang === 'th' ? 'ⓘ ดูรายละเอียดรางวัลทั้งหมด' : 'ⓘ View drop details'}</button>
               </div>
