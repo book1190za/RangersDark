@@ -18,7 +18,7 @@ export const gameplayEffectToLegacy = (effect: GameplayEffect): SkillEffect | nu
     case 'damageOverTime': return tagged({ type: 'burn', pct: value, turns })
     case 'poison':
     case 'deadlyPoison': return tagged({ type: 'poison', pct: value, turns })
-    case 'attackDown': return tagged({ type: 'atkDown', pct: value, turns })
+    case 'attackDown': return tagged({ type: 'atkDown', pct: value, turns })\n    case 'speedDown': return tagged({ type: 'speedDown', pct: value, turns })
     case 'critRateDown': return tagged({ type: 'critDown', pct: value, turns })
     case 'critDamageDown': return tagged({ type: 'critDmgDown', pct: value, turns })
     case 'hitRateDown': return tagged({ type: 'hitDown', pct: value, turns })
