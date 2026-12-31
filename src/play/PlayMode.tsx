@@ -25,6 +25,7 @@ import StageSelection from './StageSelection'
 import { recordStageStars } from './stageProgress'
 import { starsForSurvivors } from './stageResult'
 import './player.css'
+import PWAInstall from './PWAInstall'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters'
 const PATH: Record<Page, string> = { lobby: '/lobby', stages: '/stages', setup: '/team', characters: '/characters' }
@@ -166,7 +167,7 @@ export default function PlayMode() {
 
   return <div className="play-app ep-app">
     <header className="ep-header"><button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>{ui('appSub')}</small></button>
-      <div className="ep-game-tag">RANGER COLLECTION · ADVENTURE · BATTLE</div><LangSwitch />
+      <div className="ep-game-tag">RANGER COLLECTION · ADVENTURE · BATTLE</div><PWAInstall /><LangSwitch />
     </header>
     <InAppNotice />
     {notice && <p className="ep-notice" role="status">{notice}</p>}
