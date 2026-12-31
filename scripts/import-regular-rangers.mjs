@@ -84,6 +84,26 @@ function sourceSkillToGameplay(skill, rangerName) {
   }
 }
 
+async function saveSkillIcon(skill, rangerId, rangerDir) {
+  const iconFile = path.basename(String(skill.source?.iconResourcePath || `skill_icon_${skill.code}.png`))
+  if (!iconFile.toLowerCase().endsWith('.png')) return null
+  const iconDir = path.join(rangerDir, 'icons')
+  const iconPath = path.join(iconDir, iconFile)
+  try {
+    await fs.access(iconPath)
+    return `rangers/${rangerId}/icons/${iconFile}`
+  } catch { /* download the source skill icon */ }
+  try {
+    const response = await fetch(`https://rangers.lerico.net/res/skill_icon/${iconFile}`)
+    if (!response.ok) return null
+    await fs.mkdir(iconDir, { recursive: true })
+    await fs.writeFile(iconPath, Buffer.from(await response.arrayBuffer()))
+    return `rangers/${rangerId}/icons/${iconFile}`
+  } catch {
+    return null
+  }
+}
+
 const results = []
 for (const pick of picks) {
   const entry = findEntry(pick.en)
@@ -96,6 +116,8 @@ for (const pick of picks) {
   const fetched = await fetchRanger(id, path.join(root, 'public/rangers'))
   if (!fetched.ok) throw new Error('Could not import original sprite for ' + pick.en + ' (' + id + '): ' + fetched.error)
   const dir = path.join(root, 'public/rangers', id)
+  const skillIcon = await saveSkillIcon(sourceSkill, id, dir)
+  if (skillIcon) gameplaySkill.icon = skillIcon
   const files = await fs.readdir(dir)
   const required = ['body.sam', 'body.png', 'body.plist', 'thumb.png']
   const missing = required.filter(f => !files.includes(f))
