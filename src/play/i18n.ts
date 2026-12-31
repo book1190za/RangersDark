@@ -17,7 +17,7 @@ import type { StatusType } from './battle'
 export type Lang = 'en' | 'th' | 'zh' | 'jp'
 export const LANGS: Lang[] = ['en', 'th', 'zh', 'jp']
 /** ป้ายชื่อภาษาบนปุ่มเลือกภาษา — เขียนด้วยภาษานั้นเอง */
-export const LANG_LABEL: Record<Lang, string> = { en: 'EN', th: 'ไทย', zh: '繁中', jp: '日本語' }
+export const LANG_LABEL: Record<Lang, string> = { en: 'English', th: 'ไทย', zh: '繁體中文', jp: '日本語' }
 /** ข้อความ 1 ชุด เรียงตาม LANGS */
 type L4 = readonly [string, string, string, string]
 const STORAGE_KEY = 'lr:lang:v3'
