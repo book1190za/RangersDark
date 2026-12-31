@@ -54,6 +54,9 @@ jobs:
           PAGES_BASE_PATH: /rangerepic/
         run: node scripts/prepare-github-pages.mjs
 
+      - name: Test installable PWA output (iOS and Android)
+        run: npm run test:pwa
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

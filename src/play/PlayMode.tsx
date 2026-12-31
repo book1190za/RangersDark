@@ -1,5 +1,5 @@
 // Player frontend: only authored Gameplay classes enter the roster or battle.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { listRangers, loadRangerConfig } from '@/lib/rangerApi'
 import { loadRangerAssets } from '@/lib/rangerAssets'
 import { migrateRangerConfig, withDefaultGround, type ActionName, type Row } from '@/lib/rangerConfig'
@@ -25,9 +25,9 @@ import StageSelection from './StageSelection'
 import { recordStageStars } from './stageProgress'
 import { starsForSurvivors } from './stageResult'
 import './player.css'
+import PWAInstall from './PWAInstall'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters'
-const PATH: Record<Page, string> = { lobby: '/lobby', stages: '/stages', setup: '/team', characters: '/characters' }
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
   return path.endsWith('/stages') ? 'stages' : path.endsWith('/team') ? 'setup' : path.endsWith('/characters') ? 'characters' : 'lobby'
@@ -73,10 +73,6 @@ export default function PlayMode() {
   const [seed, setSeed] = useState(1)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
-  useEffect(() => {
-    if (stage === 'loading' || stage === 'battle') return
-    if (location.pathname !== PATH[stage]) history.pushState(null, '', PATH[stage])
-  }, [stage])
   useEffect(() => {
     const back = () => setStage(current => current === 'battle' || current === 'loading' ? current : pageFromPath())
     window.addEventListener('popstate', back)
@@ -166,20 +162,20 @@ export default function PlayMode() {
 
   return <div className="play-app ep-app">
     <header className="ep-header"><button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>{ui('appSub')}</small></button>
-      <nav aria-label={ui('language')}>{([['lobby', ui('lobby')], ['stages', ui('navStages')], ['characters', ui('navCharacters')], ['setup', ui('navTeam')]] as const).map(([page, label]) => <button key={page} disabled={stage === 'loading'} aria-current={stage === page ? 'page' : undefined} onClick={() => { setNotice(''); if (page === 'setup') setSelectedStage(null); setStage(page) }}>{label}</button>)}</nav><LangSwitch />
+      <div className="ep-game-tag">RANGER COLLECTION · ADVENTURE · BATTLE</div><PWAInstall /><LangSwitch />
     </header>
     <InAppNotice />
     {notice && <p className="ep-notice" role="status">{notice}</p>}
     {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
       : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} />
-      : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
-      : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
+      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => { setSelectedStage(null); setStage('setup') }} />
+      : stage === 'stages' ? <InGamePanel onClose={() => setStage('lobby')}><StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} /></InGamePanel>
+      : stage === 'characters' ? <InGamePanel onClose={() => setStage('lobby')}><ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
         setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
         setNotice(`已選擇「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
         setStage('setup')
-      }} />
-      : <TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
+      }} /></InGamePanel>
+      : <InGamePanel onClose={() => setStage('lobby')}><TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} /></InGamePanel>}
     {stage === 'loading' && <div className="pa-overlay"><div className="pa-load-card" role="status"><p>載入戰鬥 {progress.done}/{progress.total}</p><div className="pa-bar"><i style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div></div></div>}
   </div>
 }
@@ -723,3 +719,10 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
   </div>
 }
 
+
+
+function InGamePanel({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  return <div className="ep-game-panel" role="dialog" aria-modal="true" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    <section className="ep-game-panel-card"><button type="button" className="ep-game-panel-close" onClick={onClose} aria-label="Close">×</button>{children}</section>
+  </div>
+}

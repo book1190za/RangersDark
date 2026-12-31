@@ -15,6 +15,15 @@ void preloadFonts()
 installGameCursor()
 installNoZoom()
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+    const scope = manifestLink ? new URL('.', manifestLink.href).pathname : '/'
+    void navigator.serviceWorker.register(`${scope}sw.js`, { scope })
+      .catch(error => console.warn('Ranger Epic offline support could not start:', error))
+  }, { once: true })
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <PlayMode />

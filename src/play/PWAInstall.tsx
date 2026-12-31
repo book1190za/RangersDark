@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import { isIOS } from './screen'
+import { useLang } from './uiText'
+import './pwa-install.css'
+
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
+function isStandalone(): boolean {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+}
+
+export default function PWAInstall() {
+  const lang = useLang()
+  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null)
+  const [standalone, setStandalone] = useState(isStandalone)
+  const [showHelp, setShowHelp] = useState(false)
+  const ios = isIOS()
+  const thai = lang === 'th'
+  const english = lang === 'en'
+
+  useEffect(() => {
+    const onPrompt = (event: Event) => {
+      event.preventDefault()
+      setPromptEvent(event as InstallPromptEvent)
+    }
+    const onInstalled = () => {
+      setStandalone(true)
+      setPromptEvent(null)
+      setShowHelp(false)
+    }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+    const media = window.matchMedia('(display-mode: standalone)')
+    const onDisplay = () => setStandalone(isStandalone())
+    media.addEventListener?.('change', onDisplay)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
+      media.removeEventListener?.('change', onDisplay)
+    }
+  }, [])
+
+  if (standalone) return <span className="pwa-installed" aria-label="Installed">✓ {thai ? 'ติดตั้งแล้ว' : english ? 'Installed' : 'Installed'}</span>
+
+  const install = async () => {
+    if (promptEvent) {
+      await promptEvent.prompt()
+      const choice = await promptEvent.userChoice
+      if (choice.outcome === 'accepted') setStandalone(true)
+      setPromptEvent(null)
+      return
+    }
+    setShowHelp(value => !value)
+  }
+
+  return <div className="pwa-install-wrap">
+    <button type="button" className="pwa-install-button" onClick={() => void install()}>
+      <span aria-hidden="true">＋</span> {thai ? 'เพิ่มลงหน้าจอ' : english ? 'Install App' : 'ホーム画面に追加'}
+    </button>
+    {showHelp && <section className="pwa-install-help" role="dialog" aria-label={thai ? 'วิธีติดตั้งเกม' : 'Install instructions'}>
+      <button type="button" className="pwa-help-close" onClick={() => setShowHelp(false)} aria-label="Close">×</button>
+      <strong>{ios ? (thai ? 'เพิ่ม Ranger Epic บน iPhone / iPad' : 'Add Ranger Epic to iPhone / iPad') : (thai ? 'ติดตั้ง Ranger Epic' : 'Install Ranger Epic')}</strong>
+      {ios ? <ol>
+        <li>{thai ? 'เปิดลิงก์นี้ด้วย Safari (ไม่ใช่ LINE หรือเบราว์เซอร์ในแอป)' : 'Open this game in Safari, not an in-app browser.'}</li>
+        <li>{thai ? 'แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น) ด้านล่าง' : 'Tap the Share button.'}</li>
+        <li>{thai ? 'เลื่อนลงแล้วเลือก “เพิ่มไปยังหน้าจอโฮม” (Add to Home Screen)' : 'Scroll down and tap “Add to Home Screen”.'}</li>
+        <li>{thai ? 'เปิด “เปิดเป็นเว็บแอป” หากมี แล้วแตะ เพิ่ม' : 'Enable “Open as Web App” if shown, then tap Add.'}</li>
+      </ol> : <ol>
+        <li>{thai ? 'เปิดด้วย Chrome แล้วแตะเมนู ⋮' : 'Open in Chrome and tap the ⋮ menu.'}</li>
+        <li>{thai ? 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”' : 'Choose “Install app” or “Add to Home screen”.'}</li>
+      </ol>}
+      <p>{thai ? 'เมื่อติดตั้งแล้ว ให้เปิดจากไอคอน Ranger Epic บนหน้าจอเพื่อเล่นแบบแอป' : 'After adding it, launch the game from the Ranger Epic icon on your Home Screen.'}</p>
+    </section>}
+  </div>
+}

@@ -1,10 +1,15 @@
 {
-  "name": "RangerEpic — 回合制冒險",
-  "short_name": "RangerEpic",
-  "start_url": "/",
-  "scope": "/",
-  "display": "fullscreen",
+  "id": "./",
+  "name": "Ranger Epic — Turn-Based Adventure",
+  "short_name": "Ranger Epic",
+  "description": "Collect Rangers, build your team and fight turn-based stages.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
   "orientation": "landscape",
   "background_color": "#0b1020",
-  "theme_color": "#0b1020"
+  "theme_color": "#0b1020",
+  "icons": [
+    { "src": "./pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }

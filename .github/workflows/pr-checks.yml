@@ -45,3 +45,6 @@ jobs:
         env:
           PAGES_BASE_PATH: /rangerepic/
         run: node scripts/prepare-github-pages.mjs
+
+      - name: Test installable PWA output (iOS and Android)
+        run: npm run test:pwa
