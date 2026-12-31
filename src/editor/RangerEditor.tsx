@@ -20,7 +20,6 @@ import {
 import { CutinPanel, CutinStage } from './CutinStudio'
 import type { SkillSlot } from '@/lib/skills'
 import PortraitEditor from './PortraitEditor'
-import { EVOLUTION_LABEL, evolutionOf, starImageUrl } from '@/lib/rangerGrade'
 import { loadGameInfo, refreshGameData, type GameInfo } from '@/lib/rangerApi'
 import { KIND_OF, PreviewScene } from './previewScene'
 import { frontLineGap } from '@/play/battleScene'
@@ -470,10 +469,6 @@ export default function RangerEditor() {
                 <img src={'/rangers/' + r.id + '/thumb.png'} alt="" onError={ev => { ev.currentTarget.style.visibility = 'hidden' }} />
                 <span>
                   <b>{listName(r)}</b>
-                  {starImageUrl(r.grade, evolutionOf(r.id)) && (
-                    <img className="stars" src={starImageUrl(r.grade, evolutionOf(r.id))!} alt={e('starsAlt', { n: r.grade ?? '?' })}
-                      title={`${e('starsAlt', { n: r.grade ?? '?' })} · ${EVOLUTION_LABEL[evolutionOf(r.id)]}`} />
-                  )}
                   <i className={r.approved ? 'approved' : ''}>{e(r.approved ? 'tagReady' : r.configured ? 'tagConfigured' : 'tagUnconfigured')}</i>
                 </span>
               </button>
@@ -554,10 +549,6 @@ export default function RangerEditor() {
                   {gameInfo ? (
                     <div className="cast-info">
                       {e('gameDataLabel')} <b>{gameName(gameInfo.name) ?? gameInfo.name.en}</b>
-                      <div className="grade-row">
-                        {starImageUrl(gameInfo.grade, evolutionOf(config.id)) && <img className="stars" src={starImageUrl(gameInfo.grade, evolutionOf(config.id))!} alt="" />}
-                        <span>{e('gradeLine', { n: gameInfo.grade ?? '?' })} <b>{EVOLUTION_LABEL[evolutionOf(config.id)]}</b></span>
-                      </div>
                       {gameInfo.suggest.element && <>{e('elementWord')} {elementLabel(gameInfo.suggest.element)}</>}
                       {gameInfo.suggest.category && <> · {e('categoryWord')} {categoryLabel(gameInfo.suggest.category)}</>}
                       {gameInfo.suggest.role && <> · {e('suggestWord')} {roleLabel(gameInfo.suggest.role)}</>}
