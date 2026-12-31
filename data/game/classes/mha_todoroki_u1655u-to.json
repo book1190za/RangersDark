@@ -26,32 +26,21 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "大冰海嘯",
-    "description": "迅速接近敵人，用蓄力進行攻擊。\n 將敵人封在冰裡。\n 對敵人產生負面效果。\\n\\n*妨礙敵人持續回復 （9秒）\\n*將木屬性敵人變為無屬性 （9秒）\\n*將水屬性敵人變為無屬性 （9秒）\\n*攻擊力×4000%的範圍傷害",
+    "name": "",
+    "description": "",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 303,
-        "hits": 1
-      }
-    ],
+    "effects": [],
     "animation": "skill1"
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
