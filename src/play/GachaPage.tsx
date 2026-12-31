@@ -5,7 +5,6 @@ import { addGear, unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile, saveProfile } from './profile'
 import { GEAR } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import './gacha-gear.css'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
 const words = {
