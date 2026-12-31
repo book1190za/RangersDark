@@ -27,12 +27,15 @@ try {
   check('MHA characters are routed to collaboration banner', rules.isCollabGachaCharacter('mha_deku') ? 1 : 0, 1)
   check('Collaboration banner matching ignores ID casing', rules.isCollabGachaCharacter('MHA_DEKU') ? 1 : 0, 1)
   check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('regular_hero_duncan') ? 1 : 0, 0)
+  check('Fully implemented source skill can enter a summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'damage', value: 100 }] } }) ? 1 : 0, 1)
+  check('Disabled source skill cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: false, skill: { effects: [{ type: 'damage', value: 100 }] } }) ? 1 : 0, 0)
+  check('Unmapped source effect cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'speedDown', value: 40 }] } }) ? 1 : 0, 0)
+  check('Empty source skill cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [] } }) ? 1 : 0, 0)
   check('Collaboration pool matching is explicit', rules.isCollabGachaCharacter('deku') ? 1 : 0, 0)
   for (const id of ['jessica', 'moon', 'sally']) {
     check('Core normal LINE Ranger remains eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
   }
   for (const id of [
-    'regular_hero_duncan',
     'regular_biker_gang_xan',
     'regular_karate_chichi',
     'regular_ice_cherina',
@@ -41,10 +44,10 @@ try {
     'regular_archangel_luke',
     'regular_lifeguard_bernard',
   ]) {
-    check('Curated source-verified normal Ranger eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
+    check('Curated normal Ranger with fully implemented source skill eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
   }
   for (const id of [
-    'brown', 'cony', 'james', 'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal',
+    'regular_hero_duncan', 'brown', 'cony', 'james', 'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal',
     'leonard', 'frog', 'boss', 'mha_deku', 'unknown_future_unit',
     'regular_unknown_monster', 'regular_bomby', 'regular_leonard',
     'regular_power_girl_renee', 'regular_martial_artist_simon',
@@ -52,7 +55,7 @@ try {
     check('Monster, mascot, starter, collab or unknown ID excluded: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 0)
   }
   if (failed) process.exit(1)
-  console.log('45 gacha odds, empty-pool guard, exact normal allowlist, monster exclusion and banner separation checks passed')
+  console.log('49 gacha odds, skill-readiness, empty-pool guard, exact normal allowlist, monster exclusion and banner separation checks passed')
 } finally {
   await rm(outfile, { force: true })
 }

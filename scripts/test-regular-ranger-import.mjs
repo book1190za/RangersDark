@@ -33,6 +33,7 @@ for (const [id, effects] of Object.entries(expected)) {
   const data = JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))
   assert.deepEqual(validateClass(data, id), [], id + ' must satisfy Gameplay V1 schema')
   assert.equal(data.normalSupport.effects.length, 0, id + ' must not receive an invented second skill')
+  assert.equal(data.skillEnabled, id !== 'regular_hero_duncan', id + ' must only enable skills whose every source effect is implemented')
   assert.equal(data.skill.name, expectedNames[id], id + ' must display its original skill name')
   assert.ok(data.skill.source?.code, id + ' must retain the original skill code')
   assert.equal(data.skill.source.name?.en, expectedNames[id], id + ' must retain the English source skill name')
@@ -52,4 +53,4 @@ for (const row of manifest.characters) {
   assert.ok(expected[row.classId], row.classId + ' must be in the verified normal roster')
   assert.ok(row.skillCode && row.skillName, row.name + ' must have a source skill')
 }
-console.log('✓ 8 normal-gacha Rangers use source-documented skills; no fabricated support shield or generic fallback damage')
+console.log('✓ 8 normal-gacha Rangers retain source-documented skills; only 7 with fully implemented effects are enabled')

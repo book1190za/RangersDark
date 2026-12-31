@@ -19,15 +19,18 @@ const expected = {
   'mha_ochaco_u1659e-ur': 'hsk1658_ur',
   'mha_todoroki_u1655h-to': 'hsk1655_to',
   'mha_todoroki_u1655u-to': 'usk1655_to',
+  'mha_shigaraki_u1657h-sh': 'hsk1657_sh',
+  'mha_shigaraki_u1657u-sh': 'usk1657_sh',
 }
 
 for (const [id, sourceCode] of Object.entries(expected)) {
   const cls = JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))
   assert.equal(cls.skillEnabled, false, id + ': unsupported source skill must remain gated')
   assert.equal(cls.skill?.source?.code, sourceCode, id + ': original source skill metadata must be retained')
-  assert.deepEqual(cls.skill.effects, [], id + ': no invented Skill 1 effects')
+  assert.ok(cls.skill.source?.description?.en, id + ': original source skill description must be retained')
+  assert.deepEqual(cls.skill.effects, [], id + ': unsupported skill must not have partially executable effects')
   assert.deepEqual(cls.normalSupport.effects, [], id + ': no invented second support action')
   assert.deepEqual(cls.abilities, [], id + ': no unverified passive abilities')
 }
-console.log('✓ Starter and unsupported collaboration Rangers retain original skill references without fabricated combat effects')
-console.log('✓ Unsupported skills remain gated while the characters stay in the playable roster')
+console.log('✓ Unsupported Rangers retain original source skill codes and descriptions without fabricated effects')
+console.log('✓ Unsupported skills remain gated while characters stay playable')

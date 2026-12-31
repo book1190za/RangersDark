@@ -91,6 +91,18 @@ export const SUPPORT_SKILL_EFFECT_TYPES = [
   'cleansePoison',
 ]
 
+
+export const IMPLEMENTED_EFFECT_TYPES = [
+  'damage', 'fixedDamage', 'damageOverTime', 'poison', 'deadlyPoison',
+  'attackDown', 'skillResDown', 'skillEvadeDown', 'evadeDown', 'skillHitDown',
+  'skillHitUp', 'skillEvadeUp', 'evadeUp', 'breakInvincible',
+  'critRateDown', 'critDamageDown', 'hitRateDown', 'vulnerable', 'stun',
+  'silence', 'healingDown', 'dispelBuffs', 'removeShield', 'shield', 'heal',
+  'attackUp', 'critRateUp', 'critDamageUp', 'reflect', 'taunt',
+  'damageReduction', 'cleanseDebuffs', 'cleanseDamageOverTime', 'cleansePoison',
+  'removeTaunt', 'removeStun', 'removeSilence',
+]
+
 export const ABILITY_EFFECT_TARGETS = ['self', 'allAllies', 'allEnemies', 'attacker']
 
 export const ABILITY_TRIGGERS = [

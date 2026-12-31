@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fetchRanger } from './fetch-ranger.mjs'
-import { validateCharacter, validateClass } from './gameplay-schema.mjs'
+import { IMPLEMENTED_EFFECT_TYPES, validateCharacter, validateClass } from './gameplay-schema.mjs'
 
 const root = process.cwd()
 const catalog = JSON.parse(await fs.readFile(path.join(root, 'public/ranger-catalog/index.json'), 'utf8'))
@@ -182,6 +182,7 @@ for (const pick of picks) {
     // The source forms here have one documented skill. Do not invent a second ally-shield skill.
     normalSupport: { target: 'singleAlly', description: '', animation: 'skill2', effects: [] },
     skill: gameplaySkill,
+    skillEnabled: gameplaySkill.effects.length > 0 && gameplaySkill.effects.every(effect => IMPLEMENTED_EFFECT_TYPES.includes(effect.type)),
     abilities: [],
   }
   const classErrors = validateClass(classDoc, classId)

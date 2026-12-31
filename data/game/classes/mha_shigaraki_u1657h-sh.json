@@ -40,23 +40,7 @@
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "attackDown",
-        "value": 40,
-        "duration": 5
-      },
-      {
-        "type": "speedDown",
-        "value": 40,
-        "duration": 5
-      },
-      {
-        "type": "damage",
-        "value": 2400,
-        "hits": 1
-      }
-    ],
+    "effects": [],
     "source": {
       "provider": "LINE Rangers reference catalog",
       "code": "hsk1657_sh",
@@ -76,5 +60,5 @@
     }
   },
   "abilities": [],
-  "skillEnabled": true
+  "skillEnabled": false
 }

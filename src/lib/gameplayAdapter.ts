@@ -26,9 +26,7 @@ export const gameplayEffectToLegacy = (effect: GameplayEffect): SkillEffect | nu
     case 'skillHitUp': return tagged({ type: 'skillHitUp', pct: value, turns })
     case 'skillEvadeUp': return tagged({ type: 'skillEvadeUp', pct: value, turns })
     case 'evadeUp': return tagged({ type: 'evadeUp', pct: value, turns })
-    case 'speedUp': return tagged({ type: 'speedUp', pct: value, turns })
     case 'breakInvincible': return tagged({ type: 'breakInvincible' })
-    case 'speedDown': return tagged({ type: 'speedDown', pct: value, turns })
     case 'critRateDown': return tagged({ type: 'critDown', pct: value, turns })
     case 'critDamageDown': return tagged({ type: 'critDmgDown', pct: value, turns })
     case 'hitRateDown': return tagged({ type: 'hitDown', pct: value, turns })
@@ -126,7 +124,8 @@ export function adaptRangerConfigForGameplay(base: RangerConfig, cls: GameplayCl
     hit: cls.stats.hitRate,
     skillEvade: 0,
     skillHit: cls.stats.hitRate,
-    skillRes: 0,
+    // Preserve source Ranger resistance stats so source skill-resistance effects have real gameplay impact.
+    skillRes: Math.max(0, Number(base.stats.skillRes) || 0),
     skillDmgRes: 0,
   }
 
