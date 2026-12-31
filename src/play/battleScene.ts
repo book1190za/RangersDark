@@ -1544,7 +1544,7 @@ export class BattleScene {
     for (const o of res.outcomes) {
       const v = this.view(o.uid)
       if (!v) continue
-      const sequencedHits = this.scheduleOutcomeHits(v, o.hits, isSkill)
+      const sequencedHits = this.scheduleOutcomeHits(v, o.hits ?? [], isSkill)
       if (!sequencedHits && o.evaded) { this.popup(v, t('miss'), '#e5e7eb', false); continue }
       if (o.immune) { this.popup(v, t('immune'), '#93c5fd', false); continue }
       if (o.barrierBroken) this.popup(v, t('barrierBreak'), '#f472b6', true)
