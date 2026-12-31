@@ -167,11 +167,11 @@ export default function PlayMode() {
         <div className="ep-topbar-right"><PWAInstall /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
-        <nav className="ep-game-nav" aria-label="Game navigation">
-          <button className={stage === 'lobby' ? 'active' : ''} onClick={() => setStage('lobby')}><b>⌂</b><span>HOME</span></button>
-          <button className={stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>⚔</b><span>ADVENTURE</span></button>
-          <button className={stage === 'characters' ? 'active' : ''} onClick={() => setStage('characters')}><b>♙</b><span>COLLECTION</span></button>
-          <button className={stage === 'setup' ? 'active' : ''} onClick={() => { setSelectedStage(null); setStage('setup') }}><b>✥</b><span>TEAM</span></button>
+        <nav className="ep-game-nav" aria-label={ui("lobby")}>
+          <button className={stage === 'lobby' ? 'active' : ''} onClick={() => setStage('lobby')}><b>⌂</b><span>{ui("lobby")}</span></button>
+          <button className={stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>⚔</b><span>{ui("navStages")}</span></button>
+          <button className={stage === 'characters' ? 'active' : ''} onClick={() => setStage('characters')}><b>♙</b><span>{ui("navCharacters")}</span></button>
+          <button className={stage === 'setup' ? 'active' : ''} onClick={() => { setSelectedStage(null); setStage('setup') }}><b>✥</b><span>{ui("navTeam")}</span></button>
         </nav>
         <main className="ep-game-content">
           <InAppNotice />
@@ -234,7 +234,7 @@ function LangSwitch() {
   const opt = (l: Lang, label: string) => (
     <button key={l} className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{label}</button>
   )
-  return <div className="pa-lang" role="group" aria-label="Language">{LANGS.map(l => opt(l, LANG_LABEL[l]))}</div>
+  return <div className="pa-lang-wrap"><span className="pa-lang-title">{ui("language")}</span><div className="pa-lang" role="group" aria-label={ui("language")}>{LANGS.map(l => opt(l, LANG_LABEL[l]))}</div></div>
 }
 
 
