@@ -97,7 +97,7 @@ export async function updatePassword(password: string): Promise<void> {
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
-  await request('/auth/v1/recover', { method: 'POST', body: JSON.stringify({ email, redirect_to: window.location.href.split('#')[0] }) })
+  await request(`/auth/v1/recover?redirect_to=${encodeURIComponent(window.location.href.split('#')[0])}`, { method: 'POST', body: JSON.stringify({ email }) })
 }
 
 export async function validSession(): Promise<AccountSession | null> {
