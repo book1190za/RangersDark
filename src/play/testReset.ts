@@ -1,4 +1,4 @@
-/** One-time reset for the current public test build. Player saves are browser-local, not server accounts. */
+/** Explicit test-only reset helper. Never run automatically in a player session. */
 const RESET_KEY = 'rangerepic:test-save-reset'
 const RESET_VERSION = '2026-12-31-gacha-rates'
 const PLAYER_SAVE_KEYS = [
@@ -18,5 +18,3 @@ export function resetCurrentTestPlayerSave(): void {
   }
 }
 
-// Run before profile/collection modules read their stores.
-if (typeof window !== 'undefined') resetCurrentTestPlayerSave()
