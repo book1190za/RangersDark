@@ -9,13 +9,24 @@ export const rollGachaGold = (random: number = Math.random()): boolean => random
 export const isCollabGachaCharacter = (characterId: string): boolean => characterId.startsWith('mha_')
 
 /**
- * Normal summons use a positive allowlist, not a monster blacklist.
- * The three named core Rangers are regular LINE characters; the free starters
- * are removed separately by GachaPage. Additional curated normal Rangers are
- * generated with the regular_ prefix by import-regular-rangers.mjs.
- * Unknown, mascot, monster, frog, and future archive-only IDs stay excluded.
+ * Normal summons use an exact positive allowlist.
+ * Only the three core normal LINE Rangers and the eight curated, source-verified
+ * Normal Gacha Rangers imported by import-regular-rangers.mjs may appear.
+ * A "regular_" prefix alone is never proof that an ID is a playable Ranger:
+ * monsters, mascots, archived units, and unknown future IDs remain excluded.
  */
 const CORE_NORMAL_GACHA_IDS = new Set(['jessica', 'moon', 'sally'])
-export const isNormalGachaEligible = (characterId: string): boolean =>
-  !isCollabGachaCharacter(characterId) &&
-  (CORE_NORMAL_GACHA_IDS.has(characterId.toLowerCase()) || characterId.toLowerCase().startsWith('regular_'))
+const CURATED_NORMAL_GACHA_IDS = new Set([
+  'regular_hero_duncan',
+  'regular_biker_gang_xan',
+  'regular_karate_chichi',
+  'regular_ice_cherina',
+  'regular_freelancer_dwight',
+  'regular_rocker_alice',
+  'regular_archangel_luke',
+  'regular_lifeguard_bernard',
+])
+export const isNormalGachaEligible = (characterId: string): boolean => {
+  const id = characterId.toLowerCase()
+  return !isCollabGachaCharacter(id) && (CORE_NORMAL_GACHA_IDS.has(id) || CURATED_NORMAL_GACHA_IDS.has(id))
+}
