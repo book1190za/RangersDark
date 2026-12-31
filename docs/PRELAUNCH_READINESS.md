@@ -17,9 +17,10 @@
 - Signup confirmation and password-reset redirects are checked against `https://rangersdark.pages.dev/`.
 - Production npm dependencies are audited; the PR workflow applies available non-breaking npm fixes and persists the lockfile.
 - Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
-- Stage enemies use a dedicated eight-asset monster catalog; schema, loader, combat adapter, and tests reject player Ranger artwork in campaign enemy slots.
+- Stage enemies and all 10 Guild Raid bosses use a dedicated eight-asset monster catalog; schema, loader, combat adapter, database constraint, and tests reject player Ranger artwork in enemy/boss slots.
 - Supabase migration `prelaunch_security_hardening` is applied and verified: anonymous access to player saves/guild tables is revoked; authenticated save deletion is revoked; client-callable guild raid damage RPC is revoked.
 - Supabase migration `index_guild_foreign_keys` is applied; all six foreign-key indexes flagged by the database advisor now exist. Low-volume unused-index notices are expected until data grows.
+- Guild boss records that previously used Moon, Cony, and James art are corrected. All ten live boss rows now reference dedicated monster assets; a database CHECK constraint prevents reintroducing playable Ranger assets.
 
 ## Launch blockers
 
