@@ -14,11 +14,11 @@
 ## Automated checks
 
 - Source skill audit runs in PR and Pages workflows.
-- Full PR CI passed on head `f2b9fc69` (run `53017871182`), including the 80-enemy import, 100-stage validation, and deploy-output checks that require all 80 sprite/animation sets in the built site. Latest database-hardening and cache changes are undergoing a fresh CI run.
+- Full PR CI passed on head `bd48ab67` (run `53018569955`), including the 80-enemy import with unique thumbnails, 100-stage validation, and deploy-output checks that require all 80 sprite/animation sets in the built site. The pinned-manifest revision is undergoing a fresh CI run.
 - Signup confirmation and password-reset redirects are checked against `https://rangersdark.pages.dev/`.
 - Production npm dependencies are audited; the PR workflow applies available non-breaking npm fixes and persists the lockfile.
 - Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
-- Campaign stages now import 80 unique original Hard/Extreme enemy sprite sets from the 181-record LINE Rangers enemy reference dataset; each chapter gets eight distinct models. These assets are marked `enemyOnly=true` and `approved=false`, and the generated manifest/schema/loader/tests reject overlap with playable Ranger assets. All 10 Guild Raid bosses use the dedicated monster-only subset.
+- Campaign stages use a pinned manifest of 80 unique original Hard/Extreme enemy sprite sets from the 181-record LINE Rangers enemy reference dataset; the importer verifies unique thumbnail hashes and each chapter gets eight distinct models. These assets are marked `enemyOnly=true` and `approved=false`; the pinned manifest is stable across builds, and the generated schema/loader/tests reject overlap with playable Ranger assets. All 10 Guild Raid bosses use the dedicated monster-only subset.
 - Supabase migrations `prelaunch_security_hardening` and `guild_tables_read_only` are applied and verified: anonymous access to player saves/guild tables is revoked; authenticated clients have read-only guild table access; save deletion and client-callable guild raid damage RPC are revoked.
 - Supabase migration `index_guild_foreign_keys` is applied; all six foreign-key indexes flagged by the database advisor now exist. Low-volume unused-index notices are expected until data grows.
 - Supabase migration `player_save_payload_limits` is applied: cloud saves must be JSON objects under 1 MiB and `updated_at` is now assigned by a database trigger.
