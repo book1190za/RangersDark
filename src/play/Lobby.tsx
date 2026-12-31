@@ -8,7 +8,6 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam }: { data: 
   useLang()
   const groups = groupPlayerCharacters(data)
   const hero = data[0]
-  const headline = ui('lobbyHeadline').split('\\n')
   return <main className="rd-home">
     <section className="rd-hero">
       <div className="rd-hero-copy">
@@ -25,7 +24,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam }: { data: 
         <div className="rd-sigil"><span>RD</span></div>
         <div className="rd-orbit rd-orbit-one" /><div className="rd-orbit rd-orbit-two" />
         {hero && <HeroArt id={hero.item.id} config={hero.config} />}
-        <div className="rd-character-label"><small>FEATURED RANGER</small><strong>{nameOf(hero)}</strong><span>◆ ◆ ◆ ◆ ◆</span></div>
+        <div className="rd-character-label"><small>FEATURED RANGER</small><strong>{hero ? nameOf(hero) : "RANGER"}</strong><span>◆ ◆ ◆ ◆ ◆</span></div>
       </div>
       <div className="rd-hero-index">01 <span>/ 04</span></div>
     </section>
