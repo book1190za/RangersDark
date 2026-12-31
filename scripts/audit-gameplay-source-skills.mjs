@@ -24,7 +24,7 @@ for (const file of files) {
     sourceUnitFound: Boolean(source),
     sourceUnitName: source?.name?.en || null,
     sourceSkillCodes: sourceSkills.map(skill => String(skill.code)),
-    sourceSkillDetails: sourceSkills.map(skill => ({ code: String(skill.code), name: skill.name, description: skill.description, cooldownSec: skill.cooldownSec, probability: skill.probability, range: skill.range })),
+    sourceSkillDetails: sourceSkills.map(skill => ({ code: String(skill.code), name: skill.name, description: skill.description, cooldownSec: skill.cooldownSec, probability: skill.probability, range: skill.range, raw: skill.source ?? null })),
     currentSkillCode: currentCode,
     currentSkillName: cls.skill?.name || null,
     sourceSkillVerified: Boolean(matched),
@@ -49,6 +49,9 @@ const summary = {
 const out = path.join(root, 'public/ranger-catalog/gameplay-skill-audit.json')
 await fs.writeFile(out, JSON.stringify(summary, null, 2) + '\n', 'utf8')
 console.log('Player roster source audit: ' + summary.playerSourceVerified + '/' + summary.playerRosterClasses + ' have a matching original skill code; ' + summary.playerSourceVerifiedEnabled + ' enabled, ' + summary.playerSourceVerifiedDisabled + ' safely disabled pending unsupported effects; ' + summary.excludedNonPlayers + ' monster/mascot classes excluded.')
+for (const row of report.filter(row => ['brown_test', 'cony', 'james'].includes(row.classId))) {
+  console.log('STARTER SOURCE DETAIL ' + row.classId + ': ' + JSON.stringify(row.sourceSkillDetails))
+}
 for (const row of report.filter(row => row.playerRosterEligible && !row.sourceSkillVerified)) {
   console.log('UNVERIFIED ' + row.classId + ' [' + row.assetVariantId + '] ' + row.reason + ' | source skills: ' + JSON.stringify(row.sourceSkillDetails))
 }
