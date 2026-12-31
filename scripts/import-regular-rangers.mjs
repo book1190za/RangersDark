@@ -14,6 +14,7 @@ const classTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/cl
 // Every pick is listed in LINE Rangers' Normal Gacha and has a documented original skill.
 // Do not substitute monsters, mascots, collaboration characters, or unevolved variants without skill data.
 const picks = [
+  { en: 'Hero Duncan', th: 'ฮีโร่ดันแคน', role: 'mage' },
   { en: 'Biker gang Xan', th: 'แซนแก๊งมอเตอร์ไซค์', role: 'fighter' },
   { en: 'Karate CHICHI', th: 'ชิชินักคาราเต้', role: 'fighter' },
   { en: 'Ice CHERINA', th: 'เชริน่าน้ำแข็ง', role: 'mage' },
@@ -21,7 +22,7 @@ const picks = [
   { en: 'Rocker ALICE', th: 'อลิซร็อกเกอร์', role: 'mage' },
   { en: 'Archangel Luke', th: 'ลุคอัครทูตสวรรค์', role: 'mage' },
   { en: 'Lifeguard Bernard', th: 'เบอร์นาร์ดไลฟ์การ์ด', role: 'fighter' },
-  { en: 'Star Artist Hitman', th: 'ฮิตแมนศิลปินดวงดาว', role: 'shooter' },
+
 ]
 const roleCategory = { fighter: 'str', shooter: 'agi', assassin: 'agi', mage: 'int', support: 'int', tank: 'str' }
 const roleNames = { fighter: 'Fighter', shooter: 'Shooter', assassin: 'Assassin', mage: 'Mage', support: 'Support', tank: 'Tank' }
@@ -40,6 +41,7 @@ function sourceSkillToGameplay(skill, rangerName) {
   const dot = /Area\s+Damage\s+per\s+sec/i.test(description)
   const dotDuration = description.match(/per\s+sec\s*\((\d+)\s*sec\)/i)
   const stun = description.match(/Stun\s*\((\d+)\s*sec\)/i)
+  const slow = description.match(/Move Speed\s+([\d.]+)%\s+Down,\s*Attack Speed\s+([\d.]+)%\s+Down\s*\((\d+)\s*sec\)/i)
 
   if (heal) {
     effects.push({ type: 'heal', value: Number(heal[1]), duration: Number(heal[2]), targetSide: 'ally' })
@@ -53,11 +55,16 @@ function sourceSkillToGameplay(skill, rangerName) {
     })
   }
   if (stun) effects.push({ type: 'stun', value: 100, duration: Number(stun[1]), targetSide: 'enemy' })
+  if (slow) {
+    effects.push({ type: 'speedDown', value: Number(slow[1]), duration: Number(slow[3]), targetSide: 'enemy' })
+    effects.push({ type: 'attackDown', value: Number(slow[2]), duration: Number(slow[3]), targetSide: 'enemy' })
+  }
 
   // These eight selected source records are deliberately restricted to effects supported by the battle engine.
   // Unknown source effects fail the build instead of being silently replaced with generic damage or buffs.
   const bulletLines = description.match(/\*/g) || []
-  if (!effects.length || effects.length !== bulletLines.length) {
+  const expectedEffectCount = bulletLines.length + (slow ? 1 : 0)
+  if (!effects.length || effects.length !== expectedEffectCount) {
     throw new Error(rangerName + ' source skill contains unsupported or unmapped mechanics: ' + description)
   }
   const targetSide = heal ? 'ally' : 'enemy'
