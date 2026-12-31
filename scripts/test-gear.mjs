@@ -8,6 +8,8 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const ROOT = process.cwd()
+const memory = new Map([['lr:profile', JSON.stringify({ name:'Tester', level:1, exp:0, gold:1000000, gem:0, energy:60, energyMax:60 })]])
+globalThis.localStorage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, String(value)), removeItem: key => memory.delete(key) }
 const out = n => path.join(ROOT, 'node_modules', `.tmp-${n}.mjs`)
 const bundle = async (entry, n) => {
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile: out(n), logLevel: 'silent', alias: { '@': path.join(ROOT, 'src') } })
@@ -111,8 +113,19 @@ C.equipGear('heroB', 'haori_tide#1')
 check('คนละช่องใส่พร้อมกันได้', C.getCollection().equip.heroB, { weapon: 'katana_shade#2', armor: 'haori_tide#1' })
 C.unequipGear('heroB', 'weapon')
 check('ถอดอาวุธ เหลือเกราะ', C.getCollection().equip.heroB, { armor: 'haori_tide#1' })
-C.setGearLevel('haori_tide#1', 99)
-check('ตีบวกเกินเพดาน → +20', C.itemByUid(C.getCollection(), 'haori_tide#1').level, 20)
+C.addEnhancementMaterials(10, 10)
+const beforeGold = JSON.parse(memory.get('lr:profile')).gold
+const blocked = C.enhanceGear('haori_tide#1', () => 0)
+check('ไม่มีหิน → ไม่ให้ตีบวก', [blocked.ok, C.itemByUid(C.getCollection(), 'haori_tide#1').level], [false, 0])
+C.addEnhancementMaterials(1, 0)
+const first = C.enhanceGear('haori_tide#1', () => 0)
+check('ตีบวกสำเร็จทีละ +1', [first.ok, first.success, C.itemByUid(C.getCollection(), 'haori_tide#1').level], [true, true, 1])
+check('หัก Gold และหินตรงตามราคา +1', [JSON.parse(memory.get('lr:profile')).gold, C.getCollection().enhanceStones], [beforeGold - 350, 10])
+C.addEnhancementMaterials(9, 10)
+for (let i = 0; i < 19; i++) C.enhanceGear('haori_tide#1', () => 0)
+check('ตีบวกทีละขั้นจนสุด +20', C.itemByUid(C.getCollection(), 'haori_tide#1').level, 20)
+const capped = C.enhanceGear('haori_tide#1', () => 0)
+check('ห้ามเกิน +20', [capped.ok, capped.reason], [false, 'max-level'])
 C.setHeroLevel('heroB', 60)
 check('เลเวลฮีโร่ 60', C.heroLevel(C.getCollection(), 'heroB'), 60)
 check('ฮีโร่ที่ไม่เคยตั้ง = Lv.1', C.heroLevel(C.getCollection(), 'nobody'), 1)
