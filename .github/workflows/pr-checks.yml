@@ -23,6 +23,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Sync complete LINE Rangers reference catalog
+        run: npm run catalog:sync
+
+      - name: Validate isolated unreleased character archive
+        run: node scripts/test-ranger-catalog.mjs
+
       - name: Run full gameplay regression suite
         run: npm test
 
