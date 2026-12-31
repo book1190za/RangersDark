@@ -35,6 +35,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/restore-ranger-catalog-cache.mjs
 
+      - name: Import curated normal human-style LINE Rangers as playable characters
+        run: node scripts/import-regular-rangers.mjs
+
       - name: Build character asset and gameplay readiness matrix
         run: npm run catalog:readiness
 
