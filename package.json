@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "fetch-ranger": "node scripts/fetch-ranger.mjs",
-    "test": "node scripts/test-player.mjs && node scripts/test-shotrules.mjs && node scripts/test-scene.mjs && node scripts/test-anchors.mjs && node scripts/test-labels.mjs && node scripts/test-battle.mjs && node scripts/test-class.mjs && node scripts/test-skills.mjs && node scripts/test-formation.mjs && node scripts/test-ai.mjs && node scripts/test-ai-plan.mjs && node scripts/test-rules.mjs && node scripts/test-reserve.mjs && node scripts/test-rules-v3.mjs && node scripts/test-rules-v4.mjs && node scripts/test-gear.mjs && node scripts/test-pass.mjs && node scripts/test-gacha-rules.mjs",
+    "test": "node scripts/test-player.mjs && node scripts/test-shotrules.mjs && node scripts/test-scene.mjs && node scripts/test-anchors.mjs && node scripts/test-labels.mjs && node scripts/test-battle.mjs && node scripts/test-class.mjs && node scripts/test-skills.mjs && node scripts/test-formation.mjs && node scripts/test-ai.mjs && node scripts/test-ai-plan.mjs && node scripts/test-rules.mjs && node scripts/test-reserve.mjs && node scripts/test-rules-v3.mjs && node scripts/test-rules-v4.mjs && node scripts/test-gear.mjs && node scripts/test-pass.mjs && node scripts/test-gacha-rules.mjs && node scripts/test-profile-gem-grant.mjs",
     "scan-clips": "node scripts/scan-clips.mjs",
     "fetch-gamedata": "node scripts/fetch-gamedata.mjs",
     "probe-battles": "node scripts/probe-real-battles.mjs",
@@ -27,7 +27,8 @@
     "test:stage-drops": "node scripts/test-stage-drops.mjs",
     "test:gear-enhance": "node scripts/test-gear.mjs",
     "test:legacy-stages": "node scripts/test-stages.mjs",
-    "catalog:sync": "node scripts/import-ranger-catalog.mjs"
+    "catalog:sync": "node scripts/import-ranger-catalog.mjs",
+    "test:profile-gem-grant": "node scripts/test-profile-gem-grant.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
