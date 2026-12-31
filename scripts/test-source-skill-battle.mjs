@@ -31,12 +31,12 @@ const cases = [
 
 try {
   await build({
-    entryPoints: ['src/play/battle.ts', 'src/lib/gameplayAdapter.ts'],
+    entryPoints: { battle: 'src/play/battle.ts', adapter: 'src/lib/gameplayAdapter.ts' },
     bundle: true, format: 'esm', platform: 'node', outdir: outputDir,
     logLevel: 'silent', alias: { '@': path.join(ROOT, 'src') },
   })
   const battlePath = path.join(outputDir, 'battle.js')
-  const adapterPath = path.join(outputDir, 'gameplayAdapter.js')
+  const adapterPath = path.join(outputDir, 'adapter.js')
   const { Battle } = await import(pathToFileURL(battlePath).href + '?v=' + Date.now())
   const A = await import(pathToFileURL(adapterPath).href + '?v=' + Date.now())
   const enemyClass = {
