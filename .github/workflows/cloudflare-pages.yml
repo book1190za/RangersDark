@@ -42,6 +42,17 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/restore-ranger-catalog-cache.mjs
 
+      - name: Cache imported original enemy sprite assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/rangers/u91*
+            public/rangers/u92*
+            public/rangers/u1090h-boss
+          key: stage-enemy-assets-${{ hashFiles('data/reference/stage-enemy-catalog.json', 'scripts/import-stage-enemy-assets.mjs', 'public/rangers/u91003-bomby/ranger.json') }}
+          restore-keys: |
+            stage-enemy-assets-
+
       - name: Import 80 original Hard/Extreme enemy sprite sets
         run: npm run import:stage-enemies
 
