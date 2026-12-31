@@ -35,7 +35,7 @@ import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLe
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear'
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/stages') ? 'stages' : path.endsWith('/team') ? 'setup' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : 'lobby'
+  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -192,7 +192,7 @@ export default function PlayMode() {
           <button className={stage === 'lobby' ? 'active' : ''} onClick={() => setStage('lobby')}><b>⌂</b><span>{ui("lobby")}</span></button>
           <button className={stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>⚔</b><span>{ui("navStages")}</span></button>
           <button className={stage === 'characters' ? 'active' : ''} onClick={() => setStage('characters')}><b>♙</b><span>{ui("navCharacters")}</span></button>
-          <button className={stage === 'setup' ? 'active' : ''} onClick={() => { setSelectedStage(null); setStage('setup') }}><b>✥</b><span>{ui("navTeam")}</span></button>
+          <button className={stage === 'setup' || stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>✥</b><span>{ui("navTeam")}</span></button>
           <button className={stage === 'gacha' ? 'active' : ''} onClick={() => setStage('gacha')}><b>✦</b><span>GACHA</span></button>
           <button className={stage === 'gear' ? 'active' : ''} onClick={() => setStage('gear')}><b>⚒</b><span>ARMORY</span></button>
         </nav>
@@ -201,7 +201,7 @@ export default function PlayMode() {
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-            : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => { setSelectedStage(null); setStage('setup') }} />
+            : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'gear' ? <GearPage data={data} onBack={() => setStage('lobby')} />
