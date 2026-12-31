@@ -131,6 +131,15 @@ const T = {
 
   // ── หน้าหลัก (Lobby) ──
   lobby: ['LOBBY', 'หน้าหลัก', '大廳', 'ロビー'],
+  navStages: ['Stages', 'ด่าน', '關卡', 'ステージ'],
+  navCharacters: ['Characters & Classes', 'ตัวละครและอาชีพ', '角色與職業', 'キャラクター・職業'],
+  lobbyHeadline: ['Your heroes.\nYour way to fight.', 'เหล่าฮีโร่ของคุณ\nสไตล์การต่อสู้ของคุณ', '你的角色。\n你的戰鬥方式。', 'あなたのキャラクター。\nあなたの戦い方。'],
+  lobbyIntro: ['Choose heroes and classes, build your team, and begin turn-based battles.', 'เลือกตัวละครและอาชีพ จัดทีม แล้วออกไปต่อสู้แบบเทิร์นเบส', '選擇角色與職業，組成隊伍，展開回合制對戰。', 'キャラクターと職業を選び、チームを編成してターン制バトルを始めましょう。'],
+  lobbyChoose: ['Characters & Classes →', 'ตัวละครและอาชีพ →', '角色與職業 →', 'キャラクター・職業 →'],
+  lobbyBuild: ['Build Team · Start Battle', 'จัดทีม · เริ่มต่อสู้', '編組隊伍・開始對戰', 'チーム編成・バトル開始'],
+  lobbyCharacterCount: ['characters', 'ตัวละคร', '位角色', 'キャラクター'],
+  lobbyClassCount: ['classes', 'อาชีพ', '個職業', '職業'],
+  lobbyNoCharacters: ['No playable characters or classes yet.', 'ยังไม่มีตัวละครหรืออาชีพที่พร้อมเล่น', '目前沒有可使用的角色職業。', '使用できるキャラクター・職業はまだありません。'],
   reserveRow: ['RESERVE', 'แถวพิเศษ', '特殊列', '特殊枠'],
   lvShort: ['Lv.', 'Lv.', 'Lv.', 'Lv.'],
   power: ['POWER', 'พลังรวม', '戰力', '戦力'],
