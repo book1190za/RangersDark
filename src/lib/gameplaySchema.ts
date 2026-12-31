@@ -155,6 +155,15 @@ export interface SkillTargetRule {
   selector: TargetSelector
 }
 export interface GameplaySkill {
+  /** Original LINE Rangers source metadata retained for audits and tuning. */
+  source?: {
+    provider: string
+    code: string
+    cooldownSec: number | null
+    probability: number | null
+    range: number | null
+    description: { en?: string | null; th?: string | null; zh?: string | null }
+  }
   /** Optional player-facing title. */
   name?: string
   /** Optional plain-language description. When set, UI prefers it over generated effect text. */
