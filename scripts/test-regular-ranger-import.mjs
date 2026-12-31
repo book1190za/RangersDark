@@ -8,6 +8,7 @@ assert.equal(manifest.count, 8)
 assert.equal(manifest.characters.length, 8)
 
 const expectedNames = {
+  regular_hero_duncan: 'Slow',
   regular_biker_gang_xan: 'Tornado Attack',
   regular_karate_chichi: 'Super Punch',
   regular_ice_cherina: 'Fighting Spirit',
@@ -15,10 +16,10 @@ const expectedNames = {
   regular_rocker_alice: 'Magic Bombs',
   regular_archangel_luke: 'Electric Shock',
   regular_lifeguard_bernard: 'Uppercut',
-  regular_star_artist_hitman: 'Flame Shot',
 }
 
 const expected = {
+  regular_hero_duncan: [{ type: 'speedDown', value: 80, duration: 8 }, { type: 'attackDown', value: 80, duration: 8 }],
   regular_biker_gang_xan: [{ type: 'damage', value: 450 }],
   regular_karate_chichi: [{ type: 'damage', value: 750 }],
   regular_ice_cherina: [{ type: 'damage', value: 350 }, { type: 'stun', duration: 9 }],
@@ -26,7 +27,6 @@ const expected = {
   regular_rocker_alice: [{ type: 'damageOverTime', value: 200, duration: 16 }],
   regular_archangel_luke: [{ type: 'damage', value: 10 }, { type: 'stun', duration: 15 }],
   regular_lifeguard_bernard: [{ type: 'damage', value: 360 }],
-  regular_star_artist_hitman: [{ type: 'damage', value: 600 }],
 }
 
 for (const [id, effects] of Object.entries(expected)) {
