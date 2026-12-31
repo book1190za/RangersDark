@@ -30,6 +30,16 @@ for (const playerAssetId of ['u1136h-moon', 'u1137h-cony', 'u1138h-james']) {
   assert.ok(!bossAssets.includes(playerAssetId), 'guild bosses must never use playable Ranger ' + playerAssetId)
 }
 
+const dedicatedBossAssets = [
+  'u91003-bomby', 'u91005-nut', 'u91011-della', 'u91017-jane',
+  'u91022-thor', 'u91028-paul', 'u91030-baal', 'u1090h-boss',
+]
+for (const assetId of dedicatedBossAssets) {
+  const cfg = JSON.parse(await fs.readFile(new URL('../public/rangers/' + assetId + '/ranger.json', import.meta.url), 'utf8'))
+  assert.equal(cfg.enemyOnly, true, assetId + ' must be marked enemy-only')
+  assert.equal(cfg.approved, false, assetId + ' must never be approved as a playable Ranger')
+}
+
 const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.meta.url), 'utf8')
 assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
 assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
