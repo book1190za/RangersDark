@@ -28,6 +28,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache imported original enemy sprite assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/rangers/u91*
+            public/rangers/u92*
+            public/rangers/u1090h-boss
+          key: stage-enemy-assets-${{ hashFiles('data/reference/stage-enemy-catalog.json', 'data/game/stage-enemy-assets.json', 'scripts/import-stage-enemy-assets.mjs', 'public/rangers/u91003-bomby/ranger.json') }}
+          restore-keys: |
+            stage-enemy-assets-
+
+      - name: Import 80 original Hard/Extreme enemy sprite sets
+        run: npm run import:stage-enemies
+
       - name: Sync complete LINE Rangers reference catalog
         id: catalog_sync
         run: npm run catalog:sync
@@ -94,6 +108,7 @@ jobs:
           node scripts/prepare-github-pages.mjs
           node scripts/split-ranger-catalog.mjs dist-play
           node scripts/test-ranger-catalog-deploy.mjs dist-play
+          node scripts/test-stage-enemy-deploy.mjs dist-play
           node --input-type=module -e "import fs from 'node:fs'; const p='dist-play/gameplay/index.json'; if (!fs.existsSync(p)) throw new Error('Missing static gameplay catalog: '+p); const d=JSON.parse(fs.readFileSync(p,'utf8')); if (!Array.isArray(d.characters) || !Array.isArray(d.classes) || d.rules?.schemaVersion !== 1) throw new Error('Invalid static gameplay catalog'); console.log('Static gameplay catalog verified:', d.characters.length, 'characters,', d.classes.length, 'classes')"
           node --input-type=module -e "import fs from 'node:fs'; const read=p=>JSON.parse(fs.readFileSync('dist-play/'+p,'utf8')); for(const p of ['rangers/index.json','gameplay/adventure.json']) if(!fs.existsSync('dist-play/'+p)) throw new Error('Missing static play file: '+p); const r=read('rangers/index.json').rangers, g=read('gameplay/index.json'), a=read('gameplay/adventure.json'); if(!Array.isArray(r)||!Array.isArray(a.enemies)||!Array.isArray(a.stages)) throw new Error('Invalid static play catalogs'); const approved=new Set(r.filter(x=>x.approved).map(x=>x.id)); for(const cls of g.classes){if(!approved.has(cls.assetVariantId)) throw new Error('Class asset is not approved: '+cls.id+' -> '+cls.assetVariantId); const p='dist-play/rangers/'+cls.assetVariantId+'/ranger.json'; if(!fs.existsSync(p)) throw new Error('Missing ranger config: '+p); JSON.parse(fs.readFileSync(p,'utf8'));} console.log('All static play catalogs and',g.classes.length,'class asset configs verified')"
           printf '/* /index.html 200\n' > dist-play/_redirects
