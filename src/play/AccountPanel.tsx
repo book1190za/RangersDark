@@ -20,7 +20,15 @@ export default function AccountPanel() {
     void (async () => {
       const result = await completeAuthRedirect()
       if (result.session) {
-        try { await syncPlayerSave('login') } catch (err) { console.warn('Initial cloud save restore failed:', err) }
+        try {
+          const sync = await syncPlayerSave('login')
+          if (sync === 'restored' && sessionStorage.getItem('rd:cloud-restore-reload') !== '1') {
+            sessionStorage.setItem('rd:cloud-restore-reload', '1')
+            window.location.reload()
+            return
+          }
+          sessionStorage.removeItem('rd:cloud-restore-reload')
+        } catch (err) { console.warn('Initial cloud save restore failed:', err) }
       }
       if (alive) { setSession(result.session); if (result.recovery) { setMode('update'); setOpen(true) } }
     })()
@@ -60,8 +68,9 @@ export default function AccountPanel() {
         const result = await signUp(email.trim(), password)
         if (result.session) {
           const sync = await syncPlayerSave('login')
+          if (sync === 'restored') { sessionStorage.setItem('rd:cloud-restore-reload', '1'); window.location.reload(); return }
           setSession(result.session)
-          setMessage(sync === 'restored' ? 'สมัครสำเร็จ · กู้ข้อมูลเกมจากคลาวด์แล้ว' : 'สมัครสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
+          setMessage('สมัครสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
         } else {
           setMessage('สมัครสำเร็จแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')
           setMode('login')
@@ -69,8 +78,9 @@ export default function AccountPanel() {
       } else {
         const next = await signIn(email.trim(), password)
         const sync = await syncPlayerSave('login')
+        if (sync === 'restored') { sessionStorage.setItem('rd:cloud-restore-reload', '1'); window.location.reload(); return }
         setSession(next)
-        setMessage(sync === 'restored' ? 'เข้าสู่ระบบสำเร็จ · โหลดข้อมูลเกมจากคลาวด์แล้ว' : 'เข้าสู่ระบบสำเร็จ · สำรองข้อมูลเกมขึ้นคลาวด์แล้ว')
+        setMessage('เข้าสู่ระบบสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
       }
       setPassword('')
     } catch (err) { setError(err instanceof Error ? err.message : 'ดำเนินการไม่สำเร็จ') }
