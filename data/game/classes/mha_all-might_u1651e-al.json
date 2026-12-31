@@ -31,15 +31,32 @@
     "effects": []
   },
   "skill": {
-    "name": "",
-    "description": "",
+    "name": "Victory Pose",
+    "description": "โพสท่าโดยชูกำปั้นขึ้นค้างไว้\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*สร้างบาเรียในพื้นที่ (10 วินาที)\n*เพิ่มพลังชีวิต 300% (10 วินาที)\n*ยกเลิกผลลัพธ์ด้านลบแบบต่อเนื่องของพรรคพวก (10 วินาที)\n*สะท้อนความเสียหายทักษะที่ได้รับ 300% ด้วยความเสียหายทางกายภาพ (10 วินาที)",
     "target": {
       "side": "ally",
       "count": "all",
       "selector": "random"
     },
     "effects": [],
-    "animation": "skill1"
+    "animation": "skill1",
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk1651_al",
+      "name": {
+        "en": "Victory Pose",
+        "th": "ท่ายืนแห่งชัยชนะ",
+        "zh": "勝利站姿"
+      },
+      "cooldownSec": 12,
+      "probability": 0.3,
+      "range": 400,
+      "description": {
+        "en": "Poses with a fist in the air.\n Good effects on allies.\n\n*Creates a shield over an area (10 sec)\n*HP +300% (10 sec)\n*Removes allies' debuffs (10 sec)\n*Reflects 300% of incoming skill damage as physical damage (10 sec)",
+        "th": "โพสท่าโดยชูกำปั้นขึ้นค้างไว้\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*สร้างบาเรียในพื้นที่ (10 วินาที)\n*เพิ่มพลังชีวิต 300% (10 วินาที)\n*ยกเลิกผลลัพธ์ด้านลบแบบต่อเนื่องของพรรคพวก (10 วินาที)\n*สะท้อนความเสียหายทักษะที่ได้รับ 300% ด้วยความเสียหายทางกายภาพ (10 วินาที)",
+        "zh": "舉起拳頭擺出動作。\n讓夥伴獲得正面效果。\n\n*為範圍內夥伴形成防護罩 （10秒）\n*提升體力300% （10秒）\n*解除夥伴的持續負面狀態 （10秒）\n*將所受技能傷害的300%反射為物理傷害 （10秒）"
+      }
+    }
   },
   "abilities": [],
   "skillEnabled": false
