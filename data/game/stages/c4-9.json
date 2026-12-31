@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-9",
+  "chapter": 4,
+  "order": 9,
+  "names": {
+    "en": "Frostbound Peaks — King's Approach",
+    "th": "ยอดเขาน้ำแข็ง — ทางสู่ราชัน",
+    "zh": "霜縛群峰 — 王者之路",
+    "jp": "氷結の峰 — 王への道"
+  },
+  "description": "Chapter 4 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch04_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

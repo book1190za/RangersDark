@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "c7-3",
+  "chapter": 7,
+  "order": 3,
+  "names": {
+    "en": "Verdant Abyss — Ambush Point",
+    "th": "หุบเหวพฤกษา — จุดซุ่มโจมตี",
+    "zh": "翠綠深淵 — 伏擊點",
+    "jp": "緑の深淵 — 待ち伏せ地点"
+  },
+  "description": "Chapter 7 · Stage 3/10. 2 waves.",
+  "mapImage": "/maps/chapter_07.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch07_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch07_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_healer",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

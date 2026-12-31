@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-3",
+  "chapter": 4,
+  "order": 3,
+  "names": {
+    "en": "Frostbound Peaks — Ambush Point",
+    "th": "ยอดเขาน้ำแข็ง — จุดซุ่มโจมตี",
+    "zh": "霜縛群峰 — 伏擊點",
+    "jp": "氷結の峰 — 待ち伏せ地点"
+  },
+  "description": "Chapter 4 · Stage 3/10. 2 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

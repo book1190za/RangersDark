@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch10_healer",
+  "names": {
+    "zh": "日蝕王座 · Night Sovereign",
+    "en": "Eclipse Throne Mender",
+    "th": "บัลลังก์สุริยคราส · จอมราชันรัตติกาล",
+    "jp": "蝕の玉座 · Night Sovereign"
+  },
+  "description": "Chapter 10 campaign enemy.",
+  "assetVariantId": "u1134h-brown",
+  "stats": {
+    "hp": 4548,
+    "attack": 114,
+    "critRate": 10.799999999999999,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Field Mend",
+    "description": "Chapter 10 enemy skill.",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 10,
+        "duration": 1,
+        "targetSide": "ally"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 40,
+  "abilities": []
+}

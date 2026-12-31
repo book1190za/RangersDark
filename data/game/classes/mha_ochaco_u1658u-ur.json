@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_ochaco_u1658u-ur",
+  "characterId": "mha_ochaco",
+  "assetVariantId": "u1658u-ur",
+  "role": "Support",
+  "names": {
+    "zh": "雄英高中一年A班 麗日御茶子",
+    "en": "Ochaco Uraraka · 終極進化8星",
+    "th": "อุรารากะ โอชาโกะ · 終極進化8星",
+    "jp": "麗日お茶子 · 終極進化8星"
+  },
+  "stats": {
+    "hp": 2045,
+    "attack": 289,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "無重力",
+    "description": "讓地上的石塊浮起並砸向敵人。\n對地面的敵人產生負面效果。\\n\\n*解除敵人的無敵技能 \\n*產生擊退效果 \\n*攻擊力×5000%的範圍傷害 ",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 140,
+        "hits": 1
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

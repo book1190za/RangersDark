@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch05_boss_final",
+  "names": {
+    "zh": "詛咒荒原 · Carrion Overlord",
+    "en": "Cursed Wastes Final Boss",
+    "th": "ดินแดนต้องสาป · จ้าวซากศพ",
+    "jp": "呪われた荒野 · Carrion Overlord"
+  },
+  "description": "Final chapter boss of Cursed Wastes.",
+  "assetVariantId": "u1137h-cony",
+  "stats": {
+    "hp": 6944,
+    "attack": 1120,
+    "critRate": 26,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Cataclysm",
+    "description": "A devastating area attack from Cursed Wastes Final Boss.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 45
+}

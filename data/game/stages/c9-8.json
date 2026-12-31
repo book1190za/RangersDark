@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "c9-8",
+  "chapter": 9,
+  "order": 8,
+  "names": {
+    "en": "Astral Rift — Last Stronghold",
+    "th": "รอยแยกดารา — ป้อมปราการสุดท้าย",
+    "zh": "星界裂隙 — 最後堡壘",
+    "jp": "星界の裂け目 — 最後の砦"
+  },
+  "description": "Chapter 9 · Stage 8/10. 3 waves.",
+  "mapImage": "/maps/chapter_09.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch09_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch09_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch09_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch09_poison",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

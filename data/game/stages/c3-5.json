@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c3-5",
+  "chapter": 3,
+  "order": 5,
+  "names": {
+    "en": "Sunken Kingdom — Guardian's Trial",
+    "th": "อาณาจักรจมบาดาล — บททดสอบผู้พิทักษ์",
+    "zh": "沉沒王國 — 守護者試煉",
+    "jp": "沈没王国 — 守護者の試練"
+  },
+  "description": "Chapter 3 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_03.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch03_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch03_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

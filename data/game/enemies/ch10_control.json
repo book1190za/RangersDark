@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "ch10_control",
+  "names": {
+    "zh": "日蝕王座 · The Eternal Eclipse",
+    "en": "Eclipse Throne Disruptor",
+    "th": "บัลลังก์สุริยคราส · สุริยคราสนิรันดร์",
+    "jp": "蝕の玉座 · The Eternal Eclipse"
+  },
+  "description": "Chapter 10 campaign enemy.",
+  "assetVariantId": "u1137h-cony",
+  "stats": {
+    "hp": 3790,
+    "attack": 114,
+    "critRate": 10.799999999999999,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 2,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成2次攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Thunder Lock",
+    "description": "Chapter 10 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "stun",
+        "duration": 4,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 30,
+  "abilities": [
+    {
+      "id": "ability_1",
+      "name": "力量限制",
+      "description": "索爾不喜歡其他人對他使用暴力，因此他受到超過100點的傷害時，會產生持續5回合的200點護盾",
+      "icon": "",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "receivedDamage",
+          "operator": ">",
+          "value": 100
+        }
+      ],
+      "effects": [
+        {
+          "type": "shield",
+          "value": 500,
+          "duration": 5,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ]
+}

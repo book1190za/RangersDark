@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c10-1",
+  "chapter": 10,
+  "order": 1,
+  "names": {
+    "en": "Eclipse Throne — Border Patrol",
+    "th": "บัลลังก์สุริยคราส — ด่านชายแดน",
+    "zh": "日蝕王座 — 邊境巡邏",
+    "jp": "蝕の玉座 — 国境警備"
+  },
+  "description": "Chapter 10 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_10.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch10_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

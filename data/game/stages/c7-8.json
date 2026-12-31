@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "c7-8",
+  "chapter": 7,
+  "order": 8,
+  "names": {
+    "en": "Verdant Abyss — Last Stronghold",
+    "th": "หุบเหวพฤกษา — ป้อมปราการสุดท้าย",
+    "zh": "翠綠深淵 — 最後堡壘",
+    "jp": "緑の深淵 — 最後の砦"
+  },
+  "description": "Chapter 7 · Stage 8/10. 3 waves.",
+  "mapImage": "/maps/chapter_07.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch07_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch07_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch07_poison",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

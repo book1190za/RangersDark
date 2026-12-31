@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c10-5",
+  "chapter": 10,
+  "order": 5,
+  "names": {
+    "en": "Eclipse Throne — Guardian's Trial",
+    "th": "บัลลังก์สุริยคราส — บททดสอบผู้พิทักษ์",
+    "zh": "日蝕王座 — 守護者試煉",
+    "jp": "蝕の玉座 — 守護者の試練"
+  },
+  "description": "Chapter 10 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_10.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch10_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch10_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch10_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch10_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

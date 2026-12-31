@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c5-1",
+  "chapter": 5,
+  "order": 1,
+  "names": {
+    "en": "Cursed Wastes — Border Patrol",
+    "th": "ดินแดนต้องสาป — ด่านชายแดน",
+    "zh": "詛咒荒原 — 邊境巡邏",
+    "jp": "呪われた荒野 — 国境警備"
+  },
+  "description": "Chapter 5 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_05.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch05_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

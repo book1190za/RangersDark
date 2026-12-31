@@ -1,0 +1,24 @@
+{
+  "id": "u1655u-to",
+  "name": {
+    "en": "Shoto Todoroki",
+    "th": "โทโดโรกิ โชโตะ",
+    "zh": "雄英高中一年A班 轟焦凍",
+    "jp": "轟焦凍"
+  },
+  "grade": 8,
+  "tier": "ultra",
+  "suggest": {
+    "element": "water",
+    "category": "agi",
+    "role": "mage"
+  },
+  "stats": {
+    "hp": {
+      "initial": 143500
+    },
+    "atk": {
+      "initial": 50460
+    }
+  }
+}

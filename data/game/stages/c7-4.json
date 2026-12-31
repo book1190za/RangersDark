@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c7-4",
+  "chapter": 7,
+  "order": 4,
+  "names": {
+    "en": "Verdant Abyss — Forgotten Camp",
+    "th": "หุบเหวพฤกษา — ค่ายที่สาบสูญ",
+    "zh": "翠綠深淵 — 遺忘營地",
+    "jp": "緑の深淵 — 忘れられた野営地"
+  },
+  "description": "Chapter 7 · Stage 4/10. 2 waves.",
+  "mapImage": "/maps/chapter_07.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch07_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch07_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch07_healer",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch07_poison",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

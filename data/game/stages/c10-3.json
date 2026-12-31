@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "c10-3",
+  "chapter": 10,
+  "order": 3,
+  "names": {
+    "en": "Eclipse Throne — Ambush Point",
+    "th": "บัลลังก์สุริยคราส — จุดซุ่มโจมตี",
+    "zh": "日蝕王座 — 伏擊點",
+    "jp": "蝕の玉座 — 待ち伏せ地点"
+  },
+  "description": "Chapter 10 · Stage 3/10. 2 waves.",
+  "mapImage": "/maps/chapter_10.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch10_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch10_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch10_healer",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

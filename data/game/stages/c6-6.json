@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c6-6",
+  "chapter": 6,
+  "order": 6,
+  "names": {
+    "en": "Skyforge Citadel — Warden's Path",
+    "th": "ป้อมช่างฟ้า — เส้นทางผู้คุม",
+    "zh": "天空鍛造要塞 — 守衛之路",
+    "jp": "天空鍛冶要塞 — 番人の道"
+  },
+  "description": "Chapter 6 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_06.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch06_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch06_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

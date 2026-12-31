@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-5",
+  "chapter": 4,
+  "order": 5,
+  "names": {
+    "en": "Frostbound Peaks — Guardian's Trial",
+    "th": "ยอดเขาน้ำแข็ง — บททดสอบผู้พิทักษ์",
+    "zh": "霜縛群峰 — 守護者試煉",
+    "jp": "氷結の峰 — 守護者の試練"
+  },
+  "description": "Chapter 4 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

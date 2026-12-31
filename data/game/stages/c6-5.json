@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c6-5",
+  "chapter": 6,
+  "order": 5,
+  "names": {
+    "en": "Skyforge Citadel — Guardian's Trial",
+    "th": "ป้อมช่างฟ้า — บททดสอบผู้พิทักษ์",
+    "zh": "天空鍛造要塞 — 守護者試煉",
+    "jp": "天空鍛冶要塞 — 守護者の試練"
+  },
+  "description": "Chapter 6 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_06.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch06_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch06_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch06_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c3-9",
+  "chapter": 3,
+  "order": 9,
+  "names": {
+    "en": "Sunken Kingdom — King's Approach",
+    "th": "อาณาจักรจมบาดาล — ทางสู่ราชัน",
+    "zh": "沉沒王國 — 王者之路",
+    "jp": "沈没王国 — 王への道"
+  },
+  "description": "Chapter 3 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_03.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch03_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch03_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch03_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

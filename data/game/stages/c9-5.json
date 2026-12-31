@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c9-5",
+  "chapter": 9,
+  "order": 5,
+  "names": {
+    "en": "Astral Rift — Guardian's Trial",
+    "th": "รอยแยกดารา — บททดสอบผู้พิทักษ์",
+    "zh": "星界裂隙 — 守護者試煉",
+    "jp": "星界の裂け目 — 守護者の試練"
+  },
+  "description": "Chapter 9 · Stage 5/10 · BOSS. 2 waves.",
+  "mapImage": "/maps/chapter_09.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch09_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch09_control",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch09_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_boss_mid",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch09_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

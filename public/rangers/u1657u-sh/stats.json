@@ -1,0 +1,24 @@
+{
+  "id": "u1657u-sh",
+  "name": {
+    "en": "Tomura Shigaraki",
+    "th": "ชิการาคิ โทมุระ",
+    "zh": "史上最惡敵人 死柄木弔",
+    "jp": "死柄木弔"
+  },
+  "grade": 8,
+  "tier": "ultra",
+  "suggest": {
+    "element": "water",
+    "category": "int",
+    "role": "assassin"
+  },
+  "stats": {
+    "hp": {
+      "initial": 51600
+    },
+    "atk": {
+      "initial": 3120
+    }
+  }
+}

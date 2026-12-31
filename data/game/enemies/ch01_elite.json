@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "ch01_elite",
+  "names": {
+    "zh": "細語森林 · Root Stalker",
+    "en": "Whispering Woods Elite",
+    "th": "ป่ากระซิบ · ผู้ล่ารากไม้",
+    "jp": "ささやきの森 · Root Stalker"
+  },
+  "description": "Chapter 1 campaign enemy.",
+  "assetVariantId": "u91030-baal",
+  "stats": {
+    "hp": 1138,
+    "attack": 88,
+    "critRate": 5,
+    "critDamage": 3,
+    "hitRate": 90
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "attack",
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "skill": null,
+  "abilities": [
+    {
+      "id": "ability_1",
+      "name": "蹦蹦炸彈",
+      "description": "當體力低於50%時，攻擊力提升30%",
+      "icon": "",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "selfHpPercent",
+          "operator": "<=",
+          "value": 50
+        }
+      ],
+      "effects": [
+        {
+          "type": "attackUp",
+          "value": 30,
+          "duration": 1,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 30
+}

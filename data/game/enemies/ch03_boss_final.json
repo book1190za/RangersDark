@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch03_boss_final",
+  "names": {
+    "zh": "沉沒王國 · Leviathan King",
+    "en": "Sunken Kingdom Final Boss",
+    "th": "อาณาจักรจมบาดาล · ราชาเลวีอาธาน",
+    "jp": "沈没王国 · Leviathan King"
+  },
+  "description": "Final chapter boss of Sunken Kingdom.",
+  "assetVariantId": "u91017-jane",
+  "stats": {
+    "hp": 5022,
+    "attack": 810,
+    "critRate": 23,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Cataclysm",
+    "description": "A devastating area attack from Sunken Kingdom Final Boss.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 45
+}

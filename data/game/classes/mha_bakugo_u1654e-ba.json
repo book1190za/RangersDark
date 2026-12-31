@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_bakugo_u1654e-ba",
+  "characterId": "mha_bakugo",
+  "assetVariantId": "u1654e-ba",
+  "role": "Shooter",
+  "names": {
+    "zh": "爆破 爆豪勝己",
+    "en": "Katsuki Bakugo · 9星",
+    "th": "บาคุโก คัตสึกิ · 9星",
+    "jp": "爆豪勝己 · 9星"
+  },
+  "stats": {
+    "hp": 2123,
+    "attack": 311,
+    "critRate": 22,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "榴彈砲著彈群集",
+    "description": "利用雙手爆炸翻轉身體並衝向敵人，手掌引發強力爆炸。\n對敵人產生負面效果。\\n\\n*解除敵人的增益效果 \\n*使範圍內敵人的技能抗性減少40% （3秒）\\n*攻擊力×4200%的範圍傷害",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 151,
+        "hits": 1
+      },
+      {
+        "type": "dispelBuffs"
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "ch06_control",
+  "names": {
+    "zh": "天空鍛造要塞 · Skyforge Titan",
+    "en": "Skyforge Citadel Disruptor",
+    "th": "ป้อมช่างฟ้า · ไททันช่างฟ้า",
+    "jp": "天空鍛冶要塞 · Skyforge Titan"
+  },
+  "description": "Chapter 6 campaign enemy.",
+  "assetVariantId": "u2032h-jessica",
+  "stats": {
+    "hp": 2550,
+    "attack": 77,
+    "critRate": 6,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 2,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成2次攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Thunder Lock",
+    "description": "Chapter 6 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "stun",
+        "duration": 4,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 30,
+  "abilities": [
+    {
+      "id": "ability_1",
+      "name": "力量限制",
+      "description": "索爾不喜歡其他人對他使用暴力，因此他受到超過100點的傷害時，會產生持續5回合的200點護盾",
+      "icon": "",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "receivedDamage",
+          "operator": ">",
+          "value": 100
+        }
+      ],
+      "effects": [
+        {
+          "type": "shield",
+          "value": 500,
+          "duration": 5,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ]
+}

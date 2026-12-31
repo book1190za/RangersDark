@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch01_healer",
+  "names": {
+    "zh": "細語森林 · Grove Warden",
+    "en": "Whispering Woods Mender",
+    "th": "ป่ากระซิบ · ผู้พิทักษ์พฤกษา",
+    "jp": "ささやきの森 · Grove Warden"
+  },
+  "description": "Chapter 1 campaign enemy.",
+  "assetVariantId": "u1136h-moon",
+  "stats": {
+    "hp": 1200,
+    "attack": 30,
+    "critRate": 0,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Field Mend",
+    "description": "Chapter 1 enemy skill.",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 10,
+        "duration": 1,
+        "targetSide": "ally"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 40,
+  "abilities": []
+}

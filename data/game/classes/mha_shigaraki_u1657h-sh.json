@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_shigaraki_u1657h-sh",
+  "characterId": "mha_shigaraki",
+  "assetVariantId": "u1657h-sh",
+  "role": "Assassin",
+  "names": {
+    "zh": "崩壞 死柄木弔",
+    "en": "Tomura Shigaraki · 超進化8星",
+    "th": "ชิการาคิ โทมุระ · 超進化8星",
+    "jp": "死柄木弔 · 超進化8星"
+  },
+  "stats": {
+    "hp": 1937,
+    "attack": 268,
+    "critRate": 22,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "崩壞",
+    "description": "五指碰觸地面，引發地面崩塌，藉由衝擊來衝擊敵人。\\n\\n*解除敵人的增益效果 \\n*使敵人的閃避機率減少30% （5秒）\\n*每秒攻擊力×300%的範圍傷害 （5秒）",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 140,
+        "hits": 1
+      },
+      {
+        "type": "dispelBuffs"
+      },
+      {
+        "type": "damageOverTime",
+        "value": 25,
+        "duration": 2
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

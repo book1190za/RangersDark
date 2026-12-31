@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c3-6",
+  "chapter": 3,
+  "order": 6,
+  "names": {
+    "en": "Sunken Kingdom — Warden's Path",
+    "th": "อาณาจักรจมบาดาล — เส้นทางผู้คุม",
+    "zh": "沉沒王國 — 守衛之路",
+    "jp": "沈没王国 — 番人の道"
+  },
+  "description": "Chapter 3 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_03.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch03_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch03_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch03_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch03_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

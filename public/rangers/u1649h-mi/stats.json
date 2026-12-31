@@ -1,0 +1,24 @@
+{
+  "id": "u1649h-mi",
+  "name": {
+    "en": "Izuku Midoriya",
+    "th": "มิโดริยะ อิซึคุ",
+    "zh": "笨久 綠谷出久",
+    "jp": "緑谷出久"
+  },
+  "grade": 8,
+  "tier": "hyper",
+  "suggest": {
+    "element": "wood",
+    "category": "agi",
+    "role": "fighter"
+  },
+  "stats": {
+    "hp": {
+      "initial": 185400
+    },
+    "atk": {
+      "initial": 65970
+    }
+  }
+}

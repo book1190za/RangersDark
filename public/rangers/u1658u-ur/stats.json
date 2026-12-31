@@ -1,0 +1,24 @@
+{
+  "id": "u1658u-ur",
+  "name": {
+    "en": "Ochaco Uraraka",
+    "th": "อุรารากะ โอชาโกะ",
+    "zh": "雄英高中一年A班 麗日御茶子",
+    "jp": "麗日お茶子"
+  },
+  "grade": 8,
+  "tier": "ultra",
+  "suggest": {
+    "element": "wood",
+    "category": "int",
+    "role": "support"
+  },
+  "stats": {
+    "hp": {
+      "initial": 159900
+    },
+    "atk": {
+      "initial": 8580
+    }
+  }
+}

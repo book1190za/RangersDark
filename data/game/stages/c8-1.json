@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "c8-1",
+  "chapter": 8,
+  "order": 1,
+  "names": {
+    "en": "Crimson Moon — Border Patrol",
+    "th": "จันทราโลหิต — ด่านชายแดน",
+    "zh": "猩紅之月 — 邊境巡邏",
+    "jp": "紅き月 — 国境警備"
+  },
+  "description": "Chapter 8 · Stage 1/10. 1 waves.",
+  "mapImage": "/maps/chapter_08.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch08_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch08_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

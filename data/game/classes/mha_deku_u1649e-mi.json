@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_deku_u1649e-mi",
+  "characterId": "mha_deku",
+  "assetVariantId": "u1649e-mi",
+  "role": "Fighter",
+  "names": {
+    "zh": "綠谷出久",
+    "en": "Izuku Midoriya · 8星",
+    "th": "มิโดริยะ อิซึคุ · 8星",
+    "jp": "緑谷出久 · 8星"
+  },
+  "stats": {
+    "hp": 1976,
+    "attack": 316,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "一連串歲月",
+    "description": "背後顯現8人的氣勢，\n 黑鞭延伸而出。\n 讓夥伴獲得正面效果。\\n\\n*提升技能發動率40% （7秒）\\n*提升移動速度140% （7秒）",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "critRateUp",
+        "value": 20,
+        "duration": 2
+      },
+      {
+        "type": "attackUp",
+        "value": 12,
+        "duration": 2
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

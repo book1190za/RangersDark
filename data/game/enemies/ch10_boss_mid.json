@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "ch10_boss_mid",
+  "names": {
+    "zh": "日蝕王座 · Night Sovereign",
+    "en": "Eclipse Throne Guardian",
+    "th": "บัลลังก์สุริยคราส · จอมราชันรัตติกาล",
+    "jp": "蝕の玉座 · Night Sovereign"
+  },
+  "description": "Chapter guardian of Eclipse Throne.",
+  "assetVariantId": "u91005-nut",
+  "stats": {
+    "hp": 8528,
+    "attack": 1592,
+    "critRate": 33.5,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "all",
+    "hits": 1,
+    "skillGaugeGain": 0,
+    "effects": [],
+    "animation": "skill1",
+    "description": "3回合後，對全體Ranger造成攻擊力100%的範圍傷害",
+    "chargeTurns": 3,
+    "presentationAnimation": false
+  },
+  "skill": {
+    "name": "Guardian's Wrath",
+    "description": "A devastating area attack from Eclipse Throne Guardian.",
+    "icon": "",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 10,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "attackDown",
+        "value": 35,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "animation": "skill2",
+    "presentationAnimation": true
+  },
+  "abilities": [],
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skillActivationRate": 32
+}

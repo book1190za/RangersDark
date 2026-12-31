@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "c9-3",
+  "chapter": 9,
+  "order": 3,
+  "names": {
+    "en": "Astral Rift — Ambush Point",
+    "th": "รอยแยกดารา — จุดซุ่มโจมตี",
+    "zh": "星界裂隙 — 伏擊點",
+    "jp": "星界の裂け目 — 待ち伏せ地点"
+  },
+  "description": "Chapter 9 · Stage 3/10. 2 waves.",
+  "mapImage": "/maps/chapter_09.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch09_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch09_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch09_healer",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

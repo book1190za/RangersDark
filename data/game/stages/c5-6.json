@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c5-6",
+  "chapter": 5,
+  "order": 6,
+  "names": {
+    "en": "Cursed Wastes — Warden's Path",
+    "th": "ดินแดนต้องสาป — เส้นทางผู้คุม",
+    "zh": "詛咒荒原 — 守衛之路",
+    "jp": "呪われた荒野 — 番人の道"
+  },
+  "description": "Chapter 5 · Stage 6/10. 2 waves.",
+  "mapImage": "/maps/chapter_05.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch05_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch05_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch05_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch05_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch05_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

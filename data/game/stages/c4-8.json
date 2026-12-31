@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "c4-8",
+  "chapter": 4,
+  "order": 8,
+  "names": {
+    "en": "Frostbound Peaks — Last Stronghold",
+    "th": "ยอดเขาน้ำแข็ง — ป้อมปราการสุดท้าย",
+    "zh": "霜縛群峰 — 最後堡壘",
+    "jp": "氷結の峰 — 最後の砦"
+  },
+  "description": "Chapter 4 · Stage 8/10. 3 waves.",
+  "mapImage": "/maps/chapter_04.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch04_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch04_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch04_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch04_poison",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch04_sniper",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

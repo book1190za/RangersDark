@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "ch04_poison",
+  "names": {
+    "zh": "霜縛群峰 · Frost Brute",
+    "en": "Frostbound Peaks Plaguebearer",
+    "th": "ยอดเขาน้ำแข็ง · ยักษ์น้ำแข็ง",
+    "jp": "氷結の峰 · Frost Brute"
+  },
+  "description": "Chapter 4 campaign enemy.",
+  "assetVariantId": "u1134h-brown",
+  "stats": {
+    "hp": 1930,
+    "attack": 48,
+    "critRate": 11.6,
+    "critDamage": 1.8,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "description": "對1名敵人造成3次攻擊力100%的傷害",
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "chargeTurns": 2,
+    "effects": [],
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill1",
+    "effects": []
+  },
+  "skill": {
+    "name": "Venom Burst",
+    "description": "Chapter 4 enemy skill.",
+    "icon": "",
+    "animation": "skill1",
+    "chargeTurns": 0,
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 500,
+        "hits": 1,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "poison",
+        "value": 5,
+        "duration": 3,
+        "targetSide": "enemy"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 15,
+  "abilities": []
+}

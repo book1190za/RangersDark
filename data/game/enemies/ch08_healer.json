@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "ch08_healer",
+  "names": {
+    "zh": "猩紅之月 · Scarlet Seer",
+    "en": "Crimson Moon Mender",
+    "th": "จันทราโลหิต · ผู้หยั่งรู้สีชาด",
+    "jp": "紅き月 · Scarlet Seer"
+  },
+  "description": "Chapter 8 campaign enemy.",
+  "assetVariantId": "u91003-bomby",
+  "stats": {
+    "hp": 3804,
+    "attack": 95,
+    "critRate": 8.4,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "random",
+    "hits": 1,
+    "animation": "attack",
+    "skillGaugeGain": 0,
+    "effects": [],
+    "description": "對1名Ranger造成攻擊力100%的傷害",
+    "presentationAnimation": false
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Field Mend",
+    "description": "Chapter 8 enemy skill.",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 10,
+        "duration": 1,
+        "targetSide": "ally"
+      }
+    ],
+    "presentationAnimation": true
+  },
+  "skillActivationRate": 40,
+  "abilities": []
+}

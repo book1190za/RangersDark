@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_all-might",
+  "names": {
+    "zh": "歐爾麥特",
+    "en": "All Might",
+    "th": "ออลไมท์",
+    "jp": "オールマイト"
+  },
+  "description": "My Hero Academia collaboration Ranger. Original sprite animation and battle data are imported from the catalogued unit variants."
+}

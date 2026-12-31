@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "mha_todoroki_u1655e-to",
+  "characterId": "mha_todoroki",
+  "assetVariantId": "u1655e-to",
+  "role": "Mage",
+  "names": {
+    "zh": "轟焦凍",
+    "en": "Shoto Todoroki · 8星",
+    "th": "โทโดโรกิ โชโตะ · 8星",
+    "jp": "轟焦凍 · 8星"
+  },
+  "stats": {
+    "hp": 1951,
+    "attack": 310,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Deal a basic attack to one enemy.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "A quick tactical assist.",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
+  },
+  "skill": {
+    "name": "赫灼熱拳「燐」",
+    "description": "同時用冰火發動赫灼的奧義，\n 施展極限的力量。\n 讓夥伴獲得正面效果。\\n\\n*提升爆擊機率30% （7秒）\\n*提升閃避機率30% （7秒）",
+    "target": {
+      "side": "ally",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "critRateUp",
+        "value": 20,
+        "duration": 2
+      },
+      {
+        "type": "damageReduction",
+        "value": 15,
+        "duration": 2
+      }
+    ],
+    "animation": "skill1"
+  },
+  "abilities": []
+}

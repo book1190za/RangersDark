@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "c2-4",
+  "chapter": 2,
+  "order": 4,
+  "names": {
+    "en": "Ember Canyon — Forgotten Camp",
+    "th": "หุบเขาเพลิง — ค่ายที่สาบสูญ",
+    "zh": "餘燼峽谷 — 遺忘營地",
+    "jp": "残り火の峡谷 — 忘れられた野営地"
+  },
+  "description": "Chapter 2 · Stage 4/10. 2 waves.",
+  "mapImage": "/maps/chapter_02.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch02_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_control",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch02_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_healer",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_poison",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}

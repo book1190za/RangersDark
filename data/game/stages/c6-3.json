@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "c6-3",
+  "chapter": 6,
+  "order": 3,
+  "names": {
+    "en": "Skyforge Citadel — Ambush Point",
+    "th": "ป้อมช่างฟ้า — จุดซุ่มโจมตี",
+    "zh": "天空鍛造要塞 — 伏擊點",
+    "jp": "天空鍛冶要塞 — 待ち伏せ地点"
+  },
+  "description": "Chapter 6 · Stage 3/10. 2 waves.",
+  "mapImage": "/maps/chapter_06.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch06_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_sniper",
+          "slot": "front-1"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch06_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch06_healer",
+          "slot": "front-1"
+        }
+      ]
+    }
+  ]
+}

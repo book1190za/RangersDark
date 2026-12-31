@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "c2-9",
+  "chapter": 2,
+  "order": 9,
+  "names": {
+    "en": "Ember Canyon — King's Approach",
+    "th": "หุบเขาเพลิง — ทางสู่ราชัน",
+    "zh": "餘燼峽谷 — 王者之路",
+    "jp": "残り火の峡谷 — 王への道"
+  },
+  "description": "Chapter 2 · Stage 9/10. 3 waves.",
+  "mapImage": "/maps/chapter_02.svg",
+  "waves": [
+    {
+      "id": "wave_1",
+      "name": "Wave 1",
+      "enemies": [
+        {
+          "enemyId": "ch02_mob",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_elite",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_sniper",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_2",
+      "name": "Wave 2",
+      "enemies": [
+        {
+          "enemyId": "ch02_control",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_poison",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_healer",
+          "slot": "back-0"
+        }
+      ]
+    },
+    {
+      "id": "wave_3",
+      "name": "Wave 3",
+      "enemies": [
+        {
+          "enemyId": "ch02_elite",
+          "slot": "front-0"
+        },
+        {
+          "enemyId": "ch02_sniper",
+          "slot": "front-1"
+        },
+        {
+          "enemyId": "ch02_healer",
+          "slot": "back-0"
+        }
+      ]
+    }
+  ]
+}
