@@ -14,7 +14,7 @@
 ## Automated checks
 
 - Source skill audit runs in PR and Pages workflows.
-- Full PR CI passed on release-readiness head `f5504f9b` (run `53016912757`), including the 80-enemy import, 100-stage validation, gameplay/security regression suites, admin/play builds, and PWA checks.
+- Full PR CI passed on head `f2b9fc69` (run `53017871182`), including the 80-enemy import, 100-stage validation, and deploy-output checks that require all 80 sprite/animation sets in the built site. Latest database-hardening and cache changes are undergoing a fresh CI run.
 - Signup confirmation and password-reset redirects are checked against `https://rangersdark.pages.dev/`.
 - Production npm dependencies are audited; the PR workflow applies available non-breaking npm fixes and persists the lockfile.
 - Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
@@ -26,7 +26,7 @@
 
 ## Launch blockers
 
-0. Eighteen source-backed player classes still have original effects that the current battle engine cannot reproduce exactly. Keep them disabled until each full effect is implemented and tested, or remove those classes from the playable roster before public launch.
+1. Eighteen source-backed player classes still have original effects that the current battle engine cannot reproduce exactly. Keep them disabled until each full effect is implemented and tested, or remove those classes from the playable roster before public launch.
 1. Guild Raid's client-damage RPC is now revoked and the UI is locked. The battle still runs in the browser; implement server-side deterministic battle replay using server-validated lineup/state before re-enabling score/reward competition.
 2. Anonymous save access and authenticated save deletion are revoked; payload size/shape is constrained and timestamps are server-owned. However, authenticated users can still edit their own `player_saves.save_data` JSON, so progression, collection, and economy remain client-authoritative. Migrate valuable state to server-owned tables/actions and stop trusting the legacy save blob before monetized/public launch.
 3. Supabase Auth leaked-password protection is disabled (Supabase security advisor warning). Enable it in Authentication → Settings / Password Security; this setting is not exposed through the connected Supabase database tools.
