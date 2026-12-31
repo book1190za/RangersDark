@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { addGear, getCollection, unlockCharacter, useCollection } from './collection'
+import { addGear, unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile, saveProfile } from './profile'
-import { GEAR, GEAR_BY_ID, type GearTemplate } from '@/lib/gear'
+import { GEAR } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 import './gacha-gear.css'
 
