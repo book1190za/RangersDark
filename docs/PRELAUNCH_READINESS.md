@@ -16,13 +16,15 @@
 - Source skill audit runs in PR and Pages workflows.
 - Signup confirmation and password-reset redirects are checked against `https://rangersdark.pages.dev/`.
 - Production npm dependencies are audited; the PR workflow applies available non-breaking npm fixes and persists the lockfile.
-- Gameplay, roster/save migration, stage/drop/economy, admin, and PWA regression suites run before build.
+- Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
+- Stage enemies use a dedicated eight-asset monster catalog; schema, loader, combat adapter, and tests reject player Ranger artwork in campaign enemy slots.
+- Supabase migration `prelaunch_security_hardening` is applied and verified: anonymous access to player saves/guild tables is revoked; authenticated save deletion is revoked; client-callable guild raid damage RPC is revoked.
 
 ## Launch blockers
 
 0. Eighteen source-backed player classes still have original effects that the current battle engine cannot reproduce exactly. Keep them disabled until each full effect is implemented and tested, or remove those classes from the playable roster before public launch.
-1. Guild Raid currently accepts client-reported damage in `guild_raid_attack(p_damage)`. A modified client can forge a result. Replace this with server-authoritative battle result validation before enabling public score/reward competition.
-2. `player_saves` lets an authenticated user update their own JSON save. Progression, collection, and economy are therefore not server-authoritative. Move valuable state changes behind validated server-side actions before monetized/public launch.
+1. Guild Raid's client-damage RPC is now revoked and the UI is locked. The battle still runs in the browser; implement server-side deterministic battle replay using server-validated lineup/state before re-enabling score/reward competition.
+2. Anonymous save access and authenticated save deletion are revoked, but authenticated users can still edit their own `player_saves.save_data` JSON. Progression, collection, and economy remain client-authoritative. Migrate valuable state to server-owned tables/actions and stop trusting the legacy save blob before monetized/public launch.
 3. Auth redirect configuration is statically tested, but a real inbox → email confirmation → canonical site → login → cloud-save end-to-end test remains outstanding.
 
 ## Release policy
