@@ -1,5 +1,5 @@
 // Player frontend: only authored Gameplay classes enter the roster or battle.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { listRangers, loadRangerConfig } from '@/lib/rangerApi'
 import { loadRangerAssets } from '@/lib/rangerAssets'
 import { migrateRangerConfig, withDefaultGround, type ActionName, type Row } from '@/lib/rangerConfig'
@@ -28,7 +28,6 @@ import './player.css'
 import PWAInstall from './PWAInstall'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters'
-const PATH: Record<Page, string> = { lobby: '/lobby', stages: '/stages', setup: '/team', characters: '/characters' }
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
   return path.endsWith('/stages') ? 'stages' : path.endsWith('/team') ? 'setup' : path.endsWith('/characters') ? 'characters' : 'lobby'
@@ -722,7 +721,7 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
 
 
 
-function InGamePanel({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+function InGamePanel({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   return <div className="ep-game-panel" role="dialog" aria-modal="true" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
     <section className="ep-game-panel-card"><button type="button" className="ep-game-panel-close" onClick={onClose} aria-label="Close">×</button>{children}</section>
   </div>
