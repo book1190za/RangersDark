@@ -200,6 +200,8 @@ export interface RangerConfig {
   face?: Vec2
   /** อนุมัติแล้ว = ตั้งค่าเสร็จ พร้อมเล่น → แสดงในหน้าจัดทีม (ไม่มี = ยังไม่อนุมัติ) */
   approved?: boolean
+  /** Enemy-only asset; never expose in player roster, summon or rewards. */
+  enemyOnly?: boolean
   /** คัตซีนตอนร่ายสกิล (lib/cutin.ts) · ไม่มี/ปิด = ไม่มีคัตซีน */
   cutins?: Partial<Record<SkillSlot, CutinConfig>>
   /** เลิกใช้ — ตำแหน่งรูปหน้าแบบแรก (พิกัดไฟล์ .sam) ใช้กับ thumb.png ไม่ได้ จึงไม่อ่านแล้ว */
