@@ -94,6 +94,15 @@ jobs:
           path: data/game/stage-enemy-assets.json
           retention-days: 7
 
+      - name: Publish monster thumbnail review set
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-enemy-thumbnails
+          path: |
+            data/game/stage-enemy-assets.json
+            public/rangers/u91*/thumb.png
+          retention-days: 7
+
       - name: Import curated normal human-style LINE Rangers as playable characters
         run: node scripts/import-regular-rangers.mjs
 
