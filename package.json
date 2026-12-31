@@ -29,7 +29,8 @@
     "test:legacy-stages": "node scripts/test-stages.mjs",
     "catalog:sync": "node scripts/import-ranger-catalog.mjs",
     "test:profile-gem-grant": "node scripts/test-profile-gem-grant.mjs",
-    "catalog:readiness": "node scripts/build-ranger-readiness.mjs"
+    "catalog:readiness": "node scripts/build-ranger-readiness.mjs",
+    "catalog:audit-skills": "node scripts/audit-gameplay-source-skills.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
