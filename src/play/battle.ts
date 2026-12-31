@@ -1131,8 +1131,8 @@ export class Battle {
         if (u.gameplayClass.usesSkillGauge === false) return true
         return this.gameplayGauge[u.team] >= this.gameplayGaugeMax(u)
       }
-      // skill2 is the class's normal support action, not the gauge Skill.
-      return true
+      // A normal-support action exists only when this evolution has a source-defined second skill.
+      return u.gameplayClass.normalSupport.effects.length > 0
     }
     return !this.has(u, 'silence') && this.energy[u.team] >= this.costOf(u, action)
   }
