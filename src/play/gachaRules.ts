@@ -11,14 +11,13 @@ export const isCollabGachaCharacter = (characterId: string): boolean => characte
 
 /**
  * Normal summons use an exact positive allowlist.
- * Only the three core normal LINE Rangers and the eight curated, source-verified
- * Normal Gacha Rangers imported by import-regular-rangers.mjs may appear.
+ * Only the three core normal LINE Rangers and the seven curated Normal Gacha Rangers
+ * whose complete source skills are implemented may appear.
  * A "regular_" prefix alone is never proof that an ID is a playable Ranger:
  * monsters, mascots, archived units, and unknown future IDs remain excluded.
  */
 const CORE_NORMAL_GACHA_IDS = new Set(['jessica', 'moon', 'sally'])
 const CURATED_NORMAL_GACHA_IDS = new Set([
-  'regular_hero_duncan',
   'regular_biker_gang_xan',
   'regular_karate_chichi',
   'regular_ice_cherina',
