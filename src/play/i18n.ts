@@ -26,9 +26,15 @@ const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as str
 
 let lang: Lang = (() => {
   try {
-    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-    return isLang(v) ? v : 'zh'
-  } catch { return 'zh' }
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
+    if (isLang(saved)) return saved
+    // First visit: follow the browser language instead of forcing Traditional Chinese.
+    const browser = typeof navigator !== 'undefined' ? navigator.language.toLowerCase() : 'en'
+    if (browser.startsWith('th')) return 'th'
+    if (browser.startsWith('ja')) return 'jp'
+    if (browser.startsWith('zh')) return 'zh'
+    return 'en'
+  } catch { return 'en' }
 })()
 
 export const getLang = (): Lang => lang
