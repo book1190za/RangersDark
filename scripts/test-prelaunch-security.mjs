@@ -11,6 +11,10 @@ for (const fragment of [
   'private.guild_raid_attack(bigint) from public, anon, authenticated',
 ]) assert.ok(migration.toLowerCase().includes(fragment.toLowerCase()), 'missing security migration rule: ' + fragment)
 
+const guildReadOnlyMigration = await fs.readFile(new URL('../supabase/migrations/20261231183506_guild_tables_read_only.sql', import.meta.url), 'utf8')
+assert.ok(guildReadOnlyMigration.includes('from anon, authenticated'), 'guild tables must revoke all direct browser grants')
+assert.ok(guildReadOnlyMigration.includes('to authenticated'), 'authenticated users should retain read-only guild access')
+
 const saveMigration = await fs.readFile(new URL('../supabase/migrations/20261231182513_player_save_payload_limits.sql', import.meta.url), 'utf8')
 for (const fragment of [
   "check (jsonb_typeof(save_data) = 'object')",
