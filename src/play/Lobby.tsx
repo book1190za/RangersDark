@@ -4,14 +4,14 @@ import { nameOf } from './ClassSelection'
 import { ui, useLang } from './uiText'
 import './player.css'
 
-export default function Lobby({ data, onBattle, onCharacters }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void }) {
+export default function Lobby({ data, onBattle }: { data: RangerData[]; onBattle: () => void }) {
   useLang()
   const groups = groupPlayerCharacters(data)
   const hero = data[0]
   const headline = ui('lobbyHeadline').split('\n')
   return <main className="ep-home">
     <section className="ep-home-copy"><span className="ep-eyebrow">RANGEREPIC / ADVENTURE BEGINS</span><h1>{headline[0]}<br /><em>{headline[1]}</em></h1><p>{ui('lobbyIntro')}</p>
-      <div className="ep-home-actions"><button className="ep-primary" disabled={!data.length} onClick={onBattle}>เริ่มการต่อสู้</button><button className="ep-secondary" disabled={!data.length} onClick={onCharacters}>คลัง Ranger</button></div>
+      <div className="ep-home-actions"><button className="ep-primary" disabled={!data.length} onClick={onBattle}>เริ่มการต่อสู้</button></div>
       <div className="ep-roster-count"><span><strong>{groups.length}</strong> {ui('lobbyCharacterCount')}</span><span><strong>{data.length}</strong> {ui('lobbyClassCount')}</span></div>
       {!data.length && <p className="ep-empty">{ui('lobbyNoCharacters')}</p>}
     </section>
