@@ -58,7 +58,6 @@ function savedFormation(): unknown {
 
 export default function PlayMode() {
   const lang = useLang()
-  const collection = useCollection()
   const [data, setData] = useState<RangerData[]>([])
   const [rules, setRules] = useState<BattleRulesV1>(DEFAULT_BATTLE_RULES)
   const [enemies, setEnemies] = useState<GameplayEnemy[]>([])
