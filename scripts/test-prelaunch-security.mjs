@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 
-const migration = await fs.readFile(new URL('../supabase/migrations/20270101000100_prelaunch_security_hardening.sql', import.meta.url), 'utf8')
+const migration = await fs.readFile(new URL('../supabase/migrations/20261231180433_prelaunch_security_hardening.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'revoke all privileges on table public.player_saves from anon',
   'grant select, insert, update on table public.player_saves to authenticated',
