@@ -4,10 +4,10 @@ import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
 
-export default function AccountPanel() {
+export default function AccountPanel({ required = false, onSessionChange }: { required?: boolean; onSessionChange?: (authenticated: boolean) => void }) {
   const [session, setSession] = useState<AccountSession | null>(null)
-  const [open, setOpen] = useState(false)
-  const [mode, setMode] = useState<Mode>('login')
+  const [open, setOpen] = useState(required)
+  const [mode, setMode] = useState<Mode>(required ? 'register' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,11 +30,11 @@ export default function AccountPanel() {
           sessionStorage.removeItem('rd:cloud-restore-reload')
         } catch (err) { console.warn('Initial cloud save restore failed:', err) }
       }
-      if (alive) { setSession(result.session); if (result.recovery) { setMode('update'); setOpen(true) } }
+      if (alive) { setSession(result.session); onSessionChange?.(!!result.session); if (result.recovery) { setMode('update'); setOpen(true) } }
     })()
-    const refresh = window.setInterval(() => { void validSession().then(next => { if (alive) setSession(next) }) }, 60_000)
+    const refresh = window.setInterval(() => { void validSession().then(next => { if (alive) { setSession(next); onSessionChange?.(!!next) } }) }, 60_000)
     return () => { alive = false; window.clearInterval(refresh); if (syncTimer.current) window.clearInterval(syncTimer.current) }
-  }, [])
+  }, [onSessionChange])
 
   useEffect(() => {
     if (!session) {
@@ -70,6 +70,7 @@ export default function AccountPanel() {
           const sync = await syncPlayerSave('login')
           if (sync === 'restored') { sessionStorage.setItem('rd:cloud-restore-reload', '1'); window.location.reload(); return }
           setSession(result.session)
+          onSessionChange?.(true)
           setMessage('สมัครสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
         } else {
           setMessage('สมัครสำเร็จแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')
@@ -80,6 +81,7 @@ export default function AccountPanel() {
         const sync = await syncPlayerSave('login')
         if (sync === 'restored') { sessionStorage.setItem('rd:cloud-restore-reload', '1'); window.location.reload(); return }
         setSession(next)
+        onSessionChange?.(true)
         setMessage('เข้าสู่ระบบสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
       }
       setPassword('')
@@ -89,19 +91,19 @@ export default function AccountPanel() {
 
   const logout = async () => {
     setBusy(true); setError('')
-    try { await signOut(); setSession(null); setMessage('ออกจากระบบแล้ว') }
+    try { await signOut(); setSession(null); onSessionChange?.(false); setMessage('ออกจากระบบแล้ว') }
     catch (err) { setError(err instanceof Error ? err.message : 'ออกจากระบบไม่สำเร็จ') }
     finally { setBusy(false) }
   }
 
   return <>
-    <button className="rd-account-button" type="button" onClick={() => { setOpen(true); setError(''); setMessage('') }}>
+    {!required && <button className="rd-account-button" type="button" onClick={() => { setOpen(true); setError(''); setMessage('') }}>
       <span className="rd-account-avatar">{session ? (session.user.email?.[0] ?? 'R').toUpperCase() : '♙'}</span>
       <span>{session ? 'บัญชีสมาชิก' : 'สมาชิก / เข้าสู่ระบบ'}</span>
-    </button>
-    {open && <div className="rd-account-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false) }}>
+    </button>}
+    {open && <div className="rd-account-backdrop" role="presentation" onMouseDown={e => { if (!required && e.target === e.currentTarget) setOpen(false) }}>
       <section className="rd-account-dialog" role="dialog" aria-modal="true" aria-labelledby="rd-account-title">
-        <button className="rd-account-close" type="button" onClick={() => setOpen(false)} aria-label="ปิด">×</button>
+        {!required && <button className="rd-account-close" type="button" onClick={() => setOpen(false)} aria-label="ปิด">×</button>}
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
         <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
