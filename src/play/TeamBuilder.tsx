@@ -11,16 +11,16 @@ export default function TeamBuilder({ data, formation, setFormation, onStart, bu
   useLang()
   const [picker, setPicker] = useState<{ side: 0 | 1; slot: SlotKey } | null>(null)
   const rowOf = (id: string | null) => data.find(d => d.playId === id)
-  const canStart = playerOnly ? SLOT_KEYS.some(k => rowOf(formation[0][k])) : formation.every(team => SLOT_KEYS.some(k => rowOf(team[k])))
+  const canStart = SLOT_KEYS.some(k => rowOf(formation[0][k]))
   if (picker) return <ClassSelection key={`${picker.side}:${picker.slot}`} data={data} initialClassId={formation[picker.side][picker.slot]} onBack={() => setPicker(null)} confirmLabel={ui('teamConfirmAdd')} onConfirm={row => {
     setFormation(f => placeClass(f, data, picker.side, picker.slot, row.playId)); setPicker(null)
   }} />
   return <main className="ep-team-page">
     <div className="ep-page-heading"><span className="ep-eyebrow">{playerOnly ? 'TEAM / STAGE' : 'TEAM / PRACTICE'}</span><h1>{playerOnly ? ui('teamStageTitle') : ui('teamPracticeTitle')}</h1><p>{playerOnly ? ui('teamStageIntro',{stage:stageName,max:String(MAX_BATTLE_RANGERS)}) : ui('teamPracticeIntro',{max:String(MAX_BATTLE_RANGERS)})}</p></div>
-    <div className="ep-team-boards">{(playerOnly ? [0] as const : [0, 1] as const).map(side => {
+    <div className="ep-team-boards">{([0] as const).map(side => {
       const count = SLOT_KEYS.filter(k => rowOf(formation[side][k])).length
       return <section className={'ep-team-board side-' + side} key={side}>
-      <header><h2>{side === 0 ? ui('teamOurs') : ui('teamOpponent')} <small>{count} / {MAX_BATTLE_RANGERS}</small></h2><button disabled={busy} onClick={() => setFormation(f => side === 0 ? [emptyTeam(), f[1]] : [f[0], emptyTeam()])}>{ui('clear')}</button></header>
+      <header><h2>{ui('teamOurs')} <small>{count} / {MAX_BATTLE_RANGERS}</small></h2><button disabled={busy} onClick={() => setFormation(f => [emptyTeam(), f[1]])}>{ui('clear')}</button></header>
       <div className="ep-slots">{SLOT_KEYS.map((slot, i) => {
         const row = rowOf(formation[side][slot])
         const full = !row && count >= MAX_BATTLE_RANGERS
