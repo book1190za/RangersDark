@@ -16,6 +16,7 @@ import type { RangerConfig, Stats } from '@/lib/rangerConfig'
 import type { PassiveDef } from '@/lib/passives'
 import { ui } from './uiText'
 import { clampPassLevel } from '@/lib/seasonPass'
+import { loadProfile, saveProfile } from './profile'
 
 export const COPIES_PER_GEAR = 5
 /** จัดเซ็ตทีมได้สูงสุดกี่ทีม */
@@ -61,6 +62,8 @@ export interface Collection {
   heroExp: Record<string, number>
   /** ไอเทม EXP สำหรับเพิ่มเลเวล */
   expItems: number
+  enhanceStones: number
+  advancedEnhanceStones: number
   /** ฮีโร่ที่กดดาวไว้ (เรียงตามลำดับที่กด) */
   favorites: string[]
   /** เซ็ตทีม (เรียงตามลำดับที่สร้าง) */
@@ -78,7 +81,7 @@ const KEY = 'lr:collection'
 
 /** ของเริ่มต้น: ทุกแบบ แบบละ 5 ชิ้น · ค่าสุ่มผูกกับ uid จึงได้ผลเดิมทุกครั้ง */
 export function starterCollection(): Collection {
-  return { v: 1, levels: {}, heroExp: {}, expItems: 0, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
+  return { v: 1, levels: {}, heroExp: {}, expItems: 0, enhanceStones: 0, advancedEnhanceStones: 0, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
 }
 
 function load(): Collection {
@@ -117,7 +120,7 @@ function load(): Collection {
       const pass: PassProgress = ps && typeof ps === 'object'
         ? { level: clampPassLevel(ps.level), premium: ps.premium === true, claimed: Array.isArray(ps.claimed) ? ps.claimed.filter(x => typeof x === 'string') : [] }
         : emptyPass()
-      return { v: 1, levels: raw.levels ?? {}, heroExp: raw.heroExp && typeof raw.heroExp === 'object' ? raw.heroExp : {}, expItems: Math.max(0, Math.floor(Number(raw.expItems) || 0)), favorites, teams, story, pass, gear, equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
+      return { v: 1, levels: raw.levels ?? {}, heroExp: raw.heroExp && typeof raw.heroExp === 'object' ? raw.heroExp : {}, expItems: Math.max(0, Math.floor(Number(raw.expItems) || 0)), enhanceStones: Math.max(0, Math.floor(Number(raw.enhanceStones) || 0)), advancedEnhanceStones: Math.max(0, Math.floor(Number(raw.advancedEnhanceStones) || 0)), favorites, teams, story, pass, gear, equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
     }
   } catch { /* ไม่มีค่าที่จำไว้ → ของเริ่มต้น */ }
   return starterCollection()
@@ -231,8 +234,61 @@ export function toggleFavorite(id: string): void {
   commit({ ...state, favorites })
 }
 
-export function setGearLevel(uid: string, lv: number): void {
-  commit({ ...state, gear: state.gear.map(g => (g.uid === uid ? { ...g, level: clampGearLevel(lv) } : g)) })
+export interface GearEnhancementQuote {
+  currentLevel: number
+  targetLevel: number
+  gold: number
+  basicStones: number
+  advancedStones: number
+  successRate: number
+  capped: boolean
+}
+export type GearEnhancementResult =
+  | { ok: true; success: boolean; level: number; quote: GearEnhancementQuote }
+  | { ok: false; success: false; level: number; quote: GearEnhancementQuote | null; reason: 'missing-item' | 'max-level' | 'not-enough-gold' | 'not-enough-stones' }
+
+export function gearEnhancementQuote(uid: string): GearEnhancementQuote | null {
+  const item = itemByUid(state, uid)
+  if (!item) return null
+  const targetLevel = item.level + 1
+  const capped = targetLevel > 20
+  const level = Math.min(20, targetLevel)
+  return {
+    currentLevel: item.level, targetLevel: level, capped,
+    gold: capped ? 0 : 250 + level * level * 100,
+    basicStones: capped || level >= 11 ? 0 : 1,
+    advancedStones: !capped && level >= 11 ? 1 : 0,
+    successRate: level <= 5 ? 1 : level <= 10 ? 0.85 : level <= 15 ? 0.65 : 0.45,
+  }
+}
+
+/** Transaction: one level only; failure consumes the quoted resources but never downgrades or destroys gear. */
+export function enhanceGear(uid: string, random: () => number = Math.random): GearEnhancementResult {
+  const item = itemByUid(state, uid)
+  const quote = gearEnhancementQuote(uid)
+  if (!item || !quote) return { ok: false, success: false, level: 0, quote: null, reason: 'missing-item' }
+  if (quote.capped) return { ok: false, success: false, level: item.level, quote, reason: 'max-level' }
+  const profile = loadProfile()
+  if (profile.gold < quote.gold) return { ok: false, success: false, level: item.level, quote, reason: 'not-enough-gold' }
+  if (state.enhanceStones < quote.basicStones || state.advancedEnhanceStones < quote.advancedStones) {
+    return { ok: false, success: false, level: item.level, quote, reason: 'not-enough-stones' }
+  }
+  const success = random() < quote.successRate
+  profile.gold -= quote.gold
+  saveProfile(profile)
+  commit({
+    ...state,
+    enhanceStones: state.enhanceStones - quote.basicStones,
+    advancedEnhanceStones: state.advancedEnhanceStones - quote.advancedStones,
+    gear: state.gear.map(g => g.uid === uid && success ? { ...g, level: quote.targetLevel } : g),
+  })
+  return { ok: true, success, level: success ? quote.targetLevel : item.level, quote }
+}
+
+export function addEnhancementMaterials(basic = 0, advanced = 0): void {
+  const b = Math.max(0, Math.floor(Number(basic) || 0))
+  const a = Math.max(0, Math.floor(Number(advanced) || 0))
+  if (b || a) commit({ ...state, enhanceStones: state.enhanceStones + b, advancedEnhanceStones: state.advancedEnhanceStones + a })
 }
 
 /** ใส่อุปกรณ์ — ถ้าชิ้นนี้อยู่กับฮีโร่ตัวอื่น ถอดออกจากตัวนั้นก่อน · ของเดิมในช่องกลับเข้ากระเป๋า */
