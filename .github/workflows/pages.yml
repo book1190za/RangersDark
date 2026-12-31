@@ -34,6 +34,9 @@ jobs:
       - name: Sync complete LINE Rangers reference catalog
         run: npm run catalog:sync
 
+      - name: Import curated normal human-style LINE Rangers as playable characters
+        run: node scripts/import-regular-rangers.mjs
+
       - name: Build character asset and gameplay readiness matrix
         run: npm run catalog:readiness
 
