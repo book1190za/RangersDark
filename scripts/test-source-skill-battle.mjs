@@ -81,6 +81,25 @@ try {
     if (expectsDirectDamage) assert.ok(enemy.hp < enemy.maxHp, id + ': source damage effect should reduce enemy HP')
     if (side === 'ally') assert.ok(target.hp <= hpBefore, id + ': ally-target skill should resolve without damaging the ally')
   }
+  const unsupportedClass = {
+    ...enemyClass,
+    id: 'unsupported_effect_test',
+    skillEnabled: true,
+    skill: { target: { side: 'enemy', count: 1, selector: 'manual' }, effects: [
+      { type: 'damage', value: 100 },
+      { type: 'skillGaugeGainModifier', value: 25 },
+    ] },
+    normalSupport: { target: 'singleAlly', effects: [{ type: 'skillGaugeGainModifier', value: 25 }] },
+  }
+  const unsupportedBattle = new Battle([[setup('unsupported', unsupportedClass)], [setup('unsupported_enemy', enemyClass)]], 456)
+  const unsupportedActor = unsupportedBattle.units.find(unit => unit.team === 0)
+  unsupportedBattle.gameplayGauge[0] = 100
+  assert.equal(unsupportedBattle.canUse(unsupportedActor, 'skill1'), false, 'partially mapped source skill must be blocked')
+  assert.equal(unsupportedBattle.canUse(unsupportedActor, 'skill2'), false, 'partially mapped support action must be blocked')
+
+  const emptySkillClass = { ...unsupportedClass, id: 'empty_skill_test', skill: { target: { side: 'enemy', count: 1, selector: 'manual' }, effects: [] } }
+  const emptySkillBattle = new Battle([[setup('empty_skill', emptySkillClass)], [setup('empty_enemy', enemyClass)]], 789)
+  assert.equal(emptySkillBattle.canUse(emptySkillBattle.units.find(unit => unit.team === 0), 'skill1'), false, 'empty source skill must be blocked')
   console.log('✓ 11 source-verified Ranger skills resolve through the real battle engine')
   console.log('✓ Source buffs, debuffs, damage-over-time and healing statuses are applied to the intended side')
 } finally {

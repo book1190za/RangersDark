@@ -55,7 +55,7 @@ import { playableIdentityOfRanger, type AssetVariantId, type CharacterId, type C
 import type {
   AbilityCondition, AbilityTrigger, BattleRulesV1, GameplayClass, GameplayEffect, GameplayEffectType,
 } from '@/lib/gameplaySchema'
-import { gameplayEffectToLegacy, gameplayNormalAttackSkill } from '@/lib/gameplayAdapter'
+import { gameplayEffectToLegacy, gameplayEffectsSupported, gameplayNormalAttackSkill } from '@/lib/gameplayAdapter'
 
 /** smart = ให้คะแนนทุกทางเลือก · basic = แบบเดิม (สุ่มท่า ตีตัวเลือดน้อยสุด) · random = สุ่มล้วน */
 export type AiLevel = 'smart' | 'basic' | 'random'
@@ -1130,11 +1130,12 @@ export class Battle {
     if (u.gameplayClass) {
       if (action === 'skill1') {
         if (u.gameplayClass.skillEnabled === false || this.has(u, 'silence')) return false
+        if (!gameplayEffectsSupported(u.gameplayClass.skill.effects)) return false
         if (u.gameplayClass.usesSkillGauge === false) return true
         return this.gameplayGauge[u.team] >= this.gameplayGaugeMax(u)
       }
       // A normal-support action exists only when this evolution has a source-defined second skill.
-      return u.gameplayClass.normalSupport.effects.length > 0
+      return gameplayEffectsSupported(u.gameplayClass.normalSupport.effects)
     }
     return !this.has(u, 'silence') && this.energy[u.team] >= this.costOf(u, action)
   }
