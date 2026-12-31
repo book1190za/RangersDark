@@ -163,6 +163,7 @@ export interface GameplaySkill {
     probability: number | null
     range: number | null
     description: { en?: string | null; th?: string | null; zh?: string | null }
+    raw?: Record<string, unknown> | null
   }
   /** Optional player-facing title. */
   name?: string
