@@ -22,7 +22,8 @@
     "hash:admin-password": "node scripts/hash-admin-password.mjs",
     "test:gameplay-v1": "node scripts/test-gameplay-v1.mjs",
     "test:player-roster": "node scripts/test-player-roster.mjs",
-    "test:adventure": "node scripts/test-adventure.mjs"
+    "test:adventure": "node scripts/test-adventure.mjs",
+    "test:pwa": "node scripts/test-pwa.mjs dist-play"
   },
   "dependencies": {
     "react": "^18.3.1",
