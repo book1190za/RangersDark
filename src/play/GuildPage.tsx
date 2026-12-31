@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  attackGuildBoss, createGuild, joinGuild, leaveGuild, loadGuildSnapshot, manageGuildMember, transferGuildLeadership, disbandGuild,
-  reconcileGuildRewards, type GuildSnapshot, type GuildMember,
+  createGuild, joinGuild, leaveGuild, loadGuildSnapshot, manageGuildMember, transferGuildLeadership, disbandGuild,
+  reconcileGuildRewards, type GuildSnapshot, type GuildMember, type RaidBoss,
 } from './guildApi'
 import './guild.css'
 
@@ -17,7 +17,7 @@ const timeLeft = (end: string, now: number) => {
 }
 const rewardFor = (rank: number) => rank === 1 ? 1500 : rank === 2 ? 1200 : rank === 3 ? 1000 : rank === 4 ? 800 : rank === 5 ? 700 : rank <= 10 ? 500 : 0
 
-export default function GuildPage() {
+export default function GuildPage({ onRaidStart }: { onRaidStart: (boss: RaidBoss) => void }) {
   const [snapshot, setSnapshot] = useState<GuildSnapshot | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -89,16 +89,7 @@ export default function GuildPage() {
     if (!window.confirm('ยืนยันยุบกิล ' + (guild?.name ?? '') + ' ? สมาชิกทุกคนจะถูกนำออก และคะแนนรอบนี้จะถูกลบ')) return
     void run(disbandGuild, 'ยุบกิลเรียบร้อยแล้ว')
   }
-  const attack = async () => {
-    setBusy(true); setError(''); setMessage(''); setLastDamage(null)
-    try {
-      const result = await attackGuildBoss()
-      setLastDamage(result.damage)
-      setMessage('โจมตีสำเร็จ · สร้างความเสียหาย ' + fmt(result.damage) + ' หน่วย')
-      await refresh(true)
-    } catch (err) { setError(err instanceof Error ? err.message : 'โจมตีบอสไม่สำเร็จ') }
-    finally { setBusy(false) }
-  }
+
   const manage = (target: GuildMember, action: 'promote' | 'demote' | 'kick') => {
     const label = action === 'promote' ? 'แต่งตั้งเป็นรองหัวหน้า' : action === 'demote' ? 'ปลดตำแหน่งรองหัวหน้า' : 'นำสมาชิกออกจากกิล'
     if (!window.confirm(label + ' · ' + target.display_name + ' ?')) return
@@ -121,8 +112,8 @@ export default function GuildPage() {
           <div className="guild-boss-top"><div><span className="guild-eyebrow">WEEKLY GUILD RAID</span><h2>{snapshot.boss.name}</h2><p>{snapshot.boss.description}</p></div><div className="guild-boss-badge">BOSS <b>01</b></div></div>
           <div className="guild-boss-art"><div className="guild-boss-aura" /><img src={'/rangers/' + snapshot.boss.asset_variant_id + '/thumb.png'} alt={snapshot.boss.name} onError={event => { (event.currentTarget as HTMLImageElement).style.visibility = 'hidden' }} /><span>WEEKLY GUARDIAN</span></div>
           <div className="guild-boss-hp"><div><span>บอสคงเหลือ</span><b>{fmt(remainingHp)} <small>/ {fmt(snapshot.boss.base_hp)} HP</small></b></div><div className="guild-hp-track"><i style={{ width: hpPercent + '%' }} /></div><div className="guild-boss-meta"><span>ความเสียหายสะสมของกิล <b>{fmt(damage)}</b></span><span>เปลี่ยนบอสใน <b>{timeLeft(snapshot.cycle.ends_at, now)}</b></span></div></div>
-          {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 22:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={busy || attempts >= 3 || remainingHp <= 0} onClick={() => void attack()}>{busy ? 'กำลังโจมตี…' : remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : '⚔ โจมตีบอส'}</button></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
-          {lastDamage !== null && <div className="guild-last-hit">⚡ โจมตีครั้งล่าสุด <b>{fmt(lastDamage)}</b> DMG</div>}
+          {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 22:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={busy || attempts >= 3 || remainingHp <= 0} onClick={() => onRaidStart(snapshot.boss)}>{remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : '⚔ เข้าสู่สนามรบ'}</button></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
+          
         </article>
 
         <article className="guild-panel">
