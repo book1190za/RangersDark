@@ -75,7 +75,7 @@ export async function completeAuthRedirect(): Promise<{ session: AccountSession 
   const params = new URLSearchParams(hash)
   const accessToken = params.get('access_token')
   const refreshToken = params.get('refresh_token')
-  if (!accessToken || !refreshToken) return { session: await validSession(), recovery: false }
+  if (!accessToken || !refreshToken) return { session: await verifySession(), recovery: false }
   try {
     const user = await request('/auth/v1/user', { method: 'GET' }, accessToken)
     const session: AccountSession = {
@@ -90,7 +90,7 @@ export async function completeAuthRedirect(): Promise<{ session: AccountSession 
     return { session, recovery }
   } catch {
     window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
-    return { session: await validSession(), recovery: false }
+    return { session: await verifySession(), recovery: false }
   }
 }
 
