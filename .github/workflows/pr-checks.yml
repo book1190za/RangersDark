@@ -126,5 +126,8 @@ jobs:
           PAGES_BASE_PATH: /rangerepic/
         run: node scripts/prepare-github-pages.mjs
 
+      - name: Verify all 80 source monster assets in deploy output
+        run: node scripts/test-stage-enemy-deploy.mjs dist-play
+
       - name: Test installable PWA output (iOS and Android)
         run: npm run test:pwa
