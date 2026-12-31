@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'ranger-epic-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const APP_ROOT = new URL('./', self.location.href);
 const APP_ENTRY = new URL('./', self.location.href).href;
 
