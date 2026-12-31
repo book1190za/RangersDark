@@ -25,6 +25,9 @@ const RULES_FILE = path.join(GAME_DIR, 'rules.json')
 const GAMEPLAY_ICON_DIR = path.join(ROOT, 'public', 'gameplay-icons')
 const ID_RE = /^[a-z0-9][a-z0-9_-]*$/i
 
+// Enemy-only monster/mascot classes must never leak into the static player catalog.
+const NON_PLAYER_CLASS_IDS = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+
 /**
  * รายชื่อเรนเจอร์ (ใช้ทั้ง GET /api/rangers และไฟล์ rangers/index.json ตอน build)
  * withGameNames = แนบชื่อจากเกมทุกภาษามาด้วย (editor ใช้แสดงรายชื่อตามภาษาที่เลือก · ไฟล์ index.json ไม่ต้องการ)
@@ -398,10 +401,14 @@ function rangerIndex(): Plugin {
         readJson(RULES_FILE, DEFAULT_BATTLE_RULES),
       ])
       this.emitFile({ type: 'asset', fileName: 'rangers/index.json', source: JSON.stringify({ rangers }) })
+      const playerCharacters = characters.filter((character: { id?: string }) => !NON_PLAYER_CLASS_IDS.has(character.id ?? ''))
+      const playerClasses = classes.filter((cls: { id?: string; characterId?: string }) =>
+        !NON_PLAYER_CLASS_IDS.has(cls.id ?? '') && !NON_PLAYER_CLASS_IDS.has(cls.characterId ?? ''),
+      )
       this.emitFile({
         type: 'asset',
         fileName: 'gameplay/index.json',
-        source: JSON.stringify({ characters, classes, rules: rules ?? DEFAULT_BATTLE_RULES }),
+        source: JSON.stringify({ characters: playerCharacters, classes: playerClasses, rules: rules ?? DEFAULT_BATTLE_RULES }),
       })
       this.emitFile({
         type: 'asset',
