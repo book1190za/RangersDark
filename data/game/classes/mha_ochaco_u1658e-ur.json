@@ -31,15 +31,32 @@
     "effects": []
   },
   "skill": {
-    "name": "",
-    "description": "",
+    "name": "Smiles Are Best",
+    "description": "หมุนตัวรอบหนึ่งอยู่ตรงนั้นพร้อมกับแจกรอยยิ้มอันสดใสเบิกบาน\nสร้างผลลัพธ์ด้านบวกให้แก่ตนเอง\n\n*สร้างบาเรีย (5 วินาที)\n*เพิ่มอัตราความแม่นยำของทักษะ 40% (12 วินาที)\n*เพิ่มอัตราการหลบทักษะ 40% (12 วินาที)",
     "target": {
       "side": "ally",
-      "count": "all",
+      "count": 1,
       "selector": "random"
     },
     "effects": [],
-    "animation": "skill1"
+    "animation": "skill1",
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk1658_ur",
+      "name": {
+        "en": "Smiles Are Best",
+        "th": "รอยยิ้มสำคัญที่สุด",
+        "zh": "笑容無敵"
+      },
+      "cooldownSec": 15,
+      "probability": 0.25,
+      "range": null,
+      "description": {
+        "en": "Spins in place and flashes a bright, sunny smile.\nGood effects on self.\n\n*Creates a shield (5 sec)\n*Skill Hit Rate +40% (12 sec)\n*Skill Evade Rate +40% (12 sec)",
+        "th": "หมุนตัวรอบหนึ่งอยู่ตรงนั้นพร้อมกับแจกรอยยิ้มอันสดใสเบิกบาน\nสร้างผลลัพธ์ด้านบวกให้แก่ตนเอง\n\n*สร้างบาเรีย (5 วินาที)\n*เพิ่มอัตราความแม่นยำของทักษะ 40% (12 วินาที)\n*เพิ่มอัตราการหลบทักษะ 40% (12 วินาที)",
+        "zh": "當場轉一圈展現燦爛笑容。\n讓自己獲得正面效果。\n\n*形成防護罩（5秒）\n*提升技能命中率40%（12秒）\n*提升技能閃避機率40%（12秒）"
+      }
+    }
   },
   "abilities": [],
   "skillEnabled": false
