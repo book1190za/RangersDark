@@ -15,7 +15,7 @@ assert.equal(enemies.length, 80, 'deployed campaign must include 80 chapter enem
 assert.equal(ids.length, 80, 'deployed campaign must include 80 visually unique enemy assets')
 
 // Every chapter finale must use its own dedicated enemy/boss asset, never a player Ranger.
-const finalBosses = adventure.enemies.filter(enemy => /^ch\\d{2}_boss_final$/.test(enemy.id))
+const finalBosses = adventure.enemies.filter(enemy => /^ch\d{2}_boss_final$/.test(enemy.id))
 assert.equal(finalBosses.length, 10, 'all 10 chapters must define a final boss')
 const finalBossAssets = finalBosses.map(enemy => enemy.assetVariantId)
 assert.equal(new Set(finalBossAssets).size, 10, 'each chapter must have a visually distinct final boss asset')
