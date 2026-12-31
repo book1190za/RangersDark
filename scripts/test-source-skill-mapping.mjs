@@ -3,7 +3,7 @@ import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { build } from 'esbuild'
 import { pathToFileURL } from 'node:url'
-import { validateClass } from './gameplay-schema.mjs'
+import { IMPLEMENTED_EFFECT_TYPES, validateClass } from './gameplay-schema.mjs'
 
 const cases = [
   ['jessica_guardian', 'hsk2032_jessica', [['damage',3000,undefined],['skillResDown',50,7]]],
@@ -22,6 +22,13 @@ const disabledCases = [
   ['mha_shigaraki_u1657h-sh', 'hsk1657_sh'],
   ['mha_shigaraki_u1657u-sh', 'usk1657_sh'],
 ]
+
+for (const type of IMPLEMENTED_EFFECT_TYPES) {
+  assert.ok(A.gameplayEffectToLegacy({ type, value: 25, duration: 3 }) !== null, type + ' must have a real battle-engine mapping')
+}
+assert.equal(A.gameplayEffectToLegacy({ type: 'speedDown', value: 40, duration: 3 }), null, 'turn-speed effect is not implemented in Gameplay V1')
+assert.equal(A.gameplayEffectToLegacy({ type: 'speedUp', value: 40, duration: 3 }), null, 'turn-speed effect is not implemented in Gameplay V1')
+
 for (const [id, sourceCode] of disabledCases) {
   const cls = JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))
   assert.deepEqual(validateClass(cls, id), [], id + ' schema')
