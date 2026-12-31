@@ -7,8 +7,8 @@
     "th": "ดินแดนต้องสาป · จ้าวซากศพ",
     "jp": "呪われた荒野 · Carrion Overlord"
   },
-  "description": "Final chapter boss of Cursed Wastes.",
-  "assetVariantId": "u1137h-cony",
+  "description": "Final chapter boss of Cursed Wastes. Uses dedicated enemy-only boss asset u91082-death; never reuses a playable Ranger.",
+  "assetVariantId": "u91082-death",
   "stats": {
     "hp": 6944,
     "attack": 1120,
