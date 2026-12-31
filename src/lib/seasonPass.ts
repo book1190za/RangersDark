@@ -39,8 +39,8 @@ const FREE_BIG: PassReward[] = [
   { kind: 'gem', amount: 500 }, { kind: 'gear', tpl: 'haori_tide' }, { kind: 'gear', tpl: 'blade_frost' },
 ]
 const PREMIUM_BIG: PassReward[] = [
-  { kind: 'ranger', id: 'u1618e-ka' }, { kind: 'ranger', id: 'u1541e-ri' }, { kind: 'ranger', id: 'u1306e-az' },
-  { kind: 'ranger', id: 'u1279e-er' }, { kind: 'ranger', id: 'u1631e-sally' }, { kind: 'ranger', id: 'u1296e-db' },
+  { kind: 'ranger', id: 'u1090h-boss' }, { kind: 'ranger', id: 'u1134h-brown' }, { kind: 'ranger', id: 'u1136h-moon' },
+  { kind: 'ranger', id: 'u1137h-cony' }, { kind: 'ranger', id: 'u1138h-james' }, { kind: 'ranger', id: 'u2032h-jessica' },
 ]
 /** อุปกรณ์เล็ก (ฟรี) · อุปกรณ์กลาง (พรีเมียม) วนตามลำดับ */
 const FREE_GEAR = ['bouquet_spring', 'bandana_star', 'brush_flame', 'cookie_brown', 'katana_breeze', 'tux_masque']

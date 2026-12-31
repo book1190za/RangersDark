@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run full gameplay regression suite
+        run: npm test
+
       - name: Check admin server syntax
         run: npm run check:admin
 
@@ -42,6 +45,12 @@ jobs:
 
       - name: Test enemy and multi-wave stage data
         run: npm run test:adventure
+
+      - name: Test per-stage gear drops
+        run: npm run test:stage-drops
+
+      - name: Test real gear enhancement economy
+        run: npm run test:gear-enhance
 
       - name: Build admin editor
         run: npm run build:admin

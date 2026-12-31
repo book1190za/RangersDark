@@ -948,6 +948,8 @@ export class Battle {
   /** ฟื้นเลือดได้กี่ส่วน (โดนลดการฟื้นฟู 100% = 0) */
   healFactor(u: Unit): number {
     const cut = this.pctOf(u, 'healBlock') + this.gameplayAbilityValue(u, 'healingDown')
+    // A zero-value healBlock still means healing is fully forbidden; positive values are percentage reduction.
+    if (this.has(u, 'healBlock') && cut <= 0) return 0
     if (cut <= 0) return 1
     return Math.max(0, 1 - cut / 100)
   }
