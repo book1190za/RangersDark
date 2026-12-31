@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, validSession, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, verifySession, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -32,7 +32,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
       }
       if (alive) { setSession(result.session); onSessionChange?.(!!result.session); if (result.recovery) { setMode('update'); setOpen(true) } }
     })()
-    const refresh = window.setInterval(() => { void validSession().then(next => { if (alive) { setSession(next); onSessionChange?.(!!next) } }) }, 60_000)
+    const refresh = window.setInterval(() => { void verifySession().then(next => { if (alive) { setSession(next); onSessionChange?.(!!next) } }) }, 60_000)
     return () => { alive = false; window.clearInterval(refresh); if (syncTimer.current) window.clearInterval(syncTimer.current) }
   }, [onSessionChange])
 
