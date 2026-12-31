@@ -174,7 +174,7 @@ export default function PlayMode() {
     {notice && <p className="ep-notice" role="status">{notice}</p>}
     {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
       : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('line-rangers')} onCharacters={() => setStage('characters')} />
+      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('line-rangers')} />
       : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
       : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
         setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
