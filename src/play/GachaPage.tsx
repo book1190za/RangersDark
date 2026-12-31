@@ -3,7 +3,7 @@ import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
 import { addGear, getCollection, itemByUid, unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile, saveProfile } from './profile'
-import { GEAR, GEAR_BY_ID, type GearItem } from '@/lib/gear'
+import { GEAR, GEAR_BY_ID, isPctStat, type GearItem } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
@@ -17,9 +17,9 @@ const words = {
 const pick = <T,>(items:T[]) => items[Math.floor(Math.random()*items.length)]
 const rarity = () => { const n=Math.random(); return n<.05?5:n<.25?4:3 }
 const statName:Record<string,string>={hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',crit:'CRIT',critDmg:'CRIT DMG',hit:'HIT',evade:'EVADE',skillHit:'SKILL HIT',skillRes:'SKILL RES',skillEvade:'SKILL EVADE',skillDmgRes:'SKILL DMG RES'}
-function gearLines(item:GearItem,lang:Lang,w:typeof words[Lang]) {
+function gearLines(item:GearItem,w:typeof words[Lang]) {
  const tpl=GEAR_BY_ID[item.tpl]; if(!tpl)return []
- return [w.main+': '+(statName[tpl.main.stat]??tpl.main.stat)+' +'+tpl.main.value+'%',...item.subs.map(x=>(statName[x.stat]??x.stat)+' +'+x.value),w.element+': '+(statName[item.elem.stat]??item.elem.stat)+' +'+item.elem.value]
+ return [w.main+': '+(statName[tpl.main.stat]??tpl.main.stat)+' +'+tpl.main.value+(isPctStat(tpl.main.stat)?'%':''),...item.subs.map(x=>(statName[x.stat]??x.stat)+' +'+x.value),w.element+': '+(statName[item.elem.stat]??item.elem.stat)+' +'+item.elem.value]
 }
 export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>void}) {
  const rawLang=getLang(),lang=(rawLang in words?rawLang:'en') as Lang,w=words[lang]
@@ -47,7 +47,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     out.push({kind:'ranger',name:characterNameOf(row),rarity:rarity(),isNew,detail:isNew?w.new:w.duplicate,image:'/rangers/'+row.item.id+'/thumb.png',stats:[row.gameplayClass.names.en]})
    }else{
     const tpl=pick(GEAR),uid=addGear(tpl.id),item=uid?itemByUid(getCollection(),uid):undefined
-    out.push({kind:'gear',name:tpl.name[lang],rarity:({common:1,rare:2,epic:3,legend:4,mythic:5} as const)[tpl.rarity],isNew:true,detail:w[tpl.slot]+' · '+tpl.rarity.toUpperCase(),image:tpl.icon,stats:item?gearLines(item,lang,w):[]})
+    out.push({kind:'gear',name:tpl.name[lang],rarity:({common:1,rare:2,epic:3,legend:4,mythic:5} as const)[tpl.rarity],isNew:true,detail:w[tpl.slot]+' · '+tpl.rarity.toUpperCase(),image:tpl.icon,stats:item?gearLines(item,w):[]})
    }
   }
   saveProfile(p);setProfile({...p});setResults(out);setRevealed(0);setRevealing(out.length>0)
