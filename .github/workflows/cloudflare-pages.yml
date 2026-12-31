@@ -87,6 +87,8 @@ jobs:
           PAGES_BASE_PATH: /
         run: |
           node scripts/prepare-github-pages.mjs
+          node scripts/split-ranger-catalog.mjs dist-play
+          node scripts/test-ranger-catalog-deploy.mjs dist-play
           printf '/* /index.html 200\n' > dist-play/_redirects
 
       - name: Test installable PWA output (iOS and Android)
