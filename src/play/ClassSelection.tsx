@@ -10,6 +10,13 @@ const PREFERENCE_KEY = 'rangerepic:classes:v1'
 export const localizedName = (names: LocalizedNames, fallback: string) => names[getLang()] || names.en || fallback
 export const nameOf = (d: RangerData) => localizedName(d.gameplayClass.names, d.playId)
 export const characterNameOf = (d: RangerData) => localizedName(d.gameplayCharacter.names, d.gameplayCharacter.id)
+const elementInfo = (element: string) => {
+  const labels: Record<string, string[]> = { fire: ['Fire','ธาตุไฟ','火','火'], water: ['Water','ธาตุน้ำ','水','水'], wood: ['Wood','ธาตุไม้','木','木'], light: ['Light','ธาตุแสง','光','光'], dark: ['Dark','ธาตุมืด','暗','闇'] }
+  const icons: Record<string,string> = { fire:'🔥', water:'💧', wood:'🌿', light:'✨', dark:'🌑' }
+  const i = ({ en:0, th:1, zh:2, jp:3 } as Record<string,number>)[getLang()] ?? 0
+  return { icon: icons[element] ?? '✦', label: labels[element]?.[i] ?? element }
+}
+const ElementTag = ({ element }: { element: string }) => { const e = elementInfo(element); return <span className={'ep-element-tag ep-element-'+element}>{e.icon} {e.label}</span> }
 
 function readChoices(): Record<string, string> {
   try {
@@ -49,14 +56,15 @@ export function ClassSelection({ data, initialClassId, onConfirm, onBack, confir
       return <button className="ep-character-card" key={g.character.id} onClick={() => chooseCharacter(g.character.id)}>
         <span className="ep-character-art"><img src={`/rangers/${row.item.id}/thumb.png`} alt="" /></span>
         <strong>{localizedName(g.character.names, g.character.id)}</strong>
+        <ElementTag element={row.config.element} />
         <span>{ui('selectionClassCount',{n:String(g.classes.length)})}</span><span className="ep-card-link">{ui('selectionChooseClass')}</span>
       </button>
     })}</div>}
     {group && selected && <div className="ep-class-layout">
       <aside className="ep-class-list" aria-label={ui('selectionAvailableClasses')}>{group.classes.map(row => <button key={row.playId} className={'ep-class-option' + (row.playId === selected.playId ? ' selected' : '')} aria-pressed={row.playId === selected.playId} onClick={() => setClassId(row.playId)}>
-        <img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><span><strong>{nameOf(row)}</strong><small>{roleLabel(row.gameplayClass.role)}</small></span>
+        <img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><span><strong>{nameOf(row)}</strong><small>{roleLabel(row.gameplayClass.role)}</small><ElementTag element={row.config.element} /></span>
       </button>)}</aside>
-      <div className="ep-class-preview"><HeroArt id={selected.item.id} config={selected.config} /><h2>{nameOf(selected)}</h2><p>{authored(group.character.description) ? group.character.description : ''}</p>
+      <div className="ep-class-preview"><HeroArt id={selected.item.id} config={selected.config} /><h2>{nameOf(selected)}</h2><ElementTag element={selected.config.element} /><p>{authored(group.character.description) ? group.character.description : ''}</p>
         <button className="ep-primary" onClick={() => { rememberClass(selected); onConfirm(selected) }}>{confirmLabel}</button>
       </div>
       <ClassDetails row={selected} />
@@ -136,7 +144,7 @@ export function ClassDetails({ row }: { row: RangerData }) {
   const c = row.gameplayClass
   const stats = [[ui('classHp'), c.stats.hp.toLocaleString()], [ui('classAttack'), c.stats.attack.toLocaleString()], [ui('classCritRate'), `${c.stats.critRate}%`], [ui('classCritDamage'), `${c.stats.critDamage}x`], [ui('classHitRate'), `${c.stats.hitRate}%`]]
   return <div className="ep-details">
-    <section><h3>{ui('classStats')}</h3><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
+    <section><h3>{ui('classStats')}</h3><ElementTag element={row.config.element} /><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
     <section><h3>{ui('classNormalAttack')}</h3><p>{targetLabel(c.normalAttack.target)} · {c.normalAttack.hits} {getLang() === 'th' ? 'ครั้ง' : getLang() === 'jp' ? '回' : 'Hit'}</p><p>{getLang() === 'th' ? 'โจมตีแต่ละครั้งสร้างความเสียหายพื้นฐาน ' + c.stats.attack.toLocaleString() + ' หน่วย และสะสมเกจสกิล +' + c.normalAttack.skillGaugeGain + '% ต่อการกระทำ 1 ครั้ง' : getLang() === 'jp' ? '1回ごとに基礎ダメージ ' + c.stats.attack.toLocaleString() + '。行動1回につきスキルゲージ+' + c.normalAttack.skillGaugeGain + '%。' : getLang() === 'zh' ? '每 Hit 造成 ' + c.stats.attack.toLocaleString() + ' 基礎傷害，每次行動技能條 +' + c.normalAttack.skillGaugeGain + '%。' : 'Each hit deals ' + c.stats.attack.toLocaleString() + ' base damage. Each action adds ' + c.normalAttack.skillGaugeGain + '% skill gauge.'}</p><Effects effects={c.normalAttack.effects ?? []} /></section>
     <section><h3>{ui('classNormalSupport')}</h3><p>{targetLabel(c.normalSupport.target)}</p><Effects effects={c.normalSupport.effects} /></section>
     <section><h3>{c.skill.icon && <img className="ep-effect-icon" src={c.skill.icon} alt="" />}{localizedSkillName(c.skill.name) ?? (authored(c.skill.name) ? c.skill.name : getLang() === 'th' ? 'สกิลพิเศษ' : getLang() === 'jp' ? '特殊スキル' : getLang() === 'zh' ? '技能' : 'Special Skill')}</h3>
