@@ -1,3 +1,4 @@
 One-time trigger for the validated MHA original asset import workflow. This file can be removed after the import PR is created.
 Rerun after correcting the MHA support-skill mapping and manifest integration status.
 Retry importer after fixing manifest catalog path.
+Rerun after setting explicit PR base for generated assets.
