@@ -38,6 +38,9 @@ jobs:
       - name: Test per-stage gear drops
         run: npm run test:stage-drops
 
+      - name: Test real gear enhancement economy
+        run: npm run test:gear-enhance
+
       - name: Build admin editor
         run: npm run build:admin
 
