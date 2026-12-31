@@ -48,6 +48,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: chore/import-mha-original-assets
+          base: main
           delete-branch: true
           commit-message: Import original MHA Ranger sprite assets
           title: Import original MHA Ranger sprite and animation assets
