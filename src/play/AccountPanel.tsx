@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { accountConfigured, currentSession, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, validSession, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, validSession, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
