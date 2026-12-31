@@ -8,32 +8,39 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam }: { data: 
   useLang()
   const groups = groupPlayerCharacters(data)
   const hero = data[0]
-  const headline = ui('lobbyHeadline').split('\\n')
-  return <main className="ep-lobby-screen">
-    <section className="ep-lobby-hero">
-      <div className="ep-lobby-copy">
-        <span className="ep-eyebrow">RANGER EPIC · ADVENTURE HUB</span>
-        <h1>{headline[0]} <em>{headline[1]}</em></h1>
+  return <main className="rd-home">
+    <section className="rd-hero">
+      <div className="rd-hero-copy">
+        <div className="rd-kicker"><i /> DARKNESS IS RISING <span>SEASON 01</span></div>
+        <h1>FORGE YOUR<br /><em>LEGEND.</em></h1>
         <p>{ui('lobbyIntro')}</p>
-        <div className="ep-lobby-actions">
-          <button className="ep-primary ep-play-cta" disabled={!data.length} onClick={onBattle}>▶ {ui('battleNow')}</button>
-          <button className="ep-secondary" disabled={!data.length} onClick={onTeam}>{ui('editTeam')}</button>
-          <button className="ep-secondary" disabled={!data.length} onClick={onCharacters}>{ui('navHeroes')}</button>
+        <div className="rd-hero-actions">
+          <button className="rd-cta" disabled={!data.length} onClick={onBattle}><span>▶</span> ENTER THE BATTLE</button>
+          <button className="rd-ghost" disabled={!data.length} onClick={onTeam}>BUILD YOUR SQUAD <span>↗</span></button>
         </div>
-        {!data.length && <p className="ep-empty">{ui('lobbyNoCharacters')}</p>}
+        <div className="rd-season-note"><b>RANGERS DARK</b><span>TURN-BASED TACTICAL RPG</span></div>
       </div>
-      {hero && <div className="ep-lobby-feature">
-        <div className="ep-lobby-aura" />
-        <HeroArt id={hero.item.id} config={hero.config} />
-        <div className="ep-hero-caption"><span>FEATURED RANGER</span><strong>{nameOf(hero)}</strong></div>
-      </div>}
+      <div className="rd-hero-art">
+        <div className="rd-sigil"><span>RD</span></div>
+        <div className="rd-orbit rd-orbit-one" /><div className="rd-orbit rd-orbit-two" />
+        {hero && <HeroArt id={hero.item.id} config={hero.config} />}
+        <div className="rd-character-label"><small>FEATURED RANGER</small><strong>{hero ? nameOf(hero) : "RANGER"}</strong><span>◆ ◆ ◆ ◆ ◆</span></div>
+      </div>
+      <div className="rd-hero-index">01 <span>/ 04</span></div>
     </section>
-    <section className="ep-lobby-dock" aria-label="Game overview">
-      <div className="ep-lobby-stat"><span>UNLOCKED HEROES</span><strong>{groups.length}</strong></div>
-      <div className="ep-lobby-stat"><span>AVAILABLE CLASSES</span><strong>{data.length}</strong></div>
-      <button className="ep-lobby-tile" onClick={onBattle}><b>01</b><strong>ADVENTURE</strong><span>Choose a stage and begin your journey</span></button>
-      <button className="ep-lobby-tile" onClick={onTeam}><b>02</b><strong>TEAM FORMATION</strong><span>Build your battle formation</span></button>
-      <button className="ep-lobby-tile" onClick={onCharacters}><b>03</b><strong>HERO COLLECTION</strong><span>View your available Rangers</span></button>
+    <section className="rd-dashboard">
+      <div className="rd-section-head"><div><span className="rd-overline">YOUR JOURNEY BEGINS</span><h2>COMMAND CENTER</h2></div><span className="rd-online"><i /> SYSTEM ONLINE</span></div>
+      <div className="rd-quick-grid">
+        <button className="rd-quick rd-adventure" onClick={onBattle}><span className="rd-quick-no">01 / ADVENTURE</span><b>CHAPTERS & STAGES</b><small>Challenge the darkness. Claim your victory.</small><i>↗</i></button>
+        <button className="rd-quick rd-roster" onClick={onCharacters}><span className="rd-quick-no">02 / COLLECTION</span><b>RANGER ARCHIVE</b><small>Discover every hero in your roster.</small><i>↗</i></button>
+        <button className="rd-quick rd-squad" onClick={onTeam}><span className="rd-quick-no">03 / FORMATION</span><b>SQUAD BUILDER</b><small>Build a formation made for battle.</small><i>↗</i></button>
+      </div>
+      <div className="rd-stats">
+        <div><span>RANGERS UNLOCKED</span><b>{groups.length.toString().padStart(2,'0')}</b></div>
+        <div><span>AVAILABLE CLASSES</span><b>{data.length.toString().padStart(2,'0')}</b></div>
+        <div><span>BATTLE MODE</span><b className="rd-mode">TURN-BASED</b></div>
+        <div className="rd-quote"><span>TACTICS DEFINE THE VICTORY</span><b>Every legend starts with a choice.</b></div>
+      </div>
     </section>
   </main>
 }

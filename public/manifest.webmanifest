@@ -1,15 +1,20 @@
 {
   "id": "./",
-  "name": "Ranger Epic — Turn-Based Adventure",
-  "short_name": "Ranger Epic",
-  "description": "Collect Rangers, build your team and fight turn-based stages.",
+  "name": "RangersDark — Dark Fantasy Tactical RPG",
+  "short_name": "RangersDark",
+  "description": "Collect Rangers, forge your squad and master turn-based battles in a dark fantasy world.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "orientation": "any",
+  "background_color": "#080a10",
+  "theme_color": "#080a10",
   "icons": [
-    { "src": "./pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
