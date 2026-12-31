@@ -75,12 +75,21 @@ jobs:
       - name: Build admin editor
         run: npm run build:admin
 
+      - name: Configure public Supabase runtime
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: node scripts/write-supabase-config.mjs
+
       - name: Build play-only site
-        run: npm run build:play -- --base=/rangerepic/
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build:play -- --base=/RangersDark/
 
       - name: Prepare GitHub Pages paths
         env:
-          PAGES_BASE_PATH: /rangerepic/
+          PAGES_BASE_PATH: /RangersDark/
         run: node scripts/prepare-github-pages.mjs
 
       - name: Test installable PWA output (iOS and Android)
