@@ -26,19 +26,15 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "崩壞",
-    "description": "五指碰觸地面，引發地面崩塌，藉由衝擊來衝擊敵人。\\n\\n*解除敵人的增益效果 \\n*使敵人的閃避機率減少30% （5秒）\\n*每秒攻擊力×300%的範圍傷害 （5秒）",
+    "name": "Decay",
+    "description": "เมื่อแตะนิ้วทั้งห้าลงบนพื้นดินจะพังทลายลง\nและแรงกระแทกนั้นจะโจมตีศัตรู\n\n*ยกเลิกผลลัพธ์บัฟของศัตรู \n*ลดอัตราการหลบหลีกของศัตรู 30% (5 วินาที)\n*สร้างความเสียหาย 300% ของพลังโจมตีลงในพื้นที่ทุกวินาที (5 วินาที)",
+    "icon": "",
+    "animation": "skill1",
     "target": {
       "side": "enemy",
       "count": "all",
@@ -46,20 +42,37 @@
     },
     "effects": [
       {
-        "type": "damage",
-        "value": 140,
-        "hits": 1
-      },
-      {
         "type": "dispelBuffs"
       },
       {
+        "type": "evadeDown",
+        "value": 30,
+        "duration": 5
+      },
+      {
         "type": "damageOverTime",
-        "value": 25,
-        "duration": 2
+        "value": 300,
+        "duration": 5
       }
     ],
-    "animation": "skill1"
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk1657_sh",
+      "name": {
+        "en": "Decay",
+        "th": "ดีเคย์",
+        "zh": "崩壞"
+      },
+      "cooldownSec": 12,
+      "probability": 0.3,
+      "range": 200,
+      "description": {
+        "en": "Touching the ground with five fingers causes it to shatter, blasting enemies with the shockwave.\n\n*Cancels enemy buffs \n*Enemy Evade Rate -30% (5 sec)\n*ATK per sec x 300% Area Damage (5 sec)",
+        "th": "เมื่อแตะนิ้วทั้งห้าลงบนพื้นดินจะพังทลายลง\nและแรงกระแทกนั้นจะโจมตีศัตรู\n\n*ยกเลิกผลลัพธ์บัฟของศัตรู \n*ลดอัตราการหลบหลีกของศัตรู 30% (5 วินาที)\n*สร้างความเสียหาย 300% ของพลังโจมตีลงในพื้นที่ทุกวินาที (5 วินาที)",
+        "zh": "五指碰觸地面，引發地面崩塌，藉由衝擊來衝擊敵人。\n\n*解除敵人的增益效果 \n*使敵人的閃避機率減少30% （5秒）\n*每秒攻擊力×300%的範圍傷害 （5秒）"
+      }
+    }
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": true
 }
