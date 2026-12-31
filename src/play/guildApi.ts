@@ -100,3 +100,8 @@ export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void
   // If the network is temporarily unavailable, the normal account cloud-sync loop will retry.
   await syncPlayerSave('push').catch(() => undefined)
 }
+
+export async function transferGuildLeadership(userId: string): Promise<void> {
+  await rpc('guild_transfer_leadership', { p_target: userId })
+}
+export async function disbandGuild(): Promise<void> { await rpc('guild_disband') }
