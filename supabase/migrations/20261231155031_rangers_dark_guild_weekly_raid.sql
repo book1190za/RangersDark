@@ -102,7 +102,7 @@ grant execute on function private.is_guild_member(uuid) to authenticated;
 drop policy if exists guilds_public_read on public.guilds;
 create policy guilds_public_read on public.guilds for select to authenticated using(true);
 drop policy if exists guild_members_same_guild_read on public.guild_members;
-create policy guild_members_same_guild_read on public.guild_members for select to authenticated using(user_id=auth.uid() or private.is_guild_member(guild_id));
+create policy guild_members_same_guild_read on public.guild_members for select to authenticated using(user_id=(select auth.uid()) or private.is_guild_member(guild_id));
 drop policy if exists guild_boss_pool_read on public.guild_boss_pool;
 create policy guild_boss_pool_read on public.guild_boss_pool for select to authenticated using(true);
 drop policy if exists guild_raid_cycles_read on public.guild_raid_cycles;
@@ -110,9 +110,9 @@ create policy guild_raid_cycles_read on public.guild_raid_cycles for select to a
 drop policy if exists guild_raid_scores_read on public.guild_raid_scores;
 create policy guild_raid_scores_read on public.guild_raid_scores for select to authenticated using(true);
 drop policy if exists guild_raid_contributions_read on public.guild_raid_contributions;
-create policy guild_raid_contributions_read on public.guild_raid_contributions for select to authenticated using(user_id=auth.uid() or private.is_guild_member(guild_id));
+create policy guild_raid_contributions_read on public.guild_raid_contributions for select to authenticated using(user_id=(select auth.uid()) or private.is_guild_member(guild_id));
 drop policy if exists guild_raid_rewards_read_own on public.guild_raid_rewards;
-create policy guild_raid_rewards_read_own on public.guild_raid_rewards for select to authenticated using(user_id=auth.uid());
+create policy guild_raid_rewards_read_own on public.guild_raid_rewards for select to authenticated using(user_id=(select auth.uid()));
 
 grant select on public.guilds,public.guild_members,public.guild_boss_pool,public.guild_raid_cycles,public.guild_raid_scores,public.guild_raid_contributions,public.guild_raid_rewards to authenticated;
 revoke insert,update,delete,truncate,references,trigger on public.guilds,public.guild_members,public.guild_boss_pool,public.guild_raid_cycles,public.guild_raid_scores,public.guild_raid_contributions,public.guild_raid_rewards from anon,authenticated;
