@@ -57,7 +57,9 @@ export async function loadGuildSnapshot(): Promise<GuildSnapshot> {
     rows<RaidScore>('guild_raid_scores?select=*&cycle_id=eq.' + cycleData.cycle.id + '&order=damage.desc,updated_at.asc&limit=100'),
     membership ? rows<RaidContribution>('guild_raid_contributions?select=*&cycle_id=eq.' + cycleData.cycle.id + '&guild_id=eq.' + membership.guild_id + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1') : Promise.resolve([]),
   ])
-  const guild = membership ? guilds.find(item => item.id === membership.guild_id) ?? null : null
+  const guild = membership
+    ? guilds.find(item => item.id === membership.guild_id) ?? (await rows<Guild>('guilds?select=*&id=eq.' + membership.guild_id + '&limit=1'))[0] ?? null
+    : null
   return { session, guild, members, guilds, cycle: cycleData.cycle, boss: cycleData.boss, scores, contribution: contributions[0] ?? null, rewards }
 }
 
