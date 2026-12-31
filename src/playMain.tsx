@@ -5,7 +5,6 @@ import ReactDOM from 'react-dom/client'
 import './styles.css'
 import './play/play.css'
 import PlayMode from './play/PlayMode'
-import PWAInstall from './play/PWAInstall'
 import './play/player-polish.css'
 import './play/battle-polish.css'
 import { preloadFonts } from './lib/fonts'
@@ -18,7 +17,9 @@ installNoZoom()
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+    const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+    const scope = manifestLink ? new URL('.', manifestLink.href).pathname : '/'
+    void navigator.serviceWorker.register(`${scope}sw.js`, { scope })
       .catch(error => console.warn('Ranger Epic offline support could not start:', error))
   }, { once: true })
 }
