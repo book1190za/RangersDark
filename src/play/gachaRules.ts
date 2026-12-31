@@ -1,3 +1,6 @@
+import { gameplayEffectsSupported } from '../lib/gameplayAdapter'
+import type { GameplayClass } from '../lib/gameplaySchema'
+
 /** Shared summon odds and consolation payouts. */
 export const GACHA_GOLD_CHANCE = 0.60
 export const RANGER_GOLD_PAYOUT = 500
@@ -30,3 +33,7 @@ export const isNormalGachaEligible = (characterId: string): boolean => {
   const id = characterId.toLowerCase()
   return !isCollabGachaCharacter(id) && (CORE_NORMAL_GACHA_IDS.has(id) || CURATED_NORMAL_GACHA_IDS.has(id))
 }
+
+/** A summonable Ranger must have a non-empty skill whose every effect is implemented. */
+export const isGachaSkillReady = (cls: Pick<GameplayClass, 'skillEnabled' | 'skill'>): boolean =>
+  cls.skillEnabled !== false && gameplayEffectsSupported(cls.skill.effects)
