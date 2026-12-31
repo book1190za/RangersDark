@@ -5,7 +5,8 @@ import path from 'node:path'
 import { validateCharacter, validateClass } from './gameplay-schema.mjs'
 
 const root = process.cwd()
-const catalog = JSON.parse(await fs.readFile(path.join(root, 'public/mha-collab/catalog.json'), 'utf8'))
+const catalogPath = path.join(root, 'public/mha-collab/catalog.json')
+const catalog = JSON.parse(await fs.readFile(catalogPath, 'utf8'))
 const rangerTemplate = JSON.parse(await fs.readFile(path.join(root, 'public/rangers/u1137h-cony/ranger.json'), 'utf8'))
 const characterTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/characters/cony.json'), 'utf8'))
 const classTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/classes/cony.json'), 'utf8'))
