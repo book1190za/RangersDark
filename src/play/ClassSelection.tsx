@@ -144,7 +144,7 @@ export function ClassDetails({ row }: { row: RangerData }) {
     </section>
     <section><h3>{ui('classAbilities')}</h3>{c.abilities.length ? c.abilities.map((a, i) => <div className="ep-ability" key={a.id}>
       <h4>{a.icon && <img className="ep-effect-icon" src={a.icon} alt="" />}{authored(a.name) ? a.name : (getLang() === 'th' ? 'ความสามารถ ' : 'Ability ') + (i + 1)}</h4>
-      {authored(a.description) ? <p className="ep-authored-description">{a.description}</p> : <><p>{getLang() === 'th' ? 'เงื่อนไขการทำงาน' : 'Activation'}: {a.trigger}</p>{a.conditions.map((condition, j) => <p key={j}>{conditionLabel(condition)}</p>)}<Effects effects={a.effects} ability /></>}
+      {authored(a.description) ? <p className="ep-authored-description">{a.description}</p> : <><p>{pick(['Activation','เงื่อนไขการทำงาน','觸發條件','発動条件'])}: {triggerLabel(a.trigger)}</p>{a.conditions.map((condition, j) => <p key={j}>{conditionLabel(condition)}</p>)}<Effects effects={a.effects} ability /></>}
     </div>) : <p>{ui('classNone')}</p>}</section>
   </div>
 }
