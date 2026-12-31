@@ -27,6 +27,10 @@ try {
   check('MHA characters are routed to collaboration banner', rules.isCollabGachaCharacter('mha_deku') ? 1 : 0, 1)
   check('Collaboration banner matching ignores ID casing', rules.isCollabGachaCharacter('MHA_DEKU') ? 1 : 0, 1)
   check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('regular_hero_duncan') ? 1 : 0, 0)
+  check('Fully implemented source skill can enter a summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'damage', value: 100 }] } }) ? 1 : 0, 1)
+  check('Disabled source skill cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: false, skill: { effects: [{ type: 'damage', value: 100 }] } }) ? 1 : 0, 0)
+  check('Unmapped source effect cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'speedDown', value: 40 }] } }) ? 1 : 0, 0)
+  check('Empty source skill cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [] } }) ? 1 : 0, 0)
   check('Collaboration pool matching is explicit', rules.isCollabGachaCharacter('deku') ? 1 : 0, 0)
   for (const id of ['jessica', 'moon', 'sally']) {
     check('Core normal LINE Ranger remains eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
