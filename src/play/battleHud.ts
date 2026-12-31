@@ -749,7 +749,8 @@ export class BattleHud {
     this.boxes.push({ ...PANEL, hit: { kind: 'block' } })
 
     this.drawInfo(ctx, u)
-    ACTIONS.forEach((a, i) => this.drawActionButton(ctx, u, a, BTN.x + i * (BTN.w + BTN.gap), input))
+    const actions = u.gameplayClass && u.gameplayClass.normalSupport.effects.length === 0 ? ['attack', 'skill1'] as ActionName[] : ACTIONS
+    actions.forEach((a, i) => this.drawActionButton(ctx, u, a, BTN.x + i * (BTN.w + BTN.gap), input))
     this.drawStatuses(ctx, u)
     this.drawCostBar(ctx, b.energy[0])
 
@@ -1118,7 +1119,7 @@ export class BattleHud {
       const el = r.element ? uiImage(UI_SRC.element[r.element]) : null
       if (el) ctx.drawImage(el, P.x - 5, P.y - 4, 28, 28)
       const cd = b.reserveCooldown(r)
-      ;(['skill1', 'skill2'] as ActionName[]).forEach((a, k) => {
+      ;(r.gameplayClass && r.gameplayClass.normalSupport.effects.length === 0 ? ['skill1'] as ActionName[] : ['skill1', 'skill2'] as ActionName[]).forEach((a, k) => {
         const bx = P.x + P.w + 6 + k * (SUP.btnW + SUP.btnGap)
         this.drawSummonButton(ctx, r, i, a, bx, input && !!actor && b.canSummon(actor, r, a), input, cd)
       })
@@ -1179,7 +1180,8 @@ export class BattleHud {
     const b = this.s.battle
     const w = 310, pad = 10, lh = 19
     const cd = b.reserveCooldown(r)
-    const rows = (['skill1', 'skill2'] as ActionName[]).map(a => `${this.actionName(r, a)} · ${areaShort(b.skillOf(r, a).area)} · Cost ${b.costOf(r, a)}`)
+    const actions = r.gameplayClass && r.gameplayClass.normalSupport.effects.length === 0 ? ['skill1'] as ActionName[] : ['skill1', 'skill2'] as ActionName[]
+    const rows = actions.map(a => `${this.actionName(r, a)} · ${areaShort(b.skillOf(r, a).area)} · Cost ${b.costOf(r, a)}`)
     const h = pad * 2 + 20 + rows.length * lh + (cd > 0 ? lh : 0)
     const x = Math.max(8, Math.min(W - w - 8, ax + FOE_SUP.size - w))
     const y = FOE_SUP.top + FOE_SUP.size + 6
