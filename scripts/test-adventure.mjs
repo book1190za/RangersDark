@@ -25,6 +25,10 @@ assert.equal(new Set(STAGE_ENEMY_ASSET_IDS).size, 80, 'enemy asset manifest must
 assert.equal(stages.length, 100, 'campaign must contain exactly 100 stages')
 assert.ok(stages.length > 0, 'expected at least one stage')
 assert.deepEqual([...new Set(stages.map(s => s.chapter))].sort((a,b)=>a-b), [1,2,3,4,5,6,7,8,9,10], 'campaign must contain 10 chapters')
+const campaignEnemyAssets = new Set(enemies.filter(enemy => /^ch\\d{2}_/.test(enemy.id)).map(enemy => enemy.assetVariantId))
+assert.equal(campaignEnemyAssets.size, 80, 'campaign enemy definitions must use 80 unique monster assets')
+assert.deepEqual([...campaignEnemyAssets].sort(), [...STAGE_ENEMY_ASSET_IDS].sort(), 'all 80 imported monster assets must be used by the campaign')
+
 for (let chapter = 1; chapter <= 10; chapter++) {
   const rows = stages.filter(s => s.chapter === chapter).sort((a,b)=>a.order-b.order)
   assert.equal(rows.length, 10, 'chapter ' + chapter + ' must contain 10 stages')
