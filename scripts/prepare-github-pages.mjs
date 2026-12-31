@@ -5,7 +5,7 @@ const OUT_DIR = path.resolve('dist-play')
 
 function normalizeBase(value) {
   const parts = String(value || '/RangersDark/').split('/').filter(Boolean)
-  return `/${parts.join('/')}/`
+  return parts.length ? `/${parts.join('/')}/` : '/'
 }
 
 const base = normalizeBase(process.env.PAGES_BASE_PATH)
