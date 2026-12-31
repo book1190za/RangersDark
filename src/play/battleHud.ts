@@ -819,7 +819,7 @@ export class BattleHud {
       const lang = getLang()
       if (a === 'skill1') {
         const sourceName = u.gameplayClass?.skill.source?.name
-        return (lang === 'th' ? sourceName?.th : lang === 'zh' ? sourceName?.zh : sourceName?.en) || u.gameplayClass.skill.name || (lang === 'zh' ? '能量石招式' : lang === 'th' ? 'ท่าพลังงาน' : 'Energy Move')
+        return (lang === 'th' ? sourceName?.th : lang === 'zh' ? sourceName?.zh : sourceName?.en) || u.gameplayClass.skill.name || (lang === 'zh' ? '終極技能' : lang === 'th' ? 'อัลติเมต' : 'Ultimate')
       }
       return u.gameplayClass.normalSupport.description || (lang === 'zh' ? '普通輔助' : lang === 'th' ? 'ช่วยเหลือปกติ' : 'Normal Support')
     }
