@@ -89,7 +89,16 @@ export default function PlayMode() {
     setLoadError('')
     void (async () => {
       try {
-        const [assets, catalog, adventure] = await Promise.all([listRangers(), loadGameplayCatalog(), loadAdventureCatalog()])
+        const namedLoad = async <T,>(label: string, task: Promise<T>): Promise<T> => {
+          try { return await task } catch (error) {
+            throw new Error(label + ' — ' + (error instanceof Error ? error.message : String(error)))
+          }
+        }
+        const [assets, catalog, adventure] = await Promise.all([
+          namedLoad('เรนเจอร์และไฟล์ภาพ', listRangers()),
+          namedLoad('ตัวละครและอาชีพ', loadGameplayCatalog()),
+          namedLoad('ข้อมูลด่านและศัตรู', loadAdventureCatalog()),
+        ])
         const approved = new Set(assets.filter(a => a.approved).map(a => a.id))
         const ids = [...new Set(catalog.classes.map(c => c.assetVariantId))].filter(id => approved.has(id))
         const configs = new Map(await Promise.all(ids.map(async id => {
