@@ -82,3 +82,18 @@ assert.ok(guildRewards.includes('processedGuildRewardIds'), 'guild rewards must 
 assert.ok(guildRewards.includes('if (!saveProfile(nextProfile))'), 'guild reward claim must report local storage failures instead of silently losing rewards')
 assert.ok(profile.includes('processedGuildRewardIds'), 'profile schema must persist claimed guild reward IDs')
 assert.ok(profile.includes('export function saveProfile(profile: Profile): boolean'), 'profile save must report whether the local write succeeded')
+
+const serverProgress = await fs.readFile(new URL('../supabase/migrations/20270101120000_server_owned_player_profiles.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  'create table if not exists public.player_profiles',
+  'create table if not exists public.player_characters',
+  'alter table public.player_profiles enable row level security',
+  'alter table public.player_characters enable row level security',
+  'revoke all on table public.player_profiles from public, anon, authenticated',
+  'revoke all on table public.player_characters from public, anon, authenticated',
+  'create or replace function private.player_progress_sync()',
+  'create or replace function public.player_progress_sync()',
+  'grant execute on function public.player_progress_sync() to authenticated',
+  "values\n    (v_uid, 'brown', 'starter'),\n    (v_uid, 'cony', 'starter'),\n    (v_uid, 'james', 'starter')",
+]) assert.ok(serverProgress.toLowerCase().includes(fragment.toLowerCase()), 'missing server-owned progression rule: ' + fragment)
+assert.ok(!serverProgress.toLowerCase().includes('insert into public.player_profiles select'), 'legacy browser-authored saves must never be bulk-imported')
