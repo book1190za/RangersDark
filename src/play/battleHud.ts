@@ -749,8 +749,7 @@ export class BattleHud {
     this.boxes.push({ ...PANEL, hit: { kind: 'block' } })
 
     this.drawInfo(ctx, u)
-    const actions = u.gameplayClass && u.gameplayClass.normalSupport.effects.length === 0 ? ['attack', 'skill1'] as ActionName[] : ACTIONS
-    actions.forEach((a, i) => this.drawActionButton(ctx, u, a, BTN.x + i * (BTN.w + BTN.gap), input))
+    ACTIONS.forEach((a, i) => this.drawActionButton(ctx, u, a, BTN.x + i * (BTN.w + BTN.gap), input))
     this.drawStatuses(ctx, u)
     this.drawCostBar(ctx, b.energy[0])
 
