@@ -5,7 +5,7 @@ import './account.css'
 type Mode = 'login' | 'register' | 'reset' | 'update'
 
 export default function AccountPanel() {
-  const [session, setSession] = useState<AccountSession | null>(() => currentSession())
+  const [session, setSession] = useState<AccountSession | null>(null)
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<Mode>('login')
   const [email, setEmail] = useState('')
@@ -17,7 +17,7 @@ export default function AccountPanel() {
 
   useEffect(() => {
     let alive = true
-    void completeAuthRedirect().then(result => { if (alive) { setSession(result.session); if (result.recovery) { setMode('update'); setOpen(true) } } })
+    void (async () => {\n      const result = await completeAuthRedirect()\n      if (result.session) {\n        try { await syncPlayerSave('login') } catch (err) { console.warn('Initial cloud save restore failed:', err) }\n      }\n      if (alive) { setSession(result.session); if (result.recovery) { setMode('update'); setOpen(true) } }\n    })()
     const refresh = window.setInterval(() => { void validSession().then(next => { if (alive) setSession(next) }) }, 60_000)
     return () => { alive = false; window.clearInterval(refresh); if (syncTimer.current) window.clearInterval(syncTimer.current) }
   }, [])
