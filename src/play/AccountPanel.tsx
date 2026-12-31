@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { accountConfigured, currentSession, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, type AccountSession } from './account'
+import { accountConfigured, currentSession, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, validSession, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -45,7 +45,7 @@ export default function AccountPanel() {
       if (mode === 'reset') {
         await sendPasswordReset(email.trim())
         setMessage('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว กรุณาตรวจกล่องจดหมาย')
-      } else if (mode === 'register') {
+      } else if (mode === 'update') {\n        await updatePassword(password)\n        setPassword('')\n        setMode('login')\n        setMessage('เปลี่ยนรหัสผ่านสำเร็จแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่')\n      } else if (mode === 'register') {
         const result = await signUp(email.trim(), password)
         if (result.session) {
           setSession(result.session)
@@ -84,7 +84,7 @@ export default function AccountPanel() {
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
         <h2 id="rd-account-title">{session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : mode === 'reset' || mode === 'update' ? 'ตั้งรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
-          : session ? <div className="rd-account-signed">
+          : session && mode !== 'update' ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
             <strong>{session.user.email ?? 'RangersDark Member'}</strong>
             <span>เชื่อมต่อบัญชีและบันทึกเกมบนคลาวด์แล้ว</span>
@@ -92,7 +92,7 @@ export default function AccountPanel() {
             {error && <p className="rd-account-error">{error}</p>}
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
           </div> : <form onSubmit={submit}>
-            <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>
+            {mode !== 'update' && <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>}
             {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="อย่างน้อย 8 ตัวอักษร" /></label>}
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
