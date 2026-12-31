@@ -31,12 +31,13 @@ import AppUpdate from './AppUpdate'
 import AccountPanel from './AccountPanel'
 import GachaPage from './GachaPage'
 import GearPage from './GearPage'
+import GuildPage from './GuildPage'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems, addEnhancementMaterials } from './collection'
 
-type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear'
+type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild'
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : 'lobby'
+  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -219,16 +220,18 @@ export default function PlayMode() {
           <button className={stage === 'setup' || stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>✥</b><span>{ui("navTeam")}</span></button>
           <button className={stage === 'gacha' ? 'active' : ''} onClick={() => setStage('gacha')}><b>✦</b><span>GACHA</span></button>
           <button className={stage === 'gear' ? 'active' : ''} onClick={() => setStage('gear')}><b>⚒</b><span>ARMORY</span></button>
+          <button className={stage === 'guild' ? 'active' : ''} onClick={() => setStage('guild')}><b>♛</b><span>GUILD</span></button>
         </nav>
         <main className="ep-game-content">
           <InAppNotice />
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-            : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} />
+            : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'gear' ? <GearPage data={data} onBack={() => setStage('lobby')} />
+            : stage === 'guild' ? <GuildPage />
             : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
               setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
               setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
