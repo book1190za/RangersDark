@@ -35,6 +35,9 @@ jobs:
       - name: Test enemy and multi-wave stage data
         run: npm run test:adventure
 
+      - name: Test per-stage gear drops
+        run: npm run test:stage-drops
+
       - name: Build admin editor
         run: npm run build:admin
 

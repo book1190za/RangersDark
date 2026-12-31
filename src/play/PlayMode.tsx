@@ -22,13 +22,15 @@ import { enemyAsCombatClass, type GameplayEnemy, type GameplayStage } from '@/li
 import { adaptRangerConfigForGameplay } from '@/lib/gameplayAdapter'
 import { ENERGY_STONE_FULL } from './energyStone'
 import StageSelection from './StageSelection'
-import { recordStageStars } from './stageProgress'
+import { recordStageStars, useStageStars } from './stageProgress'
+import { rollStageGearDrop } from './stageDrops'
+import { GEAR_BY_ID } from '@/lib/gear'
 import { starsForSurvivors } from './stageResult'
 import './player.css'
 import PWAInstall from './PWAInstall'
 import GachaPage from './GachaPage'
 import GearPage from './GearPage'
-import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel } from './collection'
+import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems, addGear } from './collection'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear'
 const pageFromPath = (): Page => {
@@ -267,6 +269,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
   const [waveIndex, setWaveIndex] = useState(0)
   const [stageComplete, setStageComplete] = useState(false)
   const [clearStars, setClearStars] = useState(0)
+  const [dropReward, setDropReward] = useState<string | null>(null)
+  const earnedStars = useStageStars()
   const carryRef = useRef<{ hp: Map<string, number>; gauge: number } | null>(null)
   const advanceLock = useRef(false)
   // เริ่มเกม: AUTO ปิด · ความเร็ว x1 (ผู้เล่นเลือกเปิดเอง)
@@ -387,12 +391,18 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
         setWaveIndex(i => i + 1)
       } else {
         const stars = starsForSurvivors([...carry.hp.values()].filter(hp => hp > 0).length)
+        // Clear rewards: every Ranger selected for this stage receives EXP; grant one usable EXP item.
+        const activeIds = [...new Set(SLOT_KEYS.map(key => formation[0][key]).filter((id): id is string => !!id).map(id => data.find(row => row.playId === id)?.playId).filter((id): id is string => !!id))]
+        for (const id of activeIds) grantHeroExp(id, 120)
+        addExpItems(1)
+        const gearDrop = rollStageGearDrop(stageDef, !earnedStars[stageDef.id])
+        if (gearDrop) { addGear(gearDrop); setDropReward(gearDrop) }
         recordStageStars(stageDef.id, stars)
         setClearStars(stars)
         setStageComplete(true)
       }
     })
-  }, [revision, scene, stageDef, stageComplete, waveIndex])
+  }, [revision, scene, stageDef, stageComplete, waveIndex, formation, data, earnedStars])
 
   useEffect(() => { scene.speed = speed }, [scene, speed])
   useEffect(() => { scene.auto = auto }, [scene, auto])
@@ -662,7 +672,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, onB
       {dragLine && <svg className={'ep-drag-guide' + (dragLine.mode === 'skill' ? ' energy' : '')} aria-hidden="true"><line x1={dragLine.x1} y1={dragLine.y1} x2={dragLine.x2} y2={dragLine.y2} />{dragLine.mode === 'unit' && <circle cx={dragLine.x2} cy={dragLine.y2} r="12" />}</svg>}
       {dragLine?.mode === 'skill' && <img className="ep-drag-energy-stone" src={ENERGY_STONE_FULL} style={{ left: dragLine.x2, top: dragLine.y2 }} alt="" aria-hidden="true" />}
       {detailUid && <UnitDetailModal unit={scene.battle.unit(detailUid) ?? null} scene={scene} lang={lang} onClose={() => setDetailUid(null)} />}
-      {stageComplete && <div className="ep-stage-clear"><div><span>STAGE CLEAR</span><h2>{stageDef?.names.zh || stageDef?.names.en || stageDef?.id}</h2><div className="ep-stage-stars" aria-label={`${clearStars} 顆星`}>{[0, 1, 2].map(i => <b key={i} className={i < clearStars ? 'earned' : ''}>★</b>)}</div><p>依存活 Ranger 數量獲得 {clearStars} 顆星。</p><button className="ep-primary" onClick={onBack}>返回編組</button><button onClick={onRestart}>再次挑戰</button></div></div>}
+      {stageComplete && <div className="ep-stage-clear"><div><span>STAGE CLEAR</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><div className="ep-stage-stars" aria-label={`${clearStars} stars`}>{[0, 1, 2].map(i => <b key={i} className={i < clearStars ? 'earned' : ''}>★</b>)}</div><p>{lang === 'th' ? `ได้รับ ${clearStars} ดาว · ตัวละครในทีมได้รับ EXP` : `Earned ${clearStars} stars · Team Rangers gained EXP`}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'ไอเทมที่ได้รับ' : lang === 'zh' ? '獲得道具' : lang === 'jp' ? '獲得アイテム' : 'REWARDS'}</h3><div><img src="/gear/exp_tome.svg" alt="" /><span><b>{lang === 'th' ? 'ตำรา EXP' : lang === 'zh' ? '經驗秘典' : lang === 'jp' ? '経験の魔導書' : 'EXP Tome'}</b><small>×1</small></span></div>{dropReward ? <div><img src={GEAR_BY_ID[dropReward].icon} alt="" /><span><b>{GEAR_BY_ID[dropReward].name[lang]}</b><small>{lang === 'th' ? 'อุปกรณ์ · เข้าคลังแล้ว' : 'Gear · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับอุปกรณ์' : 'No gear dropped this run'}</p>}</section><button className="ep-primary" onClick={onBack}>{lang === 'th' ? 'กลับไปจัดทีม' : 'BACK TO TEAM'}</button><button onClick={onRestart}>{lang === 'th' ? 'ท้าทายอีกครั้ง' : 'RETRY'}</button></div></div>}
       <RotateHint />
       {needFs && (
         <button className="fs-gate" onClick={() => enterGameFullscreen()}>

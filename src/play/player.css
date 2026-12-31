@@ -510,3 +510,26 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 @keyframes rd-feature-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(max-width:700px){.rd-gacha-hero{grid-template-columns:minmax(0,1fr) minmax(110px,.75fr);gap:8px;min-height:205px;padding:15px}.rd-gacha-banner-count{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-left:0;border-top:1px solid #ffffff24;padding:10px 0 0}.rd-gacha-feature-art{min-height:130px}.rd-gacha-feature-art img{height:135px;width:135px}.rd-gacha-feature-gear img{width:clamp(42px,15vw,72px)}.rd-gacha-pool{padding:12px}.rd-gacha-pool-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rd-gacha-pool-grid article{min-height:125px;padding:7px 4px}.rd-gacha-pool-grid article img{height:68px}.rd-gacha-pool-grid article b{font-size:10px}.rd-gacha-premium .rd-gacha-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-gacha-premium .rd-pull{padding:10px;min-height:220px}.rd-pull-art{height:92px}.rd-pull-art img{height:88px}}
 @media(prefers-reduced-motion:reduce){.rd-gacha-feature-art img,.rd-gacha-feature-gear img,.rd-gacha-premium .rd-pull.is-revealed{animation:none!important;transition:none!important}}
+
+
+/* Element identity and hero EXP progression */
+.ep-element-tag{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:4px 9px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.07);font-size:12px;font-weight:800;letter-spacing:.02em;color:#f4f0e8}
+.ep-element-fire{border-color:rgba(255,115,74,.55);background:rgba(180,57,28,.2);color:#ffb29a}
+.ep-element-water{border-color:rgba(74,166,255,.55);background:rgba(25,91,160,.22);color:#9bd4ff}
+.ep-element-wood{border-color:rgba(95,190,119,.55);background:rgba(30,110,58,.22);color:#a8e9b4}
+.ep-element-light{border-color:rgba(255,220,105,.55);background:rgba(160,125,30,.2);color:#ffe49a}
+.ep-element-dark{border-color:rgba(173,135,255,.55);background:rgba(85,52,145,.22);color:#d0b8ff}
+.ep-character-card .ep-element-tag,.ep-class-option .ep-element-tag{margin-top:6px}
+.ep-class-preview>.ep-element-tag{margin:0 auto 12px}
+.ep-details .ep-element-tag{margin:0 0 12px}
+.ep-slot-select .ep-element-tag{margin:4px auto 0}
+.rd-hero-exp{display:grid;gap:9px;margin:12px 0 18px;padding:14px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(0,0,0,.16)}
+.rd-hero-exp>div:first-child{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rd-hero-exp small{opacity:.75}
+.rd-hero-exp-track{height:9px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.12)}
+.rd-hero-exp-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9c6bff,#e2bd73)}
+.rd-hero-exp button{justify-self:start;padding:8px 13px;border:1px solid rgba(226,189,115,.45);border-radius:8px;background:rgba(226,189,115,.12);color:inherit;font-weight:800}
+.rd-hero-exp button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Per-stage loot previews and usable EXP item icon */
+.ep-stage-drop-preview{display:grid;gap:5px;margin-top:9px;padding:8px 10px;border:1px solid #d5ad6a38;background:#090e18a8;border-radius:7px}.ep-stage-drop-preview>small{font-size:9px;letter-spacing:1.2px;color:#e5c17c;font-weight:900}.ep-stage-drop-preview>div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ep-stage-drop-preview img{width:34px;height:34px;object-fit:contain;padding:3px;background:#ffffff0a;border:1px solid #ffffff18;border-radius:5px}.ep-stage-loot-reward{margin:14px 0;padding:12px;background:#0b111b;border:1px solid #d6b36a55;text-align:left}.ep-stage-loot-reward h3{margin:0 0 9px;color:#e8c77f;font-size:12px;letter-spacing:1.5px}.ep-stage-loot-reward>div{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #ffffff12}.ep-stage-loot-reward img{width:48px;height:48px;object-fit:contain}.ep-stage-loot-reward span{display:grid;gap:3px}.ep-stage-loot-reward b{font-size:12px;color:#f4e8d1}.ep-stage-loot-reward small,.ep-stage-loot-reward>p{font-size:10px;color:#aab3c0}.rd-exp-item-count{display:flex;align-items:center;gap:7px}.rd-exp-item-count img{width:26px;height:26px;object-fit:contain}

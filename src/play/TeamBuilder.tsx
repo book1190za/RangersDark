@@ -27,7 +27,7 @@ export default function TeamBuilder({ data, formation, setFormation, onStart, bu
         const position = ui('teamPosition',{n:String(i+1)})
         return <div className={'ep-slot' + (row ? ' filled' : '') + (full ? ' capped' : '')} key={slot}>
           <button className="ep-slot-select" disabled={busy || !data.length || full} onClick={() => setPicker({ side, slot })} aria-label={`${side === 0 ? ui('teamOurs') : ui('teamOpponent')} ${position}: ${row ? ui('teamReplace') : ui('teamChooseCharacter')}`}>
-            <small>{position}</small>{row ? <><img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><strong>{characterNameOf(row)}</strong><span>{nameOf(row)}</span><em>{ui('teamReplace')}</em></> : <><b className="ep-plus">＋</b><span>{ui('teamChooseCharacter')}</span></>}
+            <small>{position}</small>{row ? <><img src={`/rangers/${row.item.id}/thumb.png`} alt="" /><strong>{characterNameOf(row)}</strong><span>{nameOf(row)}</span><small className={'ep-element-tag ep-element-'+row.config.element}>{({fire:'🔥 Fire',water:'💧 Water',wood:'🌿 Wood',light:'✨ Light',dark:'🌑 Dark'} as Record<string,string>)[row.config.element] ?? row.config.element}</small><em>{ui('teamReplace')}</em></> : <><b className="ep-plus">＋</b><span>{ui('teamChooseCharacter')}</span></>}
           </button>
           {row && <button className="ep-slot-remove" disabled={busy} aria-label={ui('teamRemoveCharacter',{name:characterNameOf(row)})} onClick={() => setFormation(f => placeClass(f, data, side, slot, null))}>×</button>}
         </div>

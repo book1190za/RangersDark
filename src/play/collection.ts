@@ -57,6 +57,10 @@ export interface Collection {
   v: 1
   /** เลเวลฮีโร่ (ไม่มี = Lv.1) */
   levels: Record<string, number>
+  /** EXP ที่สะสมในเลเวลปัจจุบันของฮีโร่ */
+  heroExp: Record<string, number>
+  /** ไอเทม EXP สำหรับเพิ่มเลเวล */
+  expItems: number
   /** ฮีโร่ที่กดดาวไว้ (เรียงตามลำดับที่กด) */
   favorites: string[]
   /** เซ็ตทีม (เรียงตามลำดับที่สร้าง) */
@@ -74,7 +78,7 @@ const KEY = 'lr:collection'
 
 /** ของเริ่มต้น: ทุกแบบ แบบละ 5 ชิ้น · ค่าสุ่มผูกกับ uid จึงได้ผลเดิมทุกครั้ง */
 export function starterCollection(): Collection {
-  return { v: 1, levels: {}, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
+  return { v: 1, levels: {}, heroExp: {}, expItems: 0, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
 }
 
 function load(): Collection {
@@ -113,7 +117,7 @@ function load(): Collection {
       const pass: PassProgress = ps && typeof ps === 'object'
         ? { level: clampPassLevel(ps.level), premium: ps.premium === true, claimed: Array.isArray(ps.claimed) ? ps.claimed.filter(x => typeof x === 'string') : [] }
         : emptyPass()
-      return { v: 1, levels: raw.levels ?? {}, favorites, teams, story, pass, gear, equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
+      return { v: 1, levels: raw.levels ?? {}, heroExp: raw.heroExp && typeof raw.heroExp === 'object' ? raw.heroExp : {}, expItems: Math.max(0, Math.floor(Number(raw.expItems) || 0)), favorites, teams, story, pass, gear, equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
     }
   } catch { /* ไม่มีค่าที่จำไว้ → ของเริ่มต้น */ }
   return starterCollection()
@@ -145,6 +149,8 @@ export function useCollection(): Collection {
 // ── อ่าน ──
 
 export const heroLevel = (c: Collection, id: string): number => clampHeroLevel(c.levels[id] ?? 1)
+export const heroExp = (c: Collection, id: string): number => Math.max(0, Math.floor(c.heroExp[id] ?? 0))
+export const heroExpToNext = (level: number): number => 100 + Math.max(1, Math.min(59, level)) * 50
 export const isFavorite = (c: Collection, id: string): boolean => c.favorites.includes(id)
 export const itemByUid = (c: Collection, uid: string | undefined): GearItem | undefined =>
   uid ? c.gear.find(g => g.uid === uid) : undefined
@@ -187,7 +193,36 @@ export function unlockCharacter(id: string): boolean {
 // ── เขียน ──
 
 export function setHeroLevel(id: string, lv: number): void {
-  commit({ ...state, levels: { ...state.levels, [id]: clampHeroLevel(lv) } })
+  const level = clampHeroLevel(lv)
+  commit({ ...state, levels: { ...state.levels, [id]: level }, heroExp: { ...state.heroExp, [id]: 0 } })
+}
+
+/** รับ EXP จากการผ่านด่าน; เลเวลอัปอัตโนมัติจนถึง Lv.60 */
+export function grantHeroExp(id: string, amount: number): number {
+  if (!id || !Number.isFinite(amount) || amount <= 0) return 0
+  let level = heroLevel(state, id)
+  if (level >= 60) return 0
+  let exp = heroExp(state, id) + Math.floor(amount)
+  const gained = exp
+  while (level < 60 && exp >= heroExpToNext(level)) { exp -= heroExpToNext(level); level++ }
+  if (level >= 60) exp = 0
+  commit({ ...state, levels: { ...state.levels, [id]: level }, heroExp: { ...state.heroExp, [id]: exp } })
+  return gained
+}
+
+/** ไอเทม EXP: ได้จากการผ่านด่าน ใช้เพิ่ม EXP 250 ให้ฮีโร่หนึ่งตัว */
+export function addExpItems(amount = 1): void {
+  const n = Math.max(0, Math.floor(amount))
+  if (n) commit({ ...state, expItems: state.expItems + n })
+}
+export function useHeroExpItem(id: string): boolean {
+  if (!id || state.expItems <= 0 || heroLevel(state, id) >= 60) return false
+  const next = { ...state, expItems: state.expItems - 1 }
+  state = next
+  try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* เล่นต่อได้แม้บันทึกไม่ได้ */ }
+  for (const fn of listeners) fn(next)
+  grantHeroExp(id, 250)
+  return true
 }
 
 /** กดดาว = เพิ่มเป็นฮีโร่ที่ชอบ · กดอีกที = เอาออก */
