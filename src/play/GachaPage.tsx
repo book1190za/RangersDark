@@ -5,7 +5,7 @@ import { addGear, getCollection, itemByUid, unlockCharacter, useCollection } fro
 import { fmtNum, loadProfile, saveProfile } from './profile'
 import { GEAR, GEAR_BY_ID, isPctStat, type GearItem } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold, isCollabGachaCharacter, isNormalGachaEligible } from './gachaRules'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold, hasSummonPool, isCollabGachaCharacter, isNormalGachaEligible } from './gachaRules'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
 type GachaTab = 'ranger'|'collab'|'gear'
@@ -44,6 +44,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const draw=(count:number)=>{
   if(revealing)return
   const isGear=tab==='gear',pool=tab==='collab'?collabCharacters:summonCharacters,cost=isGear?(count===1?40:200):(count===1?50:450),p=loadProfile()
+  if(!isGear&&!hasSummonPool(pool.length)){setNotice(lang==='th'?'ตู้สุ่มนี้ยังไม่มีตัวละครให้สุ่ม กรุณาลองใหม่ภายหลัง':lang==='zh'?'此卡池目前沒有可抽取角色，請稍後再試':lang==='jp'?'このガチャには現在キャラクターがいません。後でもう一度お試しください':'This banner has no available characters. Please try again later.');return}
   if(!isGear&&p.gem<cost){setNotice(w.noFunds+' · '+w.need+' '+cost+' '+w.gems);return}
   if(isGear&&p.gold<cost){setNotice(w.noFunds+' · '+w.need+' '+cost+' '+w.gold);return}
   setNotice('');if(!isGear)p.gem-=cost;else p.gold-=cost

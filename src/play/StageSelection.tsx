@@ -4,7 +4,7 @@ import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
 import { useStageClears } from './stageProgress'
 import { stageDropFor, stageRewardsFor, STAGE_DROP_ITEMS } from './stageDrops'
-import { energyCostForStage, energyTimeToNext, loadProfile, saveProfile, type Profile } from './profile'
+import { energyCostForStage, energyTimeToNext, loadProfile, type Profile } from './profile'
 
 const localized = (names: { en?: string | null; th?: string | null; zh?: string | null; jp?: string | null }, fallback: string) => {
   const lang = getLang()
@@ -25,7 +25,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
   const [clock, setClock] = useState(Date.now())
   useEffect(() => {
-    const refresh = () => { const next = loadProfile(); saveProfile(next); setProfile(next); setClock(Date.now()) }
+    const refresh = () => { setProfile(loadProfile()); setClock(Date.now()) }
     refresh()
     const timer = window.setInterval(refresh, 1000)
     return () => window.clearInterval(timer)
