@@ -28,13 +28,21 @@ try {
     assert.equal(gameplayClass.assetVariantId, row.asset, row.id + ' sprite mapping')
     assert.equal(ranger.id, row.asset, row.id + ' Ranger asset identity')
     assert.equal(ranger.approved, true, row.id + ' must be approved for player roster')
-    assert.ok(gameplayClass.normalAttack && gameplayClass.skill && gameplayClass.skill.effects.length > 0, row.id + ' must have real combat and skill data')
-    assert.ok(Array.isArray(gameplayClass.abilities), row.id + ' abilities must be defined')
+    assert.ok(gameplayClass.normalAttack && gameplayClass.skill && gameplayClass.skill.source?.code, row.id + ' must retain real combat and original source skill data')
+    if (gameplayClass.skillEnabled === false) {
+      assert.deepEqual(gameplayClass.skill.effects, [], row.id + ' unsupported source effects must not be fabricated')
+      assert.deepEqual(gameplayClass.normalSupport.effects, [], row.id + ' unsupported second action must not be fabricated')
+      assert.deepEqual(gameplayClass.abilities, [], row.id + ' unverified passive abilities must not be fabricated')
+    } else {
+      assert.ok(gameplayClass.skill.effects.length > 0, row.id + ' enabled skill must have implemented effects')
+      assert.ok(Array.isArray(gameplayClass.abilities), row.id + ' abilities must be defined')
+    }
     for (const file of ['body.sam', 'body.plist', 'body.png', 'thumb.png']) {
       await access('public/rangers/' + row.asset + '/' + file)
     }
   }
-  console.log('✓ Brown, Cony and James are approved playable Rangers with authored skills, abilities and complete sprite assets')
+  console.log('✓ Brown, Cony and James are approved playable Rangers with source skill references and complete sprite assets
+  ✓ Unsupported original effects are gated rather than replaced with fabricated actions')
   console.log('✓ Starter grant is fixed, waits for all three, and preserves previously owned characters')
 } finally {
   await rm(output, { force: true })
