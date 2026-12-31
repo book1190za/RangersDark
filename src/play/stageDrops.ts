@@ -22,7 +22,8 @@ export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'orde
   const offset = (order - 1) % pool.length
   const rotated = [...pool.slice(offset), ...pool.slice(0, offset)]
   const size = order % 5 === 0 ? 4 : order >= 8 ? 3 : 2
-  const chance = Math.min(0.72, 0.08 + (chapter - 1) * 0.12 + (order - 1) * 0.025 + (order % 5 === 0 ? 0.12 : 0))
+  const stageIndex = (chapter - 1) * 10 + (order - 1)
+  const chance = 0.08 + stageIndex * 0.018
   return {
     id: stage.id,
     chance: Math.round(chance * 100) / 100,
