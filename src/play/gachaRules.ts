@@ -8,10 +8,14 @@ export const rollGachaGold = (random: number = Math.random()): boolean => random
 /** Collaboration character IDs are kept in their own summon pool. */
 export const isCollabGachaCharacter = (characterId: string): boolean => characterId.startsWith('mha_')
 
-/** Mascot/monster Rangers are intentionally not eligible for the normal character summon pool. */
-const NON_HUMAN_NORMAL_GACHA_IDS = new Set([
-  'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal',
-  'brown', 'cony', 'sally', 'leonard', 'frog',
-])
+/**
+ * Normal summons use a positive allowlist, not a monster blacklist.
+ * The three named core Rangers are regular LINE characters; the free starters
+ * are removed separately by GachaPage. Additional curated normal Rangers are
+ * generated with the regular_ prefix by import-regular-rangers.mjs.
+ * Unknown, mascot, monster, frog, and future archive-only IDs stay excluded.
+ */
+const CORE_NORMAL_GACHA_IDS = new Set(['jessica', 'moon', 'sally'])
 export const isNormalGachaEligible = (characterId: string): boolean =>
-  !isCollabGachaCharacter(characterId) && !NON_HUMAN_NORMAL_GACHA_IDS.has(characterId.toLowerCase())
+  !isCollabGachaCharacter(characterId) &&
+  (CORE_NORMAL_GACHA_IDS.has(characterId.toLowerCase()) || characterId.toLowerCase().startsWith('regular_'))
