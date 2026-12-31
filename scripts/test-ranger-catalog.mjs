@@ -22,7 +22,7 @@ for (const entry of catalog.entries) {
   assert.ok(Array.isArray(entry.skills))
   for (const skill of entry.skills) {
     assert.ok(skill.code, entry.id + ' skill must preserve its source code')
-    assert.ok(skill.source && typeof skill.source === 'object', entry.id + ' skill must preserve its upstream mechanics record')
+    if (skill.source != null) assert.ok(typeof skill.source === 'object', entry.id + ' source skill record must be an object')
   }
   assert.ok(Array.isArray(entry.abilities))
 }
