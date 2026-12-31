@@ -58,6 +58,15 @@ export const EFFECT_TYPES = [
   'poison',
   'deadlyPoison',
   'attackDown',
+  'skillResDown',
+  'skillEvadeDown',
+  'evadeDown',
+  'skillHitDown',
+  'skillHitUp',
+  'skillEvadeUp',
+  'evadeUp',
+  'speedUp',
+  'breakInvincible',
   'speedDown',
   'critRateDown',
   'critDamageDown',
@@ -73,6 +82,10 @@ export const EFFECT_TYPES = [
   'attackUp',
   'critRateUp',
   'critDamageUp',
+  'skillHitUp',
+  'skillEvadeUp',
+  'evadeUp',
+  'speedUp',
   'reflect',
   'taunt',
   'damageReduction',
@@ -96,6 +109,11 @@ export const ATTACK_SKILL_EFFECT_TYPES = [
   'poison',
   'deadlyPoison',
   'attackDown',
+  'skillResDown',
+  'skillEvadeDown',
+  'evadeDown',
+  'skillHitDown',
+  'breakInvincible',
   'speedDown',
   'critRateDown',
   'critDamageDown',
@@ -334,6 +352,15 @@ export const EFFECT_LABEL_ZH: Record<GameplayEffectType, string> = {
   cleanseDebuffs: '解除負面效果',
   cleanseDamageOverTime: '解除持續傷害',
   cleansePoison: '解除中毒／劇毒',
+  skillResDown: '降低技能抗性',
+  skillEvadeDown: '降低技能閃避',
+  evadeDown: '降低閃避率',
+  skillHitDown: '降低技能命中率',
+  skillHitUp: '提升技能命中率',
+  skillEvadeUp: '提升技能閃避率',
+  evadeUp: '提升閃避率',
+  speedUp: '提升速度',
+  breakInvincible: '解除無敵效果',
   skillGaugeGainModifier: '技能條累積量修正',
   fixedDamage: '固定傷害',
   poisonDamageReduction: '降低中毒傷害',
@@ -380,7 +407,7 @@ export function newGameplayCharacter(id: string): GameplayCharacter {
 }
 
 export function newGameplayEffect(type: GameplayEffectType = 'damage'): GameplayEffect {
-  if (['removeShield', 'dispelBuffs', 'cleanseDebuffs', 'cleanseDamageOverTime', 'cleansePoison', 'removeTaunt', 'removeStun', 'removeSilence'].includes(type)) return { type }
+  if (['removeShield', 'dispelBuffs', 'breakInvincible', 'cleanseDebuffs', 'cleanseDamageOverTime', 'cleansePoison', 'removeTaunt', 'removeStun', 'removeSilence'].includes(type)) return { type }
   if (['stun', 'silence', 'taunt'].includes(type)) return { type, duration: 1 }
   if (type === 'damage' || type === 'fixedDamage') return { type, value: type === 'damage' ? 100 : 0, hits: 1 }
   return { type, value: 10, duration: 1 }
