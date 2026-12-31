@@ -30,8 +30,24 @@ const json = async <T>(res: Response): Promise<T> => {
 }
 
 
-const loadStaticRangerList = () =>
-  fetch('/rangers/index.json', { cache: 'no-cache' }).then(json<{ rangers: RangerListItem[] }>).then(d => d.rangers)
+const loadStaticRangerList = async (): Promise<RangerListItem[]> => {
+  const url = '/rangers/index.json'
+  let response: Response
+  try {
+    response = await fetch(url, { cache: 'no-store' })
+  } catch (error) {
+    throw new Error(`GET ${url} failed: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  if (!response.ok) throw new Error(`GET ${url} returned HTTP ${response.status}`)
+  let data: { rangers?: RangerListItem[] }
+  try {
+    data = await response.json() as { rangers?: RangerListItem[] }
+  } catch {
+    throw new Error(`GET ${url} returned invalid JSON`)
+  }
+  if (!Array.isArray(data.rangers)) throw new Error(`GET ${url} is missing the rangers array`)
+  return data.rangers
+}
 
 export const listRangers = () => {
   // Cloudflare Pages is static hosting: do not call editor-only /api endpoints in production.

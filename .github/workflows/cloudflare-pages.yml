@@ -111,3 +111,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy ./dist-play --project-name=rangersdark --branch=main
+
+      - name: Smoke-test published Ranger runtime files
+        env:
+          PAGES_BASE_URL: https://rangersdark.pages.dev
+        run: node scripts/test-cloudflare-deploy.mjs
