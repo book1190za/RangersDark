@@ -5,6 +5,7 @@ import { addGear, getCollection, itemByUid, unlockCharacter, useCollection } fro
 import { fmtNum, loadProfile, saveProfile } from './profile'
 import { GEAR, GEAR_BY_ID, isPctStat, type GearItem } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold } from './gachaRules'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
 type PullResult = { kind:'ranger'|'gear'|'gold'; name:string; rarity:number; isNew:boolean; detail:string; image:string; stats:string[] }
@@ -17,10 +18,7 @@ const words = {
 const pick = <T,>(items:T[]) => items[Math.floor(Math.random()*items.length)]
 const rarity = () => { const n=Math.random(); return n<.05?5:n<.25?4:3 }
 const FREE_STARTER_IDS = new Set(['brown','cony','james'])
-const GOLD_REWARD_CHANCE = 0.60
-const RANGER_GOLD_REWARD = 500
-const GEAR_GOLD_REWARD = 100
-const itemChance = (count:number) => count > 0 ? (1-GOLD_REWARD_CHANCE)/count : 0
+
 const pct = (n:number,total:number) => total ? (n/total*100).toFixed(2)+'%' : '0.00%'
 const statName:Record<string,string>={hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',crit:'CRIT',critDmg:'CRIT DMG',hit:'HIT',evade:'EVADE',skillHit:'SKILL HIT',skillRes:'SKILL RES',skillEvade:'SKILL EVADE',skillDmgRes:'SKILL DMG RES'}
 function gearLines(item:GearItem,w:typeof words[Lang]) {
@@ -38,7 +36,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const [notice,setNotice]=useState('')
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
  const summonCharacters=useMemo(()=>characters.filter(row=>!FREE_STARTER_IDS.has(row.gameplayCharacter.id)),[characters])
- const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct((GEAR.filter(x=>x.rarity===r).length/GEAR.length)*(1-GOLD_REWARD_CHANCE),1)})),[])
+ const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct((GEAR.filter(x=>x.rarity===r).length/GEAR.length)*(1-GACHA_GOLD_CHANCE),1)})),[])
  const totalGear=collection.gear.length
  useEffect(()=>{if(!revealing)return;if(revealed>=results.length){setRevealing(false);return}const timer=window.setTimeout(()=>setRevealed(n=>Math.min(results.length,n+1)),430);return()=>window.clearTimeout(timer)},[revealing,revealed,results.length])
  const draw=(count:number)=>{
@@ -51,7 +49,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
   for(let i=0;i<count;i++){
    if(tab==='ranger'){
     if(Math.random()<GOLD_REWARD_CHANCE){
-     p.gold+=RANGER_GOLD_REWARD
+     p.gold+=RANGER_GOLD_PAYOUT
      out.push({kind:'gold',name:'+'+fmtNum(RANGER_GOLD_REWARD)+' '+w.gold,rarity:1,isNew:false,detail:w.goldReward,image:'',stats:[]})
     }else{
      const row=pick(summonCharacters);if(!row)continue
@@ -60,7 +58,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     }
    }else{
     if(Math.random()<GOLD_REWARD_CHANCE){
-     p.gold+=GEAR_GOLD_REWARD
+     p.gold+=GEAR_GOLD_PAYOUT
      out.push({kind:'gold',name:'+'+fmtNum(GEAR_GOLD_REWARD)+' '+w.gold,rarity:1,isNew:false,detail:w.goldReward,image:'',stats:[]})
     }else{
      const tpl=pick(GEAR),uid=addGear(tpl.id),item=uid?itemByUid(getCollection(),uid):undefined
@@ -80,7 +78,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
    {tab==='ranger'&&featured?<div className="rd-gacha-feature-art"><img src={'/rangers/'+featured.item.id+'/thumb.png'} alt={characterNameOf(featured)}/><b>{characterNameOf(featured)}</b><small>{w.featured}</small></div>:<div className="rd-gacha-feature-gear">{['katana_blaze','blade_frost','plate_dawn'].map(id=><img key={id} src={GEAR_BY_ID[id].icon} alt={GEAR_BY_ID[id].name[lang]}/>)}</div>}
    <div className="rd-gacha-banner-count"><strong>{tab==='ranger'?summonCharacters.filter(x=>collection.ownedCharacters.includes(x.gameplayCharacter.id)).length+'/'+summonCharacters.length:totalGear+' GEAR'}</strong><small>{tab==='ranger'?w.ownedCount:w.inventory}</small></div>
   </section>
-  <section className="rd-gacha-pool"><header><h2>{w.pool}</h2><span>{tab==='ranger'?summonCharacters.length:GEAR.length} ITEMS</span></header><div className="rd-gacha-pool-grid">{tab==='ranger'?summonCharacters.map(row=><article key={row.gameplayCharacter.id} className={collection.ownedCharacters.includes(row.gameplayCharacter.id)?'is-owned':''}><img src={'/rangers/'+row.item.id+'/thumb.png'} alt={characterNameOf(row)}/><b>{characterNameOf(row)}</b><small>{collection.ownedCharacters.includes(row.gameplayCharacter.id)?w.ownedCount:row.gameplayClass.names.en}</small><em>{pct(itemChance(summonCharacters.length),1)}</em></article>):GEAR.map(tpl=><article key={tpl.id} className={'gear-'+tpl.rarity}><img src={tpl.icon} alt={tpl.name[lang]}/><b>{tpl.name[lang]}</b><small>{w[tpl.slot]} · {tpl.rarity.toUpperCase()}</small><em>{statName[tpl.main.stat]??tpl.main.stat} +{tpl.main.value}{isPctStat(tpl.main.stat)?'%':''}</em><small>{pct(itemChance(GEAR.length),1)}</small></article>)}</div></section>
+  <section className="rd-gacha-pool"><header><h2>{w.pool}</h2><span>{tab==='ranger'?summonCharacters.length:GEAR.length} ITEMS</span></header><div className="rd-gacha-pool-grid">{tab==='ranger'?summonCharacters.map(row=><article key={row.gameplayCharacter.id} className={collection.ownedCharacters.includes(row.gameplayCharacter.id)?'is-owned':''}><img src={'/rangers/'+row.item.id+'/thumb.png'} alt={characterNameOf(row)}/><b>{characterNameOf(row)}</b><small>{collection.ownedCharacters.includes(row.gameplayCharacter.id)?w.ownedCount:row.gameplayClass.names.en}</small><em>{pct(gachaItemChance(summonCharacters.length),1)}</em></article>):GEAR.map(tpl=><article key={tpl.id} className={'gear-'+tpl.rarity}><img src={tpl.icon} alt={tpl.name[lang]}/><b>{tpl.name[lang]}</b><small>{w[tpl.slot]} · {tpl.rarity.toUpperCase()}</small><em>{statName[tpl.main.stat]??tpl.main.stat} +{tpl.main.value}{isPctStat(tpl.main.stat)?'%':''}</em><small>{pct(itemChance(GEAR.length),1)}</small></article>)}</div></section>
   <section className="rd-gacha-rate-panel" aria-label={w.rates} style={{margin:'16px 0',padding:'14px',border:'1px solid rgba(255,255,255,.16)',borderRadius:'12px',background:'rgba(8,14,28,.72)'}}><h3 style={{margin:'0 0 10px'}}>{w.rates}</h3>{tab==='ranger'?<><p style={{margin:'0 0 8px'}}>{w.goldChance}: <b>{pct(GOLD_REWARD_CHANCE,1)}</b> · {w.goldReward}: <b>+{fmtNum(RANGER_GOLD_REWARD)} {w.gold}</b></p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:'8px'}}>{summonCharacters.map(row=><div key={row.gameplayCharacter.id} style={{display:'flex',justifyContent:'space-between',gap:'8px'}}><span>{characterNameOf(row)}</span><b>{pct(itemChance(summonCharacters.length),1)}</b></div>)}</div></>:<><p style={{margin:'0 0 8px'}}>{w.goldChance}: <b>{pct(GOLD_REWARD_CHANCE,1)}</b> · {w.goldReward}: <b>+{fmtNum(GEAR_GOLD_REWARD)} {w.gold}</b></p><p style={{margin:'0 0 8px'}}>{w.perItem}: <b>{pct(itemChance(GEAR.length),1)}</b> each ({GEAR.length} items)</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(110px,1fr))',gap:'8px'}}>{gearRarityRates.map(x=><div key={x.rarity} style={{display:'flex',justifyContent:'space-between',gap:'6px'}}><span>{x.rarity.toUpperCase()}</span><b>{x.rate}</b></div>)}</div></>}</section>
   <section className="rd-gacha-actions"><div><small>{w.cost}</small><b>{tab==='ranger'?'50 / 450 Gems':'40 / 200 Gold'}</b></div><button disabled={revealing} onClick={()=>draw(1)}>{w.single}</button><button className="gold" disabled={revealing} onClick={()=>draw(10)}>{w.ten}</button></section>
   {notice&&<p className="rd-gacha-notice" role="status">{notice}</p>}
