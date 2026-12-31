@@ -19,7 +19,7 @@
 - Production npm dependencies are audited; the PR workflow applies available non-breaking npm fixes and persists the lockfile.
 - Gameplay, roster/save migration, stage/drop/economy, admin, PWA, and pre-launch security regression suites run before build.
 - Campaign stages now import 80 unique original Hard/Extreme enemy sprite sets from the 181-record LINE Rangers enemy reference dataset; each chapter gets eight distinct models. These assets are marked `enemyOnly=true` and `approved=false`, and the generated manifest/schema/loader/tests reject overlap with playable Ranger assets. All 10 Guild Raid bosses use the dedicated monster-only subset.
-- Supabase migration `prelaunch_security_hardening` is applied and verified: anonymous access to player saves/guild tables is revoked; authenticated save deletion is revoked; client-callable guild raid damage RPC is revoked.
+- Supabase migrations `prelaunch_security_hardening` and `guild_tables_read_only` are applied and verified: anonymous access to player saves/guild tables is revoked; authenticated clients have read-only guild table access; save deletion and client-callable guild raid damage RPC are revoked.
 - Supabase migration `index_guild_foreign_keys` is applied; all six foreign-key indexes flagged by the database advisor now exist. Low-volume unused-index notices are expected until data grows.
 - Supabase migration `player_save_payload_limits` is applied: cloud saves must be JSON objects under 1 MiB and `updated_at` is now assigned by a database trigger.
 - Guild boss records that previously used Moon, Cony, and James art are corrected. All ten live boss rows now reference dedicated monster assets; a database CHECK constraint prevents reintroducing playable Ranger assets.
