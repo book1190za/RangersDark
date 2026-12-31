@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, syncPlayerSave, updatePassword, verifySession, type AccountSession } from './account'
+import { useEffect, useState } from 'react'
+import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -13,44 +13,16 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const syncTimer = useRef<number | null>(null)
 
   useEffect(() => {
     let alive = true
     void (async () => {
       const result = await completeAuthRedirect()
-      if (result.session) {
-        try {
-          const sync = await syncPlayerSave('login')
-          if (sync === 'restored' && sessionStorage.getItem('rd:cloud-restore-reload') !== '1') {
-            sessionStorage.setItem('rd:cloud-restore-reload', '1')
-            window.location.reload()
-            return
-          }
-          sessionStorage.removeItem('rd:cloud-restore-reload')
-        } catch (err) { console.warn('Initial cloud save restore failed:', err) }
-      }
       if (alive) { setSession(result.session); onSessionChange?.(!!result.session); if (result.recovery) { setMode('update'); setOpen(true) } }
     })()
     const refresh = window.setInterval(() => { void verifySession().then(next => { if (alive) { setSession(next); onSessionChange?.(!!next) } }) }, 60_000)
-    return () => { alive = false; window.clearInterval(refresh); if (syncTimer.current) window.clearInterval(syncTimer.current) }
+    return () => { alive = false; window.clearInterval(refresh) }
   }, [onSessionChange])
-
-  useEffect(() => {
-    if (!session) {
-      if (syncTimer.current) window.clearInterval(syncTimer.current)
-      syncTimer.current = null
-      return
-    }
-    let previous = ''
-    syncTimer.current = window.setInterval(() => {
-      const signature = Object.keys(localStorage).filter(k => k !== 'rd:supabase-session' && !k.startsWith('sb-')).sort().map(k => `${k}:${localStorage.getItem(k)}`).join('|')
-      if (!signature || signature === previous) return
-      previous = signature
-      void syncPlayerSave('push').catch(err => console.warn('Cloud save sync failed:', err))
-    }, 5000)
-    return () => { if (syncTimer.current) window.clearInterval(syncTimer.current); syncTimer.current = null }
-  }, [session?.user.id])
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -67,22 +39,18 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
       } else if (mode === 'register') {
         const result = await signUp(email.trim(), password)
         if (result.session) {
-          const sync = await syncPlayerSave('login')
-          if (sync === 'restored') { sessionStorage.setItem('rd:cloud-restore-reload', '1'); window.location.reload(); return }
           setSession(result.session)
           onSessionChange?.(true)
-          setMessage('สมัครสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
+          setMessage('สมัครสำเร็จ · ความคืบหน้าเกมบันทึกไว้ในอุปกรณ์นี้ชั่วคราว')
         } else {
           setMessage('สมัครสำเร็จแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')
           setMode('login')
         }
       } else {
         const next = await signIn(email.trim(), password)
-        const sync = await syncPlayerSave('login')
-        if (sync === 'restored') { sessionStorage.setItem('rd:cloud-restore-reload', '1'); window.location.reload(); return }
         setSession(next)
         onSessionChange?.(true)
-        setMessage('เข้าสู่ระบบสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
+        setMessage('เข้าสู่ระบบสำเร็จ · ความคืบหน้าเกมบันทึกไว้ในอุปกรณ์นี้ชั่วคราว')
       }
       setPassword('')
     } catch (err) { setError(err instanceof Error ? err.message : 'ดำเนินการไม่สำเร็จ') }
@@ -110,7 +78,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
           : session && mode !== 'update' ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
             <strong>{session.user.email ?? 'RangersDark Member'}</strong>
-            <span>เชื่อมต่อบัญชีและบันทึกเกมบนคลาวด์แล้ว</span>
+            <span>เชื่อมต่อบัญชีแล้ว · ข้อมูลเกมบันทึกในอุปกรณ์นี้</span>
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
