@@ -70,5 +70,6 @@
       }
     }
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": true
 }
