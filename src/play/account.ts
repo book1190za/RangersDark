@@ -6,7 +6,6 @@ declare global {
 const SUPABASE_URL = (window.RANGERSDARK_SUPABASE?.url ?? '').replace(/\/$/, '')
 const SUPABASE_ANON_KEY = window.RANGERSDARK_SUPABASE?.anonKey ?? ''
 const SESSION_KEY = 'rd:supabase-session'
-const SAVE_TABLE = 'player_saves'
 
 export type AccountUser = { id: string; email?: string }
 export type AccountSession = { access_token: string; refresh_token: string; expires_at: number; user: AccountUser }
@@ -138,56 +137,14 @@ export async function validSession(): Promise<AccountSession | null> {
   }
 }
 
-function collectLocalSave(): Record<string, string> {
-  const data: Record<string, string> = {}
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i)
-    if (!key || key === SESSION_KEY || key.startsWith('sb-')) continue
-    const value = localStorage.getItem(key)
-    if (value !== null) data[key] = value
-  }
-  return data
-}
-
-function restoreLocalSave(data: Record<string, string>): void {
-  // Replace game data only; authentication/session keys are never touched.
-  const existing: string[] = []
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i)
-    if (key && key !== SESSION_KEY && !key.startsWith('sb-')) existing.push(key)
-  }
-  existing.forEach(key => localStorage.removeItem(key))
-  Object.entries(data).forEach(([key, value]) => {
-    if (key !== SESSION_KEY && !key.startsWith('sb-')) localStorage.setItem(key, value)
-  })
-}
-
-export async function syncPlayerSave(mode: 'login' | 'push' = 'login'): Promise<'restored' | 'uploaded' | 'synced'> {
+/**
+ * Cloud progression writes are intentionally disabled. The legacy format lets
+ * the browser author currencies, roster and stage progress, so syncing it would
+ * let a modified client forge progression. Keep local saves intact until
+ * server-owned progression commands and migration are shipped.
+ */
+export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise<'local-only'> {
   const session = await validSession()
   if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
-  const headers = { Prefer: 'resolution=merge-duplicates,return=minimal' }
-  const query = `/rest/v1/${SAVE_TABLE}?user_id=eq.${encodeURIComponent(session.user.id)}&select=user_id,save_data,updated_at`
-  const rows = await request(query, { method: 'GET' }, session.access_token)
-  const local = collectLocalSave()
-  if (mode === 'login') {
-    if (Array.isArray(rows) && rows.length && rows[0].save_data && typeof rows[0].save_data === 'object') {
-      const remote = rows[0].save_data as Record<string, string>
-      const stable = (value: Record<string, string>) => JSON.stringify(Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))))
-      if (stable(local) !== stable(remote)) {
-        restoreLocalSave(remote)
-        return 'restored'
-      }
-      return 'synced'
-    }
-    await request(`/rest/v1/${SAVE_TABLE}`, {
-      method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: JSON.stringify({ user_id: session.user.id, save_data: local, updated_at: new Date().toISOString() }),
-    }, session.access_token)
-    return 'uploaded'
-  }
-  await request(`/rest/v1/${SAVE_TABLE}`, {
-    method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ user_id: session.user.id, save_data: local, updated_at: new Date().toISOString() }),
-  }, session.access_token)
-  return 'synced'
+  return 'local-only'
 }
