@@ -818,8 +818,8 @@ export class BattleHud {
     if (a === 'attack') return t('attack')
     if (u.gameplayClass) {
       const lang = getLang()
-      if (a === 'skill1') return lang === 'zh' ? '能量石招式' : lang === 'th' ? 'ท่าพลังงาน' : 'Energy Move'
-      return lang === 'zh' ? '普通輔助' : lang === 'th' ? 'ช่วยเหลือปกติ' : 'Normal Support'
+      if (a === 'skill1') return u.gameplayClass.skill.name || (lang === 'zh' ? '能量石招式' : lang === 'th' ? 'ท่าพลังงาน' : 'Energy Move')
+      return u.gameplayClass.normalSupport.description || (lang === 'zh' ? '普通輔助' : lang === 'th' ? 'ช่วยเหลือปกติ' : 'Normal Support')
     }
     const info = gameSkill(this.s.infoOf(u), a)
     return (getLang() === 'zh' ? properNameZhTw(info?.code ?? '') : null) ?? localName(info?.name) ?? (a === 'skill1' ? t('skill1') : t('skill2'))
