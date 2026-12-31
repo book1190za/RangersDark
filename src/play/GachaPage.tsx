@@ -5,10 +5,10 @@ import { addGear, getCollection, itemByUid, unlockCharacter, useCollection } fro
 import { fmtNum, loadProfile, saveProfile } from './profile'
 import { GEAR, GEAR_BY_ID, isPctStat, type GearItem } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold } from './gachaRules'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold, isCollabGachaCharacter } from './gachaRules'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
-type GachaTab = 'ranger'|'gear'
+type GachaTab = 'ranger'|'collab'|'gear'
 type PullResult = { kind:'ranger'|'gear'|'gold'; name:string; rarity:number; isNew:boolean; detail:string; image:string; stats:string[] }
 const words = {
  en:{title:'SUMMON GATE',sub:'Choose a banner, inspect its pool, then summon your next battle partner.',ranger:'NORMAL BANNER',collab:'COLLAB BANNER',gear:'GEAR BANNER',single:'SUMMON ×1',ten:'SUMMON ×10',cost:'SUMMON COST',gems:'Gems',result:'SUMMON RESULTS',close:'CLOSE',owned:'Owned Rangers',new:'NEW RANGER',duplicate:'Duplicate → 1,000 Gold',gold:'Gold',inventory:'Gear inventory',empty:'Choose a banner and summon to reveal rewards.',weapon:'Weapon',armor:'Armor',acc:'Accessory',pool:'AVAILABLE IN THIS BANNER',featured:'FEATURED POOL',reveal:'REVEALING REWARDS',skip:'REVEAL ALL',acquired:'ACQUIRED',main:'MAIN STAT',element:'ELEMENT BONUS',displayTier:'Visual tier only · character stars do not change base stats',ownedCount:'COLLECTED',rangerDesc:'Only summonable Rangers appear; free starter Rangers are excluded.',gearDesc:'All 15 gear designs can appear. Each copy rolls its own options.',rates:'SUMMON RATES',perItem:'Chance per item',rarityRates:'Gear rarity chance',goldReward:'Gold consolation reward',goldChance:'Gold reward chance',noFunds:'Not enough currency',need:'Required'},
@@ -36,13 +36,14 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const [revealing,setRevealing]=useState(false)
  const [notice,setNotice]=useState('')
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
- const summonCharacters=useMemo(()=>characters.filter(row=>!FREE_STARTER_IDS.has(row.gameplayCharacter.id)),[characters])
+ const summonCharacters=useMemo(()=>characters.filter(row=>!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&!isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
+ const collabCharacters=useMemo(()=>characters.filter(row=>isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
  const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct((GEAR.filter(x=>x.rarity===r).length/GEAR.length)*(1-GACHA_GOLD_CHANCE),1)})),[])
  const totalGear=collection.gear.length
  useEffect(()=>{if(!revealing)return;if(revealed>=results.length){setRevealing(false);return}const timer=window.setTimeout(()=>setRevealed(n=>Math.min(results.length,n+1)),430);return()=>window.clearTimeout(timer)},[revealing,revealed,results.length])
  const draw=(count:number)=>{
   if(revealing)return
-  const isGear=tab==='gear',pool=summonCharacters,cost=isGear?(count===1?40:200):(count===1?50:450),p=loadProfile()
+  const isGear=tab==='gear',pool=tab==='collab'?collabCharacters:summonCharacters,cost=isGear?(count===1?40:200):(count===1?50:450),p=loadProfile()
   if(!isGear&&p.gem<cost){setNotice(w.noFunds+' · '+w.need+' '+cost+' '+w.gems);return}
   if(isGear&&p.gold<cost){setNotice(w.noFunds+' · '+w.need+' '+cost+' '+w.gold);return}
   setNotice('');if(!isGear)p.gem-=cost;else p.gold-=cost
@@ -69,14 +70,14 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
   }
   saveProfile(p);setProfile({...p});setResults(out);setRevealed(0);setRevealing(out.length>0)
  }
- const activeCharacters=summonCharacters
+ const activeCharacters=tab==='collab'?collabCharacters:summonCharacters
  const featured=activeCharacters.find(x=>!collection.ownedCharacters.includes(x.gameplayCharacter.id))??activeCharacters[0]
  return <main className="rd-gacha rd-gacha-premium">
   <button className="rd-gacha-back" onClick={onBack}>← BACK</button>
   <header className="rd-gacha-head"><span>RANGERSDARK / SUMMON SYSTEM</span><h1>{w.title}</h1><p>{w.sub}</p><div className="rd-gacha-wallet"><b>◆ {fmtNum(profile.gem)} {w.gems}</b><b>● {fmtNum(profile.gold)} {w.gold}</b></div></header>
-  <div className="rd-gacha-tabs" role="tablist" aria-label="Summon banners"><button role="tab" aria-selected={tab==='ranger'} className={tab==='ranger'?'active':''} onClick={()=>{if(!revealing){setTab('ranger');setResults([]);setNotice('')}}}>✦ {w.ranger}</button><button role="tab" aria-selected={tab==='gear'} className={tab==='gear'?'active':''} onClick={()=>{if(!revealing){setTab('gear');setResults([]);setNotice('')}}}>⚒ {w.gear}</button></div>
-  <section className={'rd-gacha-hero '+(tab==='gear'?'gear-banner':'ranger-banner')}>
-   <div className="rd-gacha-hero-copy"><small>{w.featured} · {tab==='gear'?'15 DESIGNED ITEMS':'NORMAL RANGER POOL'}</small><h2>{tab==='gear'?'ARCANE GEAR FORGE':'RANGER RECRUITMENT'}</h2><p>{tab==='gear'?w.gearDesc:w.rangerDesc}</p><div className="rd-gacha-tier-row"><span>★ 5</span><span>★ 4</span><span>★ 3</span><small>{w.displayTier}</small></div></div>
+  <div className="rd-gacha-tabs" role="tablist" aria-label="Summon banners"><button role="tab" aria-selected={tab==='ranger'} className={tab==='ranger'?'active':''} onClick={()=>{if(!revealing){setTab('ranger');setResults([]);setNotice('')}}}>✦ {w.ranger}</button><button role="tab" aria-selected={tab==='collab'} className={tab==='collab'?'active collab-active':''} onClick={()=>{if(!revealing){setTab('collab');setResults([]);setNotice('')}}}>✧ {w.collab}</button><button role="tab" aria-selected={tab==='gear'} className={tab==='gear'?'active':''} onClick={()=>{if(!revealing){setTab('gear');setResults([]);setNotice('')}}}>⚒ {w.gear}</button></div>
+  <section className={'rd-gacha-hero '+(tab==='gear'?'gear-banner':tab==='collab'?'collab-banner':'ranger-banner')}>
+   <div className="rd-gacha-hero-copy"><small>{w.featured} · {tab==='gear'?'15 DESIGNED ITEMS':tab==='collab'?'MY HERO ACADEMIA · 6 HEROES':'NORMAL RANGER POOL'}</small><h2>{tab==='gear'?'ARCANE GEAR FORGE':tab==='collab'?'MY HERO ACADEMIA · HERO SUMMON':'RANGER RECRUITMENT'}</h2><p>{tab==='gear'?w.gearDesc:tab==='collab'?'Summon only My Hero Academia collaboration Rangers. These heroes never appear in the normal banner.':w.rangerDesc}</p><div className="rd-gacha-tier-row"><span>★ 5</span><span>★ 4</span><span>★ 3</span><small>{w.displayTier}</small></div></div>
    {tab!=='gear'&&featured?<div className="rd-gacha-feature-art"><img src={'/rangers/'+featured.item.id+'/thumb.png'} alt={characterNameOf(featured)}/><b>{characterNameOf(featured)}</b><small>{w.featured}</small></div>:<div className="rd-gacha-feature-gear">{['katana_blaze','blade_frost','plate_dawn'].map(id=><img key={id} src={GEAR_BY_ID[id].icon} alt={GEAR_BY_ID[id].name[lang]}/>)}</div>}
    <div className="rd-gacha-banner-count"><strong>{tab==='gear'?totalGear+' GEAR':activeCharacters.filter(x=>collection.ownedCharacters.includes(x.gameplayCharacter.id)).length+'/'+activeCharacters.length}</strong><small>{tab==='gear'?w.inventory:w.ownedCount}</small></div>
   </section>

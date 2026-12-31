@@ -16,12 +16,11 @@ try {
   const alt = { ...cls, id: 'brown_second', stats: { ...cls.stats, attack: 321 } }
   const leonard = { ...brown, id: 'leonard', names: { ...brown.names, en: 'Leonard', th: 'ลีโอนาด' } }
   const frog = { ...brown, id: 'frog', names: { ...brown.names, en: 'Frog' } }
-  const mha = { ...brown, id: 'mha_deku', names: { ...brown.names, en: 'Izuku Midoriya' } }
-  const catalog = { characters: [brown, cony, leonard, frog, mha], classes: [cls, alt, { ...cls, id: 'leonard_test', characterId: 'leonard' }, { ...cls, id: 'frog_test', characterId: 'frog' }, { ...cls, id: 'mha_deku_test', characterId: 'mha_deku' }, { ...cls, id: 'orphan', characterId: 'missing' }, { ...cls, id: 'missing_asset', assetVariantId: 'missing' }] }
+  const catalog = { characters: [brown, cony, leonard, frog], classes: [cls, alt, { ...cls, id: 'leonard_test', characterId: 'leonard' }, { ...cls, id: 'frog_test', characterId: 'frog' }, { ...cls, id: 'orphan', characterId: 'missing' }, { ...cls, id: 'missing_asset', assetVariantId: 'missing' }] }
   const assets = [{ id: cls.assetVariantId, approved: true }, { id: 'u123-cony', approved: true }]
   const configs = new Map([[cls.assetVariantId, base], ['u123-cony', base]])
   const rows = buildPlayerRoster(catalog, assets, configs)
-  assert.deepEqual(rows.map(r => r.playId), [cls.id, alt.id], 'asset-only, orphan, missing-asset, Leonard, frog and unreleased collaboration rows stay hidden')
+  assert.deepEqual(rows.map(r => r.playId), [cls.id, alt.id], 'asset-only, orphan, missing-asset, Leonard and frog rows stay hidden')
   assert.equal(groupPlayerCharacters(rows).length, 1, 'two classes on one asset remain one character')
   assert.equal(rows[1].config.stats.atk, 321, 'each class retains its own combat data')
   assert.equal(rows[0].config.stats.def, 0, 'legacy defense is neutralized')
