@@ -1,4 +1,3 @@
-import './testReset'
 
 // Persistent local player profile: currencies, account progression and timed feather recovery.
 export interface Profile {
