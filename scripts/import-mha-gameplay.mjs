@@ -24,15 +24,29 @@ const localized = (character, unit) => ({
   jp: jpNames[character.key] + (unit.grade ? ' · ' + unit.grade : ''),
 })
 const damagePct = unit => Math.max(140, Math.min(320, Math.round((Number(unit.physicalAttack || unit.magicAttack || 30000) / 30000) * 180)))
-const toEffect = (unit, key) => {
-  const skill = unit.skills?.find(s => s['觸發基準'] !== '自身') || unit.skills?.[0]
-  const effects = skill?.['技能組'] || []
-  const has = term => effects.some(e => String(e['效果'] || '').includes(term))
-  const out = [{ type: 'damage', value: damagePct(unit), hits: 1 }]
-  if (has('擊暈') || has('恐懼')) out.push({ type: 'stun', value: 100, duration: 1 })
-  if (has('降低攻擊') || has('攻擊力下降')) out.push({ type: 'attackDown', value: 12, duration: 2 })
-  if (has('清除增益')) out.push({ type: 'dispelBuffs' })
-  return out
+const buildSkill = unit => {
+  const skill = unit.skills?.find(s => !String(s['觸發基準'] || '').includes('自身')) || unit.skills?.[0]
+  const sourceEffects = skill?.['技能組'] || []
+  const has = term => sourceEffects.some(e => String(e['效果'] || '').includes(term))
+  const selfBased = String(skill?.['觸發基準'] || '').includes('自身')
+  if (selfBased) {
+    const effects = []
+    if (has('無敵')) effects.push({ type: 'shield', value: 35, duration: 1 })
+    if (has('體力提升') || has('體力恢復')) effects.push({ type: 'heal', value: 20, duration: 1 })
+    if (has('清除夥伴')) effects.push({ type: 'cleanseDebuffs' })
+    if (has('反射')) effects.push({ type: 'reflect', value: 25, duration: 2 })
+    if (has('技能發動率提升') || has('技能命中率提升') || has('爆擊機率提升')) effects.push({ type: 'critRateUp', value: 20, duration: 2 })
+    if (has('移動速度提升')) effects.push({ type: 'attackUp', value: 12, duration: 2 })
+    if (has('閃避機率提升') || has('技能閃避機率提升')) effects.push({ type: 'damageReduction', value: 15, duration: 2 })
+    if (!effects.length) effects.push({ type: 'shield', value: 12, duration: 1 })
+    return { name: skill?.['技能名稱'] || 'Signature Support', description: skill?.['技能敘述'] || 'A signature support skill adapted from the original unit data.', target: { side: 'ally', count: 'all', selector: 'random' }, effects }
+  }
+  const effects = [{ type: 'damage', value: damagePct(unit), hits: 1 }]
+  if (has('擊暈') || has('恐懼')) effects.push({ type: 'stun', value: 100, duration: 1 })
+  if (has('降低攻擊') || has('攻擊力下降')) effects.push({ type: 'attackDown', value: 12, duration: 2 })
+  if (has('清除增益')) effects.push({ type: 'dispelBuffs' })
+  if (has('傷害 (持續)')) effects.push({ type: 'damageOverTime', value: 25, duration: 2 })
+  return { name: skill?.['技能名稱'] || 'Signature Attack', description: skill?.['技能敘述'] || 'A signature attack adapted from the original unit data.', target: { side: 'enemy', count: 'all', selector: 'random' }, effects }
 }
 const results = []
 for (const character of catalog.characters) {
@@ -81,6 +95,7 @@ for (const character of catalog.characters) {
     const classId = 'mha_' + safeId(character.key + '_' + id)
     const hp = Math.round(900 + Math.log10(Math.max(1, Number(unit.hp || 100000))) * 220)
     const attack = Math.round(100 + Math.log10(Math.max(1, Number(unit.physicalAttack || unit.magicAttack || 30000))) * 48)
+    const signature = buildSkill(unit)
     const classDoc = {
       ...classTemplate,
       id: classId,
@@ -91,13 +106,7 @@ for (const character of catalog.characters) {
       stats: { hp, attack, critRate: role === 'assassin' || role === 'shooter' ? 22 : 10, critDamage: 3, hitRate: 95 },
       normalAttack: { target: 'single', hits: 1, description: 'Deal a basic attack to one enemy.', animation: 'attack', skillGaugeGain: 5 },
       normalSupport: { target: 'singleAlly', description: 'A quick tactical assist.', animation: 'skill2', effects: [{ type: 'shield', value: 4, duration: 1 }] },
-      skill: {
-        name: unit.skills?.[0]?.['技能名稱'] || character.en + ' Signature Move',
-        description: unit.skills?.map(s => s['技能敘述']).filter(Boolean).join('\n\n') || character.en + ' signature attack.',
-        animation: 'skill1',
-        target: { side: 'enemy', count: 'all', selector: 'random' },
-        effects: toEffect(unit, character.key),
-      },
+      skill: { ...signature, animation: 'skill1' },
       abilities: [],
     }
     const errors = validateClass(classDoc, classId)
@@ -106,6 +115,14 @@ for (const character of catalog.characters) {
     results.push({ character: character.key, id, classId, element, role, grade: numericGrade })
   }
 }
+catalog.status = 'playable-gameplay-integrated'
+await fs.writeFile(catalogPath, JSON.stringify(catalog, null, 2) + '\n')
+const assetsManifestPath = path.join(root, 'public/mha-collab/assets-manifest.json')
+const assetsManifest = JSON.parse(await fs.readFile(assetsManifestPath, 'utf8'))
+assetsManifest.status = 'gameplay-integrated'
+assetsManifest.playableCharacterCount = catalog.characters.length
+assetsManifest.playableClassCount = results.length
+await fs.writeFile(assetsManifestPath, JSON.stringify(assetsManifest, null, 2) + '\n')
 const manifest = {
   schemaVersion: 1,
   status: 'gameplay-integrated',
