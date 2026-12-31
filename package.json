@@ -25,7 +25,7 @@
     "test:adventure": "node scripts/test-adventure.mjs",
     "test:pwa": "node scripts/test-pwa.mjs dist-play",
     "test:stage-drops": "node scripts/test-stage-drops.mjs",
-    "test:gear-enhance": "node scripts/test-gear-enhance.mjs"
+    "test:gear-enhance": "node scripts/test-gear.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
