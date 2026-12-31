@@ -25,7 +25,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   const [chapter, setChapter] = useState(chapters[0] ?? 1)
   const orderedStages = useMemo(() => [...stages].sort((a,b)=>a.chapter-b.chapter || a.order-b.order), [stages])
   const rows = orderedStages.filter(s => s.chapter === chapter)
-  const isUnlocked = (stage: GameplayStage) => { const index = orderedStages.findIndex(s => s.id === stage.id); return index === 0 || !!earnedStars[orderedStages[index - 1]?.id] }
+  const isUnlocked = (stage: GameplayStage) => { const index = orderedStages.findIndex(s => s.id === stage.id); return index === 0 || (index > 0 && !!earnedStars[orderedStages[index - 1].id]) }
   const enemyMap = useMemo(() => new Map(enemies.map(e => [e.id, e])), [enemies])
   return <main className="ep-stage-page">
     <div className="ep-page-heading"><button className="ep-back" onClick={onBack}>← {ui('backToMap')}</button><span className="ep-eyebrow">ADVENTURE / STAGES</span><h1>{ui('stageChooseTitle')}</h1><p>{ui('stageIntro')}</p></div>
