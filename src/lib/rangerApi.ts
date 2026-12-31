@@ -35,7 +35,7 @@ const loadStaticRangerList = () =>
 
 export const listRangers = () => {
   // Cloudflare Pages is static hosting: do not call editor-only /api endpoints in production.
-  if (!import.meta.env.DEV) return loadStaticRangerList()
+  if (!(import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) return loadStaticRangerList()
   return fetch('/api/rangers').then(json<{ rangers: RangerListItem[] }>).then(d => d.rangers).catch(loadStaticRangerList)
 }
 
@@ -45,7 +45,7 @@ const loadStaticRangerConfig = (id: string) =>
     .catch(() => null)
 
 export const loadRangerConfig = (id: string) => {
-  if (!import.meta.env.DEV) return loadStaticRangerConfig(id)
+  if (!(import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) return loadStaticRangerConfig(id)
   return fetch(`/api/ranger/${encodeURIComponent(id)}`)
     .then(json<{ ranger: RangerConfig | null }>).then(d => d.ranger)
     .catch(() => loadStaticRangerConfig(id))
