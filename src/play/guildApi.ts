@@ -73,10 +73,10 @@ export async function leaveGuild(): Promise<void> { await rpc('guild_leave') }
 export async function manageGuildMember(userId: string, action: 'promote' | 'demote' | 'kick'): Promise<void> {
   await rpc('guild_manage_member', { p_target: userId, p_action: action })
 }
-export async function attackGuildBoss(damage: number): Promise<{ damage: number; remaining_hp: number; boss_hp: number; daily_attempts: number; daily_limit: number }> {
-  const reported = Math.floor(Number(damage))
-  if (!Number.isFinite(reported) || reported <= 0) throw new Error('การต่อสู้ครั้งนี้ไม่สร้างความเสียหายให้บอส')
-  return rpc('guild_raid_attack', { p_damage: reported })
+export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage: number; remaining_hp: number; boss_hp: number; daily_attempts: number; daily_limit: number }> {
+  // Never trust damage calculated in the browser. The database RPC is revoked
+  // until a server-side deterministic replay validates the actual battle.
+  throw new Error('SERVER_AUTHORITATIVE_RAID_DISABLED: ระบบกิลเรดจะเปิดอีกครั้งเมื่อเซิร์ฟเวอร์ตรวจสอบผลการต่อสู้ได้')
 }
 
 /** Merge newly paid server-side raid diamonds into the local profile exactly once. */
