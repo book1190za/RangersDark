@@ -119,14 +119,9 @@ const setup = (row, lane, role, over) => ({ rangerId: 'x', row, lane, role, stat
   check('ไม่ระบุตำแหน่ง → ใช้ของไฟเตอร์', T.traitOf(undefined).label, T.ROLE_TRAITS.fighter.label)
 }
 
-// ── ระดับดาว + Evolution (ดูจาก ID) ──
+// ── Artwork frame variant (no star grade system) ──
 check('Evolution จาก ID: e = Normal · u = Ultra · h = Hyper',
   [G.evolutionOf('u1631e-sally'), G.evolutionOf('u1626u-cony'), G.evolutionOf('u1628h-boss')], ['normal', 'ultra', 'hyper'])
-check('รูปดาว: Normal ทอง / Ultra ฟ้า / Hyper ชมพู',
-  [G.starImageUrl(9, 'normal'), G.starImageUrl(8, 'ultra'), G.starImageUrl(8, 'hyper')],
-  ['/ui/9star.png', '/ui/8star-ultra.png', '/ui/8star-hyper.png'])
-check('ไม่มีรูปของ Evolution ในระดับนั้น (9 ดาว Hyper) → ใช้รูป Normal ระดับเดียวกัน', G.starImageUrl(9, 'hyper'), '/ui/9star.png')
-check('ไม่รู้ระดับ → ไม่มีรูปดาว', G.starImageUrl(null, 'normal'), null)
 
 for (const n of ['formation', 'roletraits', 'fbattle', 'grade']) await rm(out(n), { force: true })
 console.log(`\n${pass} ผ่าน · ${fail} ไม่ผ่าน`)

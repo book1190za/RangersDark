@@ -14,11 +14,13 @@ try {
   const cls = await read('data/game/classes/brown_test.json')
   const base = await read(`public/rangers/${cls.assetVariantId}/ranger.json`)
   const alt = { ...cls, id: 'brown_second', stats: { ...cls.stats, attack: 321 } }
-  const catalog = { characters: [brown, cony], classes: [cls, alt, { ...cls, id: 'orphan', characterId: 'missing' }, { ...cls, id: 'missing_asset', assetVariantId: 'missing' }] }
+  const leonard = { ...brown, id: 'leonard', names: { ...brown.names, en: 'Leonard', th: 'ลีโอนาด' } }
+  const frog = { ...brown, id: 'frog', names: { ...brown.names, en: 'Frog' } }
+  const catalog = { characters: [brown, cony, leonard, frog], classes: [cls, alt, { ...cls, id: 'leonard_test', characterId: 'leonard' }, { ...cls, id: 'frog_test', characterId: 'frog' }, { ...cls, id: 'orphan', characterId: 'missing' }, { ...cls, id: 'missing_asset', assetVariantId: 'missing' }] }
   const assets = [{ id: cls.assetVariantId, approved: true }, { id: 'u123-cony', approved: true }]
   const configs = new Map([[cls.assetVariantId, base], ['u123-cony', base]])
   const rows = buildPlayerRoster(catalog, assets, configs)
-  assert.deepEqual(rows.map(r => r.playId), [cls.id, alt.id], 'asset-only, orphan and missing-asset rows stay hidden')
+  assert.deepEqual(rows.map(r => r.playId), [cls.id, alt.id], 'asset-only, orphan, missing-asset, Leonard and frog rows stay hidden')
   assert.equal(groupPlayerCharacters(rows).length, 1, 'two classes on one asset remain one character')
   assert.equal(rows[1].config.stats.atk, 321, 'each class retains its own combat data')
   assert.equal(rows[0].config.stats.def, 0, 'legacy defense is neutralized')
