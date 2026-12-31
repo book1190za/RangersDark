@@ -31,8 +31,8 @@ export const emptySlots = (): TeamSlotMap => Object.fromEntries(TEAM_KEYS.map(k 
 
 /** ความคืบหน้าโหมดเนื้อเรื่อง */
 export interface StoryProgress {
-  /** ดาวที่ดีที่สุดของแต่ละด่าน (ผ่านแล้ว = 1–3) */
-  stars: Record<string, number>
+  /** ด่านที่ผ่านแล้ว — ไม่มีคะแนนดาว */
+  cleared: string[]
   /** ด่านที่เล่นอนิเมชั่นปลดล็อคไปแล้ว (เข้าแผนที่ครั้งต่อไปจะวนลูปเลย ไม่เล่นซ้ำ) */
   opened: string[]
   /** ด่านที่ตัวละครยืนอยู่บนแผนที่ */
@@ -40,7 +40,7 @@ export interface StoryProgress {
   /** เซ็ตทีมที่เลือกไว้ล่าสุดในหน้าด่าน */
   team: string | null
 }
-const emptyStory = (): StoryProgress => ({ stars: {}, opened: [], at: null, team: null })
+const emptyStory = (): StoryProgress => ({ cleared: [], opened: [], at: null, team: null })
 
 /** ซีซั่นพาส: เลเวล 1–60 · ปลดล็อคพรีเมียมแล้วไหม · ช่องที่รับไปแล้ว ("f12" / "p30") */
 export interface PassProgress { level: number; premium: boolean; claimed: string[] }
@@ -110,7 +110,9 @@ function load(): Collection {
       const st = raw.story
       const story: StoryProgress = st && typeof st === 'object'
         ? {
-          stars: st.stars && typeof st.stars === 'object' ? st.stars : {},
+          cleared: Array.isArray((st as unknown as { cleared?: unknown }).cleared)
+            ? (st as unknown as { cleared: unknown[] }).cleared.filter((x): x is string => typeof x === 'string')
+            : Object.entries((st as unknown as { stars?: Record<string, unknown> }).stars ?? {}).filter(([, value]) => typeof value === 'number' && value > 0).map(([id]) => id),
           opened: Array.isArray(st.opened) ? st.opened.filter(x => typeof x === 'string') : [],
           at: typeof st.at === 'string' ? st.at : null,
           team: typeof st.team === 'string' ? st.team : null,
@@ -371,11 +373,11 @@ export function setStory(patch: Partial<StoryProgress>): void {
   commit({ ...state, story: { ...state.story, ...patch } })
 }
 
-/** บันทึกผลด่าน — เก็บดาวที่ดีที่สุด · คืนค่าว่าเป็นการผ่านครั้งแรกไหม */
-export function recordStage(stageId: string, stars: number): { firstClear: boolean } {
-  const prev = state.story.stars[stageId] ?? 0
-  if (stars > prev) commit({ ...state, story: { ...state.story, stars: { ...state.story.stars, [stageId]: stars } } })
-  return { firstClear: prev === 0 && stars > 0 }
+/** บันทึกผลด่านแบบผ่าน/ไม่ผ่าน โดยไม่ให้คะแนนดาว */
+export function recordStage(stageId: string): { firstClear: boolean } {
+  const firstClear = !state.story.cleared.includes(stageId)
+  if (firstClear) commit({ ...state, story: { ...state.story, cleared: [...state.story.cleared, stageId] } })
+  return { firstClear }
 }
 
 /** เพิ่มอุปกรณ์ชิ้นใหม่เข้ากระเป๋า (ของดรอป) — ค่าสุ่มผูกกับ uid · คืน uid */
