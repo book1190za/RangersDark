@@ -8,7 +8,7 @@ const PLAYER_SAVE_KEYS = [
   'rangerepic:classes:v1',
 ]
 
-export function resetCurrentTestPlayerSave(): void {
+export function if (typeof window !== 'undefined') resetCurrentTestPlayerSave(): void {
   try {
     if (localStorage.getItem(RESET_KEY) === RESET_VERSION) return
     for (const key of PLAYER_SAVE_KEYS) localStorage.removeItem(key)
