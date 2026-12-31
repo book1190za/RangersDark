@@ -7,8 +7,8 @@
     "th": "หุบเขาเพลิง · ทรราชแมกมา",
     "jp": "残り火の峡谷 · Magma Tyrant"
   },
-  "description": "Final chapter boss of Ember Canyon.",
-  "assetVariantId": "u1136h-moon",
+  "description": "Final chapter boss of Ember Canyon. Uses dedicated enemy-only boss asset u91085-bunnyking; never reuses a playable Ranger.",
+  "assetVariantId": "u91085-bunnyking",
   "stats": {
     "hp": 4061,
     "attack": 655,

@@ -14,6 +14,10 @@ import {
 
 export const ADVENTURE_SCHEMA_VERSION = 1 as const
 
+/** Only imported monster/mascot art may be used by campaign enemies. */
+export { STAGE_ENEMY_ASSET_IDS } from './stageEnemyAssets.generated'
+import { STAGE_ENEMY_ASSET_IDS } from './stageEnemyAssets.generated'
+
 export type EnemySlot = 'front-0' | 'front-1' | 'back-0' | 'back-1' | 'back-2'
 export const ENEMY_SLOTS: EnemySlot[] = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2']
 
@@ -131,6 +135,9 @@ export function normalAttackExtraEffects(enemy: GameplayEnemy): GameplayEffect[]
 
 /** Runtime adapter: enemies reuse the same battle engine without becoming player Classes. */
 export function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
+  if (!(STAGE_ENEMY_ASSET_IDS as readonly string[]).includes(enemy.assetVariantId)) {
+    throw new Error(`Stage enemy ${enemy.id} uses non-monster asset ${enemy.assetVariantId}`)
+  }
   return {
     schemaVersion: 1,
     id: 'enemy:' + enemy.id,

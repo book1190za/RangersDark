@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
+
       - name: Sync complete LINE Rangers reference catalog
         id: catalog_sync
         run: npm run catalog:sync
@@ -39,8 +42,28 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/restore-ranger-catalog-cache.mjs
 
+      - name: Cache imported original enemy sprite assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/rangers/u91*
+            public/rangers/u92*
+            public/rangers/u1090h-boss
+          key: stage-enemy-assets-${{ hashFiles('data/reference/stage-enemy-catalog.json', 'data/game/stage-enemy-assets.json', 'scripts/import-stage-enemy-assets.mjs', 'public/rangers/u91003-bomby/ranger.json') }}
+          restore-keys: |
+            stage-enemy-assets-
+
+      - name: Import 80 original Hard/Extreme enemy sprite sets
+        run: npm run import:stage-enemies
+
       - name: Import curated normal human-style LINE Rangers as playable characters
         run: node scripts/import-regular-rangers.mjs
+
+      - name: Verify canonical signup and password-reset redirects
+        run: npm run test:auth-redirect
+
+      - name: Audit every playable skill against original LINE Rangers source data
+        run: npm run catalog:audit-skills
 
       - name: Build character asset and gameplay readiness matrix
         run: npm run catalog:readiness
@@ -97,6 +120,7 @@ jobs:
           node --input-type=module -e "import fs from 'node:fs'; const p='dist-play/gameplay/index.json'; if (!fs.existsSync(p)) throw new Error('Missing static gameplay catalog: '+p); const d=JSON.parse(fs.readFileSync(p,'utf8')); if (!Array.isArray(d.characters) || !Array.isArray(d.classes) || d.rules?.schemaVersion !== 1) throw new Error('Invalid static gameplay catalog'); console.log('Static gameplay catalog verified:', d.characters.length, 'characters,', d.classes.length, 'classes')"
           node --input-type=module -e "import fs from 'node:fs'; const read=p=>JSON.parse(fs.readFileSync('dist-play/'+p,'utf8')); for(const p of ['rangers/index.json','gameplay/adventure.json']) if(!fs.existsSync('dist-play/'+p)) throw new Error('Missing static play file: '+p); const r=read('rangers/index.json').rangers, g=read('gameplay/index.json'), a=read('gameplay/adventure.json'); if(!Array.isArray(r)||!Array.isArray(a.enemies)||!Array.isArray(a.stages)) throw new Error('Invalid static play catalogs'); const approved=new Set(r.filter(x=>x.approved).map(x=>x.id)); for(const cls of g.classes){if(!approved.has(cls.assetVariantId)) throw new Error('Class asset is not approved: '+cls.id+' -> '+cls.assetVariantId); const p='dist-play/rangers/'+cls.assetVariantId+'/ranger.json'; if(!fs.existsSync(p)) throw new Error('Missing ranger config: '+p); JSON.parse(fs.readFileSync(p,'utf8'));} console.log('All static play catalogs and',g.classes.length,'class asset configs verified')"
           printf '/* /index.html 200\n' > dist-play/_redirects
+          node scripts/test-stage-enemy-deploy.mjs dist-play
 
       - name: Test installable PWA output (iOS and Android)
         run: npm run test:pwa

@@ -21,6 +21,11 @@ try {
   const configs = new Map([[cls.assetVariantId, base], ['u123-cony', base]])
   const rows = buildPlayerRoster(catalog, assets, configs)
   assert.deepEqual(rows.map(r => r.playId), [cls.id, alt.id], 'asset-only, orphan, missing-asset, Leonard and frog rows stay hidden')
+  const nonPlayerIds = ['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor']
+  const nonPlayerCharacters = nonPlayerIds.map(id => ({ ...brown, id, names: { ...brown.names, en: id } }))
+  const nonPlayerClasses = nonPlayerIds.map(id => ({ ...cls, id, characterId: id }))
+  const nonPlayerRows = buildPlayerRoster({ characters: nonPlayerCharacters, classes: nonPlayerClasses }, assets, configs)
+  assert.deepEqual(nonPlayerRows, [], 'monster/mascot units with no source skill record never enter the player roster')
   assert.equal(groupPlayerCharacters(rows).length, 1, 'two classes on one asset remain one character')
   assert.equal(rows[1].config.stats.atk, 321, 'each class retains its own combat data')
   assert.equal(rows[0].config.stats.def, 0, 'legacy defense is neutralized')

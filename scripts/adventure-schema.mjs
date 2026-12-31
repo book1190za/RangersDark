@@ -1,8 +1,10 @@
+import fs from 'node:fs'
 import { ABILITY_EFFECT_TARGETS, ABILITY_TRIGGERS, ATTACK_SKILL_EFFECT_TYPES, SUPPORT_SKILL_EFFECT_TYPES, CONDITION_OPERATORS, CONDITION_TYPES, EFFECT_TYPES } from './gameplay-schema.mjs'
 
 export const ADVENTURE_SCHEMA_VERSION = 1
 export const ADVENTURE_ID_RE = /^[a-z0-9][a-z0-9_-]*$/i
 export const ENEMY_SLOTS = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2']
+export const STAGE_ENEMY_ASSET_IDS = JSON.parse(fs.readFileSync(new URL('../data/game/stage-enemy-assets.json', import.meta.url), 'utf8'))
 
 const asNum = v => typeof v === 'number' && Number.isFinite(v)
 const asInt = v => Number.isInteger(v)
@@ -80,6 +82,7 @@ export function validateEnemy(data, expectedId) {
   validateNames(data.names, errors)
   if (data.description != null && typeof data.description !== 'string') errors.push('description must be a string')
   if (!asText(data.assetVariantId) || !ADVENTURE_ID_RE.test(data.assetVariantId)) errors.push('assetVariantId is invalid')
+  else if (!STAGE_ENEMY_ASSET_IDS.includes(data.assetVariantId)) errors.push('assetVariantId must reference a dedicated monster asset')
   const stats = data.stats
   if (!stats || typeof stats !== 'object') errors.push('stats must be an object')
   else {

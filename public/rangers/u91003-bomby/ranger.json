@@ -171,9 +171,10 @@
       ]
     }
   },
-  "approved": true,
+  "approved": false,
   "face": {
     "x": 48,
     "y": 52
-  }
+  },
+  "enemyOnly": true
 }

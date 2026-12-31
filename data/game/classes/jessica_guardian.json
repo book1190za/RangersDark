@@ -27,23 +27,12 @@
   "normalSupport": {
     "target": "allAllies",
     "animation": "skill1",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 12,
-        "duration": 2
-      },
-      {
-        "type": "damageReduction",
-        "value": 8,
-        "duration": 1
-      }
-    ],
-    "description": "สร้างโล่ 12% ให้เพื่อนร่วมทีมทุกตัว และลดความเสียหายที่ได้รับ 8% เป็นเวลา 1 เทิร์น"
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "เรียกลีโอนาร์ด!",
-    "description": "เรียกลีโอนาร์ดโจมตีศัตรูทั้งหมด สร้างความเสียหาย 115% และทำให้ศัตรูได้รับความเสียหายเพิ่ม 12% เป็นเวลา 2 เทิร์น",
+    "name": "Call in Leonard!",
+    "description": "โจมตีศัตรูทั้งหมดด้วยบล็อกรูปลีโอนาร์ด สร้างความเสียหาย 3000% ของพลังโจมตี และลดการต้านทักษะของศัตรู 50% เป็นเวลา 7 วินาที",
     "icon": "",
     "animation": "skill2",
     "target": {
@@ -54,37 +43,33 @@
     "effects": [
       {
         "type": "damage",
-        "value": 115,
+        "value": 3000,
         "hits": 1
       },
       {
-        "type": "vulnerable",
-        "value": 12,
-        "duration": 2
+        "type": "skillResDown",
+        "value": 50,
+        "duration": 7
       }
-    ]
-  },
-  "abilities": [
-    {
-      "id": "jessica_guardian_instinct",
-      "name": "สัญชาตญาณผู้พิทักษ์",
-      "description": "เมื่อ HP ต่ำกว่าหรือเท่ากับ 50% จะได้รับโล่ 20% หนึ่งครั้งต่อการต่อสู้",
-      "trigger": "whileOnField",
-      "conditions": [
-        {
-          "type": "selfHpPercent",
-          "operator": "<=",
-          "value": 50
-        }
-      ],
-      "effects": [
-        {
-          "type": "shield",
-          "value": 20,
-          "duration": 2,
-          "abilityTarget": "self"
-        }
-      ]
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk2032_jessica",
+      "name": {
+        "en": "Call in Leonard!",
+        "th": "เรียกลีโอนาร์ด!",
+        "zh": "呼叫李奧納德"
+      },
+      "cooldownSec": 9,
+      "probability": 0.25,
+      "range": 220,
+      "description": {
+        "en": "Attacks enemies by dropping Leonard-shaped blocks on them.\n\n*ATK x 3000% Area Damage \n*Enemy Skill Resistance -50% (7 sec)",
+        "th": "โจมตีด้วยการปล่อยบล็อครูปลีโอนาร์ดตกใส่ศัตรู\n\n*สร้างความเสียหาย 3000% ของพลังโจมตีลงในพื้นที่ \n*ลดการต้านทักษะของศัตรูในพื้นที่ 50% (7 วินาที)",
+        "zh": "在敵陣落下李奧納德造型的方塊來攻擊。\n\n*攻擊力×3000%的範圍傷害 \n*使範圍內敵人的技能抗性減少50% （7秒）"
+      }
     }
-  ]
+  },
+  "abilities": [],
+  "skillEnabled": true
 }

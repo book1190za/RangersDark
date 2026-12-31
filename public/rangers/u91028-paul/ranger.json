@@ -188,5 +188,6 @@
       ]
     }
   },
-  "approved": true
+  "approved": false,
+  "enemyOnly": true
 }

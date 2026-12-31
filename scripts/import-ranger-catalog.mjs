@@ -77,4 +77,10 @@ const payload = { schemaVersion: 1, source: API, referenceDatabase: 'https://ran
   importedAt: new Date().toISOString(), count: entries.length,
   note: 'Reference metadata only. Skill source records are preserved verbatim for audited mechanics mapping. All entries are unreleased and disabled; not connected to player roster, gacha, drops, or battle.', entries }
 await fs.writeFile(path.join(OUT, 'index.json'), JSON.stringify(payload, null, 2) + '\n', 'utf8')
+const unitTypes = [...new Set(entries.map(entry => String(entry.unitType || 'unknown')))].sort()
+const nonStandardCandidates = entries.filter(entry => /monster|enemy|boss|pet|animal|creature|npc/i.test(String(entry.unitType || '') + ' ' + String(entry.name.en || '')))
+console.log('LINE Rangers catalog unit types: ' + JSON.stringify(unitTypes))
+console.log('Monster/enemy-like source candidates: ' + JSON.stringify(nonStandardCandidates.map(entry => ({ id: entry.id, name: entry.name.en, unitType: entry.unitType }))))
+const stageEnemyCandidates = entries.filter(entry => /^u9[12]\\d{3}-/i.test(entry.id))
+console.log('Hard/Extreme stage enemy source candidates (' + stageEnemyCandidates.length + '): ' + JSON.stringify(stageEnemyCandidates.map(entry => ({ id: entry.id, name: entry.name.en, unitType: entry.unitType }))))
 console.log('Imported ' + entries.length + ' Rangers into public/ranger-catalog/index.json (all unreleased).')

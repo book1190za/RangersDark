@@ -175,7 +175,7 @@
     "x": 69,
     "y": 67
   },
-  "approved": true,
+  "approved": false,
   "cutins": {
     "skill2": {
       "enabled": true,
@@ -187,5 +187,6 @@
       "size": 190,
       "title": null
     }
-  }
+  },
+  "enemyOnly": true
 }

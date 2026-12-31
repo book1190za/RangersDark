@@ -26,43 +26,55 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "animation": "skill1",
-    "effects": [
-      {
-        "type": "critRateUp",
-        "value": 15,
-        "duration": 3
-      },
-      {
-        "type": "critDamageUp",
-        "value": 50,
-        "duration": 3
-      }
-    ],
-    "description": "使1名Ranger的爆擊機率提升15%、爆擊傷害提升50%\n效果持續3回合"
+    "animation": "skill2",
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "焦糖爆米花",
-    "description": "將不小心炸過頭的爆米花砸在敵人身上，造成體力最高的1名的敵人攻擊力150%的傷害，並使其接下來3回合內有30%的機率攻擊會失敗",
-    "icon": "/gameplay-icons/skill/custom/skill_icon_hsk2034_sally-c4df3d425c.png",
+    "name": "Caramel Popcorn",
+    "description": "โจมตีโดยยิงขีปนาวุธข้าวโพดไปยังกองทัพศัตรู\n*สร้างความเสียหาย 300% ของพลังโจมตีลงในพื้นที่ทุกวินาที (6 วินาที)\n*ลดอัตราการหลบทักษะของศัตรู 50% (6 วินาที)\n*ลดอัตราการหลบหลีกของศัตรู 50% (6 วินาที)",
+    "icon": "",
     "animation": "skill2",
     "target": {
       "side": "enemy",
-      "count": 1,
-      "selector": "highestHp"
+      "count": "all",
+      "selector": "random"
     },
     "effects": [
       {
-        "type": "damage",
-        "value": 150,
-        "hits": 1
+        "type": "damageOverTime",
+        "value": 300,
+        "duration": 6
       },
       {
-        "type": "hitRateDown",
-        "value": 30,
-        "duration": 1
+        "type": "skillEvadeDown",
+        "value": 50,
+        "duration": 6
+      },
+      {
+        "type": "evadeDown",
+        "value": 50,
+        "duration": 6
       }
-    ]
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk2034_sally",
+      "name": {
+        "en": "Caramel Popcorn",
+        "th": "ป๊อปคอร์นรสคาราเมล",
+        "zh": "焦糖爆米花"
+      },
+      "cooldownSec": 9,
+      "probability": 0.3,
+      "range": 280,
+      "description": {
+        "en": "Launches corn missiles to attack the enemy.\n\n*ATK per sec x 300% Area Damage (6 sec)\n*Enemy Skill Evade Rate -50% (6 sec)\n*Enemy Evade Rate -50% (6 sec)",
+        "th": "โจมตีโดยยิงขีปนาวุธข้าวโพดไปยังกองทัพศัตรู\n*สร้างความเสียหาย 300% ของพลังโจมตีลงในพื้นที่ทุกวินาที (6 วินาที)\n*ลดอัตราการหลบทักษะของศัตรู 50% (6 วินาที)\n*ลดอัตราการหลบหลีกของศัตรู 50% (6 วินาที)",
+        "zh": "向敵陣發射玉米飛彈來進行攻擊。\n\n*每秒攻擊力×300%的範圍傷害 （6秒）\n*使敵人的技能閃避機率減少50% （6秒）\n*使敵人的閃避機率減少50% （6秒）"
+      }
+    }
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": true
 }

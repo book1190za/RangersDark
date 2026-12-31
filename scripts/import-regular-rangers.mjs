@@ -181,6 +181,7 @@ for (const pick of picks) {
     normalAttack: { target: 'single', hits: 1, description: 'โจมตีศัตรู 1 ตัว', animation: 'attack', skillGaugeGain: 5 },
     // The source forms here have one documented skill. Do not invent a second ally-shield skill.
     normalSupport: { target: 'singleAlly', description: '', animation: 'skill2', effects: [] },
+    skillEnabled: true,
     skill: gameplaySkill,
     abilities: [],
   }

@@ -25,18 +25,12 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "effects": [
-      {
-        "type": "attackUp",
-        "value": 18,
-        "duration": 2
-      }
-    ],
-    "description": "เพิ่มพลังโจมตีให้เพื่อนร่วมทีม"
+    "effects": [],
+    "description": ""
   },
   "skill": {
-    "name": "เงามืดพิฆาต",
-    "description": "ปล่อยพลังมืดโจมตีศัตรูทั้งหมด",
+    "name": "",
+    "description": "",
     "icon": "",
     "animation": "skill1",
     "target": {
@@ -44,13 +38,8 @@
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 140,
-        "hits": 1
-      }
-    ]
+    "effects": []
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
