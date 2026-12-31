@@ -31,7 +31,8 @@
     "test:profile-gem-grant": "node scripts/test-profile-gem-grant.mjs",
     "catalog:readiness": "node scripts/build-ranger-readiness.mjs",
     "catalog:audit-skills": "node scripts/audit-gameplay-source-skills.mjs",
-    "test:auth-redirect": "node scripts/test-auth-redirect.mjs"
+    "test:auth-redirect": "node scripts/test-auth-redirect.mjs",
+    "test:prelaunch-security": "node scripts/test-prelaunch-security.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
