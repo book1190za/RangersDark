@@ -21,6 +21,15 @@ for (const indexName of [
   'guilds_leader_id_fk_idx',
 ]) assert.ok(indexMigration.includes(indexName), 'missing foreign-key index: ' + indexName)
 
+const bossAssets = await fs.readFile(new URL('../supabase/migrations/20261231181015_guild_boss_monster_rotation.sql', import.meta.url), 'utf8')
+for (const monsterId of [
+  'u91003-bomby', 'u91005-nut', 'u91011-della', 'u91017-jane',
+  'u91022-thor', 'u91028-paul', 'u91030-baal', 'u1090h-boss',
+]) assert.ok(bossAssets.includes(monsterId), 'guild boss rotation must use dedicated monster ' + monsterId)
+for (const playerAssetId of ['u1136h-moon', 'u1137h-cony', 'u1138h-james']) {
+  assert.ok(!bossAssets.includes(playerAssetId), 'guild bosses must never use playable Ranger ' + playerAssetId)
+}
+
 const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.meta.url), 'utf8')
 assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
 assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
