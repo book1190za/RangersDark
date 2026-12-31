@@ -18,7 +18,7 @@ installNoZoom()
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register(new URL('../sw.js', import.meta.url), { scope: import.meta.env.BASE_URL })
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
       .catch(error => console.warn('Ranger Epic offline support could not start:', error))
   }, { once: true })
 }
