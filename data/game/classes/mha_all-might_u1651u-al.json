@@ -26,37 +26,21 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "超越極限",
-    "description": "緊握光輝，\n使出強力的重擊。\n對敵人產生負面效果。\\n\\n*解除敵人的無敵技能 \\n*電暈敵人 （9秒）\\n*將敵人Ranger移動到後方 \\n*絕對命中（※對於技能無效機率、特定的技能、能力、才能和特化效果有可能不會發動）",
+    "name": "",
+    "description": "",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 320,
-        "hits": 1
-      },
-      {
-        "type": "stun",
-        "value": 100,
-        "duration": 1
-      }
-    ],
+    "effects": [],
     "animation": "skill1"
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
