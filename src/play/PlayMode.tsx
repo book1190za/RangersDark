@@ -830,7 +830,7 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
       <div className="ep-detail-sections">
         {attackDescription && <article><h3>{label('普通攻擊', 'Normal Attack', 'โจมตีปกติ')}</h3><p>{attackDescription}</p></article>}
         {supportDescription && <article><h3>{label('普通輔助', 'Normal Support', 'ช่วยเหลือปกติ')}</h3><p>{supportDescription}</p></article>}
-        {energyMoveDescription && <article><h3>{label('終極技能', 'Ultimate', 'อัลติเมต')}</h3><p>{energyMoveDescription}</p></article>}
+        {energyMoveDescription && <article><h3>{label('能量石招式', 'Energy Move', 'ท่าพลังงาน')}</h3><p>{energyMoveDescription}</p></article>}
         {abilityDescriptions.length > 0 && <article><h3>{label('能力', 'Abilities', 'ความสามารถ')}</h3>{abilityDescriptions.map((description, i) => <p key={i}>{description}</p>)}</article>}
         {statuses.length > 0 && <article className="ep-detail-status"><h3>{label('狀態', 'Status', 'สถานะ')}</h3><div>{statuses.map((status, i) => <span key={`${status.type}:${i}`}>{statusLabel(status.type)}{status.pct ? ` ${status.pct}%` : ''}{status.shieldHp ? ` ${Math.round(status.shieldHp)}` : ''}{status.turns ? ` · ${status.turns}R` : ''}</span>)}</div></article>}
       </div>
