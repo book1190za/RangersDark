@@ -29,14 +29,9 @@ export default function AppUpdate() {
     }
     void check()
     timer = window.setInterval(() => { void check() }, 90000)
-    const onController = () => {
-      if (alive && applying) window.location.reload()
-    }
-    navigator.serviceWorker.addEventListener('controllerchange', onController)
     return () => {
       alive = false
       window.clearInterval(timer)
-      navigator.serviceWorker.removeEventListener('controllerchange', onController)
     }
   }, [applying])
 
@@ -48,6 +43,7 @@ export default function AppUpdate() {
       return
     }
     setApplying(true)
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true })
     registration.waiting.postMessage({ type: 'SKIP_WAITING' })
   }
 
