@@ -74,6 +74,22 @@ const baseClass = (over = {}) => ({
   ...over,
 })
 
+
+{
+  const effects = [
+    ['skillResDown', 'skillResDown'], ['skillEvadeDown', 'skillEvadeDown'],
+    ['evadeDown', 'evadeDown'], ['skillHitDown', 'skillHitDown'],
+    ['skillHitUp', 'skillHitUp'], ['skillEvadeUp', 'skillEvadeUp'],
+    ['evadeUp', 'evadeUp'], ['speedUp', 'speedUp'],
+  ]
+  for (const [sourceType, legacyType] of effects) {
+    const mapped = A.gameplayEffectToLegacy({ type: sourceType, value: 30, duration: 4 })
+    check('Source effect ' + sourceType + ' maps to matching battle status', [mapped?.type, mapped?.pct, mapped?.turns], [legacyType, 30, 4])
+  }
+  const breakEffect = A.gameplayEffectToLegacy({ type: 'breakInvincible' })
+  check('Source CLEAN_UNBEAT effect maps to invincibility break', breakEffect?.type, 'breakInvincible')
+}
+
 const legacyStats = cls => ({
   hp: cls.stats.hp,
   atk: cls.stats.attack,
