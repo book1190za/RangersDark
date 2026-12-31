@@ -30,7 +30,8 @@
     "catalog:sync": "node scripts/import-ranger-catalog.mjs",
     "test:profile-gem-grant": "node scripts/test-profile-gem-grant.mjs",
     "catalog:readiness": "node scripts/build-ranger-readiness.mjs",
-    "catalog:audit-skills": "node scripts/audit-gameplay-source-skills.mjs"
+    "catalog:audit-skills": "node scripts/audit-gameplay-source-skills.mjs",
+    "test:auth-redirect": "node scripts/test-auth-redirect.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
