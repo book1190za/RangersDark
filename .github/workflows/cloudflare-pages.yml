@@ -42,6 +42,9 @@ jobs:
       - name: Import curated normal human-style LINE Rangers as playable characters
         run: node scripts/import-regular-rangers.mjs
 
+      - name: Verify canonical signup and password-reset redirects
+        run: npm run test:auth-redirect
+
       - name: Audit every playable skill against original LINE Rangers source data
         run: npm run catalog:audit-skills
 
