@@ -56,7 +56,7 @@ function sourceSkillToGameplay(skill, rangerName) {
 
   // These eight selected source records are deliberately restricted to effects supported by the battle engine.
   // Unknown source effects fail the build instead of being silently replaced with generic damage or buffs.
-  const bulletLines = description.split(/\r?\n/).filter(line => /^\s*\*/.test(line))
+  const bulletLines = description.match(/\*/g) || []
   if (!effects.length || effects.length !== bulletLines.length) {
     throw new Error(rangerName + ' source skill contains unsupported or unmapped mechanics: ' + description)
   }
