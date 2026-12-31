@@ -5,7 +5,7 @@ const migration = await fs.readFile(new URL('../supabase/migrations/202612311804
 for (const fragment of [
   'revoke all privileges on table public.player_saves from anon',
   'grant select, insert, update on table public.player_saves to authenticated',
-  'revoke delete, truncate, references, trigger on public.player_saves from authenticated',
+  'revoke delete, truncate, references, trigger on table public.player_saves from authenticated',
   'revoke all privileges on table',
   'public.guild_raid_attack(bigint) from public, anon, authenticated',
   'private.guild_raid_attack(bigint) from public, anon, authenticated',
