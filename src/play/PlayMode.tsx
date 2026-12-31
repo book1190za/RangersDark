@@ -12,7 +12,7 @@ import TeamBuilder from './TeamBuilder'
 import { SLOT_KEYS, emptyTeam, cleanFormation, buildPlayerRoster, type Formation, type RangerData } from './playerRoster'
 import Lobby from './Lobby'
 import { IconClose } from './icons'
-import { ClassSelection, nameOf } from './ClassSelection'
+import { ClassSelection, localizedName, nameOf } from './ClassSelection'
 import { canFullscreen, enterGameFullscreen, inAppBrowser, isIOS, isTouchDevice, openInExternalBrowser, useFullscreen } from './screen'
 import { ui, useLang } from './uiText'
 import { loadGameplayCatalog } from '@/lib/gameplayApi'
@@ -179,7 +179,7 @@ export default function PlayMode() {
         setNotice(`已選擇「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
         setStage('setup')
       }} />
-      : <TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage?.names.zh || selectedStage?.names.en || selectedStage?.id || ''} />}
+      : <TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
     {stage === 'loading' && <div className="pa-overlay"><div className="pa-load-card" role="status"><p>載入戰鬥 {progress.done}/{progress.total}</p><div className="pa-bar"><i style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div></div></div>}
   </div>
 }
