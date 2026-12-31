@@ -165,8 +165,8 @@ export default function PlayMode() {
   if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} />
 
   return <div className="play-app ep-app">
-    <header className="ep-header"><button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>回合制冒險</small></button>
-      <nav aria-label="主選單">{([['lobby', '首頁'], ['stages', '關卡'], ['characters', '角色與職業'], ['setup', '自由編組']] as const).map(([page, label]) => <button key={page} disabled={stage === 'loading'} aria-current={stage === page ? 'page' : undefined} onClick={() => { setNotice(''); if (page === 'setup') setSelectedStage(null); setStage(page) }}>{label}</button>)}</nav><LangSwitch />
+    <header className="ep-header"><button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>{ui('appSub')}</small></button>
+      <nav aria-label={ui('language')}>{([['lobby', ui('lobby')], ['stages', ui('navStages')], ['characters', ui('navCharacters')], ['setup', ui('navTeam')]] as const).map(([page, label]) => <button key={page} disabled={stage === 'loading'} aria-current={stage === page ? 'page' : undefined} onClick={() => { setNotice(''); if (page === 'setup') setSelectedStage(null); setStage(page) }}>{label}</button>)}</nav><LangSwitch />
     </header>
     <InAppNotice />
     {notice && <p className="ep-notice" role="status">{notice}</p>}
