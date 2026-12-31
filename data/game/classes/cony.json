@@ -26,63 +26,100 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "使1名Ranger的體力回復15%，並且這回合所受到的傷害降低20%",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "heal",
-        "value": 15,
-        "duration": 1
-      },
-      {
-        "type": "damageReduction",
-        "value": 20,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "終極回復",
-    "description": "透過緞帶舞讓我方全體Ranger回復體力50%！\n並且5回合內，每回合體力回復10%、承受傷害減少10%",
-    "icon": "/gameplay-icons/skill/custom/skill_icon_hsk1137_cony-1f9952c197.png",
+    "name": "Pink Ribbon Dance",
+    "description": "สร้างผลลัพธ์ด้านบวกให้แก่พรรคพวกด้วยการใช้ริบบิ้นชมพูเต้นรำ\n\n*เพิ่มอัตราการหลบทักษะ 30% (5 วินาที)\n*เพิ่มอัตราการหลบหลีก 30% (5 วินาที)\n*เพิ่มความเร็วการเคลื่อนที่ 20% (5 วินาที)\n*มีผลเฉพาะยูนิตบิน",
+    "icon": "",
     "animation": "skill2",
     "target": {
       "side": "ally",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "heal",
-        "value": 50,
-        "duration": 1
+    "effects": [],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk1137_cony",
+      "name": {
+        "en": "Pink Ribbon Dance",
+        "th": "เต้นรำกับริบบิ้นชมพู",
+        "zh": "粉紅緞帶之舞"
       },
-      {
-        "type": "heal",
-        "value": 10,
-        "duration": 5
+      "cooldownSec": 9,
+      "probability": 0.3,
+      "range": 100,
+      "description": {
+        "en": "Performs a dance with pink ribbons, casting beneficial effects on allies.\n\n*Skill Evade Rate +30% (5 sec)\n*Evade Rate +30% (5 sec)\n*Move Speed +20% (5 sec)\n- Only applies to Flyer units",
+        "th": "สร้างผลลัพธ์ด้านบวกให้แก่พรรคพวกด้วยการใช้ริบบิ้นชมพูเต้นรำ\n\n*เพิ่มอัตราการหลบทักษะ 30% (5 วินาที)\n*เพิ่มอัตราการหลบหลีก 30% (5 วินาที)\n*เพิ่มความเร็วการเคลื่อนที่ 20% (5 วินาที)\n*มีผลเฉพาะยูนิตบิน",
+        "zh": "透過緞帶舞讓夥伴獲得正面效果。\n\n*提升技能閃避機率30% （5秒）\n*提升閃避機率30% （5秒）\n*提升移動速度20% （5秒）\n※只會套用於飛翔的角色"
       },
-      {
-        "type": "damageReduction",
-        "value": 10,
-        "duration": 5
+      "raw": {
+        "skillCode": "hsk1137_cony",
+        "skillType": "BUFF",
+        "skillTargetConditionType": "AIR",
+        "targetType": "SELF",
+        "range": 100,
+        "nameCode": "hsk1137_cony_nm",
+        "descriptionCode": "hsk1137_cony_desc",
+        "factorType": "GRADE",
+        "factorApplyType": "SUB",
+        "factor": 7.699999809265137,
+        "subFactorType": "GRADE",
+        "subFactorApplyType": "SUB",
+        "subFactor": 3,
+        "buffFactorType": "SKILL_AVOID_CHANCE",
+        "probability": 0.30000001192092896,
+        "subSkills": [
+          {
+            "skillCode": "hsk1137_cony_a",
+            "skillType": "BUFF",
+            "skillTargetConditionType": "AIR",
+            "targetType": "SELF",
+            "range": 100,
+            "nameCode": "hsk1137_cony_nm",
+            "descriptionCode": "",
+            "factorType": "GRADE",
+            "factorApplyType": "SUB",
+            "factor": 7.699999809265137,
+            "subFactorType": "GRADE",
+            "subFactorApplyType": "SUB",
+            "subFactor": 3,
+            "buffFactorType": "AVOID_CHANCE",
+            "probability": 0.30000001192092896,
+            "subSkills": null,
+            "iconResourcePath": "",
+            "skillDelayTime": 9
+          },
+          {
+            "skillCode": "hsk1137_cony_b",
+            "skillType": "BUFF",
+            "skillTargetConditionType": "AIR",
+            "targetType": "SELF",
+            "range": 100,
+            "nameCode": "hsk1137_cony_nm",
+            "descriptionCode": "",
+            "factorType": "GRADE",
+            "factorApplyType": "SUB",
+            "factor": 6.800000190734863,
+            "subFactorType": "GRADE",
+            "subFactorApplyType": "SUB",
+            "subFactor": 3,
+            "buffFactorType": "SPEED",
+            "probability": 0.30000001192092896,
+            "subSkills": null,
+            "iconResourcePath": "",
+            "skillDelayTime": 9
+          }
+        ],
+        "iconResourcePath": "skill_icon_hsk1137_cony.png",
+        "skillDelayTime": 9
       }
-    ]
-  },
-  "abilities": [
-    {
-      "id": "ability_1",
-      "name": "天然護體",
-      "description": "粉衣兔兔不會受到任何的負面效果及狀態影響",
-      "icon": "/gameplay-icons/ability/builtin/ab218_revive_icon.png",
-      "trigger": "statusApplied",
-      "conditions": [],
-      "effects": [
-        {
-          "type": "cleanseDebuffs",
-          "abilityTarget": "self"
-        }
-      ]
     }
-  ]
+  },
+  "abilities": [],
+  "skillEnabled": false
 }
