@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'rangers-dark-pwa-';
 const LEGACY_CACHE_PREFIX = 'ranger-epic-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 const APP_ROOT = new URL('./', self.location.href);
 const APP_ENTRY = new URL('./', self.location.href).href;
 
@@ -8,7 +8,6 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll([APP_ENTRY, new URL('manifest.webmanifest', APP_ROOT).href, new URL('pwa-icon.svg', APP_ROOT).href]);
-    await self.skipWaiting();
   })());
 });
 
@@ -49,4 +48,8 @@ self.addEventListener('fetch', event => {
       return response;
     })());
   }
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
