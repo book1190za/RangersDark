@@ -189,5 +189,13 @@
       "role": "tank",
       "grade": 9
     }
-  ]
+  ],
+  "validation": {
+    "status": "passed",
+    "workflowRunId": 52950651489,
+    "checks": [
+      "npm test",
+      "npm run build:play -- --base=/rangerepic/"
+    ]
+  }
 }
