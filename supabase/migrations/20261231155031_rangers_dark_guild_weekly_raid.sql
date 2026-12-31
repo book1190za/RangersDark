@@ -69,7 +69,7 @@ create table if not exists public.guild_raid_contributions (
   user_id uuid not null references auth.users(id) on delete cascade,
   damage bigint not null default 0 check(damage>=0),attacks integer not null default 0,
   daily_attempts integer not null default 0 check(daily_attempts between 0 and 3),
-  daily_date date not null default(timezone('Asia/Bangkok',now())::date),
+  daily_date date not null default((timezone('Asia/Bangkok',now())-interval '22 hours')::date),
   updated_at timestamptz not null default now(),primary key(cycle_id,user_id)
 );
 create index if not exists guild_raid_contributions_guild_idx on public.guild_raid_contributions(cycle_id,guild_id,damage desc);
@@ -252,7 +252,7 @@ declare
   v_uid uuid:=auth.uid();v_member public.guild_members%rowtype;v_cycle_id uuid;
   v_boss public.guild_boss_pool%rowtype;v_save public.player_saves%rowtype;
   v_profile jsonb;v_collection jsonb;v_level integer;v_owned integer;v_levels integer;
-  v_damage bigint;v_remaining bigint;v_daily integer;v_today date:=timezone('Asia/Bangkok',now())::date;
+  v_damage bigint;v_remaining bigint;v_daily integer;v_today date:=(timezone('Asia/Bangkok',now())-interval '22 hours')::date;
   v_score public.guild_raid_scores%rowtype;
 begin
   if v_uid is null then raise exception 'กรุณาเข้าสู่ระบบ';end if;
@@ -274,14 +274,14 @@ begin
     select * into v_score from public.guild_raid_scores where cycle_id=v_cycle_id and guild_id=v_member.guild_id for update;
   end if;
   select daily_attempts into v_daily from public.guild_raid_contributions where cycle_id=v_cycle_id and user_id=v_uid for update;
-  if (select daily_date from public.guild_raid_contributions where cycle_id=v_cycle_id and user_id=v_uid)<>timezone('Asia/Bangkok',now())::date then
-    update public.guild_raid_contributions set daily_date=timezone('Asia/Bangkok',now())::date,daily_attempts=0 where cycle_id=v_cycle_id and user_id=v_uid;
+  if (select daily_date from public.guild_raid_contributions where cycle_id=v_cycle_id and user_id=v_uid)<>(timezone('Asia/Bangkok',now())-interval '22 hours')::date then
+    update public.guild_raid_contributions set daily_date=(timezone('Asia/Bangkok',now())-interval '22 hours')::date,daily_attempts=0 where cycle_id=v_cycle_id and user_id=v_uid;
     v_daily:=0;
   end if;
   if coalesce(v_daily,0)>=3 then raise exception 'ใช้สิทธิ์กิลเรดครบ 3 ครั้งวันนี้แล้ว กลับมาใหม่พรุ่งนี้';end if;
   if v_score.boss_hp_remaining<=0 then raise exception 'กิลของคุณปราบบอสประจำสัปดาห์ได้แล้ว';end if;
   v_damage:=least(v_damage,v_score.boss_hp_remaining);v_remaining:=v_score.boss_hp_remaining-v_damage;
-  update public.guild_raid_contributions set damage=damage+v_damage,attacks=attacks+1,daily_attempts=daily_attempts+1,daily_date=timezone('Asia/Bangkok',now())::date,updated_at=now() where cycle_id=v_cycle_id and user_id=v_uid;
+  update public.guild_raid_contributions set damage=damage+v_damage,attacks=attacks+1,daily_attempts=daily_attempts+1,daily_date=(timezone('Asia/Bangkok',now())-interval '22 hours')::date,updated_at=now() where cycle_id=v_cycle_id and user_id=v_uid;
   update public.guild_raid_scores set damage=damage+v_damage,boss_hp_remaining=v_remaining,attacks=attacks+1,updated_at=now() where cycle_id=v_cycle_id and guild_id=v_member.guild_id;
   update public.guilds set raid_points=raid_points+v_damage where id=v_member.guild_id;
   update public.guild_members set last_active_at=now() where user_id=v_uid;
