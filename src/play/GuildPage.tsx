@@ -54,9 +54,10 @@ export default function GuildPage({ onRaidStart }: { onRaidStart: (boss: RaidBos
   const guild = snapshot?.guild ?? null
   const member = snapshot?.members.find(item => item.user_id === snapshot.session.user.id) ?? null
   const score = snapshot?.scores.find(item => item.guild_id === guild?.id)
-  const remainingHp = score?.boss_hp_remaining ?? snapshot?.boss.base_hp ?? 0
+  const bossHpTotal = score?.boss_hp_total ?? Math.min(150000, Math.max(3000, (guild?.member_count ?? 1) * 3000))
+  const remainingHp = score?.boss_hp_remaining ?? bossHpTotal
   const damage = score?.damage ?? 0
-  const hpPercent = snapshot?.boss.base_hp ? Math.max(0, Math.min(100, remainingHp / snapshot.boss.base_hp * 100)) : 100
+  const hpPercent = bossHpTotal ? Math.max(0, Math.min(100, remainingHp / bossHpTotal * 100)) : 100
   const myContribution = snapshot?.contribution
   const attempts = myContribution?.daily_date === new Date(now - 22 * 60 * 60 * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }) ? myContribution.daily_attempts : 0
   const rankedGuilds = useMemo(() => (snapshot?.guilds ?? []).slice().sort((a, b) => b.raid_points - a.raid_points || a.created_at.localeCompare(b.created_at)), [snapshot?.guilds])
@@ -110,7 +111,7 @@ export default function GuildPage({ onRaidStart }: { onRaidStart: (boss: RaidBos
         <article className="guild-boss-card">
           <div className="guild-boss-top"><div><span className="guild-eyebrow">WEEKLY GUILD RAID</span><h2>{snapshot.boss.name}</h2><p>{snapshot.boss.description}</p></div><div className="guild-boss-badge">BOSS <b>01</b></div></div>
           <div className="guild-boss-art"><div className="guild-boss-aura" /><img src={'/rangers/' + snapshot.boss.asset_variant_id + '/thumb.png'} alt={snapshot.boss.name} onError={event => { (event.currentTarget as HTMLImageElement).style.visibility = 'hidden' }} /><span>WEEKLY GUARDIAN</span></div>
-          <div className="guild-boss-hp"><div><span>บอสคงเหลือ</span><b>{fmt(remainingHp)} <small>/ {fmt(snapshot.boss.base_hp)} HP</small></b></div><div className="guild-hp-track"><i style={{ width: hpPercent + '%' }} /></div><div className="guild-boss-meta"><span>ความเสียหายสะสมของกิล <b>{fmt(damage)}</b></span><span>เปลี่ยนบอสใน <b>{timeLeft(snapshot.cycle.ends_at, now)}</b></span></div></div>
+          <div className="guild-boss-hp"><div><span>บอสคงเหลือ</span><b>{fmt(remainingHp)} <small>/ {fmt(bossHpTotal)} HP</small></b></div><div className="guild-hp-track"><i style={{ width: hpPercent + '%' }} /></div><div className="guild-boss-meta"><span>ความเสียหายสะสมของกิล <b>{fmt(damage)}</b></span><span>เปลี่ยนบอสใน <b>{timeLeft(snapshot.cycle.ends_at, now)}</b></span></div></div>
           {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 22:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={busy || attempts >= 3 || remainingHp <= 0} onClick={() => onRaidStart(snapshot.boss)}>{remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : '⚔ เข้าสู่สนามรบ'}</button></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
           
         </article>
