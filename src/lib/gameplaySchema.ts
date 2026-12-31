@@ -315,6 +315,7 @@ export const EFFECT_LABEL_ZH: Record<GameplayEffectType, string> = {
   poison: '中毒（當前體力 N%）',
   deadlyPoison: '劇毒（最高體力 N%）',
   attackDown: '降低攻擊力',
+  skillResDown: '降低技能抗性',
   speedDown: '降低速度',
   critRateDown: '降低爆擊機率',
   critDamageDown: '降低爆擊傷害',
