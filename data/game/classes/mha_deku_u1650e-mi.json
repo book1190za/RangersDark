@@ -26,37 +26,38 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "A quick tactical assist.",
+    "description": "",
     "animation": "skill2",
-    "effects": [
-      {
-        "type": "shield",
-        "value": 4,
-        "duration": 1
-      }
-    ]
+    "effects": []
   },
   "skill": {
-    "name": "底特律爆碎風五重",
-    "description": "迅速朝敵人飛跳，\n 使勁地揮出拳頭。\n 對敵人產生負面效果。\\n\\n*解除敵人的持續無敵狀態 （5秒）\\n*使敵人的技能閃避機率減少70% （7秒）\\n*對部分敵人產生恐怖效果 （7秒）\\n*攻擊力×4600%的範圍傷害",
+    "name": "Detroit Smash Quintuple",
+    "description": "กระโดดพุ่งเข้าใส่ศัตรูอย่างรวดเร็วแล้วฟาดกำปั้นลงไปสุดแรง\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกภาวะอมตะของศัตรูอย่างต่อเนื่อง (7 วินาที)\n*ลดอัตราการหลบทักษะของศัตรู 70% (7 วินาที)\n*มอบผลลัพธ์สะพรึงกลัวให้ศัตรูบางส่วน (7 วินาที)\n*สร้างความเสียหาย 4600% ของพลังโจมตีลงในพื้นที่",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [
-      {
-        "type": "damage",
-        "value": 320,
-        "hits": 1
+    "effects": [],
+    "animation": "skill1",
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "hsk1649_mi",
+      "name": {
+        "en": "Detroit Smash Quintuple",
+        "th": "ดีทรอยต์สแมช ควินทูเพิล",
+        "zh": "底特律爆碎風五重"
       },
-      {
-        "type": "stun",
-        "value": 100,
-        "duration": 1
+      "cooldownSec": 8,
+      "probability": 0.4,
+      "range": 450,
+      "description": {
+        "en": "Jumps swiftly toward enemies and\nstrikes with a powerful punch.\nBad effects on enemies.\n\n*Continuously cancels enemy invincibility (7 sec)\n*Enemy Skill Evade Rate -70% (7 sec)\n*Fear effect on some enemies (7 sec)\n*ATK x 4600% Area Damage",
+        "th": "กระโดดพุ่งเข้าใส่ศัตรูอย่างรวดเร็วแล้วฟาดกำปั้นลงไปสุดแรง\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกภาวะอมตะของศัตรูอย่างต่อเนื่อง (7 วินาที)\n*ลดอัตราการหลบทักษะของศัตรู 70% (7 วินาที)\n*มอบผลลัพธ์สะพรึงกลัวให้ศัตรูบางส่วน (7 วินาที)\n*สร้างความเสียหาย 4600% ของพลังโจมตีลงในพื้นที่",
+        "zh": "迅速朝敵人飛跳，使勁揮出拳頭。\n對敵人產生負面效果。\n\n*解除敵人的持續無敵狀態（7秒）\n*使敵人的技能閃避機率減少70%（7秒）\n*對部分敵人產生恐怖效果（7秒）\n*攻擊力×4600%的範圍傷害"
       }
-    ],
-    "animation": "skill1"
+    }
   },
-  "abilities": []
+  "abilities": [],
+  "skillEnabled": false
 }
