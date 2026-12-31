@@ -11,8 +11,19 @@ for (const fragment of [
   'private.guild_raid_attack(bigint) from public, anon, authenticated',
 ]) assert.ok(migration.toLowerCase().includes(fragment.toLowerCase()), 'missing security migration rule: ' + fragment)
 
+const indexMigration = await fs.readFile(new URL('../supabase/migrations/20261231180555_index_guild_foreign_keys.sql', import.meta.url), 'utf8')
+for (const indexName of [
+  'guild_raid_contributions_guild_id_fk_idx',
+  'guild_raid_contributions_user_id_fk_idx',
+  'guild_raid_cycles_boss_id_fk_idx',
+  'guild_raid_rewards_guild_id_fk_idx',
+  'guild_raid_scores_guild_id_fk_idx',
+  'guilds_leader_id_fk_idx',
+]) assert.ok(indexMigration.includes(indexName), 'missing foreign-key index: ' + indexName)
+
 const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.meta.url), 'utf8')
 assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
+assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
 
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPage.includes('กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'), 'Guild UI must explain why raid combat is temporarily unavailable')
