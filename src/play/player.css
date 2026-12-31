@@ -565,3 +565,17 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .ep-drop-modal-action{width:100%;margin-top:16px}
 .ep-stage-loot-reward>div img{flex:0 0 auto}
 @media(max-width:480px){.ep-drop-modal{padding:22px 16px}.ep-drop-currency-grid{gap:7px}.ep-drop-currency-grid>div{padding:9px;gap:7px}.ep-drop-currency-grid img{width:34px;height:34px}.ep-drop-currency-grid strong{font-size:17px}}
+
+
+/* Account level, starter wallet and LINE-Rangers-style timed feather economy */
+.rd-account-panel{margin:0 0 22px;padding:16px 18px;border:1px solid #d9b66b55;border-radius:10px;background:linear-gradient(110deg,#172432,#101722 65%,#1b1c27);box-shadow:inset 0 0 30px #d8b65c0b}
+.rd-account-head{display:grid;grid-template-columns:auto minmax(120px,1fr);gap:18px;align-items:center}
+.rd-account-head>div:first-child{display:grid;gap:3px}.rd-account-head small{font-size:9px;letter-spacing:1.5px;color:#d8b66b;font-weight:900}.rd-account-head strong{font-size:22px;color:#f6e5bd}
+.rd-account-exp{display:grid;gap:6px}.rd-account-exp span{font-size:10px;color:#aeb8c8;text-align:right}.rd-account-exp i{height:7px;overflow:hidden;border-radius:10px;background:#ffffff18}.rd-account-exp i b{display:block;height:100%;background:linear-gradient(90deg,#a17bd9,#e9c875);border-radius:10px}
+.rd-account-resources{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:9px;margin-top:14px}
+.rd-account-resources>div{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 10px;border:1px solid #ffffff18;border-radius:7px;background:#050a1280}
+.rd-account-resources img{width:34px;height:34px;object-fit:contain;flex:0 0 auto}.rd-account-resources span{display:grid;gap:3px;min-width:0}.rd-account-resources b{font-size:13px;color:#f2dfb8}.rd-account-resources small{font-size:9px;color:#aeb8c8;line-height:1.4}
+.ep-feather-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid #73d9ca55;border-radius:8px;background:#0c2427aa;color:#d9fff8}
+.ep-feather-status img{width:30px;height:30px;object-fit:contain}.ep-feather-status strong{font-size:18px;color:#a8f0df;font-variant-numeric:tabular-nums}.ep-feather-status span{font-size:12px;font-weight:800}.ep-feather-status small{font-size:11px;color:#a8d9d2}.ep-feather-status em{margin-left:auto;font-size:10px;color:#9abbb7;font-style:normal}
+.ep-account-exp-reward{color:#a9e5d9!important;font-size:12px;font-weight:800}
+@media(max-width:560px){.rd-account-panel{padding:12px}.rd-account-resources{grid-template-columns:1fr 1fr}.rd-account-resources>div:first-child{grid-column:1/-1}.rd-account-head{gap:10px}.ep-feather-status{gap:6px}.ep-feather-status em{width:100%;margin-left:39px}}
