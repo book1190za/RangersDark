@@ -1,5 +1,5 @@
 // Player frontend: only authored Gameplay classes enter the roster or battle.
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { listRangers, loadRangerConfig } from '@/lib/rangerApi'
 import { loadRangerAssets } from '@/lib/rangerAssets'
 import { migrateRangerConfig, withDefaultGround, type ActionName, type Row } from '@/lib/rangerConfig'
@@ -161,21 +161,34 @@ export default function PlayMode() {
   if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} />
 
   return <div className="play-app ep-app">
-    <header className="ep-header"><button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>{ui('appSub')}</small></button>
-      <div className="ep-game-tag">RANGER COLLECTION · ADVENTURE · BATTLE</div><PWAInstall /><LangSwitch />
-    </header>
-    <InAppNotice />
-    {notice && <p className="ep-notice" role="status">{notice}</p>}
-    {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
-      : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => { setSelectedStage(null); setStage('setup') }} />
-      : stage === 'stages' ? <InGamePanel onClose={() => setStage('lobby')}><StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} /></InGamePanel>
-      : stage === 'characters' ? <InGamePanel onClose={() => setStage('lobby')}><ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
-        setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
-        setNotice(`已選擇「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
-        setStage('setup')
-      }} /></InGamePanel>
-      : <InGamePanel onClose={() => setStage('lobby')}><TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} /></InGamePanel>}
+    <div className="ep-game-shell">
+      <header className="ep-game-topbar">
+        <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>TURN-BASED ADVENTURE</small></button>
+        <div className="ep-topbar-right"><PWAInstall /><LangSwitch /></div>
+      </header>
+      <div className="ep-game-body">
+        <nav className="ep-game-nav" aria-label="Game navigation">
+          <button className={stage === 'lobby' ? 'active' : ''} onClick={() => setStage('lobby')}><b>⌂</b><span>HOME</span></button>
+          <button className={stage === 'stages' ? 'active' : ''} onClick={() => setStage('stages')}><b>⚔</b><span>ADVENTURE</span></button>
+          <button className={stage === 'characters' ? 'active' : ''} onClick={() => setStage('characters')}><b>♙</b><span>COLLECTION</span></button>
+          <button className={stage === 'setup' ? 'active' : ''} onClick={() => { setSelectedStage(null); setStage('setup') }}><b>✥</b><span>TEAM</span></button>
+        </nav>
+        <main className="ep-game-content">
+          <InAppNotice />
+          {notice && <p className="ep-notice" role="status">{notice}</p>}
+          {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
+            : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
+            : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => { setSelectedStage(null); setStage('setup') }} />
+            : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
+            : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
+              setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
+              setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
+              setStage('setup')
+            }} />
+            : <TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
+        </main>
+      </div>
+    </div>
     {stage === 'loading' && <div className="pa-overlay"><div className="pa-load-card" role="status"><p>載入戰鬥 {progress.done}/{progress.total}</p><div className="pa-bar"><i style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div></div></div>}
   </div>
 }
@@ -721,8 +734,3 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
 
 
 
-function InGamePanel({ children, onClose }: { children: ReactNode; onClose: () => void }) {
-  return <div className="ep-game-panel" role="dialog" aria-modal="true" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-    <section className="ep-game-panel-card"><button type="button" className="ep-game-panel-close" onClick={onClose} aria-label="Close">×</button>{children}</section>
-  </div>
-}
