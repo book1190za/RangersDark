@@ -2,6 +2,7 @@
 export interface Profile {
   name: string
   level: number
+  accountTier: number
   exp: number
   gold: number
   gem: number
@@ -13,11 +14,23 @@ export interface Profile {
 const KEY = 'lr:profile'
 export const BASE_ENERGY_MAX = 64
 export const ENERGY_PER_LEVEL = 2
+export const LEVELS_PER_TIER = 100
+export const FEATHER_MILESTONE_LEVEL = 10
+export const FEATHER_MILESTONE_REWARD = 5
+export const FEATHER_TIER_UP_REWARD = 20
+export const ACCOUNT_RANKS = ['มือใหม่', 'ฝึกหัด', 'นักสู้', 'นักรบ', 'ผู้กล้า', 'ยอดฝีมือ', 'อัศวิน', 'จอมยุทธ์', 'วีรชน', 'ตำนาน'] as const
+
+export function accountRank(tier: number): { name: string; index: number } {
+  const index = Math.max(0, Math.floor(tier))
+  if (index < ACCOUNT_RANKS.length) return { name: ACCOUNT_RANKS[index], index }
+  return { name: `ตำนาน ★${index - ACCOUNT_RANKS.length + 1}`, index }
+}
 export const ENERGY_REGEN_INTERVAL_MS = 10 * 60 * 1000
 
 export const DEFAULT_PROFILE: Profile = {
   name: 'Commander',
   level: 1,
+  accountTier: 0,
   exp: 0,
   gold: 5000,
   gem: 100,
@@ -27,12 +40,13 @@ export const DEFAULT_PROFILE: Profile = {
 }
 
 export const expToNext = (level: number): number => 100 + Math.max(0, level - 1) * 80
-export const energyMaxForLevel = (level: number): number =>
-  BASE_ENERGY_MAX + Math.max(0, Math.floor(level) - 1) * ENERGY_PER_LEVEL
+export const totalAccountLevel = (level: number, tier = 0): number => Math.max(1, Math.floor(level)) + Math.max(0, Math.floor(tier)) * LEVELS_PER_TIER
+export const energyMaxForLevel = (level: number, tier = 0): number =>
+  BASE_ENERGY_MAX + (totalAccountLevel(level, tier) - 1) * ENERGY_PER_LEVEL
 
 /** Apply elapsed wall-clock time; recovery continues while the browser is closed. */
 export function recoverEnergy(profile: Profile, now = Date.now()): Profile {
-  const max = energyMaxForLevel(profile.level)
+  const max = energyMaxForLevel(profile.level, profile.accountTier)
   const current = Math.max(0, Math.min(max, Math.floor(profile.energy || 0)))
   if (current >= max) return { ...profile, energy: max, energyMax: max, energyUpdatedAt: now }
   const last = Math.min(now, Math.max(0, Number(profile.energyUpdatedAt) || now))
@@ -49,11 +63,13 @@ export function loadProfile(): Profile {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Profile> | null
     if (raw && typeof raw === 'object') {
       const level = Math.max(1, Math.floor(Number(raw.level) || 1))
-      const max = energyMaxForLevel(level)
+      const accountTier = Math.max(0, Math.floor(Number(raw.accountTier) || 0))
+      const max = energyMaxForLevel(level, accountTier)
       const migrated: Profile = {
         ...DEFAULT_PROFILE,
         ...raw,
         level,
+        accountTier,
         exp: Math.max(0, Math.floor(Number(raw.exp) || 0)),
         gold: Math.max(0, Math.floor(Number(raw.gold) || 0)),
         gem: Math.max(0, Math.floor(Number(raw.gem) || 0)),
@@ -73,13 +89,23 @@ export function saveProfile(profile: Profile): void {
 
 export function addAccountExp(profile: Profile, amount: number): Profile {
   let level = Math.max(1, profile.level)
+  let accountTier = Math.max(0, profile.accountTier || 0)
   let exp = Math.max(0, profile.exp) + Math.max(0, Math.floor(amount))
+  let bonusFeathers = 0
   while (exp >= expToNext(level)) {
     exp -= expToNext(level)
     level += 1
+    if (level > LEVELS_PER_TIER) {
+      accountTier += 1
+      level = 1
+      bonusFeathers += FEATHER_TIER_UP_REWARD
+    } else if (level % FEATHER_MILESTONE_LEVEL === 0) {
+      bonusFeathers += FEATHER_MILESTONE_REWARD
+    }
   }
-  const energyMax = energyMaxForLevel(level)
-  return { ...profile, level, exp, energyMax, energy: Math.min(energyMax, profile.energy + (energyMax - profile.energyMax)) }
+  const energyMax = energyMaxForLevel(level, accountTier)
+  const capacityIncrease = Math.max(0, energyMax - profile.energyMax)
+  return { ...profile, level, accountTier, exp, energyMax, energy: Math.min(energyMax, profile.energy + capacityIncrease + bonusFeathers) }
 }
 
 export function energyCostForStage(chapter: number): number {
