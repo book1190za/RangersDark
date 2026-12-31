@@ -47,7 +47,8 @@ async function request(path: string, init: RequestInit = {}, token?: string): Pr
 export function currentSession(): AccountSession | null { return readSession() }
 
 export async function signUp(email: string, password: string): Promise<{ session: AccountSession | null; confirmationRequired: boolean }> {
-  const redirectTo = window.location.origin + window.location.pathname + window.location.search
+  // Always send email confirmation back to the canonical production website, never the GitHub Pages fallback.
+  const redirectTo = 'https://rangersdark.pages.dev/'
   const body = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, { method: 'POST', body: JSON.stringify({ email, password }) })
   if (!body.access_token || !body.refresh_token || !body.user?.id) {
     return { session: null, confirmationRequired: true }
@@ -101,7 +102,7 @@ export async function updatePassword(password: string): Promise<void> {
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
-  await request(`/auth/v1/recover?redirect_to=${encodeURIComponent(window.location.href.split('#')[0])}`, { method: 'POST', body: JSON.stringify({ email }) })
+  await request(`/auth/v1/recover?redirect_to=${encodeURIComponent('https://rangersdark.pages.dev/')}`, { method: 'POST', body: JSON.stringify({ email }) })
 }
 
 /** Verify the stored bearer token with Supabase before granting access to the game UI. */
