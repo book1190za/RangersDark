@@ -15,7 +15,19 @@ async function docs(dir) {
 const enemies = await docs(enemiesDir)
 const stages = await docs(stagesDir)
 assert.ok(enemies.length > 0, 'expected at least one enemy')
+assert.equal(stages.length, 100, 'campaign must contain exactly 100 stages')
 assert.ok(stages.length > 0, 'expected at least one stage')
+assert.deepEqual([...new Set(stages.map(s => s.chapter))].sort((a,b)=>a-b), [1,2,3,4,5,6,7,8,9,10], 'campaign must contain 10 chapters')
+for (let chapter = 1; chapter <= 10; chapter++) {
+  const rows = stages.filter(s => s.chapter === chapter).sort((a,b)=>a.order-b.order)
+  assert.equal(rows.length, 10, 'chapter ' + chapter + ' must contain 10 stages')
+  assert.deepEqual(rows.map(s=>s.order), [1,2,3,4,5,6,7,8,9,10], 'chapter ' + chapter + ' stage order must be complete')
+  for (const stage of rows) {
+    assert.ok(stage.waves.length >= 1 && stage.waves.length <= 3, stage.id + ' must have 1–3 waves')
+    if (stage.order === 5) assert.ok(stage.waves.at(-1).enemies.some(row=>row.enemyId.endsWith('_boss_mid')), stage.id + ' must end with its chapter guardian')
+    if (stage.order === 10) assert.ok(stage.waves.at(-1).enemies.some(row=>row.enemyId.endsWith('_boss_final')), stage.id + ' must end with its chapter final boss')
+  }
+}
 
 for (const enemy of enemies) {
   assert.deepEqual(validateEnemy(enemy, enemy.id), [], 'invalid enemy ' + enemy.id)

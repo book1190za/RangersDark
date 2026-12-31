@@ -9,6 +9,7 @@ import { fetchRanger } from '../scripts/fetch-ranger.mjs'
 import { fetchLericoData } from '../scripts/fetch-lerico.mjs'
 import { DEFAULT_BATTLE_RULES, GAMEPLAY_ID_RE, validateBattleRules, validateCharacter, validateClass } from '../scripts/gameplay-schema.mjs'
 import { validateEnemy, validateStage } from '../scripts/adventure-schema.mjs'
+import '../scripts/generate-campaign.mjs'
 
 const execFileAsync = promisify(execFile)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')

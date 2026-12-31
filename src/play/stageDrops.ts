@@ -29,22 +29,22 @@ export const STAGE_DROP_ITEMS: Record<StageDropId, StageDropItem> = {
 }
 
 const CHAPTER_POOLS: StageDropId[][] = [
-  ['exp_tome', 'basic_stone', 'advanced_stone'],
-  ['exp_tome', 'basic_stone', 'advanced_stone'],
-  ['basic_stone', 'advanced_stone', 'exp_tome'],
+  ['exp_tome', 'basic_stone'], ['basic_stone', 'exp_tome'], ['exp_tome', 'basic_stone'],
+  ['basic_stone', 'exp_tome'], ['exp_tome', 'basic_stone'], ['basic_stone', 'exp_tome'],
+  ['exp_tome', 'basic_stone'], ['basic_stone', 'exp_tome'], ['exp_tome', 'basic_stone'], ['basic_stone', 'exp_tome'],
 ]
 
 /** Story stages drop usable progression materials, never equipment. Boss stages have a wider pool. */
 export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'order'>) {
-  const chapter = Math.max(1, Math.min(3, Math.floor(stage.chapter || 1)))
+  const chapter = Math.max(1, Math.floor(stage.chapter || 1))
   const order = Math.max(1, Math.floor(stage.order || 1))
-  const base = CHAPTER_POOLS[chapter - 1]
+  const base = CHAPTER_POOLS[(chapter - 1) % CHAPTER_POOLS.length]
   const pool: StageDropId[] = order % 5 === 0
-    ? [...base]
+    ? [...base, 'advanced_stone']
     : base.filter(id => id !== 'advanced_stone')
   const stageIndex = (chapter - 1) * 10 + (order - 1)
-  const chance = 0.08 + stageIndex * 0.018
-  return { id: stage.id, chance: Math.min(0.62, Math.round(chance * 100) / 100), firstClearGuaranteed: true, pool }
+  const chance = 0.06 + stageIndex * 0.005
+  return { id: stage.id, chance: Math.min(0.58, Math.round(chance * 1000) / 1000), firstClearGuaranteed: true, pool }
 }
 
 export function rollStageDrop(
