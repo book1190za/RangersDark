@@ -47,7 +47,9 @@ const entries = [...basics.entries()].map(([id, u]) => {
       name: Object.fromEntries(['en','th','zh'].map(lang => [lang, nameOf(skillNames[lang], String(code))])),
       description: Object.fromEntries(['en','th','zh'].map(lang => [lang, skillNames[lang][code + '_desc'] || null])),
       cooldownSec: source.skillDelayTime || null, probability: source.probability || null,
-      range: source.attackScope || source.skillScope || source.range || null,\n      // Preserve the upstream skill mechanics fields verbatim for source-accurate battle mapping.\n      source }
+      range: source.attackScope || source.skillScope || source.range || null,
+      // Preserve the upstream skill mechanics fields verbatim for source-accurate battle mapping.
+      source }
   }
   const ability = code => {
     if (!code) return null
@@ -74,5 +76,6 @@ await fs.mkdir(OUT, { recursive: true })
 const payload = { schemaVersion: 1, source: API, referenceDatabase: 'https://rangerbook.warmycat.com/ranger/ranger/',
   importedAt: new Date().toISOString(), count: entries.length,
   note: 'Reference metadata only. Skill source records are preserved verbatim for audited mechanics mapping. All entries are unreleased and disabled; not connected to player roster, gacha, drops, or battle.', entries }
-await fs.writeFile(path.join(OUT, 'index.json'), JSON.stringify(payload, null, 2) + '\n', 'utf8')
+await fs.writeFile(path.join(OUT, 'index.json'), JSON.stringify(payload, null, 2) + '
+', 'utf8')
 console.log('Imported ' + entries.length + ' Rangers into public/ranger-catalog/index.json (all unreleased).')
