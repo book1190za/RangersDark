@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-pages
+  group: cloudflare-pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -77,6 +77,9 @@ jobs:
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: node scripts/write-supabase-config.mjs
+
+      - name: Stamp PWA update version for this deployment
+        run: node scripts/stamp-pwa-version.mjs
 
       - name: Build root-hosted play site
         env:
