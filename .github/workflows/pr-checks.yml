@@ -5,6 +5,7 @@ on:
     branches: ["main"]
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -24,7 +25,18 @@ jobs:
         run: npm ci
 
       - name: Sync complete LINE Rangers reference catalog
+        id: catalog_sync
         run: npm run catalog:sync
+        continue-on-error: true
+
+      - name: Restore catalog from last successful Pages deployment if source sync is unavailable
+        if: steps.catalog_sync.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/restore-ranger-catalog-cache.mjs
+
+      - name: Import curated normal human-style LINE Rangers as playable characters
+        run: node scripts/import-regular-rangers.mjs
 
       - name: Build character asset and gameplay readiness matrix
         run: npm run catalog:readiness

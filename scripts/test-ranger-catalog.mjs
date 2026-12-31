@@ -20,6 +20,10 @@ for (const entry of catalog.entries) {
   assert.ok(entry.name && typeof entry.name === 'object')
   assert.ok(entry.stats && typeof entry.stats === 'object')
   assert.ok(Array.isArray(entry.skills))
+  for (const skill of entry.skills) {
+    assert.ok(skill.code, entry.id + ' skill must preserve its source code')
+    if (skill.source != null) assert.ok(typeof skill.source === 'object', entry.id + ' source skill record must be an object')
+  }
   assert.ok(Array.isArray(entry.abilities))
 }
 for (const row of readiness.entries) {

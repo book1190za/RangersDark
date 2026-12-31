@@ -817,8 +817,11 @@ export class BattleHud {
     if (a === 'attack') return t('attack')
     if (u.gameplayClass) {
       const lang = getLang()
-      if (a === 'skill1') return lang === 'zh' ? '能量石招式' : lang === 'th' ? 'ท่าพลังงาน' : 'Energy Move'
-      return lang === 'zh' ? '普通輔助' : lang === 'th' ? 'ช่วยเหลือปกติ' : 'Normal Support'
+      if (a === 'skill1') {
+        const sourceName = u.gameplayClass?.skill.source?.name
+        return (lang === 'th' ? sourceName?.th : lang === 'zh' ? sourceName?.zh : sourceName?.en) || u.gameplayClass.skill.name || (lang === 'zh' ? '能量石招式' : lang === 'th' ? 'ท่าพลังงาน' : 'Energy Move')
+      }
+      return u.gameplayClass.normalSupport.description || (lang === 'zh' ? '普通輔助' : lang === 'th' ? 'ช่วยเหลือปกติ' : 'Normal Support')
     }
     const info = gameSkill(this.s.infoOf(u), a)
     return (getLang() === 'zh' ? properNameZhTw(info?.code ?? '') : null) ?? localName(info?.name) ?? (a === 'skill1' ? t('skill1') : t('skill2'))
@@ -996,7 +999,9 @@ export class BattleHud {
     ctx.textAlign = 'center'
     ctx.font = F(12)
     ctx.fillStyle = ready ? '#ffe1a2' : '#c5d6de'
-    ctx.fillText(ready ? 'READY' : 'ENERGY', cx, y - 17)
+    const skillNames = u.gameplayClass?.skill.source?.name
+    const skillLabel = getLang() === 'th' ? skillNames?.th : getLang() === 'zh' ? skillNames?.zh : skillNames?.en
+    ctx.fillText(ready ? 'READY' : fit(ctx, skillLabel || u.gameplayClass?.skill.name || 'ENERGY', 142), cx, y - 17)
     ctx.font = F(13)
     ctx.fillStyle = ready ? '#ffe6b3' : C.text
     ctx.fillText(`${pct}%`, cx, y + h + 19)
@@ -1118,7 +1123,7 @@ export class BattleHud {
       const el = r.element ? uiImage(UI_SRC.element[r.element]) : null
       if (el) ctx.drawImage(el, P.x - 5, P.y - 4, 28, 28)
       const cd = b.reserveCooldown(r)
-      ;(['skill1', 'skill2'] as ActionName[]).forEach((a, k) => {
+      ;(r.gameplayClass && r.gameplayClass.normalSupport.effects.length === 0 ? ['skill1'] as ActionName[] : ['skill1', 'skill2'] as ActionName[]).forEach((a, k) => {
         const bx = P.x + P.w + 6 + k * (SUP.btnW + SUP.btnGap)
         this.drawSummonButton(ctx, r, i, a, bx, input && !!actor && b.canSummon(actor, r, a), input, cd)
       })
@@ -1179,7 +1184,8 @@ export class BattleHud {
     const b = this.s.battle
     const w = 310, pad = 10, lh = 19
     const cd = b.reserveCooldown(r)
-    const rows = (['skill1', 'skill2'] as ActionName[]).map(a => `${this.actionName(r, a)} · ${areaShort(b.skillOf(r, a).area)} · Cost ${b.costOf(r, a)}`)
+    const actions = r.gameplayClass && r.gameplayClass.normalSupport.effects.length === 0 ? ['skill1'] as ActionName[] : ['skill1', 'skill2'] as ActionName[]
+    const rows = actions.map(a => `${this.actionName(r, a)} · ${areaShort(b.skillOf(r, a).area)} · Cost ${b.costOf(r, a)}`)
     const h = pad * 2 + 20 + rows.length * lh + (cd > 0 ? lh : 0)
     const x = Math.max(8, Math.min(W - w - 8, ax + FOE_SUP.size - w))
     const y = FOE_SUP.top + FOE_SUP.size + 6
