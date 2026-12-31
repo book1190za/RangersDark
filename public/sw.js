@@ -1,5 +1,6 @@
-const CACHE_PREFIX = 'ranger-epic-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_PREFIX = 'rangers-dark-pwa-';
+const LEGACY_CACHE_PREFIX = 'ranger-epic-pwa-';
+const CACHE_NAME = CACHE_PREFIX + 'v1';
 const APP_ROOT = new URL('./', self.location.href);
 const APP_ENTRY = new URL('./', self.location.href).href;
 
@@ -14,7 +15,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => (key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_CACHE_PREFIX)) && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
