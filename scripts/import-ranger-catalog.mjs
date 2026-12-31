@@ -81,4 +81,6 @@ const unitTypes = [...new Set(entries.map(entry => String(entry.unitType || 'unk
 const nonStandardCandidates = entries.filter(entry => /monster|enemy|boss|pet|animal|creature|npc/i.test(String(entry.unitType || '') + ' ' + String(entry.name.en || '')))
 console.log('LINE Rangers catalog unit types: ' + JSON.stringify(unitTypes))
 console.log('Monster/enemy-like source candidates: ' + JSON.stringify(nonStandardCandidates.map(entry => ({ id: entry.id, name: entry.name.en, unitType: entry.unitType }))))
+const stageEnemyCandidates = entries.filter(entry => /^u9[12]\\d{3}-/i.test(entry.id))
+console.log('Hard/Extreme stage enemy source candidates (' + stageEnemyCandidates.length + '): ' + JSON.stringify(stageEnemyCandidates.map(entry => ({ id: entry.id, name: entry.name.en, unitType: entry.unitType }))))
 console.log('Imported ' + entries.length + ' Rangers into public/ranger-catalog/index.json (all unreleased).')
