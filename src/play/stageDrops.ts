@@ -40,7 +40,7 @@ export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'orde
   const order = Math.max(1, Math.floor(stage.order || 1))
   const base = CHAPTER_POOLS[(chapter - 1) % CHAPTER_POOLS.length]
   const pool: StageDropId[] = order % 5 === 0
-    ? [...base]
+    ? [...base, 'advanced_stone']
     : base.filter(id => id !== 'advanced_stone')
   const stageIndex = (chapter - 1) * 10 + (order - 1)
   const chance = 0.06 + stageIndex * 0.005
