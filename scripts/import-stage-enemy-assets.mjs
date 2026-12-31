@@ -72,14 +72,18 @@ async function prepare(row) {
   const required = ['body.sam', 'body.png', 'body.plist', 'thumb.png']
   let complete = (await Promise.all(required.map(name => exists(path.join(dir, name))))).every(Boolean)
   if (!complete) {
-    const fetched = await fetchRanger(row.id, rangerRoot)
-    if (!fetched.ok) return { ok: false, id: row.id, reason: fetched.error }
-    complete = (await Promise.all(required.map(name => exists(path.join(dir, name))))).every(Boolean)
-    if (!complete) return { ok: false, id: row.id, reason: 'missing required sprite/animation files' }
+    let lastError = 'missing required sprite/animation files'
+    for (let attempt = 1; attempt <= 2 && !complete; attempt++) {
+      const fetched = await fetchRanger(row.id, rangerRoot)
+      if (!fetched.ok) lastError = fetched.error
+      complete = (await Promise.all(required.map(name => exists(path.join(dir, name))))).every(Boolean)
+      if (!complete && attempt < 2) await new Promise(resolve => setTimeout(resolve, 900))
+    }
+    if (!complete) return { ok: false, id: row.id, reason: lastError }
   }
   try {
     const parsed = parseClips(await fs.readFile(path.join(dir, 'body.sam')))
-    const attack = choose(parsed.clips, ['attack', 'normal_attack', 'n_attack', 'atk'])
+    const attack = choose(parsed.clips, ['attack', 'normal_attack', 'n_attack', 'atk', 's_attack', 'skill1'])
     const idle = choose(parsed.clips, ['idle', 'stand', 'wait'], '_intro')
     if (!attack || !idle) return { ok: false, id: row.id, reason: 'missing idle or attack animation clip' }
     const cfg = structuredClone(template)
