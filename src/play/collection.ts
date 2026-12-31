@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react'
 import {
-  GEAR, GEAR_BY_ID, clampGearLevel, clampHeroLevel, effectiveStats, gearPassives, rollLines,
+  GEAR_BY_ID, clampGearLevel, clampHeroLevel, effectiveStats, gearPassives, rollLines,
   type GearItem, type GearSlot,
 } from '@/lib/gear'
 import type { RangerConfig, Stats } from '@/lib/rangerConfig'
@@ -74,13 +74,6 @@ const KEY = 'lr:collection'
 
 /** ของเริ่มต้น: ทุกแบบ แบบละ 5 ชิ้น · ค่าสุ่มผูกกับ uid จึงได้ผลเดิมทุกครั้ง */
 export function starterCollection(): Collection {
-  const gear: GearItem[] = []
-  GEAR.forEach((tpl, t) => {
-    for (let i = 0; i < COPIES_PER_GEAR; i++) {
-      const { subs, elem } = rollLines(tpl, (t + 1) * 1000 + i + 1)
-      gear.push({ uid: `${tpl.id}#${i + 1}`, tpl: tpl.id, level: 0, subs, elem })
-    }
-  })
   return { v: 1, levels: {}, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
 }
 
