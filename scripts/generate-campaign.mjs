@@ -36,7 +36,7 @@ for(const f of oldStages.filter(x=>/^training_\d+\.json$/.test(x)))await fs.rm(p
 const MONSTER_ASSET_IDS=["u91003-bomby","u91005-nut","u91011-della","u91017-jane","u91022-thor","u91028-paul","u91030-baal","u1090h-boss"]
 const ENEMY_ARCHETYPES=['mob','sniper','healer','control','poison','elite','boss_mid','boss_final']
 for(const file of await fs.readdir(ED)){
-  const match=file.match(/^ch(\\d{2})_(mob|sniper|healer|control|poison|elite|boss_mid|boss_final)\\.json$/)
+  const match=file.match(/^ch(\d{2})_(mob|sniper|healer|control|poison|elite|boss_mid|boss_final)\.json$/)
   if(!match) continue
   const enemy=await read(path.join(ED,file))
   const chapter=Number(match[1])
