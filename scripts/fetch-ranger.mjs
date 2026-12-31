@@ -21,6 +21,7 @@ import { writeGameData } from './fetch-gamedata.mjs'
 
 const ORIGIN = 'https://rangers.lerico.net/res'
 const UA = { 'User-Agent': 'Mozilla/5.0' }
+const REQUEST_TIMEOUT_MS = 15_000
 
 /** ส่วนของชื่อไฟล์ที่เราสนใจ (หลังตัด "<id>-" ออกแล้ว) → ชื่อที่เก็บในเครื่อง */
 function localName(part, form) {
@@ -41,14 +42,14 @@ function localName(part, form) {
 }
 
 async function grab(url) {
-  const res = await fetch(url, { headers: UA })
+  const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   return Buffer.from(await res.arrayBuffer())
 }
 
 /** รายชื่อไฟล์ทั้งหมดของเรนเจอร์ตัวหนึ่งบนเซิร์ฟเวอร์ */
 export async function listRemote(id) {
-  const res = await fetch(`${ORIGIN}/${id}/`, { headers: { ...UA, Accept: 'text/html' } })
+  const res = await fetch(`${ORIGIN}/${id}/`, { headers: { ...UA, Accept: 'text/html' }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
   if (!res.ok) throw new Error(`${res.status} ไม่พบ ${id}`)
   const html = await res.text()
   return [...html.matchAll(/href="([^"]+)"/gi)]
