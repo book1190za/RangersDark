@@ -1,8 +1,10 @@
 name: Import original MHA Ranger assets
 
 on:
-  push:
+  pull_request:
     branches: [main]
+    paths:
+      - '.github/mha-import-trigger'
   workflow_dispatch:
 
 permissions:
