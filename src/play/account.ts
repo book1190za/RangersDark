@@ -1,7 +1,10 @@
 // Supabase-backed player accounts and cloud save for RangersDark.
 // Only the public anon/publishable key belongs in this browser bundle. Never use service_role here.
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/$/, '')
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
+declare global {
+  interface Window { RANGERSDARK_SUPABASE?: { url?: string; anonKey?: string } }
+}
+const SUPABASE_URL = (window.RANGERSDARK_SUPABASE?.url ?? '').replace(/\/$/, '')
+const SUPABASE_ANON_KEY = window.RANGERSDARK_SUPABASE?.anonKey ?? ''
 const SESSION_KEY = 'rd:supabase-session'
 const SAVE_TABLE = 'player_saves'
 
