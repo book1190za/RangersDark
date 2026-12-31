@@ -29,7 +29,7 @@ export const STAGE_DROP_ITEMS: Record<StageDropId, StageDropItem> = {
 }
 
 const CHAPTER_POOLS: StageDropId[][] = [
-  ['exp_tome', 'basic_stone'],
+  ['exp_tome', 'basic_stone', 'advanced_stone'],
   ['exp_tome', 'basic_stone', 'advanced_stone'],
   ['basic_stone', 'advanced_stone', 'exp_tome'],
 ]
