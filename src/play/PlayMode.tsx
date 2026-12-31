@@ -163,18 +163,18 @@ export default function PlayMode() {
     setKits(null)
     setStage('setup')
   }
-  if (stage === 'line-rangers') return <LineRangersMode onBack={() => setStage('lobby')} />
+  if (stage === 'line-rangers') return <LineRangersMode data={data} enemies={enemies} onBack={() => setStage('lobby')} />
   if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} />
 
   return <div className="play-app ep-app">
     <header className="ep-header"><button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGER<span>EPIC</span><small>{ui('appSub')}</small></button>
-      <nav aria-label={ui('language')}>{([['lobby', ui('lobby')], ['stages', ui('navStages')], ['characters', ui('navCharacters')], ['setup', ui('navTeam')], ['line-rangers', 'LINE RANGERS']] as const).map(([page, label]) => <button key={page} disabled={stage === 'loading'} aria-current={stage === page ? 'page' : undefined} onClick={() => { setNotice(''); if (page === 'setup') setSelectedStage(null); setStage(page) }}>{label}</button>)}</nav><LangSwitch />
+      <div className="ep-game-tag">RANGER COLLECTION · ADVENTURE · BATTLE</div><LangSwitch />
     </header>
     <InAppNotice />
     {notice && <p className="ep-notice" role="status">{notice}</p>}
     {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
       : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
-      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onLineRangers={() => setStage('line-rangers')} />
+      : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('line-rangers')} onCharacters={() => setStage('characters')} />
       : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
       : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
         setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
