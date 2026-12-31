@@ -4,7 +4,6 @@ import { getLang } from './i18n'
 import { useCollection, itemByUid, ownerOf, equipGear, unequipGear, heroStats, heroLevel, setHeroLevel, setGearLevel } from './collection'
 import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import './gacha-gear.css'
 
 const words={
  en:{title:'ARMORY',sub:'Equip weapons, armor and accessories. Every option affects battle stats.',hero:'RANGER',level:'LEVEL',inventory:'INVENTORY',equipped:'EQUIPPED',weapon:'Weapon',armor:'Armor',acc:'Accessory',equip:'EQUIP',remove:'REMOVE',empty:'No gear in this slot.',hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',crit:'CRIT',critDmg:'CRIT DMG',hit:'HIT',evade:'EVADE',skillHit:'SKILL HIT',skillRes:'SKILL RES',power:'Effective stats',owned:'Owned Rangers'},
