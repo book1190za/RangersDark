@@ -30,6 +30,9 @@ jobs:
       - name: Download and validate all MHA unit variants
         run: node scripts/fetch-mha-assets.mjs
 
+      - name: Generate playable MHA characters, classes and approved Ranger configs
+        run: node scripts/import-mha-gameplay.mjs
+
       - name: Run gameplay regression tests
         run: npm test
 
