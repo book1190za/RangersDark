@@ -48,6 +48,10 @@ export const gameplayEffectToLegacy = (effect: GameplayEffect): SkillEffect | nu
   }
 }
 
+/** True only when every authored effect has an explicit runtime implementation. */
+export const gameplayEffectsSupported = (effects: GameplayEffect[]): boolean =>
+  effects.length > 0 && effects.every(effect => gameplayEffectToLegacy(effect) !== null)
+
 const mappedEffects = (effects: GameplayEffect[]): SkillEffect[] =>
   effects.flatMap(effect => {
     const mapped = gameplayEffectToLegacy(effect)
