@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "jessica_guardian",
+  "characterId": "jessica",
+  "assetVariantId": "u2032h-jessica",
+  "role": "tank",
+  "names": {
+    "zh": "終極紅衣潔西卡",
+    "en": "Ultra Red Jessica",
+    "th": "เจสสิก้าชุดแดง",
+    "jp": "ウルトラレッドジェシカ"
+  },
+  "stats": {
+    "hp": 1320,
+    "attack": 72,
+    "critRate": 5,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "skillGaugeGain": 5,
+    "animation": "attack",
+    "description": "โจมตีศัตรู 1 ตัวด้วยพลังโจมตี 100%"
+  },
+  "normalSupport": {
+    "target": "allAllies",
+    "animation": "skill1",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 12,
+        "duration": 2
+      },
+      {
+        "type": "damageReduction",
+        "value": 8,
+        "duration": 1
+      }
+    ],
+    "description": "สร้างโล่ 12% ให้เพื่อนร่วมทีมทุกตัว และลดความเสียหายที่ได้รับ 8% เป็นเวลา 1 เทิร์น"
+  },
+  "skill": {
+    "name": "เรียกลีโอนาร์ด!",
+    "description": "เรียกลีโอนาร์ดโจมตีศัตรูทั้งหมด สร้างความเสียหาย 115% และทำให้ศัตรูได้รับความเสียหายเพิ่ม 12% เป็นเวลา 2 เทิร์น",
+    "icon": "",
+    "animation": "skill2",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 115,
+        "hits": 1
+      },
+      {
+        "type": "vulnerable",
+        "value": 12,
+        "duration": 2
+      }
+    ]
+  },
+  "abilities": [
+    {
+      "id": "jessica_guardian_instinct",
+      "name": "สัญชาตญาณผู้พิทักษ์",
+      "description": "เมื่อ HP ต่ำกว่าหรือเท่ากับ 50% จะได้รับโล่ 20% หนึ่งครั้งต่อการต่อสู้",
+      "trigger": "whileOnField",
+      "conditions": [
+        {
+          "type": "selfHpPercent",
+          "operator": "<=",
+          "value": 50
+        }
+      ],
+      "effects": [
+        {
+          "type": "shield",
+          "value": 20,
+          "duration": 2,
+          "abilityTarget": "self"
+        }
+      ]
+    }
+  ]
+}
