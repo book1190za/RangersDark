@@ -7,8 +7,8 @@
     "th": "บัลลังก์สุริยคราส · สุริยคราสนิรันดร์",
     "jp": "蝕の玉座 · The Eternal Eclipse"
   },
-  "description": "Final chapter boss of Eclipse Throne.",
-  "assetVariantId": "u1090h-boss",
+  "description": "Final chapter boss of Eclipse Throne. Uses dedicated enemy-only Trini boss asset u91086-trini; never reuses a playable Ranger.",
+  "assetVariantId": "u91086-trini",
   "stats": {
     "hp": 11749,
     "attack": 1895,
