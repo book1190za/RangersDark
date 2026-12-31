@@ -15,7 +15,8 @@ import {
 export const ADVENTURE_SCHEMA_VERSION = 1 as const
 
 /** Only imported monster/mascot art may be used by campaign enemies. */
-export const STAGE_ENEMY_ASSET_IDS = ['u91003-bomby', 'u91005-nut', 'u91011-della', 'u91017-jane', 'u91022-thor', 'u91028-paul', 'u91030-baal', 'u1090h-boss'] as const
+export { STAGE_ENEMY_ASSET_IDS } from './stageEnemyAssets.generated'
+import { STAGE_ENEMY_ASSET_IDS } from './stageEnemyAssets.generated'
 
 export type EnemySlot = 'front-0' | 'front-1' | 'back-0' | 'back-1' | 'back-2'
 export const ENEMY_SLOTS: EnemySlot[] = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2']
