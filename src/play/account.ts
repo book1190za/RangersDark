@@ -47,7 +47,8 @@ async function request(path: string, init: RequestInit = {}, token?: string): Pr
 export function currentSession(): AccountSession | null { return readSession() }
 
 export async function signUp(email: string, password: string): Promise<{ session: AccountSession | null; confirmationRequired: boolean }> {
-  const body = await request('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password }) })
+  const redirectTo = window.location.origin + window.location.pathname + window.location.search
+  const body = await request(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, { method: 'POST', body: JSON.stringify({ email, password }) })
   if (!body.access_token || !body.refresh_token || !body.user?.id) {
     return { session: null, confirmationRequired: true }
   }
@@ -74,7 +75,7 @@ export async function completeAuthRedirect(): Promise<{ session: AccountSession 
   const params = new URLSearchParams(hash)
   const accessToken = params.get('access_token')
   const refreshToken = params.get('refresh_token')
-  if (!accessToken || !refreshToken) return { session: await validSession(), recovery: false }
+  if (!accessToken || !refreshToken) return { session: await verifySession(), recovery: false }
   try {
     const user = await request('/auth/v1/user', { method: 'GET' }, accessToken)
     const session: AccountSession = {
@@ -89,7 +90,7 @@ export async function completeAuthRedirect(): Promise<{ session: AccountSession 
     return { session, recovery }
   } catch {
     window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
-    return { session: await validSession(), recovery: false }
+    return { session: await verifySession(), recovery: false }
   }
 }
 
@@ -103,7 +104,25 @@ export async function sendPasswordReset(email: string): Promise<void> {
   await request(`/auth/v1/recover?redirect_to=${encodeURIComponent(window.location.href.split('#')[0])}`, { method: 'POST', body: JSON.stringify({ email }) })
 }
 
+/** Verify the stored bearer token with Supabase before granting access to the game UI. */
+export async function verifySession(): Promise<AccountSession | null> {
+  if (!accountConfigured) { storeSession(null); return null }
+  const session = await validSession()
+  if (!session) return null
+  try {
+    const user = await request('/auth/v1/user', { method: 'GET' }, session.access_token)
+    if (!user?.id || user.id !== session.user.id) throw new Error('บัญชีสมาชิกไม่ถูกต้อง')
+    const verified: AccountSession = { ...session, user: { id: user.id, email: user.email } }
+    storeSession(verified)
+    return verified
+  } catch {
+    storeSession(null)
+    return null
+  }
+}
+
 export async function validSession(): Promise<AccountSession | null> {
+  if (!accountConfigured) { storeSession(null); return null }
   const session = readSession()
   if (!session) return null
   if (session.expires_at > Date.now() + 60_000) return session

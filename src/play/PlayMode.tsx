@@ -60,7 +60,7 @@ function savedFormation(): unknown {
   try { return JSON.parse(localStorage.getItem(FORMATION_KEY) ?? 'null') } catch { return null }
 }
 
-export default function PlayMode() {
+export default function PlayMode({ onSessionChange }: { onSessionChange?: (authenticated: boolean) => void } = {}) {
   const lang = useLang()
   const [data, setData] = useState<RangerData[]>([])
   const [rules, setRules] = useState<BattleRulesV1>(DEFAULT_BATTLE_RULES)
@@ -210,7 +210,7 @@ export default function PlayMode() {
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
         <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
-        <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel /><LangSwitch /></div>
+        <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
         <nav className="ep-game-nav" aria-label={ui("lobby")}>
