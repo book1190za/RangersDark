@@ -20,6 +20,8 @@ const classes = await docs(classesDir)
 const nonPlayerClassIds = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
 const playerAssetIds = new Set(classes.filter(c => !nonPlayerClassIds.has(c.id) && !nonPlayerClassIds.has(c.characterId)).map(c => c.assetVariantId).filter(Boolean))
 assert.ok(enemies.length > 0, 'expected at least one enemy')
+assert.equal(STAGE_ENEMY_ASSET_IDS.length, 80, 'campaign must have 80 dedicated enemy assets')
+assert.equal(new Set(STAGE_ENEMY_ASSET_IDS).size, 80, 'enemy asset manifest must be 80 unique models')
 assert.equal(stages.length, 100, 'campaign must contain exactly 100 stages')
 assert.ok(stages.length > 0, 'expected at least one stage')
 assert.deepEqual([...new Set(stages.map(s => s.chapter))].sort((a,b)=>a-b), [1,2,3,4,5,6,7,8,9,10], 'campaign must contain 10 chapters')
@@ -44,8 +46,9 @@ for (const enemy of enemies) {
 
 for (const assetId of STAGE_ENEMY_ASSET_IDS) {
   const cfg = JSON.parse(await fs.readFile(path.join(rangerDir, assetId, 'ranger.json'), 'utf8'))
-  assert.equal(cfg.approved, true, assetId + ' monster asset must be approved')
-  await fs.access(path.join(rangerDir, assetId, 'body.sam'))
+  assert.equal(cfg.enemyOnly, true, assetId + ' must be explicitly enemy-only')
+  assert.equal(cfg.approved, false, assetId + ' must not be approved as a playable Ranger')
+  for (const file of ['body.sam', 'body.png', 'body.plist', 'thumb.png']) await fs.access(path.join(rangerDir, assetId, file))
 }
 for (let chapter = 1; chapter <= 10; chapter++) {
   const rows = enemies.filter(enemy => enemy.id.startsWith('ch' + String(chapter).padStart(2, '0') + '_'))
