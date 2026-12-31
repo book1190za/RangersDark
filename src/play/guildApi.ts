@@ -54,7 +54,7 @@ export async function loadGuildSnapshot(): Promise<GuildSnapshot> {
   const membership = memberships[0] ?? null
   const [members, scores, contributions] = await Promise.all([
     membership ? rows<GuildMember>('guild_members?select=*&guild_id=eq.' + membership.guild_id + '&order=role.asc,joined_at.asc') : Promise.resolve([]),
-    rows<RaidScore>('guild_raid_scores?select=*&cycle_id=eq.' + cycleData.cycle.id + '&order=damage.desc,first_attack_at.asc&limit=100'),
+    rows<RaidScore>('guild_raid_scores?select=*&cycle_id=eq.' + cycleData.cycle.id + '&order=damage.desc,first_attack_at.asc&limit=1000'),
     membership ? rows<RaidContribution>('guild_raid_contributions?select=*&cycle_id=eq.' + cycleData.cycle.id + '&guild_id=eq.' + membership.guild_id + '&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1') : Promise.resolve([]),
   ])
   const guild = membership
