@@ -21,19 +21,33 @@ try {
   check('Ranger odds sum to 100%', rules.GACHA_GOLD_CHANCE + 3 * rules.gachaItemChance(3), 1)
   check('Gear odds sum to 100%', rules.GACHA_GOLD_CHANCE + 15 * rules.gachaItemChance(15), 1)
   check('MHA characters are routed to collaboration banner', rules.isCollabGachaCharacter('mha_deku') ? 1 : 0, 1)
-  check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('regular_power_girl_renee') ? 1 : 0, 0)
+  check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('regular_hero_duncan') ? 1 : 0, 0)
   check('Collaboration pool matching is explicit', rules.isCollabGachaCharacter('deku') ? 1 : 0, 0)
   for (const id of ['jessica', 'moon', 'sally']) {
     check('Core normal LINE Ranger remains eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
   }
-  for (const id of ['regular_hero_duncan', 'regular_power_girl_renee', 'regular_karate_chichi', 'regular_ice_cherina', 'regular_freelancer_dwight', 'regular_native_american_jessica', 'regular_martial_artist_simon', 'regular_ninja_luis']) {
-    check('Curated normal playable Ranger eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
+  for (const id of [
+    'regular_hero_duncan',
+    'regular_biker_gang_xan',
+    'regular_karate_chichi',
+    'regular_ice_cherina',
+    'regular_freelancer_dwight',
+    'regular_rocker_alice',
+    'regular_archangel_luke',
+    'regular_lifeguard_bernard',
+  ]) {
+    check('Curated source-verified normal Ranger eligible: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 1)
   }
-  for (const id of ['brown', 'cony', 'james', 'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal', 'leonard', 'frog', 'boss', 'mha_deku', 'unknown_future_unit']) {
+  for (const id of [
+    'brown', 'cony', 'james', 'bomby', 'nut', 'della', 'jane', 'thor', 'paul', 'baal',
+    'leonard', 'frog', 'boss', 'mha_deku', 'unknown_future_unit',
+    'regular_unknown_monster', 'regular_bomby', 'regular_leonard',
+    'regular_power_girl_renee', 'regular_martial_artist_simon',
+  ]) {
     check('Monster, mascot, starter, collab or unknown ID excluded: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 0)
   }
   if (failed) process.exit(1)
-  console.log('36 gacha odds, normal allowlist, monster exclusion and banner separation checks passed')
+  console.log('40 gacha odds, exact normal allowlist, monster exclusion and banner separation checks passed')
 } finally {
   await rm(outfile, { force: true })
 }
