@@ -42,7 +42,7 @@ try {
   const enemyClass = {
     schemaVersion: 1, id: 'test_enemy', characterId: 'test_enemy', assetVariantId: 'test_enemy',
     role: '未分類', names: { zh: '敵人', en: 'Enemy', th: 'ศัตรู', jp: '敵' },
-    stats: { hp: 10000, attack: 1, critRate: 0, critDamage: 3, hitRate: 100 },
+    stats: { hp: 100000000, attack: 1, critRate: 0, critDamage: 3, hitRate: 100 },
     normalAttack: { target: 'single', hits: 1, skillGaugeGain: 0 },
     normalSupport: { target: 'singleAlly', effects: [] },
     skill: { target: { side: 'enemy', count: 1, selector: 'manual' }, effects: [] },
