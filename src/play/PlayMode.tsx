@@ -210,7 +210,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} onRaidComplete={async () => (await attackGuildBoss()).damage} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} onNext={() => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} onRaidComplete={async damage => (await attackGuildBoss(damage)).damage} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} onNext={() => {
     if (raidMode) { backToSetup(); return }
     const ordered = [...stages].sort((a, b) => a.chapter - b.chapter || a.order - b.order)
     const index = ordered.findIndex(item => item.id === selectedStage?.id)
@@ -320,7 +320,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
   isGuildRaid: boolean
-  onRaidComplete: () => Promise<number>
+  onRaidComplete: (damage: number) => Promise<number>
   onBack: () => void
   onRestart: () => void
   onNext: () => void
@@ -459,7 +459,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         setWaveIndex(i => i + 1)
       } else {
         if (isGuildRaid) {
-          void onRaidComplete().then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
+          void onRaidComplete(scene.battle.damageDealt[0]).then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
         } else {
         // Clear rewards: every Ranger selected for this stage receives EXP; grant one usable EXP item.
         const activeIds = [...new Set(SLOT_KEYS.map(key => formation[0][key]).filter((id): id is string => !!id).map(id => data.find(row => row.playId === id)?.playId).filter((id): id is string => !!id))]
