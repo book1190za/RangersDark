@@ -19,7 +19,11 @@ for (const entry of catalog.entries) {
   assert.equal(entry.enabled, false, entry.id + ' must remain disabled')
   assert.ok(entry.name && typeof entry.name === 'object')
   assert.ok(entry.stats && typeof entry.stats === 'object')
-  assert.ok(Array.isArray(entry.skills))\n  for (const skill of entry.skills) {\n    assert.ok(skill.code, entry.id + ' skill must preserve its source code')\n    assert.ok(skill.source && typeof skill.source === 'object', entry.id + ' skill must preserve its upstream mechanics record')\n  }
+  assert.ok(Array.isArray(entry.skills))
+  for (const skill of entry.skills) {
+    assert.ok(skill.code, entry.id + ' skill must preserve its source code')
+    assert.ok(skill.source && typeof skill.source === 'object', entry.id + ' skill must preserve its upstream mechanics record')
+  }
   assert.ok(Array.isArray(entry.abilities))
 }
 for (const row of readiness.entries) {
