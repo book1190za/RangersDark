@@ -59,8 +59,8 @@ export default function AccountPanel() {
       } else if (mode === 'register') {
         const result = await signUp(email.trim(), password)
         if (result.session) {
-          setSession(result.session)
           const sync = await syncPlayerSave('login')
+          setSession(result.session)
           setMessage(sync === 'restored' ? 'สมัครสำเร็จ · กู้ข้อมูลเกมจากคลาวด์แล้ว' : 'สมัครสำเร็จ · บันทึกข้อมูลเกมขึ้นคลาวด์แล้ว')
         } else {
           setMessage('สมัครสำเร็จแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')
@@ -68,8 +68,8 @@ export default function AccountPanel() {
         }
       } else {
         const next = await signIn(email.trim(), password)
-        setSession(next)
         const sync = await syncPlayerSave('login')
+        setSession(next)
         setMessage(sync === 'restored' ? 'เข้าสู่ระบบสำเร็จ · โหลดข้อมูลเกมจากคลาวด์แล้ว' : 'เข้าสู่ระบบสำเร็จ · สำรองข้อมูลเกมขึ้นคลาวด์แล้ว')
       }
       setPassword('')
