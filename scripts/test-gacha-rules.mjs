@@ -16,11 +16,16 @@ try {
   check('Gold consolation is the majority outcome', rules.GACHA_GOLD_CHANCE, 0.60)
   check('Ranger individual odds share the remaining pool', rules.gachaItemChance(3), 0.40 / 3)
   check('Gear individual odds share the remaining pool', rules.gachaItemChance(15), 0.40 / 15)
+  check('Empty summon pool is blocked', rules.hasSummonPool(0) ? 1 : 0, 0)
+  check('Negative summon pool is blocked', rules.hasSummonPool(-1) ? 1 : 0, 0)
+  check('Non-integer summon pool is blocked', rules.hasSummonPool(1.5) ? 1 : 0, 0)
+  check('Non-empty summon pool is allowed', rules.hasSummonPool(1) ? 1 : 0, 1)
   check('Gold roll at 59.99% awards currency', rules.rollGachaGold(0.599) ? 1 : 0, 1)
   check('Gold roll at 60% selects an item', rules.rollGachaGold(0.60) ? 1 : 0, 0)
   check('Ranger odds sum to 100%', rules.GACHA_GOLD_CHANCE + 3 * rules.gachaItemChance(3), 1)
   check('Gear odds sum to 100%', rules.GACHA_GOLD_CHANCE + 15 * rules.gachaItemChance(15), 1)
   check('MHA characters are routed to collaboration banner', rules.isCollabGachaCharacter('mha_deku') ? 1 : 0, 1)
+  check('Collaboration banner matching ignores ID casing', rules.isCollabGachaCharacter('MHA_DEKU') ? 1 : 0, 1)
   check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('regular_hero_duncan') ? 1 : 0, 0)
   check('Collaboration pool matching is explicit', rules.isCollabGachaCharacter('deku') ? 1 : 0, 0)
   for (const id of ['jessica', 'moon', 'sally']) {
@@ -47,7 +52,7 @@ try {
     check('Monster, mascot, starter, collab or unknown ID excluded: ' + id, rules.isNormalGachaEligible(id) ? 1 : 0, 0)
   }
   if (failed) process.exit(1)
-  console.log('40 gacha odds, exact normal allowlist, monster exclusion and banner separation checks passed')
+  console.log('45 gacha odds, empty-pool guard, exact normal allowlist, monster exclusion and banner separation checks passed')
 } finally {
   await rm(outfile, { force: true })
 }
