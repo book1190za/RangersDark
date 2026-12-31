@@ -126,6 +126,14 @@ const setup = (id, cls, lane = 0) => ({
 const oneVsOne = (leftClass = baseClass(), rightClass = baseClass({ id: 'right_class' })) =>
   new B.Battle([[setup('left', leftClass)], [setup('right', rightClass)]], 123)
 
+{
+  const disabled = baseClass({ id: 'disabled_skill', skillEnabled: false })
+  const b = oneVsOne(disabled)
+  const actor = b.units.find(u => u.team === 0)
+  check('A Ranger with an unsupported source skill remains playable', b.canUse(actor, 'attack'), true)
+  check('Unsupported source skill is blocked by the battle engine', b.canUse(actor, 'skill1'), false)
+}
+
 // Authored animation slots must remap the raw Ranger visual actions per class.
 {
   const cls = baseClass({
