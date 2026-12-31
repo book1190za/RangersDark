@@ -24,6 +24,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache imported original enemy sprite assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/rangers/u91*
+            public/rangers/u92*
+            public/rangers/u1090h-boss
+          key: stage-enemy-assets-${{ hashFiles('data/reference/stage-enemy-catalog.json', 'data/game/stage-enemy-assets.json', 'scripts/import-stage-enemy-assets.mjs', 'public/rangers/u91003-bomby/ranger.json') }}
+          restore-keys: |
+            stage-enemy-assets-
+
+      - name: Import 80 original Hard/Extreme enemy sprite sets
+        run: npm run import:stage-enemies
+
       - name: Sync complete LINE Rangers reference catalog
         id: catalog_sync
         run: npm run catalog:sync
@@ -75,6 +89,9 @@ jobs:
         env:
           PAGES_BASE_PATH: /rangerepic/
         run: node scripts/prepare-github-pages.mjs
+
+      - name: Verify all 80 source monster assets in deploy output
+        run: node scripts/test-stage-enemy-deploy.mjs dist-play
 
       - name: Test installable PWA output (iOS and Android)
         run: npm run test:pwa
