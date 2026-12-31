@@ -20,7 +20,6 @@ export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>voi
  const [heroId,setHeroId]=useState(owned[0]?.playId??'')
  const hero=owned.find(d=>d.playId===heroId)??owned[0]
  const [slot,setSlot]=useState<GearSlot>('weapon')
- const equipped=hero?equippedItems(c,hero.playId):[]
  const current=hero?c.equip[hero.playId]?.[slot]:undefined
  const available=c.gear.filter(g=>GEAR_BY_ID[g.tpl]?.slot===slot)
  const stats=hero?heroStats(c,hero.playId,hero.config):null
