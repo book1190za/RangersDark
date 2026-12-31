@@ -947,6 +947,8 @@ export class Battle {
   }
   /** ฟื้นเลือดได้กี่ส่วน (โดนลดการฟื้นฟู 100% = 0) */
   healFactor(u: Unit): number {
+    // healBlock is a hard prohibition; its presence blocks direct heals and regen even when pct is 0.
+    if (this.has(u, 'healBlock')) return 0
     const cut = this.pctOf(u, 'healBlock') + this.gameplayAbilityValue(u, 'healingDown')
     if (cut <= 0) return 1
     return Math.max(0, 1 - cut / 100)
