@@ -15,9 +15,11 @@ for (const file of await fs.readdir(classesDir)) {
   const cls = JSON.parse(await fs.readFile(path.join(classesDir, file), 'utf8'))
   if (!nonPlayerClassIds.has(cls.id) && !nonPlayerClassIds.has(cls.characterId) && cls.assetVariantId) playerAssets.add(cls.assetVariantId)
 }
-const rows = catalog.entries.filter(row => !playerAssets.has(row.id))
-const legacyBoss = { id: 'u1090h-boss', name: 'crocodile boss', sourceMode: 'legacy', category: '智慧型', element: '火' }
-const candidates = [...rows, legacyBoss].filter((row, index, all) => all.findIndex(x => x.id === row.id) === index)
+const manifest = JSON.parse(await fs.readFile(path.join(root, 'data/game/stage-enemy-assets.json'), 'utf8'))
+if (!Array.isArray(manifest) || manifest.length !== 80 || new Set(manifest).size !== 80) throw new Error('Pinned stage enemy manifest must contain exactly 80 unique IDs')
+const candidates = manifest.map(id => catalog.entries.find(row => row.id === id))
+if (candidates.some(row => !row)) throw new Error('Pinned stage enemy manifest contains an ID missing from the source reference catalog')
+if (candidates.some(row => playerAssets.has(row.id))) throw new Error('Pinned stage enemy manifest overlaps a playable Ranger asset')
 
 function parseClips(buf) {
   const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
