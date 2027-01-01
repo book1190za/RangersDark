@@ -172,7 +172,7 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
   );
   const challenge = rows[0];
   if (!challenge) throw new Error("ไม่พบคำขอการต่อสู้");
-  if (challenge.result) return challenge.result;
+  if (challenge.result) return { ...challenge.result, won: Boolean(challenge.result.rewards) };
   if (challenge.finished_at || Date.parse(challenge.expires_at) <= Date.now()) throw new Error("คำขอการต่อสู้หมดอายุหรือถูกใช้แล้ว");
   const stage = catalog.stages.find(row => row.id === challenge.stage_id);
   if (!stage) throw new Error("ไม่พบข้อมูลด่านของคำขอนี้");
