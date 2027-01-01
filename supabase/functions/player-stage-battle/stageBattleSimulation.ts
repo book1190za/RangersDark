@@ -18,7 +18,7 @@ function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
     abilities: enemy.abilities,
   }
 }
-import { Battle, type UnitSetup } from './battle.ts'
+import { Battle, type Unit, type UnitSetup } from './battle.ts'
 
 export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
 export type PlayerBattleAction = { actorUid: string; action: ActionName; targetUid: string; automated: boolean }
@@ -177,6 +177,24 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
 
     const charges = new Map<string, ChargeState>()
     let actionIndex = 0
+    const replayDiagnostic = (actor: Unit | null = null, details: Record<string, unknown> = {}) => JSON.stringify({
+      waveIndex,
+      actionIndex,
+      actorUid: actor?.uid ?? null,
+      phaseTeam: battle.gameplayPhase,
+      eligiblePlayerActors: battle.gameplayActorChoices(0).map(unit => unit.uid),
+      playerGauge: battle.gameplayGauge[0],
+      enemyGauge: battle.gameplayGauge[1],
+      playerUnits: battle.units.filter(unit => unit.team === 0).map(unit => ({
+        uid: unit.uid, alive: unit.alive, hp: unit.hp,
+        statuses: unit.statuses.map(status => status.gameplayType ?? status.type),
+      })),
+      enemyUnits: battle.units.filter(unit => unit.team === 1).map(unit => ({
+        uid: unit.uid, alive: unit.alive, hp: unit.hp,
+        statuses: unit.statuses.map(status => status.gameplayType ?? status.type),
+      })),
+      ...details,
+    })
     let guard = 0
     while (!battle.over && guard++ < 2000) {
       let actor = battle.nextActor()
@@ -206,7 +224,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           // at least one recorded action and every recorded action is explicitly
           // marked automated. Empty or manual/mixed logs remain rejected.
           const autoOnlyReplay = waveLog.actions.length > 0 && waveLog.actions.every(row => row.automated === true)
-          assert(autoOnlyReplay, 'missing player action in replay')
+          assert(autoOnlyReplay, 'missing player action in replay: ' + replayDiagnostic(actor, { recordedActionCount: waveLog.actions.length }))
           const fallbackPlan = battle.planAuto(actor)
           assert(fallbackPlan, 'auto battle produced no action')
           battle.perform(actor, fallbackPlan)
@@ -218,17 +236,17 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         // Even though the server replays the recorded action/target (never a fresh AI choice),
         // it must consume the same RNG draws or later enemy turns drift and valid wins can fail.
         const autoPlan = entry.automated ? battle.planAuto(actor) : null
-        assert(entry.actorUid === actor.uid, 'player actor order mismatch: ' + JSON.stringify({ waveIndex, actionIndex: actionIndex - 1, recordedActorUid: entry.actorUid, expectedActorUid: actor.uid, phaseTeam: battle.gameplayPhase, eligiblePlayerActors: battle.gameplayActorChoices(0).map(unit => unit.uid), playerUnits: battle.units.filter(unit => unit.team === 0).map(unit => ({ uid: unit.uid, alive: unit.alive })), automated: entry.automated }))
+        assert(entry.actorUid === actor.uid, 'player actor order mismatch: ' + replayDiagnostic(actor, { recordedActorUid: entry.actorUid, automated: entry.automated }))
         const action = entry.action
         assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')
-        assert(battle.canUse(actor, action), 'player action is not available')
+        assert(battle.canUse(actor, action), 'player action is not available: ' + replayDiagnostic(actor, { action, automated: entry.automated, canUse: battle.canUse(actor, action) }))
         // Keep the recorded target whenever it is still legal. If an AUTO target
         // became unavailable because the live animation/turn state diverged from
         // the authoritative replay, recover deterministically. This game is AUTO-first:
         // players only enable/disable the AUTO controller; they do not select targets.
         const selectable = battle.selectableTargets(actor, action)
         const recordedTarget = battle.unit(entry.targetUid)
-        assert(recordedTarget, 'player target does not exist')
+        assert(recordedTarget, 'player target does not exist: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid }))
         const target = selectable.includes(recordedTarget)
           ? recordedTarget
           : entry.automated
@@ -238,7 +256,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
             : !recordedTarget.alive
               ? selectable[0]
               : undefined
-        assert(target, 'player target is not selectable')
+        assert(target, 'player target is not selectable: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid, targetAlive: recordedTarget.alive, selectableTargetUids: selectable.map(unit => unit.uid), automated: entry.automated }))
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
         continue
@@ -278,20 +296,24 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       battle.endTurn(actor)
     }
 
-    assert(guard < 2000 && battle.over, 'battle replay did not finish')
+    assert(guard < 2000 && battle.over, 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn }))
     // The live AUTO controller can enqueue/record another player action while
     // the final hit is resolving. Once the authoritative battle is over, those
     // trailing records cannot affect the result; validate their shape/identity
     // and safely ignore them instead of rejecting a legitimate clear.
     const trailingActions = waveLog.actions.slice(actionIndex)
     const playerUids = new Set(battle.units.filter(row => row.team === 0).map(row => row.uid))
-    assert(trailingActions.every(entry =>
-      playerUids.has(entry.actorUid)
-      && (entry.action === 'attack' || entry.action === 'skill1' || entry.action === 'skill2')
-      && typeof entry.targetUid === 'string'
-      && !!battle.unit(entry.targetUid)
-      && typeof entry.automated === 'boolean'
-    ), 'invalid trailing player actions in replay')
+    const invalidTrailingActions = trailingActions.filter(entry =>
+      !playerUids.has(entry.actorUid)
+      || (entry.action !== 'attack' && entry.action !== 'skill1' && entry.action !== 'skill2')
+      || typeof entry.targetUid !== 'string'
+      || !battle.unit(entry.targetUid)
+      || typeof entry.automated !== 'boolean'
+    )
+    assert(invalidTrailingActions.length === 0, 'invalid trailing player actions in replay: ' + replayDiagnostic(null, {
+      trailingActionCount: trailingActions.length,
+      invalidTrailingActions: invalidTrailingActions.map(entry => ({ actorUid: entry.actorUid, action: entry.action, targetUid: entry.targetUid, automated: entry.automated })),
+    }))
     const playerUnits = battle.units.filter(row => row.team === 0)
     const enemyUnits = battle.units.filter(row => row.team === 1)
     const playerHp = playerUnits.reduce((sum, row) => sum + (row.alive ? row.hp : 0), 0)
