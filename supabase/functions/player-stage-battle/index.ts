@@ -25,9 +25,6 @@ async function loadReplayEngine() {
   return replayEngine!;
 }
 
-type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
-type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
-
 const SITE = "https://rangersdark.pages.dev";
 const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
