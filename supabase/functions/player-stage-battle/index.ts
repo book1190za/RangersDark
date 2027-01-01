@@ -6,7 +6,12 @@ let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => { 
 async function loadReplayEngine() {
   if (!replayEngine) {
     const pending = (async () => {
-      const response = await fetch(SITE + "/engine/server-stage-battle.js?v=campaign-replay-v1", { headers: { "Cache-Control": "no-cache" } });
+      // Never pin the replay bundle to a permanent query string: the live game and
+      // server replay must run the same build, otherwise valid wins can be rejected
+      // by an older cached simulator.
+      const engineUrl = new URL(SITE + "/engine/server-stage-battle.js");
+      engineUrl.searchParams.set("v", crypto.randomUUID());
+      const response = await fetch(engineUrl, { cache: "no-store", headers: { "Cache-Control": "no-store" } });
       if (!response.ok) throw new Error("ไม่สามารถโหลดตัวจำลองการต่อสู้ฝั่งเซิร์ฟเวอร์ได้");
       const source = await response.text();
       if (source.length < 1000 || source.length > 2_000_000) throw new Error("ไฟล์ตัวจำลองการต่อสู้ไม่ถูกต้อง");
@@ -423,10 +428,11 @@ async function redeemCode(userId: string, body: any, serviceKey: string) {
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return fail(405, "method not allowed");
+  let body: any = null;
   try {
     const textBody = await req.text();
     if (textBody.length > 512_000) return fail(413, "คำขอใหญ่เกินไป");
-    const body = JSON.parse(textBody);
+    body = JSON.parse(textBody);
     const user = await authenticate(req);
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
     if (body.action === "redeem_code") return json(200, await redeemCode(user.id, body, serviceKey));
@@ -455,6 +461,13 @@ async function handle(req: Request): Promise<Response> {
     return fail(400, "ไม่รู้จักคำสั่ง");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    // Keep enough context to diagnose rejected result submissions without logging
+    // player tokens, action payloads, or private account data.
+    console.error("[player-stage-battle] request failed", {
+      action: typeof body?.action === "string" ? body.action : "unknown",
+      battleId: typeof body?.battle_id === "string" ? body.battle_id : null,
+      message,
+    });
     return fail(400, message);
   }
 }
