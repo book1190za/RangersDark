@@ -46,7 +46,7 @@ const currentGearMigration = readFileSync('supabase/migrations/20270102120000_da
 assert.match(currentGearMigration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'current gear summon price must be 10,000 / 100,000 Gold')
 console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing are checked against their latest migrations.')
 
-const oddsMigration = readFileSync('supabase/migrations/20270102125000_align_gem_summon_cost_and_daily_income.sql', 'utf8')
+const oddsMigration = readFileSync('supabase/migrations/20270102130000_reapply_increased_gacha_odds_and_daily_income.sql', 'utf8')
 assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 4000').length - 1, 2,
   'normal and collaboration banners must use 40% Gold / 60% character pool odds')
 assert.ok(!oddsMigration.includes('private.gacha_random_int(10000) < 6000'),
