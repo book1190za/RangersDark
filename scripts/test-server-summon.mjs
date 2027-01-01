@@ -39,14 +39,15 @@ const currentGearMigration = readFileSync('supabase/migrations/20270102120000_da
 assert.match(currentGearMigration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'current gear summon price must be 10,000 / 100,000 Gold')
 console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing are checked against their latest migrations.')
 
-const oddsMigration = readFileSync('supabase/migrations/20270102123000_adjust_character_summon_cost_preserve_low_odds.sql', 'utf8')
-assert.equal((oddsMigration.match(/private\.gacha_random_int\(10000\) < 6000/g) || []).length, 2,
-  'normal and collaboration banners must use 60% Gold / 40% character pool odds')
-assert.doesNotMatch(oddsMigration, /private\.gacha_random_int\(10000\) < 4000/,
-  'the latest migration must not restore the increased 60% character pool odds')
-assert.match(oddsMigration, /then 100 else 900 end/, 'both character banners must charge 100 / 900 Gems')
+const oddsMigration = readFileSync('supabase/migrations/20270102124000_increase_gem_banner_odds_keep_prices.sql', 'utf8')
+assert.equal((oddsMigration.match(/private\\.gacha_random_int\\(10000\\) < 4000/g) || []).length, 2,
+  'normal and collaboration banners must use 40% Gold / 60% character pool odds')
+assert.doesNotMatch(oddsMigration, /private\\.gacha_random_int\\(10000\\) < 6000/,
+  'the final migration must not leave the previous 60% Gold rate active')
+assert.equal((oddsMigration.match(/v_gem_cost := case when p_count = 1 then 50 else 450 end/g) || []).length, 2,
+  'both character banners must retain 50 / 450 Gem prices')
 assert.match(oddsMigration, /for update/i, 'updated summon functions must continue locking the player wallet')
-assert.match(oddsMigration, /on conflict \(user_id, request_id\) do nothing/i, 'updated summon functions must remain idempotent')
+assert.match(oddsMigration, /on conflict \\(user_id, request_id\\) do nothing/i, 'updated summon functions must remain idempotent')
 const cryptoMigration = readFileSync('supabase/migrations/20270101080000_gacha_crypto_randomness.sql', 'utf8')
 assert.match(cryptoMigration, /extensions\.gen_random_bytes\(4\)/, 'Ranger summons must use cryptographic random bytes')
 assert.match(cryptoMigration, /v_limit := 4294967296 - mod\(4294967296::bigint, p_bound::bigint\)/, 'bounded integer RNG must use rejection sampling to avoid modulo bias')
