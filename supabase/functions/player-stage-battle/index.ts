@@ -399,7 +399,7 @@ async function gearSummon(userId: string, body: any, serviceKey: string) {
   const count = Number(body.count);
   if (count !== 1 && count !== 10) throw new Error("จำนวนสุ่มเกียร์ไม่ถูกต้อง");
   const engine = await loadReplayEngine();
-  if (!Array.isArray(engine.GEAR) || engine.GEAR.length !== 15 || typeof engine.rollLines !== "function") {
+  if (!Array.isArray(engine.GEAR) || engine.GEAR.length !== 18 || typeof engine.rollLines !== "function") {
     throw new Error("ข้อมูลชุดเกียร์ฝั่งเซิร์ฟเวอร์ไม่ครบ");
   }
   const items = Array.from({ length: count }, () => {
