@@ -7,7 +7,7 @@ const SUPABASE_URL = (window.RANGERSDARK_SUPABASE?.url ?? '').replace(/\/$/, '')
 const SUPABASE_ANON_KEY = window.RANGERSDARK_SUPABASE?.anonKey ?? ''
 const SESSION_KEY = 'rd:supabase-session'
 
-export type AccountUser = { id: string; email?: string }
+export type AccountUser = { id: string; email?: string; is_anonymous?: boolean; guest_expires_at?: string }
 export type AccountSession = { access_token: string; refresh_token: string; expires_at: number; user: AccountUser }
 
 export const accountConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
@@ -57,6 +57,34 @@ async function request(path: string, init: RequestInit = {}, token?: string): Pr
 }
 
 export function currentSession(): AccountSession | null { return readSession() }
+
+
+export type GuestAccountStatus = { is_guest: boolean; expires_at?: string; server_now: string; expired?: boolean }
+
+async function guestStatusWithToken(token: string): Promise<GuestAccountStatus> {
+  return await request('/rest/v1/rpc/guest_account_status', { method: 'POST', body: '{}' }, token) as GuestAccountStatus
+}
+
+/** Create a Supabase anonymous Auth user and register a fixed 24-hour server expiry. */
+export async function signInAsGuest(): Promise<AccountSession> {
+  const body = await request('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ data: { account_type: 'guest' } }) })
+  if (!body.access_token || !body.refresh_token || !body.user?.id || body.user.is_anonymous !== true) {
+    throw new Error('สร้าง Guest ID ไม่สำเร็จ กรุณาตรวจสอบว่าเปิด Anonymous Sign-ins ในระบบ Auth แล้ว')
+  }
+  const session: AccountSession = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + Number(body.expires_in ?? 3600) * 1000, user: body.user }
+  storeSession(session)
+  try {
+    const status = await request('/rest/v1/rpc/guest_account_register', { method: 'POST', body: '{}' }, session.access_token) as GuestAccountStatus
+    if (!status?.is_guest || !status.expires_at) throw new Error('เซิร์ฟเวอร์ไม่ส่งวันหมดอายุ Guest ID กลับมา')
+    const registered: AccountSession = { ...session, user: { ...session.user, is_anonymous: true, guest_expires_at: status.expires_at } }
+    storeSession(registered)
+    return registered
+  } catch (error) {
+    try { await request('/auth/v1/logout', { method: 'POST' }, session.access_token) } catch { /* cleanup is best effort */ }
+    storeSession(null)
+    throw error
+  }
+}
 
 export async function signUp(email: string, password: string): Promise<{ session: AccountSession | null; confirmationRequired: boolean }> {
   // Always send email confirmation back to the canonical production website, never the GitHub Pages fallback.
@@ -125,7 +153,15 @@ export async function verifySession(): Promise<AccountSession | null> {
   try {
     const user = await request('/auth/v1/user', { method: 'GET' }, session.access_token)
     if (!user?.id || user.id !== session.user.id) throw new Error('บัญชีสมาชิกไม่ถูกต้อง')
-    const verified: AccountSession = { ...session, user: { id: user.id, email: user.email } }
+    const verified: AccountSession = {
+      ...session,
+      user: {
+        id: user.id,
+        email: user.email,
+        is_anonymous: user.is_anonymous === true,
+        ...(session.user.guest_expires_at ? { guest_expires_at: session.user.guest_expires_at } : {}),
+      },
+    }
     storeSession(verified)
     return verified
   } catch {
@@ -138,12 +174,37 @@ export async function validSession(): Promise<AccountSession | null> {
   if (!accountConfigured) { storeSession(null); return null }
   const session = readSession()
   if (!session) return null
-  if (session.expires_at > Date.now() + 60_000) return session
+
+  const verifyGuest = async (candidate: AccountSession): Promise<AccountSession | null> => {
+    if (candidate.user.is_anonymous !== true) return candidate
+    try {
+      const status = await guestStatusWithToken(candidate.access_token)
+      if (!status?.is_guest || !status.expires_at || status.expired === true || Date.parse(status.expires_at) <= Date.parse(status.server_now)) {
+        storeSession(null)
+        return null
+      }
+      const verified = { ...candidate, user: { ...candidate.user, is_anonymous: true, guest_expires_at: status.expires_at } }
+      storeSession(verified)
+      return verified
+    } catch {
+      return null
+    }
+  }
+
+  if (session.expires_at > Date.now() + 60_000) return await verifyGuest(session)
+
   try {
     const body = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) })
-    const next: AccountSession = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + Number(body.expires_in ?? 3600) * 1000, user: body.user }
-    storeSession(next)
-    return next
+    const next: AccountSession = {
+      access_token: body.access_token,
+      refresh_token: body.refresh_token,
+      expires_at: Date.now() + Number(body.expires_in ?? 3600) * 1000,
+      user: body.user,
+    }
+    const verified = await verifyGuest(next)
+    if (!verified) return null
+    storeSession(verified)
+    return verified
   } catch {
     storeSession(null)
     return null

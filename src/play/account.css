@@ -14,3 +14,10 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
+
+.rd-account-guest{width:100%;margin:0 0 16px;padding:13px 14px;border:1px solid #75c9a0;border-radius:7px;background:linear-gradient(110deg,#1d5947,#193b39);color:#e2fff0;font-weight:900;cursor:pointer}
+.rd-account-guest:disabled{opacity:.55;cursor:wait}
+.rd-guest-expiry{display:grid;gap:5px;padding:12px;border:1px solid #d7a84d66;border-radius:8px;background:#332b1c}
+.rd-guest-expiry span{color:#d8c39b;font-size:11px}
+.rd-guest-expiry b{color:#ffd37a;font:900 25px ui-monospace,monospace;letter-spacing:1px}
+.rd-guest-expiry small{color:#aeb9b2;font-size:10px}
