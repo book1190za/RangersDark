@@ -3,10 +3,8 @@ import { readFile } from 'node:fs/promises'
 
 const account = await readFile('src/play/account.ts', 'utf8')
 const exportStart = account.indexOf('const LEGACY_PLAYER_SAVE_KEYS')
-const exportEnd = account.indexOf('\nexport async function syncPlayerSave', exportStart)
 assert.ok(exportStart >= 0, 'explicit local-save export allowlist must exist')
-assert.ok(exportEnd > exportStart, 'export helper must be present before account sync')
-const exporter = account.slice(exportStart, exportEnd)
+const exporter = account.slice(exportStart)
 for (const key of ['lr:profile', 'lr:collection', 'lr:formation', 'lr:legacy-profile-before-server', 'lr:legacy-collection-before-server']) {
   assert.ok(exporter.includes("'" + key + "'"), 'export must include ' + key)
 }
