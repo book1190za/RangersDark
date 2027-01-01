@@ -30,10 +30,11 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
   useEffect(() => {
     if (!session?.user.is_anonymous || !session.user.guest_expires_at) return
     const expiry = Date.parse(session.user.guest_expires_at)
+    let expiredHandled = false
     const tick = () => {
       const remaining = Math.max(0, expiry - Date.now())
       setGuestCountdown([Math.floor(remaining / 3600000), Math.floor((remaining % 3600000) / 60000), Math.floor((remaining % 60000) / 1000)].map(v => String(v).padStart(2, '0')).join(':'))
-      if (remaining <= 0) void signOut().finally(() => { setSession(null); setServerProfileStatus('idle'); onSessionChange?.(false); setError('Guest ID หมดอายุครบ 24 ชั่วโมงแล้ว บัญชีนี้ถูกปิดการใช้งาน') })
+      if (remaining <= 0 && !expiredHandled) {\n        expiredHandled = true\n        void signOut().finally(() => { setSession(null); setServerProfileStatus('idle'); onSessionChange?.(false); setError('Guest ID หมดอายุครบ 24 ชั่วโมงแล้ว บัญชีนี้ถูกปิดการใช้งาน') })\n      }
     }
     tick()
     const timer = window.setInterval(tick, 1000)
@@ -144,7 +145,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
         <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session?.user.is_anonymous ? 'บัญชี Guest ID' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
           : session && mode !== 'update' ? <div className="rd-account-signed">
-            <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
+            <div className="rd-account-avatar large">{session.user.is_anonymous ? 'G' : (session.user.email?.[0] ?? 'R').toUpperCase()}</div>
             <strong>{session.user.is_anonymous ? 'GUEST-' + session.user.id.slice(0, 8).toUpperCase() : session.user.email ?? 'RangersDark Member'}</strong>
             {session.user.is_anonymous && <div className="rd-guest-expiry"><span>เวลาคงเหลือ</span><b>{guestCountdown}</b><small>หมดอายุ {session.user.guest_expires_at ? new Date(session.user.guest_expires_at).toLocaleString('th-TH') : 'กำลังตรวจสอบ…'}</small></div>}
             <span>{serverProfileStatus === 'ready'
@@ -156,7 +157,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
                   : 'บัญชีเชื่อมต่อแล้ว · กำลังตรวจสอบข้อมูลความคืบหน้าจากเซิร์ฟเวอร์'}</span>
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
-            <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
+            {session.user.is_anonymous ? <p className="rd-account-foot">Guest ID นี้ผูกกับเบราว์เซอร์เครื่องนี้ อย่าล้างข้อมูลเว็บไซต์หรือออกจากระบบก่อนครบเวลา เพราะจะไม่สามารถกลับมาใช้บัญชีเดิมได้</p> : <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>}
           </div> : <><button className="rd-account-guest" type="button" disabled={busy || !accountConfigured} onClick={() => void startGuest()}>{busy ? 'กำลังสร้าง Guest ID…' : 'เข้าเล่นทันทีด้วย Guest ID (24 ชั่วโมง)'}</button><form onSubmit={submit}>
             {mode !== 'update' && <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>}
             {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="8+ ตัว · พิมพ์เล็ก/ใหญ่ · ตัวเลข · สัญลักษณ์" /></label>}
