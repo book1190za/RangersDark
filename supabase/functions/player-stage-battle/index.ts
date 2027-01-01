@@ -272,6 +272,23 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
   const engine = await loadReplayEngine();
   const replay = engine.simulateStageBattle(replayInput);
   if (replay.winner !== 0) {
+    console.error("[player-stage-battle] stage replay resolved as loss", {
+      battleId: challenge.battle_id,
+      stageId: stage.id,
+      chapter: stage.chapter,
+      stageOrder: stage.order,
+      winner: replay.winner,
+      damageDealt: replay.damageDealt,
+      waves: replay.waves.map(wave => ({
+        waveIndex: wave.waveIndex,
+        turns: wave.turns,
+        playerHp: wave.playerHp,
+        playerMaxHp: wave.playerMaxHp,
+        enemyHp: wave.enemyHp,
+        enemyMaxHp: wave.enemyMaxHp,
+        actionsUsed: wave.actionsUsed,
+      })),
+    });
     return await rpc<any>("player_stage_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
   }
   const result = await rpc<any>("player_stage_finish", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
