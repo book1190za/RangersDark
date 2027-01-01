@@ -1,4 +1,4 @@
-import { simulateStageBattle } from "@rangersdark/stage-sim";
+import { simulateStageBattle } from './stageBattleSimulation.ts';
 
 type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
