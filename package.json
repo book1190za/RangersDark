@@ -31,6 +31,7 @@
     "test:profile-gem-grant": "node scripts/test-profile-gem-grant.mjs",
     "catalog:readiness": "node scripts/build-ranger-readiness.mjs",
     "test:prelaunch-security": "node scripts/test-prelaunch-security.mjs",
+    "test:server-stage-battle": "node scripts/test-server-stage-battle.mjs",
     "test:auth-redirect": "node scripts/test-auth-redirect.mjs",
     "import:stage-enemies": "node scripts/import-stage-enemy-assets.mjs",
     "test:source-skill-mapping": "node scripts/test-source-skill-mapping.mjs",
