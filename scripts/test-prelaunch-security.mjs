@@ -254,11 +254,17 @@ const gearEdgeSource = await fs.readFile(new URL('../supabase/functions/player-s
 for (const action of ['gear_sync','gear_summon','gear_equip','gear_unequip','gear_enhance','hero_exp_use']) {
   assert.ok(gearEdgeSource.includes('body.action === "' + action + '"'), 'missing server gear Edge Function action: ' + action)
 }
-assert.ok(gearEdgeSource.includes('engine.GEAR.length !== 15') && gearEdgeSource.includes('engine.rollLines'), 'gear summons must be rolled from the server gear catalog')
+assert.ok(gearEdgeSource.includes('engine.GEAR.length !== 18') && gearEdgeSource.includes('engine.rollLines'), 'gear summons must be rolled from the server gear catalog')
 assert.ok(gearEdgeSource.includes('player_gear_summon'), 'gear summon must be stored by the server RPC')
 for (const templateId of ['katana_blaze','blade_frost','katana_breeze','sword_dawn','katana_shade','coat_crimson','haori_tide','boots_gale','plate_dawn','tux_masque','brush_flame','chime_frost','bouquet_spring','cookie_brown','bandana_star']) {
   assert.ok(gearMigrationSql.includes("('" + templateId + "'"), 'missing server gear template: ' + templateId)
 }
+const christmasGearMigration = await fs.readFile(new URL('../supabase/migrations/20270102160000_line_rangers_christmas_2026_gear.sql', import.meta.url), 'utf8')
+for (const templateId of ['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain']) {
+  assert.ok(christmasGearMigration.includes("('" + templateId + "'"), 'missing Christmas server gear template: ' + templateId)
+}
+assert.ok(christmasGearMigration.includes("'neutral'"), 'Christmas role-type gear must not be assigned an invented element')
+
 const gearClientApi = await fs.readFile(new URL('../src/play/gearApi.ts', import.meta.url), 'utf8')
 assert.ok(gearClientApi.includes("action: 'gear_summon'") && gearClientApi.includes("action: 'gear_enhance'"), 'client gear API must call the server')
 assert.ok(gearClientApi.includes('getPendingGearRequestId') && gearClientApi.includes('clearPendingGearRequestId') && gearClientApi.includes('localStorage'), 'gear actions must retain idempotency keys across reloads')
