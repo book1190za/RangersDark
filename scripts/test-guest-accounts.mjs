@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 const account = await readFile('src/play/account.ts', 'utf8')
 const panel = await readFile('src/play/AccountPanel.tsx', 'utf8')
 const migration = await readFile('supabase/migrations/20270101235234_guest_accounts_24h.sql', 'utf8')
+const guardMigration = await readFile('supabase/migrations/20270101235400_guest_pre_request_private.sql', 'utf8')
 const gate = await readFile('src/play/AccessGate.tsx', 'utf8')
 
 assert.ok(account.includes("request('/auth/v1/signup'"), 'Guest must use Supabase anonymous Auth, not a client-only ID')
@@ -19,6 +20,7 @@ assert.ok(panel.includes('อย่าล้างข้อมูลเว็บ
 assert.ok(gate.includes('verifySession()'), 'AccessGate must validate guest sessions before mounting the game')
 assert.ok(migration.includes('interval \'24 hours\''), 'Server expiry must be fixed at 24 hours')
 assert.ok(migration.includes('pgrst.db_pre_request') && migration.includes('enforce_guest_account_expiry'), 'Every Data API request must reject expired or deleted accounts, including direct RPC calls')
+assert.ok(guardMigration.includes("pgrst.db_pre_request = 'private.enforce_guest_account_expiry'") && guardMigration.includes('drop function if exists public.enforce_guest_account_expiry()'), 'The pre-request guard must remain outside exposed API schemas')
 assert.ok(migration.includes('create_guest_expiry_after_auth_signup'), 'Every anonymous signup must receive an expiry even if the client closes early')
 assert.ok(migration.includes('cron.schedule(') && migration.includes('rangers-dark-expired-guest-cleanup'), 'Expired Guest cleanup must be scheduled')
 assert.ok(migration.includes('u.is_anonymous is true') && migration.includes('g.expires_at <= now()'), 'Cleanup must target only expired anonymous users')
