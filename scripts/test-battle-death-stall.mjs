@@ -17,7 +17,8 @@ assert.ok(deathBlock.includes('deathCandidates.find') && deathBlock.includes('an
 assert.ok(deathBlock.includes('GUILD_RAID_KO_SHOT_WATCHDOG_SEC') && /active\.waitLeft = active\.spawned/.test(deathBlock),
   'a KO actor with an in-flight projectile must receive a bounded watchdog in every battle mode')
 
-const noPlanStart = source.indexOf('const plan = this.battle.planAuto(actor)')
+const turnStart = source.indexOf('private beginTurn(): void')
+const noPlanStart = source.indexOf('const plan = this.battle.planAuto(actor)', turnStart)
 const noPlanBlock = source.slice(noPlanStart, source.indexOf('const chargeTurns', noPlanStart))
 assert.ok(noPlanBlock.includes('this.battle.endTurn(actor)')
   && noPlanBlock.includes("this.phase = this.battle.over ? 'ended' : 'thinking'"),
