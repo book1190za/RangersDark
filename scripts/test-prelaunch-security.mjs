@@ -155,6 +155,32 @@ assert.ok(campaignEdge.includes('player_stage_finish'), 'campaign Edge Function 
 assert.ok(campaignEdge.includes('player_stage_fail'), 'failed battles must consume the one-use challenge')
 assert.ok(!campaignEdge.includes('body.damage'), 'campaign Edge Function must not accept client-submitted damage')
 
+const guildRaidMigration = await fs.readFile(new URL('../supabase/migrations/20270101013000_server_authoritative_guild_raid_battles.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  'create table if not exists public.player_guild_raid_battles',
+  'alter table public.player_guild_raid_battles enable row level security',
+  'revoke all on table public.player_guild_raid_battles from public, anon, authenticated',
+  'create or replace function private.player_guild_raid_start',
+  'create or replace function private.player_guild_raid_finish',
+  'create or replace function private.player_guild_raid_fail',
+  "coalesce(auth.jwt()->>'role', '') <> 'service_role'",
+  'daily_attempts >= 3',
+  'grant execute on function public.player_guild_raid_start',
+  'grant execute on function public.player_guild_raid_finish',
+  'grant execute on function public.player_guild_raid_fail',
+]) assert.ok(guildRaidMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing secure guild raid rule: ' + fragment)
+
+assert.ok(campaignEdge.includes('body.action === "raid_start"'), 'guild raid start must issue a server challenge')
+assert.ok(campaignEdge.includes('body.action === "raid_finish"'), 'guild raid finish must replay actions on the server')
+assert.ok(campaignEdge.includes('simulateStageBattle({'), 'guild raid damage must be calculated by the authoritative battle simulator')
+assert.ok(campaignEdge.includes('player_guild_raid_finish'), 'guild raid score must be updated only by the service-side result RPC')
+assert.ok(!campaignEdge.includes('body.damage'), 'guild raid must never accept client-submitted damage')
+const guildApi = await fs.readFile(new URL('../src/play/stageBattleApi.ts', import.meta.url), 'utf8')
+assert.ok(guildApi.includes("action: 'raid_start'") && guildApi.includes("action: 'raid_finish'"), 'guild raid client must use server challenge and replay endpoints')
+const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
+assert.ok(guildPage.includes('const RAID_COMBAT_READY = true'), 'guild raid must only be enabled when server replay is connected')
+
+
 const campaignClient = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 assert.ok(campaignClient.includes('startPlayerStageBattle(targetStage, team, requestId)'), 'campaign starts must request a server challenge')
 assert.ok(campaignClient.includes('finishPlayerStageBattle(battleId, actionLogs)'), 'campaign rewards must require a server replay')
