@@ -156,6 +156,12 @@ assert.ok(!campaignClient.includes('grantHeroExp(id, 120)'), 'client must not di
 assert.ok(!campaignClient.includes('rollStageDrop(stageDef'), 'client must not roll authoritative stage drops')
 assert.ok(!campaignClient.includes('wallet.gold += rewards.gold'), 'client must not mint stage currency')
 assert.ok(campaignClient.includes('STAGE RESULT NOT SUBMITTED'), 'unverified stage results must not appear as victories')
+const profileSource = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
+const collectionSource = await fs.readFile(new URL('../src/play/collection.ts', import.meta.url), 'utf8')
+const stageProgressSource = await fs.readFile(new URL('../src/play/stageProgress.ts', import.meta.url), 'utf8')
+assert.ok(profileSource.includes('lr:legacy-profile-before-server'), 'wallet sync must preserve the previous local profile')
+assert.ok(collectionSource.includes('lr:legacy-collection-before-server'), 'collection sync must preserve the previous local roster and gear')
+assert.ok(stageProgressSource.includes('rangerepic:legacy-stage-clears-before-server'), 'stage sync must preserve previous local unlocks')
 
 const battleReplay = await fs.readFile(new URL('../src/play/stageBattleSimulation.ts', import.meta.url), 'utf8')
 assert.ok(battleReplay.includes('player actor order mismatch'), 'server replay must validate player action order')
