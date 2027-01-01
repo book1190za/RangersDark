@@ -2,7 +2,7 @@ type StageTeamSlot = { classId: string; characterId: string; row: "front" | "bac
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
 type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number> };
 
-let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] } }> | null = null;
+let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] }; GEAR: any[]; GEAR_BY_ID: Record<string, any>; rollLines: (template: any, seed: number) => { subs: any[]; elem: any } }> | null = null;
 async function loadReplayEngine() {
   if (!replayEngine) {
     const pending = (async () => {
@@ -18,7 +18,7 @@ async function loadReplayEngine() {
       const moduleUrl = "data:text/javascript;base64," + btoa(binary);
       const module = await import(moduleUrl);
       if (typeof module.simulateStageBattle !== "function") throw new Error("ไม่พบฟังก์ชันตรวจสอบผลการต่อสู้");
-      return module as { simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] } };
+      return module as { simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] }; GEAR: any[]; GEAR_BY_ID: Record<string, any>; rollLines: (template: any, seed: number) => { subs: any[]; elem: any } };
     })();
     replayEngine = pending.catch(error => { replayEngine = null; throw error; });
   }
@@ -316,6 +316,60 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
   return { ...result, won: true, battle: replay };
 }
 
+
+async function gearSync(userId: string, serviceKey: string) {
+  return await rpc<any>("player_gear_sync", { p_user_id: userId }, serviceKey);
+}
+
+async function gearSummon(userId: string, body: any, serviceKey: string) {
+  if (!uuid(body.request_id)) throw new Error("รหัสคำขอสุ่มเกียร์ไม่ถูกต้อง");
+  const count = Number(body.count);
+  if (count !== 1 && count !== 10) throw new Error("จำนวนสุ่มเกียร์ไม่ถูกต้อง");
+  const engine = await loadReplayEngine();
+  if (!Array.isArray(engine.GEAR) || engine.GEAR.length !== 15 || typeof engine.rollLines !== "function") {
+    throw new Error("ข้อมูลชุดเกียร์ฝั่งเซิร์ฟเวอร์ไม่ครบ");
+  }
+  const items = Array.from({ length: count }, () => {
+    const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    if (roll < 0.60) return { kind: "gold", amount: 20 };
+    const template = engine.GEAR[crypto.getRandomValues(new Uint32Array(1))[0] % engine.GEAR.length];
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    const lines = engine.rollLines(template, seed);
+    return {
+      kind: "gear",
+      uid: crypto.randomUUID(),
+      tpl: template.id,
+      slot: template.slot,
+      level: 0,
+      subs: lines.subs,
+      elem: lines.elem,
+    };
+  });
+  return await rpc<any>("player_gear_summon", {
+    p_user_id: userId,
+    p_request_id: body.request_id,
+    p_count: count,
+    p_items: items,
+  }, serviceKey);
+}
+
+async function gearEquip(userId: string, body: any, serviceKey: string) {
+  if (typeof body.character_id !== "string" || !body.character_id || !uuid(body.gear_uid)) throw new Error("ข้อมูลสวมใส่เกียร์ไม่ถูกต้อง");
+  return await rpc<any>("player_gear_equip", { p_user_id: userId, p_character_id: body.character_id, p_gear_uid: body.gear_uid }, serviceKey);
+}
+async function gearUnequip(userId: string, body: any, serviceKey: string) {
+  if (typeof body.character_id !== "string" || !body.character_id || !["weapon", "armor", "acc"].includes(body.slot)) throw new Error("ข้อมูลถอดเกียร์ไม่ถูกต้อง");
+  return await rpc<any>("player_gear_unequip", { p_user_id: userId, p_character_id: body.character_id, p_slot: body.slot }, serviceKey);
+}
+async function gearEnhance(userId: string, body: any, serviceKey: string) {
+  if (!uuid(body.request_id) || !uuid(body.gear_uid)) throw new Error("ข้อมูลตีบวกเกียร์ไม่ถูกต้อง");
+  return await rpc<any>("player_gear_enhance", { p_user_id: userId, p_request_id: body.request_id, p_gear_uid: body.gear_uid }, serviceKey);
+}
+async function heroExpUse(userId: string, body: any, serviceKey: string) {
+  if (!uuid(body.request_id) || typeof body.character_id !== "string" || !body.character_id) throw new Error("ข้อมูลใช้ตำรา EXP ไม่ถูกต้อง");
+  return await rpc<any>("player_gear_use_exp", { p_user_id: userId, p_request_id: body.request_id, p_character_id: body.character_id }, serviceKey);
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return fail(405, "method not allowed");
@@ -325,6 +379,12 @@ async function handle(req: Request): Promise<Response> {
     const body = JSON.parse(textBody);
     const user = await authenticate(req);
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+    if (body.action === "gear_sync") return json(200, await gearSync(user.id, serviceKey));
+    if (body.action === "gear_summon") return json(200, await gearSummon(user.id, body, serviceKey));
+    if (body.action === "gear_equip") return json(200, await gearEquip(user.id, body, serviceKey));
+    if (body.action === "gear_unequip") return json(200, await gearUnequip(user.id, body, serviceKey));
+    if (body.action === "gear_enhance") return json(200, await gearEnhance(user.id, body, serviceKey));
+    if (body.action === "hero_exp_use") return json(200, await heroExpUse(user.id, body, serviceKey));
     const catalog = await getCatalog();
     if (body.action === "start") return json(200, await startBattle(user.id, body, catalog, serviceKey));
     if (body.action === "finish") return json(200, await finishBattle(user.id, body, catalog, serviceKey));
