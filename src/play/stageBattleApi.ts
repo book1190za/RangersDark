@@ -64,8 +64,8 @@ function pendingTeamHint(context: string): string {
   } catch { return '' }
 }
 
-/** Reuse the same server idempotency key after reloads or network timeouts. */
-export async function getPendingBattleRequestId(scope: 'campaign' | 'guild-raid', identity: string, context: string): Promise<string> {
+/** Reuse the original request and payload after reloads or network timeouts. */
+export async function getPendingBattleRequest(scope: 'campaign' | 'guild-raid', identity: string, context: string): Promise<PendingBattleRecord & { contextMatches: boolean }> {
   const key = await pendingBattleStorageKey(scope, identity)
   let saved = pendingBattleMemory.get(key)
   if (!saved) {
@@ -75,17 +75,13 @@ export async function getPendingBattleRequestId(scope: 'campaign' | 'guild-raid'
     } catch { /* fall back to this page's memory */ }
   }
   if (saved?.requestId && typeof saved.context === 'string') {
-    if (saved.context !== context) {
-      const hint = pendingTeamHint(saved.context)
-      throw new Error('มีคำขอเริ่มต่อสู้เดิมที่ยังไม่ยืนยัน กรุณาจัดทีมเดิมเพื่อดำเนินรายการค้างให้เสร็จก่อน' + (hint ? ' · ทีมเดิม: ' + hint : ''))
-    }
     pendingBattleMemory.set(key, saved)
-    return saved.requestId
+    return { ...saved, contextMatches: saved.context === context }
   }
   const next = { requestId: crypto.randomUUID(), context }
   pendingBattleMemory.set(key, next)
   try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* same-page retries remain protected */ }
-  return next.requestId
+  return { ...next, contextMatches: true }
 }
 
 export async function clearPendingBattleRequestId(scope: 'campaign' | 'guild-raid', identity: string): Promise<void> {
