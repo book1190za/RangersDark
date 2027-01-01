@@ -46,15 +46,17 @@ const currentGearMigration = readFileSync('supabase/migrations/20270102120000_da
 assert.match(currentGearMigration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'current gear summon price must be 10,000 / 100,000 Gold')
 console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing are checked against their latest migrations.')
 
-const oddsMigration = readFileSync('supabase/migrations/20270102125000_align_gem_summon_cost_and_daily_income.sql', 'utf8')
-assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 4000').length - 1, 2,
-  'normal and collaboration banners must use 40% Gold / 60% character pool odds')
-assert.ok(!oddsMigration.includes('private.gacha_random_int(10000) < 6000'),
-  'the final migration must not leave the previous 60% Gold rate active')
-assert.equal(oddsMigration.split('v_gem_cost := case when p_count = 1 then 100 else 900 end').length - 1, 2,
-  'both character banners must charge 100 / 900 Gems')
-assert.ok(oddsMigration.includes('for update'), 'updated summon functions must continue locking the player wallet')
-assert.ok(oddsMigration.includes('on conflict (user_id, request_id) do nothing'), 'updated summon functions must remain idempotent')
+const oddsMigration = readFileSync('supabase/migrations/20270102126000_restore_low_gacha_odds_and_original_daily_rewards.sql', 'utf8')
+assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 6000').length - 1, 1,
+  'the final migration must restore 60% Gold / 40% character pool odds for both banners')
+assert.ok(oddsMigration.includes("v_old_odds constant text := 'private.gacha_random_int(10000) < 4000'")
+  && oddsMigration.includes("v_new_odds constant text := 'private.gacha_random_int(10000) < 6000'"),
+  'the migration must replace the old 60% character pool with the intended 40% pool')
+assert.ok(oddsMigration.includes('v_gem_cost := case when p_count = 1 then 100 else 900 end;'),
+  'the final migration must preserve 100 / 900 Gem character banner prices')
+const priorSummonMigration = readFileSync('supabase/migrations/20270102125000_align_gem_summon_cost_and_daily_income.sql', 'utf8')
+assert.ok(priorSummonMigration.includes('for update'), 'summon functions must continue locking the player wallet')
+assert.ok(priorSummonMigration.includes('on conflict (user_id, request_id) do nothing'), 'summon requests must remain idempotent')
 const cryptoMigration = readFileSync('supabase/migrations/20270101080000_gacha_crypto_randomness.sql', 'utf8')
 assert.match(cryptoMigration, /extensions\.gen_random_bytes\(4\)/, 'Ranger summons must use cryptographic random bytes')
 assert.match(cryptoMigration, /v_limit := 4294967296 - mod\(4294967296::bigint, p_bound::bigint\)/, 'bounded integer RNG must use rejection sampling to avoid modulo bias')
