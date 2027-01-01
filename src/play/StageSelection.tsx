@@ -22,6 +22,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   const clearedStages = useStageClears()
   const [detailStage, setDetailStage] = useState<GameplayStage | null>(null)
   const [jumpStageId, setJumpStageId] = useState<string | null>(null)
+  const [jumpRequest, setJumpRequest] = useState(0)
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
   const [clock, setClock] = useState(Date.now())
   useEffect(() => {
@@ -45,10 +46,11 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
       target?.focus({ preventScroll: true })
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [chapter, jumpStageId])
+  }, [chapter, jumpStageId, jumpRequest])
   const jumpToLatestClear = () => {
     if (!latestClearedStage) return
     setJumpStageId(latestClearedStage.id)
+    setJumpRequest(request => request + 1)
     setChapter(latestClearedStage.chapter)
   }
   const isUnlocked = (stage: GameplayStage) => { const index = orderedStages.findIndex(s => s.id === stage.id); return index === 0 || (index > 0 && !!clearedStages[orderedStages[index - 1].id]) }
