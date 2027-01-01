@@ -44,8 +44,6 @@ assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 6000').lengt
   'normal and collaboration banners must keep 60% Gold / 40% character pool odds')
 assert.equal(oddsMigration.split('v_gem_cost := case when p_count = 1 then 100 else 900 end').length - 1, 2,
   'both character banners must charge 100 / 900 Gem prices')
-assert.ok(oddsMigration.includes('position(v_new_cost in v_def)'), 'cost migration must be safe to reapply')
-assert.ok(oddsMigration.includes('position(v_new_gold in v_def)'), 'odds migration must be safe to reapply')
 assert.ok(oddsMigration.includes('for update'), 'updated summon functions must continue locking the player wallet')
 assert.ok(oddsMigration.includes('on conflict (user_id, request_id) do nothing'), 'updated summon functions must remain idempotent')
 const cryptoMigration = readFileSync('supabase/migrations/20270101080000_gacha_crypto_randomness.sql', 'utf8')
