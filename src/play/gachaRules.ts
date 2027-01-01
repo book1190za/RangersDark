@@ -4,6 +4,16 @@ import type { GameplayClass } from '../lib/gameplaySchema'
 /** Shared summon odds and consolation payouts. */
 export const GACHA_GOLD_CHANCE = 0.60
 export const GACHA_ITEM_POOL_CHANCE = 1 - GACHA_GOLD_CHANCE
+/** Conditional star distribution for a Ranger after the 40% Ranger-pool roll. */
+export const GACHA_RARITY_RATES = [
+  { rarity: 5, chance: 0.05 },
+  { rarity: 4, chance: 0.20 },
+  { rarity: 3, chance: 0.75 },
+] as const
+export const gachaRarityChance = (poolSize: number, rarity: 3 | 4 | 5): number =>
+  gachaItemChance(poolSize) * (GACHA_RARITY_RATES.find(row => row.rarity === rarity)?.chance ?? 0)
+export const rollGachaRarity = (random: number = Math.random()): 3 | 4 | 5 =>
+  random < 0.05 ? 5 : random < 0.25 ? 4 : 3
 export const gachaExpectedCount = (chance: number, pulls: number): number => Math.max(0, pulls) * chance
 export const gachaAtLeastOneChance = (chance: number, pulls: number): number => pulls > 0 ? 1 - Math.pow(1 - chance, pulls) : 0
 export const RANGER_GOLD_PAYOUT = 500
