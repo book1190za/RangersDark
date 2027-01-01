@@ -216,6 +216,8 @@ const WAVE_EXIT_STAGGER_SEC = 0.07
 const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3.5
 // ตาย: เล่นท่ากระเด็น → ตัวหายไป → วิญญาณ (eff_die / eff_die_enemy) ลอยขึ้นแล้วจางหาย
 const DEATH_KNOCK_SEC = 0.6   // ท่ากระเด็น
+/** A launched Guild Raid projectile cannot hold a KO'd actor's turn forever. */
+const GUILD_RAID_KO_SHOT_WATCHDOG_SEC = 2.5
 const SOUL_SEC = 1.4          // วิญญาณลอยจนหาย
 const SOUL_RISE = 110         // ลอยขึ้นสูงสุด (หน่วยโลก)
 const SOUL_HOLD = 0.35        // ทึบเต็มช่วงแรกกี่ส่วน แล้วค่อยจาง
@@ -1335,8 +1337,12 @@ export class BattleScene {
     v.dodgeWalking = false
     v.facingBack = false
     v.dying = 0
-    const die = v.kit.config.clips.die ?? v.kit.config.clips.hitHeavy
-    if (die) v.player.playClip(die, { speed: this.speed })
+    // Some imported Ranger assets declare a death clip name that is absent/empty in the SAM file.
+    // In that case SamPlayer has no frame to draw; fall back through real, non-empty clips.
+    const animations = v.kit.assets.sam.animations
+    const deathCandidates = [v.kit.config.clips.die, v.kit.config.clips.hitHeavy, v.kit.config.clips.hitLight, v.kit.config.clips.idle]
+    const deathClip = deathCandidates.find(clip => !!clip && (animations[clip]?.length ?? 0) > 0)
+    if (deathClip) v.player.playClip(deathClip, { speed: this.speed, loop: deathClip === v.kit.config.clips.idle })
 
     // A retaliation / selfDied ability can kill the acting Ranger while its own
     // attack animation is still waiting for onEnd. Starting the KO clip replaces
@@ -1349,7 +1355,9 @@ export class BattleScene {
       // leave it unresolved so an in-flight projectile can still resolve it.
       if (!active.spawned) active.resolved = true
       active.step = 'wait'
-      active.waitLeft = Math.max(TURN_PAUSE_SEC, DEATH_KNOCK_SEC)
+      active.waitLeft = active.spawned && this.keepKoVisible
+        ? GUILD_RAID_KO_SHOT_WATCHDOG_SEC
+        : Math.max(TURN_PAUSE_SEC, DEATH_KNOCK_SEC)
     }
   }
 
@@ -1788,7 +1796,15 @@ export class BattleScene {
 
     // รอกระสุน/เอฟเฟกต์ของเทิร์นนี้เล่นจนจบ (รวมควัน finish) ก่อนไปเทิร์นถัดไป
     // เทิร์นใหม่จะจัดชั้นตัวละครใหม่ — ถ้ายังมีเอฟเฟกต์ค้าง ชั้นของมันเทียบกับตัวละครจะเปลี่ยนกลางคัน
-    if (this.shots.some(s => s.attacker === r.actor)) return
+    if (this.shots.some(s => s.attacker === r.actor)) {
+      if (!this.keepKoVisible || r.actor.unit.alive) return
+      // A missing/invalid projectile finish clip must not freeze a Guild Raid after its owner is KO.
+      r.waitLeft -= dt * this.releaseMul
+      if (r.waitLeft > 0) return
+      if (!r.resolved) this.resolveRun(r)
+      this.shots = this.shots.filter(s => s.attacker !== r.actor)
+      r.waitLeft = TURN_PAUSE_SEC
+    }
     r.waitLeft -= dt * this.releaseMul
     if (r.waitLeft <= 0) {
       if (!r.resolved) this.resolveRun(r)   // กันหลุด: ท่าจบโดยยังไม่ได้ลงผล
@@ -2373,7 +2389,11 @@ export class BattleScene {
   private paintUnit(ctx: CanvasRenderingContext2D, v: UnitView): void {
     const Z = CAMERA_ZOOM
     // ผสมเฟรมกลางของ .sam (30fps) ให้ลื่นตามรีเฟรชเรตจอ
-    const frame = v.player.smoothFrame
+    const frame = v.player.smoothFrame ?? (this.keepKoVisible && !v.unit.alive
+      ? v.kit.assets.sam.animations[v.kit.config.clips.idle]?.[0]
+        ?? Object.values(v.kit.assets.sam.animations).find(frames => frames.length > 0)?.[0]
+        ?? null
+      : null)
     if (!frame) return
     const { sam, sprites } = v.kit.assets
     const flip = (v.facing === -1) !== v.facingBack
