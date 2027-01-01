@@ -143,6 +143,44 @@ export async function validSession(): Promise<AccountSession | null> {
  * let a modified client forge progression. Keep local saves intact until
  * server-owned progression commands and migration are shipped.
  */
+
+export type ServerProgressSnapshot = {
+  profile: {
+    user_id: string
+    display_name: string
+    level: number
+    account_tier: number
+    exp: number
+    gold: number
+    gems: number
+    energy: number
+    energy_max: number
+    energy_updated_at: string
+  }
+  characters: Array<{ character_id: string; level: number; exp: number; acquired_at: string; acquisition_source: string }>
+}
+
+/**
+ * Initialize/read the authenticated account's server-owned baseline profile.
+ * This does not import or overwrite localStorage progression.
+ */
+export async function initializeServerProgress(): Promise<ServerProgressSnapshot> {
+  const session = await validSession()
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
+  const result = await request('/rest/v1/rpc/player_progress_sync', {
+    method: 'POST',
+    body: '{}',
+  }, session.access_token) as ServerProgressSnapshot
+  if (!result?.profile || result.profile.user_id !== session.user.id || !Array.isArray(result.characters)) {
+    throw new Error('ข้อมูลโปรไฟล์เซิร์ฟเวอร์ไม่ถูกต้อง')
+  }
+  const owned = new Set(result.characters.map(character => character.character_id))
+  if (!['brown', 'cony', 'james'].every(id => owned.has(id))) {
+    throw new Error('โปรไฟล์เซิร์ฟเวอร์ยังไม่มีตัวละครเริ่มต้นครบ')
+  }
+  return result
+}
+
 export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise<'local-only'> {
   const session = await validSession()
   if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
