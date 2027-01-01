@@ -98,7 +98,16 @@ export class SamPlayer {
       }
     }
     segs.push({ clip: releaseClip, phase: 'release', frames: this.sam.animations[releaseClip] ?? [] })
-    return this.playSegments(segs, opts)
+    // If a release clip is missing, still fire the release event when the cast ends.
+    // This lets the battle scene resolve the action instead of waiting forever for a frame that cannot exist.
+    const onEnd = opts.onEnd
+    return this.playSegments(segs, {
+      ...opts,
+      onEnd: () => {
+        this.fireRelease()
+        onEnd?.()
+      },
+    })
   }
 
   /** ค้างเฟรมสุดท้ายของคลิปไว้ (ใช้ตอนติดสตัน — เล่น target แล้วหยุดค้าง) */
@@ -127,8 +136,11 @@ export class SamPlayer {
     this.ended = this.segments.length === 0
     this.holdAtEnd = false
     this.frozen = false
-    // ไม่มีเฟส cast → ถือว่าปล่อยทันทีตั้งแต่เฟรมแรก
-    if (!this.ended && this.segments[0].phase === 'release') this.fireRelease()
+    // Missing/empty clips must still release and finish; otherwise battle actions can remain stuck in their act phase.
+    if (this.ended) {
+      this.fireRelease()
+      this.opts.onEnd?.()
+    } else if (this.segments[0].phase === 'release') this.fireRelease()
     return this
   }
 
