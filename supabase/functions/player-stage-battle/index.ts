@@ -2,7 +2,6 @@ import { simulateStageBattle, type StageReplayInput } from './stageBattleSimulat
 
 type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
-type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number> };
 
 const SITE = "https://rangersdark.pages.dev";
 const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
