@@ -229,3 +229,47 @@ export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise
   if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
   return 'local-only'
 }
+
+
+/**
+ * Export only known legacy gameplay-save keys. Authentication tokens and
+ * pending battle request IDs are deliberately excluded from the backup.
+ * Export is local-only and never uploads player-authored progression.
+ */
+const LEGACY_PLAYER_SAVE_KEYS = [
+  'lr:profile',
+  'lr:collection',
+  'lr:formation',
+  'lr:legacy-profile-before-server',
+  'lr:legacy-collection-before-server',
+] as const
+
+export function exportLocalPlayerSave(): number {
+  const saves: Record<string, unknown> = {}
+  for (const key of LEGACY_PLAYER_SAVE_KEYS) {
+    const raw = localStorage.getItem(key)
+    if (raw === null) continue
+    try { saves[key] = JSON.parse(raw) }
+    catch { saves[key] = raw }
+  }
+  const keys = Object.keys(saves)
+  if (!keys.length) throw new Error('この端末に書き出せるプレイヤーセーブがありません')
+  const payload = {
+    format: 'rangersdark-local-save',
+    version: 1,
+    exported_at: new Date().toISOString(),
+    save_count: keys.length,
+    saves,
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = 'rangersdark-save-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json'
+  anchor.style.display = 'none'
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return keys.length
+}
