@@ -72,6 +72,8 @@ export interface Collection {
   story: StoryProgress
   pass: PassProgress
   gear: GearItem[]
+  /** UID ของอุปกรณ์ที่ยืนยันว่ามีอยู่บนเซิร์ฟเวอร์ */
+  serverGearUids?: string[]
   /** ฮีโร่ → ช่อง → uid ของอุปกรณ์ */
   equip: Record<string, Partial<Record<GearSlot, string>>>
   /** Unlocked gameplay characters, keyed by gameplayCharacter.id. */
@@ -82,7 +84,7 @@ const KEY = 'lr:collection'
 
 /** ของเริ่มต้น: ทุกแบบ แบบละ 5 ชิ้น · ค่าสุ่มผูกกับ uid จึงได้ผลเดิมทุกครั้ง */
 export function starterCollection(): Collection {
-  return { v: 1, levels: {}, heroExp: {}, expItems: 0, enhanceStones: 0, advancedEnhanceStones: 0, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], equip: {}, ownedCharacters: [] }
+  return { v: 1, levels: {}, heroExp: {}, expItems: 0, enhanceStones: 0, advancedEnhanceStones: 0, favorites: [], teams: [], story: emptyStory(), pass: emptyPass(), gear: [], serverGearUids: [], equip: {}, ownedCharacters: [] }
 }
 
 function load(): Collection {
@@ -123,7 +125,7 @@ function load(): Collection {
       const pass: PassProgress = ps && typeof ps === 'object'
         ? { level: clampPassLevel(ps.level), premium: ps.premium === true, claimed: Array.isArray(ps.claimed) ? ps.claimed.filter(x => typeof x === 'string') : [] }
         : emptyPass()
-      return { v: 1, levels: raw.levels ?? {}, heroExp: raw.heroExp && typeof raw.heroExp === 'object' ? raw.heroExp : {}, expItems: Math.max(0, Math.floor(Number(raw.expItems) || 0)), enhanceStones: Math.max(0, Math.floor(Number(raw.enhanceStones) || 0)), advancedEnhanceStones: Math.max(0, Math.floor(Number(raw.advancedEnhanceStones) || 0)), favorites, teams, story, pass, gear, equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
+      return { v: 1, levels: raw.levels ?? {}, heroExp: raw.heroExp && typeof raw.heroExp === 'object' ? raw.heroExp : {}, expItems: Math.max(0, Math.floor(Number(raw.expItems) || 0)), enhanceStones: Math.max(0, Math.floor(Number(raw.enhanceStones) || 0)), advancedEnhanceStones: Math.max(0, Math.floor(Number(raw.advancedEnhanceStones) || 0)), favorites, teams, story, pass, gear, serverGearUids: Array.isArray(raw.serverGearUids) ? raw.serverGearUids.filter(x => typeof x === 'string') : [], equip, ownedCharacters: Array.isArray(raw.ownedCharacters) ? raw.ownedCharacters.filter(x => typeof x === 'string') : [] }
     }
   } catch { /* ไม่มีค่าที่จำไว้ → ของเริ่มต้น */ }
   return starterCollection()
@@ -227,6 +229,41 @@ export function applyServerCollection(
     ownedCharacters: characters.map(row => row.character_id),
   })
 }
+export function applyServerGear(
+  serverGear: GearItem[],
+  equipment: Array<{ character_id: string; slot: GearSlot; gear_uid: string }>,
+  inventory: Array<{ item_id: string; quantity: number }>,
+  classToCharacter: Record<string, string>,
+): void {
+  backupLegacyCollection()
+  const previousServerUids = new Set(state.serverGearUids ?? [])
+  const nextServerUids = new Set(serverGear.map(item => item.uid))
+  // Keep old local gear visible as read-only legacy inventory; never silently discard it.
+  const legacyGear = state.gear.filter(item => !previousServerUids.has(item.uid) && !nextServerUids.has(item.uid))
+  const characterToClass = new Map(Object.entries(classToCharacter).map(([classId, characterId]) => [characterId, classId]))
+  const nextEquip: Collection['equip'] = {}
+  // Preserve local-only legacy equipment mappings, then overlay the authoritative server mapping.
+  for (const [classId, slots] of Object.entries(state.equip)) {
+    const kept = Object.fromEntries(Object.entries(slots).filter(([, uid]) => uid && legacyGear.some(item => item.uid === uid)))
+    if (Object.keys(kept).length) nextEquip[classId] = kept
+  }
+  for (const item of equipment) {
+    const classId = characterToClass.get(item.character_id)
+    if (!classId) continue
+    nextEquip[classId] = { ...(nextEquip[classId] ?? {}), [item.slot]: item.gear_uid }
+  }
+  const quantity = (id: string) => Math.max(0, Math.floor(Number(inventory.find(item => item.item_id === id)?.quantity) || 0))
+  commit({
+    ...state,
+    gear: [...serverGear, ...legacyGear],
+    serverGearUids: [...nextServerUids],
+    equip: nextEquip,
+    expItems: quantity('exp_tome'),
+    enhanceStones: quantity('basic_stone'),
+    advancedEnhanceStones: quantity('advanced_stone'),
+  })
+}
+
 export function unlockCharacter(id: string): boolean {
   if (state.ownedCharacters.includes(id)) return false
   commit({ ...state, ownedCharacters: [...state.ownedCharacters, id] })
