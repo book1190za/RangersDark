@@ -24,18 +24,7 @@ const STORAGE_KEY = 'lr:lang:v3'
 
 const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as string[]).includes(v)
 
-let lang: Lang = (() => {
-  try {
-    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-    if (isLang(saved)) return saved
-    // First visit: follow the browser language instead of forcing Traditional Chinese.
-    const browser = typeof navigator !== 'undefined' ? navigator.language.toLowerCase() : 'en'
-    if (browser.startsWith('th')) return 'th'
-    if (browser.startsWith('ja')) return 'jp'
-    if (browser.startsWith('zh')) return 'zh'
-    return 'en'
-  } catch { return 'en' }
-})()
+let lang: Lang = 'th'
 
 export const getLang = (): Lang => lang
 /** ช่องของภาษาปัจจุบันในตาราง L4 */
@@ -45,10 +34,11 @@ const li = (): number => {
 }
 
 const listeners = new Set<(l: Lang) => void>()
-export function setLang(next: Lang): void {
-  lang = next
-  try { localStorage.setItem(STORAGE_KEY, next) } catch { /* จำไม่ได้ก็ใช้ได้แค่รอบนี้ */ }
-  for (const fn of listeners) fn(next)
+export function setLang(_next: Lang): void {
+  // RangersDark production UI is Thai-only; migrate old English/Chinese/Japanese preferences.
+  lang = 'th'
+  try { localStorage.setItem(STORAGE_KEY, 'th') } catch { /* ใช้ภาษาไทยในรอบนี้ต่อไป */ }
+  for (const fn of listeners) fn('th')
 }
 /** ฟังการเปลี่ยนภาษา (คืนฟังก์ชันเลิกฟัง) */
 export function onLangChange(fn: (l: Lang) => void): () => void {
@@ -56,7 +46,7 @@ export function onLangChange(fn: (l: Lang) => void): () => void {
   return () => { listeners.delete(fn) }
 }
 /** สลับไปภาษาถัดไป */
-export const cycleLang = (): void => setLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length])
+export const cycleLang = (): void => setLang('th')
 
 /** ข้อความคงที่ [en, th, zh, jp] */
 const TEXT = {
