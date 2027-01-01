@@ -106,14 +106,24 @@ async function request<T>(body: Record<string, unknown>): Promise<T> {
   if (!accountConfigured || !BASE || !KEY) throw new Error('ระบบสมาชิกยังไม่ได้ตั้งค่า')
   const session = await validSession()
   if (!session) throw new Error('กรุณาเข้าสู่ระบบก่อนเล่นด่าน')
-  const response = await fetch(BASE + '/functions/v1/player-stage-battle', {
-    method: 'POST',
-    headers: { apikey: KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const result = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(result?.error || result?.message || ('HTTP ' + response.status))
-  return result as T
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 30_000)
+  try {
+    const response = await fetch(BASE + '/functions/v1/player-stage-battle', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    })
+    const result = await response.json().catch(() => null)
+    if (!response.ok) throw new Error(result?.error || result?.message || ('HTTP ' + response.status))
+    return result as T
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error('เซิร์ฟเวอร์ใช้เวลาตรวจสอบผลนานเกินไป กรุณากดส่งผลอีกครั้ง')
+    throw error
+  } finally {
+    window.clearTimeout(timeout)
+  }
 }
 
 export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<StageBattleStart> {
