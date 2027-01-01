@@ -37,7 +37,7 @@ assert.match(campaignSql, /set level = v_hero_level, exp = v_hero_exp/)
 assert.match(campaignSql, /'hero_exp_each', 120/)
 assert.match(play, /applyServerCollection\(result\.characters, result\.inventory, classToCharacter\)/, 'winning stage must sync server Ranger levels and EXP')
 assert.match(play, /level: heroLevel\(collection, d\.playId\)/, 'battle units must receive the current Ranger level')
-assert.match(play, /heroLevelMul\(heroLevel\(collection, d\.playId\)\)/, 'campaign battle HP and ATK must scale with Ranger level')
+assert.ok(play.includes('effectiveStats({') && play.includes('heroLevel(collection, d.playId)') && play.includes('equippedItems(collection, d.playId)'), 'campaign battle HP and ATK must scale with Ranger level and equipped gear through the shared stat calculator')
 
 // Client battle and server replay must share the same per-level stat growth.
 assert.match(gear, /HERO_GROWTH\s*=\s*\(HERO_MAX_MUL - 1\) \/ \(HERO_MAX_LEVEL - 1\)/)
