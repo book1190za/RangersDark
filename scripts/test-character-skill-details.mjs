@@ -26,4 +26,9 @@ for (const id of ids) {
   assert.ok(cls.normalAttack && Number.isFinite(cls.normalAttack.skillGaugeGain), id + ': normal attack must define skill gauge gain')
 }
 assert.ok(schema.includes("skillGaugeMax: 100"), 'shared skill gauge maximum must remain 100')
+const [brown, cony, james] = await Promise.all(['brown_test', 'cony', 'james'].map(async id => JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))))
+assert.ok(brown.skill.description.includes('20%') && brown.skill.description.includes('25%') && brown.skill.description.includes('2 เทิร์น'), 'Brown description must match the implemented 20% heal, 25% speed and 25% damage reduction for 2 turns')
+assert.ok(cony.skill.description.includes('25%') && cony.skill.description.includes('15%') && cony.skill.description.includes('2 เทิร์น'), 'Cony description must match the implemented 25% skill evade, 25% evade and 15% speed for 2 turns')
+assert.ok(james.skill.description.includes('ยกเลิกบาเรียอมตะ') && james.skill.description.includes('ชะงัก 1 เทิร์น'), 'James description must match the implemented invincibility break and one-turn stun')
+assert.ok(source.includes('(c.normalSupport.effects.length > 0 || thaiDescription(c.normalSupport.description))'), 'empty Normal Support sections must stay hidden')
 console.log('Character skill detail audit passed for ' + ids.length + ' roster entries.')
