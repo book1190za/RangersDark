@@ -191,6 +191,33 @@ export function ensureStarterCharacters(ids: string[]): void {
   commit({ ...state, ownedCharacters: [...state.ownedCharacters, ...missing] })
 }
 export const ownsCharacter = (c: Collection, id: string): boolean => c.ownedCharacters.includes(id)
+
+/** Replace progression caches with the authenticated server snapshot; keep local-only cosmetic/team settings intact. */
+export function applyServerCollection(
+  characters: Array<{ character_id: string; level: number; exp: number }>,
+  inventory: Array<{ item_id: string; quantity: number }>,
+  classToCharacter: Record<string, string>,
+): void {
+  const owned = new Map(characters.map(row => [row.character_id, row]))
+  const levels: Record<string, number> = {}
+  const heroExp: Record<string, number> = {}
+  for (const [classId, characterId] of Object.entries(classToCharacter)) {
+    const row = owned.get(characterId)
+    if (!row) continue
+    levels[classId] = clampHeroLevel(row.level)
+    heroExp[classId] = Math.max(0, Math.floor(Number(row.exp) || 0))
+  }
+  const quantity = (id: string) => Math.max(0, Math.floor(Number(inventory.find(row => row.item_id === id)?.quantity) || 0))
+  commit({
+    ...state,
+    levels,
+    heroExp,
+    expItems: quantity('exp_tome'),
+    enhanceStones: quantity('basic_stone'),
+    advancedEnhanceStones: quantity('advanced_stone'),
+    ownedCharacters: characters.map(row => row.character_id),
+  })
+}
 export function unlockCharacter(id: string): boolean {
   if (state.ownedCharacters.includes(id)) return false
   commit({ ...state, ownedCharacters: [...state.ownedCharacters, id] })
