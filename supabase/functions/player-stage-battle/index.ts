@@ -147,6 +147,36 @@ function previousStageId(catalog: Catalog, stageId: string): string | null {
   if (index < 0) throw new Error("ไม่พบด่านที่เลือก");
   return index > 0 ? ordered[index - 1].id : null;
 }
+async function pendingBattleState(userId: string, body: any, serviceKey: string) {
+  if (!uuid(body.request_id)) throw new Error("รหัสคำขอเดิมไม่ถูกต้อง");
+  const scope = body.scope;
+  const identity = typeof body.identity === "string" ? body.identity : "";
+  if (!identity || identity.length > 100 || (scope !== "campaign" && scope !== "guild-raid")) {
+    throw new Error("ข้อมูลค้นหารายการต่อสู้เดิมไม่ถูกต้อง");
+  }
+  const table = scope === "campaign" ? "player_stage_battles" : "player_guild_raid_battles";
+  const select = scope === "campaign"
+    ? "request_id,stage_id,team,expires_at,finished_at,result"
+    : "request_id,boss_id,team,expires_at,finished_at,result";
+  const rows = await rest<any[]>(
+    table + "?select=" + select
+      + "&user_id=eq." + encodeURIComponent(userId)
+      + "&request_id=eq." + encodeURIComponent(body.request_id)
+      + "&limit=1",
+    serviceKey,
+  );
+  const challenge = rows[0];
+  if (!challenge || challenge.finished_at || challenge.result || Date.parse(challenge.expires_at) <= Date.now()) {
+    return { active: false };
+  }
+  const storedIdentity = scope === "campaign" ? challenge.stage_id : challenge.boss_id;
+  if (storedIdentity !== identity || !Array.isArray(challenge.team)) return { active: false };
+  const context = scope === "campaign"
+    ? JSON.stringify({ stageId: challenge.stage_id, team: challenge.team })
+    : JSON.stringify({ bossId: challenge.boss_id, team: challenge.team });
+  return { active: true, context };
+}
+
 async function startBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
   if (!uuid(body.request_id)) throw new Error("รหัสคำขอเริ่มด่านไม่ถูกต้อง");
   const stage = catalog.stages.find(row => row.id === body.stage_id);
@@ -379,6 +409,7 @@ async function handle(req: Request): Promise<Response> {
     const body = JSON.parse(textBody);
     const user = await authenticate(req);
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+    if (body.action === "pending") return json(200, await pendingBattleState(user.id, body, serviceKey));
     if (body.action === "gear_sync") return json(200, await gearSync(user.id, serviceKey));
     if (body.action === "gear_summon") return json(200, await gearSummon(user.id, body, serviceKey));
     if (body.action === "gear_equip") return json(200, await gearEquip(user.id, body, serviceKey));

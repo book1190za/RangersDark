@@ -67,8 +67,24 @@ export async function getPendingBattleRequest(scope: 'campaign' | 'guild-raid', 
     } catch { /* fall back to this page's memory */ }
   }
   if (saved?.requestId && typeof saved.context === 'string') {
-    pendingBattleMemory.set(key, saved)
-    return { ...saved, contextMatches: saved.context === context }
+    // Local storage is only a hint. Ask the authenticated server whether this
+    // request still owns an unfinished challenge before restoring its team.
+    const remote = await request<{ active: boolean; context?: string }>({
+      action: 'pending',
+      scope,
+      identity,
+      request_id: saved.requestId,
+    })
+    if (remote.active && typeof remote.context === 'string') {
+      const authoritative = { requestId: saved.requestId, context: remote.context }
+      pendingBattleMemory.set(key, authoritative)
+      try { localStorage.setItem(key, JSON.stringify(authoritative)) } catch { /* memory remains valid */ }
+      return { ...authoritative, contextMatches: authoritative.context === context }
+    }
+    // The browser had an orphaned request ID with no live server challenge.
+    // Replace only this stage/boss lock; never touch the player's roster or wallet.
+    pendingBattleMemory.delete(key)
+    try { localStorage.removeItem(key) } catch { /* continue with a fresh in-memory key */ }
   }
   const next = { requestId: crypto.randomUUID(), context }
   pendingBattleMemory.set(key, next)
