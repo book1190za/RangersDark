@@ -140,7 +140,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         const ids = [...new Set(catalog.classes.map(c => c.assetVariantId))].filter(id => approved.has(id))
         const configs = new Map(await Promise.all(ids.map(async id => {
           const config = await loadRangerConfig(id)
-          if (!config) throw new Error(`無法載入職業圖資：${id}`)
+          if (!config) throw new Error(`ไม่สามารถโหลดภาพตัวละครได้: ${id}`)
           return [id, migrateRangerConfig(config)] as const
         })))
         const rows = buildPlayerRoster(catalog, assets, configs)
@@ -154,7 +154,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         setFormation(cleanFormation(savedFormation(), rows))
         setReady(true)
       } catch (error) {
-        if (!cancelled) setLoadError(`角色職業資料載入失敗：${String(error)}`)
+        if (!cancelled) setLoadError(`โหลดข้อมูลตัวละครไม่สำเร็จ: ${String(error)}`)
       }
     })()
     return () => { cancelled = true }
@@ -258,7 +258,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         if (raidMode) raidRequestIdentity.current = identity
         else stageRequestIdentity.current = targetStage.id
       } catch (error) {
-        setMessage('戰鬥載入失敗：' + (error instanceof Error ? error.message : String(error)))
+        setMessage('โหลดการต่อสู้ไม่สำเร็จ: ' + (error instanceof Error ? error.message : String(error)))
         return
       }
     }
@@ -279,12 +279,12 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     try {
       for (const [i, id] of ids.entries()) {
         const assetItem = assetItems.find(a => a.id === id)
-        if (!assetItem) throw new Error(`找不到圖資：${id}`)
+        if (!assetItem) throw new Error(`ไม่พบไฟล์ภาพตัวละคร: ${id}`)
         // Keep the battle kit on the original asset config. Gameplay animation
         // mapping is class-specific and is applied per UnitView in BattleScene.
         // Reusing an already-adapted roster config here would make classes that share
         // one assetVariantId inherit another class's visual action mapping.
-        const raw = migrateRangerConfig(await loadRangerConfig(id) ?? (() => { throw new Error(`無法載入圖資設定：${id}`) })())
+        const raw = migrateRangerConfig(await loadRangerConfig(id) ?? (() => { throw new Error(`ไม่สามารถโหลดการตั้งค่าภาพตัวละคร: ${id}`) })())
         const assets = await loadRangerAssets(id, assetItem.bullets)
         const config = withDefaultGround(raw, assets.geometry.autoStand)
         map.set(id, { assets, config, info: null })
@@ -323,7 +323,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       setStage('battle')
     } catch (error) {
       for (const kit of map.values()) kit.assets.dispose()
-      setMessage(`戰鬥載入失敗：${String(error)}`)
+      setMessage(`โหลดการต่อสู้ไม่สำเร็จ: ${String(error)}`)
       setStage('setup')
     }
   }
@@ -431,8 +431,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         <main className="ep-game-content">
           <InAppNotice />
           {notice && <p className="ep-notice" role="status">{notice}</p>}
-          {loadError ? <div className="ep-load-state" role="alert"><h1>暫時無法載入角色</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>重新載入</button></div>
-            : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>載入角色與職業…</p></div>
+          {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
+            : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
             : stage === 'lobby' ? <Lobby data={data} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
@@ -448,7 +448,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         </main>
       </div>
     </div>
-    {stage === 'loading' && <div className="pa-overlay"><div className="pa-load-card" role="status"><p>載入戰鬥 {progress.done}/{progress.total}</p><div className="pa-bar"><i style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div></div></div>}
+    {stage === 'loading' && <div className="pa-overlay"><div className="pa-load-card" role="status"><p>กำลังโหลดการต่อสู้ {progress.done}/{progress.total}</p><div className="pa-bar"><i style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div></div></div>}
   </div>
 }
 
@@ -1123,7 +1123,8 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
   const th = lang === 'th'
   const label = (z: string, e: string, t = e) => zh ? z : th ? t : e
   const stats = cls?.stats
-  const thaiText = (value: string | undefined) => value?.trim() && !/[\\u3400-\\u9fff]/.test(value) ? value.trim() : ''\n  const attackDescription = thaiText(cls?.normalAttack.description)
+  const thaiText = (value: string | undefined) => value?.trim() && !/[\u3400-\u9fff]/.test(value) ? value.trim() : ''
+  const attackDescription = thaiText(cls?.normalAttack.description)
   const supportDescription = thaiText(cls?.normalSupport.description)
   const energyMoveDescription = cls && cls.skillEnabled !== false ? thaiText(cls.skill.description) : ''
   const abilityDescriptions = cls?.abilities.map(ability => thaiText(ability.description)).filter(Boolean) ?? []
@@ -1135,26 +1136,26 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
   const critDamage = Math.round(stats ? stats.critDamage * 100 : unit.critDmg)
 
   return <div className="ep-unit-detail-backdrop" role="presentation" onPointerDown={e => { if (e.target === e.currentTarget) onClose() }}>
-    <section className="ep-unit-detail" role="dialog" aria-modal="true" aria-label={label('角色詳細資訊', 'Unit details', 'รายละเอียดตัวละคร')}>
+    <section className="ep-unit-detail" role="dialog" aria-modal="true" aria-label={label('รายละเอียดตัวละคร', 'Unit details', 'รายละเอียดตัวละคร')}>
       <header>
-        <div><small>{unit.team === 0 ? label('我方角色', 'Ally', 'ฝ่ายเรา') : label('敵方角色', 'Enemy', 'ศัตรู')}</small><h2>{scene.nameOf(unit)}</h2></div>
+        <div><small>{unit.team === 0 ? label('ตัวละครฝ่ายเรา', 'Ally', 'ฝ่ายเรา') : label('ตัวละครศัตรู', 'Enemy', 'ศัตรู')}</small><h2>{scene.nameOf(unit)}</h2></div>
       </header>
 
       <div className="ep-detail-stats">
-        <div><span>{label('攻擊力', 'Attack', 'พลังโจมตี')}</span><b>{attack}</b></div>
-        <div><span>{label('體力', 'HP', 'HP')}</span><b>{hp}</b></div>
-        <div><span>{label('爆擊機率', 'Crit Rate', 'อัตราคริติคอล')}</span><b>{critRate}%</b></div>
-        <div><span>{label('爆擊傷害', 'Crit Damage', 'ความเสียหายคริติคอล')}</span><b>{critDamage}%</b></div>
+        <div><span>{label('พลังโจมตี', 'Attack', 'พลังโจมตี')}</span><b>{attack}</b></div>
+        <div><span>{label('พลังชีวิต', 'HP', 'HP')}</span><b>{hp}</b></div>
+        <div><span>{label('อัตราคริติคอล', 'Crit Rate', 'อัตราคริติคอล')}</span><b>{critRate}%</b></div>
+        <div><span>{label('ความเสียหายคริติคอล', 'Crit Damage', 'ความเสียหายคริติคอล')}</span><b>{critDamage}%</b></div>
       </div>
 
       <div className="ep-detail-sections">
-        {attackDescription && <article><h3>{label('普通攻擊', 'Normal Attack', 'โจมตีปกติ')}</h3><p>{attackDescription}</p></article>}
-        {supportDescription && <article><h3>{label('普通輔助', 'Normal Support', 'ช่วยเหลือปกติ')}</h3><p>{supportDescription}</p></article>}
-        {energyMoveDescription && <article><h3>{label('能量石招式', 'Energy Move', 'ท่าพลังงาน')}</h3><p>{energyMoveDescription}</p></article>}
-        {abilityDescriptions.length > 0 && <article><h3>{label('能力', 'Abilities', 'ความสามารถ')}</h3>{abilityDescriptions.map((description, i) => <p key={i}>{description}</p>)}</article>}
-        {statuses.length > 0 && <article className="ep-detail-status"><h3>{label('狀態', 'Status', 'สถานะ')}</h3><div>{statuses.map((status, i) => <span key={`${status.type}:${i}`}>{statusLabel(status.type)}{status.pct ? ` ${status.pct}%` : ''}{status.shieldHp ? ` ${Math.round(status.shieldHp)}` : ''}{status.turns ? ` · ${status.turns}R` : ''}</span>)}</div></article>}
+        {attackDescription && <article><h3>{label('การโจมตีปกติ', 'Normal Attack', 'โจมตีปกติ')}</h3><p>{attackDescription}</p></article>}
+        {supportDescription && <article><h3>{label('การช่วยเหลือปกติ', 'Normal Support', 'ช่วยเหลือปกติ')}</h3><p>{supportDescription}</p></article>}
+        {energyMoveDescription && <article><h3>{label('ท่าพลังงาน', 'Energy Move', 'ท่าพลังงาน')}</h3><p>{energyMoveDescription}</p></article>}
+        {abilityDescriptions.length > 0 && <article><h3>{label('ความสามารถ', 'Abilities', 'ความสามารถ')}</h3>{abilityDescriptions.map((description, i) => <p key={i}>{description}</p>)}</article>}
+        {statuses.length > 0 && <article className="ep-detail-status"><h3>{label('สถานะ', 'Status', 'สถานะ')}</h3><div>{statuses.map((status, i) => <span key={`${status.type}:${i}`}>{statusLabel(status.type)}{status.pct ? ` ${status.pct}%` : ''}{status.shieldHp ? ` ${Math.round(status.shieldHp)}` : ''}{status.turns ? ` · ${status.turns}R` : ''}</span>)}</div></article>}
       </div>
-      <button type="button" className="rd-modal-dismiss" onClick={onClose}>{label('關閉', 'CLOSE', 'ปิดหน้าต่าง')}</button>
+      <button type="button" className="rd-modal-dismiss" onClick={onClose}>{label('ปิด', 'CLOSE', 'ปิดหน้าต่าง')}</button>
     </section>
   </div>
 }
