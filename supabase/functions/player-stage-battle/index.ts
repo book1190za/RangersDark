@@ -1,4 +1,29 @@
-import { simulateStageBattle, type StageReplayInput } from './stageBattleSimulation.ts';
+type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
+type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
+type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number> };
+
+let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] } }> | null = null;
+async function loadReplayEngine() {
+  if (!replayEngine) {
+    const pending = (async () => {
+      const response = await fetch(SITE + "/engine/server-stage-battle.js?v=campaign-replay-v1", { headers: { "Cache-Control": "no-cache" } });
+      if (!response.ok) throw new Error("ไม่สามารถโหลดตัวจำลองการต่อสู้ฝั่งเซิร์ฟเวอร์ได้");
+      const source = await response.text();
+      if (source.length < 1000 || source.length > 2_000_000) throw new Error("ไฟล์ตัวจำลองการต่อสู้ไม่ถูกต้อง");
+      const bytes = new TextEncoder().encode(source);
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(bytes.length, offset + 0x8000)));
+      }
+      const moduleUrl = "data:text/javascript;base64," + btoa(binary);
+      const module = await import(moduleUrl);
+      if (typeof module.simulateStageBattle !== "function") throw new Error("ไม่พบฟังก์ชันตรวจสอบผลการต่อสู้");
+      return module as { simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] } };
+    })();
+    replayEngine = pending.catch(error => { replayEngine = null; throw error; });
+  }
+  return replayEngine!;
+}
 
 type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
@@ -197,7 +222,8 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
     seed: Number(challenge.seed),
     skillResByAsset,
   };
-  const replay = simulateStageBattle(replayInput);
+  const engine = await loadReplayEngine();
+  const replay = engine.simulateStageBattle(replayInput);
   if (replay.winner !== 0) {
     return await rpc<any>("player_stage_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
   }
