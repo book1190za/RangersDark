@@ -53,14 +53,20 @@ for (const assetId of dedicatedBossAssets) {
 }
 
 const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.meta.url), 'utf8')
-assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
-assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
+assert.ok(!guildApi.includes('attackGuildBoss(') && !guildApi.includes('guild_raid_attack'), 'legacy client-damage raid API must be absent')
+const raidClient = await fs.readFile(new URL('../src/play/stageBattleApi.ts', import.meta.url), 'utf8')
+assert.ok(raidClient.includes("action: 'raid_start'") && raidClient.includes("action: 'raid_finish'"), 'guild raid must use authenticated server battle challenges and replay submission')
+const raidEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
+assert.ok(raidEdge.includes('async function startGuildRaidBattle') && raidEdge.includes('async function finishGuildRaidBattle'), 'Edge Function must verify guild raid battles')
+assert.ok(raidEdge.includes('player_guild_raid_start') && raidEdge.includes('player_guild_raid_finish'), 'guild raid score must be written through service-only RPCs after replay')
 const battleUi = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
+assert.ok(battleUi.includes('startPlayerGuildRaidBattle(bossId, team, requestId)'), 'guild raid must start through the server challenge')
+assert.ok(battleUi.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid results must be replayed and saved by the server')
 assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID FAILED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
 assert.ok(battleUi.includes("ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล"), 'failed raid submission must explain that no score was recorded')
 
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
-assert.ok(guildPage.includes('กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'), 'Guild UI must explain why raid combat is temporarily unavailable')
+assert.ok(guildPage.includes('const RAID_COMBAT_READY = true'), 'guild raid entry must be enabled only with the server replay path')
 console.log('Pre-launch security guard tests passed')
 
 const cloudSaveLockdown = await fs.readFile(new URL('../supabase/migrations/20270101000019_disable_client_authored_cloud_save.sql', import.meta.url), 'utf8')
@@ -68,12 +74,15 @@ assert.ok(cloudSaveLockdown.includes('revoke insert, update, delete, truncate, r
 assert.ok(cloudSaveLockdown.includes('grant select on table public.player_saves to authenticated'), 'authenticated owners must retain read access to legacy saves')
 
 const accountClient = await fs.readFile(new URL('../src/play/account.ts', import.meta.url), 'utf8')
-assert.ok(accountClient.includes("Promise<'local-only'>"), 'cloud progression sync must remain local-only until server actions exist')
+assert.ok(accountClient.includes("Promise<'server-authoritative'>"), 'account sync must confirm the server-owned progression snapshot')
+assert.ok(accountClient.includes('await initializeServerProgress()'), 'account sync must load the authenticated server profile')
 assert.ok(!accountClient.includes('/rest/v1/player_saves'), 'browser must not write or restore the legacy cloud save')
 assert.ok(!accountClient.includes('restoreLocalSave'), 'legacy remote payload must not overwrite local player progression')
 
 const accountUi = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
-assert.ok(accountUi.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must not claim cloud progression sync is active')
+assert.ok(accountUi.includes('ความคืบหน้าหลังจากนี้บันทึกผ่านระบบเกมบนเซิร์ฟเวอร์'), 'account UI must explain server-owned progression')
+assert.ok(accountUi.includes('เซฟเก่าในเครื่องไม่ถูกนำเข้าอัตโนมัติ'), 'account UI must disclose that legacy local saves are not imported')
+assert.ok(!accountUi.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must not imply active progression remains device-only')
 assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cloud-save write loop')
 
 const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
