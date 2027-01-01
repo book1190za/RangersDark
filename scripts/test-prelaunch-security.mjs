@@ -179,6 +179,11 @@ const guildApi = await fs.readFile(new URL('../src/play/stageBattleApi.ts', impo
 assert.ok(guildApi.includes("action: 'raid_start'") && guildApi.includes("action: 'raid_finish'"), 'guild raid client must use server challenge and replay endpoints')
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPage.includes('const RAID_COMBAT_READY = true'), 'guild raid must only be enabled when server replay is connected')
+const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
+assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid must submit action logs rather than client damage')
+assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
+assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
+assert.ok(!playMode.includes('attackGuildBoss('), 'client must not submit a damage number to the legacy raid API')
 
 
 const campaignClient = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
