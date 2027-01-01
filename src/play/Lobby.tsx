@@ -10,7 +10,7 @@ import './lobby-clean.css'
 const SHOWCASE_KEY = 'lr:lobby-ranger-showcase:v1'
 function readShowcase(): string[] { try { const value = JSON.parse(localStorage.getItem(SHOWCASE_KEY) ?? '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string').slice(0, 3) : [] } catch { return [] } }
 
-export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, onPatchNotes }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void }) {
+export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, onPatchNotes, onDailyQuests }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void; onDailyQuests: () => void }) {
   useLang()
   const groups = groupPlayerCharacters(data)
   const [showcaseIds, setShowcaseIds] = useState<string[]>(readShowcase)
@@ -70,6 +70,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
         <button className="rd-clean-mode mode-team" onClick={onTeam}><span className="rd-clean-art"><img src="/ui/VS.png" alt="" loading="lazy" decoding="async" /></span><span>03 · FORMATION</span><b>จัดทีมต่อสู้</b><small>จัดตำแหน่งและเตรียมทีมให้พร้อม</small><i>↗</i></button>
         <button className="rd-clean-mode mode-guild" onClick={onGuild}><span className="rd-clean-art"><img src="/stage/area2-btn-boss-on.png" alt="" loading="lazy" decoding="async" /></span><span>04 · COMMUNITY</span><b>กิล & กิลเรด</b><small>รวมพลังสมาชิก ปราบบอส และชิงอันดับ</small><i>↗</i></button>
         <button className="rd-clean-mode mode-patch" onClick={onPatchNotes}><span className="rd-clean-art"><img src="/ui/setting.png" alt="" loading="lazy" decoding="async" /></span><span>05 · GAME NEWS</span><b>แพทโน๊ต</b><small>อ่านข่าวอัปเดตและรายการแก้ไขล่าสุด</small><i>↗</i></button>
+        <button className="rd-clean-mode mode-quests" onClick={onDailyQuests}><span className="rd-clean-art"><img src="/ui/energy.png" alt="" loading="lazy" decoding="async" /></span><span>06 · DAILY REWARDS</span><b>เควสรายวัน</b><small>ทำภารกิจ รับเพชรและทอง รีเซ็ตทุกเที่ยงคืน</small><i>↗</i></button>
       </div>
     </section>
     <footer className="rd-clean-footer"><span>RANGERS DARK</span><small>PLAY TOGETHER · RISE TOGETHER</small><span>{data.length} playable classes</span></footer>
