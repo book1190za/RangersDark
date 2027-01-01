@@ -1,0 +1,28 @@
+import { readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+const source = await readFile(new URL('../src/play/battleScene.ts', import.meta.url), 'utf8')
+const deathStart = source.indexOf('private startDeath(v: UnitView): void')
+const deathEnd = source.indexOf('private syncDeaths(): void', deathStart)
+assert.ok(deathStart >= 0 && deathEnd > deathStart, 'startDeath implementation must exist')
+const deathBlock = source.slice(deathStart, deathEnd)
+assert.match(deathBlock, /active\?\.actor === v && active\.step === 'act'/,
+  'KO during an unresolved action must release the actor from act state')
+assert.match(deathBlock, /if \(!active\.spawned\) active\.resolved = true/,
+  'an action that has not launched must be cancelled without replaying after KO')
+assert.match(deathBlock, /active\.waitLeft = Math\.max/,
+  'KO actor must enter a bounded wait before endTurn')
+
+assert.match(source, /const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3\.5/,
+  'wave exit must have a maximum KO visual wait')
+const waveStart = source.indexOf('private stepWaveExit(dt: number): void')
+const waveEnd = source.indexOf('\n  /**', waveStart)
+assert.ok(waveStart >= 0 && waveEnd > waveStart, 'stepWaveExit implementation must exist')
+const waveBlock = source.slice(waveStart, waveEnd)
+assert.ok(waveBlock.indexOf('state.t += dt') < waveBlock.indexOf('pendingDeaths.length && state.t < WAVE_EXIT_DEATH_WAIT_MAX_SEC'),
+  'wave-exit watchdog clock must advance before the pending-death gate')
+assert.match(waveBlock, /v\.gone = true[\s\S]*v\.dying = null[\s\S]*deferredDeathUntil\.delete/,
+  'expired KO visuals must be cleaned up so wave progression can continue')
+
+console.log('✓ battle actor KO cannot strand an action in act')
+console.log('✓ wave exit has a bounded KO-animation fallback')
