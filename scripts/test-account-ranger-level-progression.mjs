@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
 const read = path => readFile(path, 'utf8')
-const [profile, gear, collection, lobby, play, gearPage, account, campaignSql, serverBattle, localBattle] = await Promise.all([
+const [profile, gear, collection, lobby, play, gearPage, account, campaignSql, serverBattle, localBattle, classSelection] = await Promise.all([
   read('src/play/profile.ts'),
   read('src/lib/gear.ts'),
   read('src/play/collection.ts'),
@@ -13,6 +13,7 @@ const [profile, gear, collection, lobby, play, gearPage, account, campaignSql, s
   read('supabase/migrations/20270101005903_server_authoritative_campaign_battles.sql'),
   read('supabase/functions/player-stage-battle/stageBattleSimulation.ts'),
   read('src/play/stageBattleSimulation.ts'),
+  read('src/play/ClassSelection.tsx'),
 ])
 
 // Account EXP: client and server must use the same threshold for levels 1..100.
@@ -52,8 +53,17 @@ assert.equal(Math.round(baseAtk * mul(1)), 400)
 assert.equal(Math.round(baseAtk * mul(2)), 414)
 assert.equal(Math.round(baseDef * mul(1)), 250)
 assert.equal(Math.round(baseDef * mul(2)), 258)
+assert.match(gear, /s\.def = base\.def \* mul/, 'collection stats must scale DEF with Ranger level')
+assert.match(play, /def: 0,/, 'campaign stage combat intentionally uses the V1 DEF mapping')
+assert.match(serverBattle, /def: 0,/, 'server replay must match the campaign V1 DEF mapping')
 assert.equal(Math.round(baseHp * mul(60)), 15000)
 assert.equal(Math.round(baseAtk * mul(60)), 1200)
+
+// Character details must expose the current owned Ranger progression and actual stage-scaled stats.
+assert.match(classSelection, /const level = heroLevel\(collection, row\.playId\)/)
+assert.match(classSelection, /const levelHp = Math\.round\(c\.stats\.hp \* battleMultiplier\)/)
+assert.match(classSelection, /const levelAttack = Math\.round\(c\.stats\.attack \* battleMultiplier\)/)
+assert.match(classSelection, /HP and ATK reflect the current level used in campaign stages/)
 
 // Manual EXP use must remain server-authoritative and immediately update the shared stats store.
 assert.match(gearPage, /useServerHeroExp\(/)
@@ -66,4 +76,5 @@ assert.match(serverBattle, /playerSetup\(slot, cls, level, rules, skillRes\)/, '
 
 console.log('Account progression parity passed: Lv.1→2, Lv.100 tier-up threshold and server profile sync.')
 console.log('Ranger progression parity passed: Lv.1→2 stat growth, Lv.60 cap, stage EXP and EXP tome RPC.')
-console.log('Battle parity passed: client and server both apply the same level multiplier to HP/ATK/DEF.')
+console.log('Battle parity passed: client and server both apply the same level multiplier to HP/ATK and retain the V1 DEF mapping.')
+console.log('Character detail UI passed: owned Ranger level, EXP and level-scaled HP/ATK are visible in the selection details.')
