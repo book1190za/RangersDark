@@ -32,6 +32,7 @@ async function loadReplayEngine() {
 
 const SITE = "https://rangersdark.pages.dev";
 const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
+const MAX_GUILD_RAID_ACTIONS = 500;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -328,7 +329,7 @@ async function startGuildRaidBattle(userId: string, body: any, catalog: Catalog,
 
 async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
   if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
-  if (!Array.isArray(body.action_logs) || body.action_logs.length > 50) throw new Error("ข้อมูลบันทึกการต่อสู้กิลเรดไม่ถูกต้อง");
+  if (!Array.isArray(body.action_logs) || body.action_logs.length > MAX_GUILD_RAID_ACTIONS) throw new Error("ข้อมูลบันทึกการต่อสู้กิลเรดไม่ถูกต้อง");
   const rows = await rest<any[]>(
     "player_guild_raid_battles?select=battle_id,user_id,cycle_id,guild_id,boss_id,team,seed,created_at,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
     serviceKey,
