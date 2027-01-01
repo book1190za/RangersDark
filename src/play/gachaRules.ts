@@ -3,9 +3,12 @@ import type { GameplayClass } from '../lib/gameplaySchema'
 
 /** Shared summon odds and consolation payouts. */
 export const GACHA_GOLD_CHANCE = 0.60
+export const GACHA_ITEM_POOL_CHANCE = 1 - GACHA_GOLD_CHANCE
+export const gachaExpectedCount = (chance: number, pulls: number): number => Math.max(0, pulls) * chance
+export const gachaAtLeastOneChance = (chance: number, pulls: number): number => pulls > 0 ? 1 - Math.pow(1 - chance, pulls) : 0
 export const RANGER_GOLD_PAYOUT = 500
 export const GEAR_GOLD_PAYOUT = 20
-export const gachaItemChance = (poolSize: number): number => poolSize > 0 ? (1-GACHA_GOLD_CHANCE)/poolSize : 0
+export const gachaItemChance = (poolSize: number): number => poolSize > 0 ? GACHA_ITEM_POOL_CHANCE/poolSize : 0
 export const hasSummonPool = (poolSize: number): boolean => Number.isInteger(poolSize) && poolSize > 0
 export const rollGachaGold = (random: number = Math.random()): boolean => random >= 0 && random < GACHA_GOLD_CHANCE
 

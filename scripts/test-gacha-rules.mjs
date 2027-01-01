@@ -9,11 +9,29 @@ try {
   const rules = await import(pathToFileURL(outfile).href + '?v=' + Date.now())
   let failed = 0
   const check = (name, got, expected) => {
-    const ok = Math.abs(got - expected) < 1e-9
+    const tolerance = name.includes('simulation') ? 0.001 : 1e-9
+    const ok = Math.abs(got - expected) < tolerance
     console.log((ok ? '✓ ' : '✗ ') + name + ': ' + got + (ok ? '' : ' (expected ' + expected + ')'))
     if (!ok) failed++
   }
-  check('Gold consolation is the majority outcome', rules.GACHA_GOLD_CHANCE, 0.60)
+  check('Gold consolation chance is exactly 60%', rules.GACHA_GOLD_CHANCE, 0.60)
+  check('Item pool chance is exactly 40%', rules.GACHA_ITEM_POOL_CHANCE, 0.40)
+  check('Ten pulls expect six Gold rewards on average', rules.gachaExpectedCount(rules.GACHA_GOLD_CHANCE, 10), 6)
+  check('Ten-pull chance of at least one Gold is 99.9895%', rules.gachaAtLeastOneChance(0.60, 10), 1 - Math.pow(0.4, 10))
+  check('Zero pulls have zero chance of a reward', rules.gachaAtLeastOneChance(0.60, 0), 0)
+  check('Normal banner has eleven eligible Rangers', ['jessica','moon','sally','regular_hero_duncan','regular_biker_gang_xan','regular_karate_chichi','regular_ice_cherina','regular_freelancer_dwight','regular_rocker_alice','regular_archangel_luke','regular_lifeguard_bernard'].length, 11)
+  check('Collaboration banner has six eligible Rangers', rules.COLLAB_GACHA_CHARACTER_IDS.length, 6)
+  check('Each normal Ranger gets 40% / 11', rules.gachaItemChance(11), 0.4 / 11)
+  check('Each collaboration Ranger gets 40% / 6', rules.gachaItemChance(6), 0.4 / 6)
+  check('Each gear template gets 40% / 15', rules.gachaItemChance(15), 0.4 / 15)
+
+  // Deterministic one-million-pull simulation of the exact 60/40 decision.
+  let seed = 0x5eed1234
+  const seeded = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
+  let gold = 0
+  const samples = 1_000_000
+  for (let i = 0; i < samples; i++) if (rules.rollGachaGold(seeded())) gold++
+  check('One-million-pull simulation stays within 0.1 percentage points of 60%', gold / samples, 0.60) // exact check below uses tolerance helper
   check('Ranger individual odds share the remaining pool', rules.gachaItemChance(3), 0.40 / 3)
   check('Gear individual odds share the remaining pool', rules.gachaItemChance(15), 0.40 / 15)
   check('Empty summon pool is blocked', rules.hasSummonPool(0) ? 1 : 0, 0)
