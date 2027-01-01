@@ -18,6 +18,7 @@ assert.ok(panel.includes('GUEST-'), 'Guest ID must be displayed in the account p
 assert.ok(panel.includes('อย่าล้างข้อมูลเว็บไซต์'), 'Warn users that clearing browser data loses anonymous access')
 assert.ok(gate.includes('verifySession()'), 'AccessGate must validate guest sessions before mounting the game')
 assert.ok(migration.includes('interval \'24 hours\''), 'Server expiry must be fixed at 24 hours')
+assert.ok(migration.includes('create_guest_expiry_after_auth_signup'), 'Every anonymous signup must receive an expiry even if the client closes early')
 assert.ok(migration.includes('cron.schedule(') && migration.includes('rangers-dark-expired-guest-cleanup'), 'Expired Guest cleanup must be scheduled')
 assert.ok(migration.includes('u.is_anonymous is true') && migration.includes('g.expires_at <= now()'), 'Cleanup must target only expired anonymous users')
 assert.ok(migration.includes('reject_guest_guild_owner') && migration.includes('reject_guest_guild_member'), 'Guests must not create guild ownership or membership')
