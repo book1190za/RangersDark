@@ -80,7 +80,7 @@ try {
  const makePlayerSetup = (cls,level,slot) => ({
   rangerId:cls.assetVariantId,characterId:cls.characterId,classId:cls.id,assetVariantId:cls.assetVariantId,
   gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row:slot.row,lane:slot.lane,
-  stats:{hp:Math.round(cls.stats.hp*(1+2/59*(level-1))),atk:Math.round(cls.stats.attack*(1+2/59*(level-1))),def:0,spd:100,crit:0,critDmg:300,evade:0,hit:100,skillEvade:0,skillHit:100,skillRes:0,skillDmgRes:0},
+  stats:{hp:Math.round(cls.stats.hp*(1+2/59*(level-1))),atk:Math.round(cls.stats.attack*(1+2/59*(level-1))),def:0,spd:100,crit:cls.stats.critRate??0,critDmg:(cls.stats.critDamage??3)*100,evade:0,hit:cls.stats.hitRate??100,skillEvade:0,skillHit:cls.stats.hitRate??100,skillRes:Math.max(0,Number(cls.stats.skillRes)||0),skillDmgRes:0},
   passives:[],level,
  })
  function makeEnemySetup(enemy,slot){
@@ -98,6 +98,7 @@ try {
    const battle=new Battle([players,[...wave.enemies.map(e=>makeEnemySetup(enemyMap.get(e.enemyId),e.slot))]],(seed+waveIndex)>>>0)
    if(carryHp){for(const unit of battle.units.filter(u=>u.team===0)){const hp=carryHp.get(unit.uid);if(hp!==undefined){unit.hp=Math.max(0,Math.min(unit.maxHp,hp));unit.alive=unit.hp>0}}battle.gameplayGauge[0]=carryGauge}
    const actions=[],charges=new Map()
+    let manualSkillUsed=false
    let guard=0
    while(!battle.over&&guard++<2000){
     let actor=battle.nextActor();if(!actor)break
@@ -108,12 +109,18 @@ try {
     if(start.killed||start.stunned||!actor.alive){battle.endTurn(actor);continue}
     if(actor.team===0){
      let plan,automated=true
-     if(mixedManual&&actions.length%2===1){
-      // Alternate real manual commands with AUTO so the replay verifies both paths and skill gauge use.
-      const action=battle.canUse(actor,'skill1')?'skill1':'attack'
-      const target=battle.selectableTargets(actor,action)[0]
-      assert.ok(target,stage.id+': manual player action has no legal target')
-      plan={action,target}
+     if(mixedManual&&!manualSkillUsed&&battle.canUse(actor,'skill1')){
+      // Force one genuine manual skill per wave when the selected class supports it.
+      const target=battle.selectableTargets(actor,'skill1')[0]
+      assert.ok(target,stage.id+': manual skill has no legal target')
+      plan={action:'skill1',target}
+      automated=false
+      manualSkillUsed=true
+     }else if(mixedManual&&actions.length%2===1){
+      // Alternate a manual basic attack with AUTO to cover both controller paths.
+      const target=battle.selectableTargets(actor,'attack')[0]
+      assert.ok(target,stage.id+': manual attack has no legal target')
+      plan={action:'attack',target}
       automated=false
      }else{
       // Match the live AUTO controller: planAuto consumes RNG before the recorded action is replayed.
@@ -194,6 +201,32 @@ try {
   assert.deepEqual(mixedEdgeResult,mixedResult,stage.id+': Edge replay must match client for mixed manual/AUTO skill battle')
   mixedScenarios++
  }
- console.log('Campaign mixed-control replay verified: '+mixedScenarios+' three-Ranger stages with alternating manual skills and AUTO actions.')} finally { await rm(tmp,{recursive:true,force:true}) }
+ console.log('Campaign mixed-control replay verified: '+mixedScenarios+' three-Ranger stages with alternating manual skills and AUTO actions.')
+ let realRosterScenarios=0
+ const realTeamIds=[
+  ['brown_test','mha_bakugo_u1653h-ba','mha_ochaco_u1658e-ur'],
+  ['brown_test','mha_bakugo_u1653e-ba','mha_todoroki_u1655e-to'],
+  ['mha_bakugo_u1653e-ba','mha_ochaco_u1658e-ur','mha_todoroki_u1655e-to'],
+ ]
+ const realTeams=await Promise.all(realTeamIds.map(async ids=>Promise.all(ids.map(async id=>{
+  const raw=JSON.parse(await readFile(path.join('data/game/classes',id+'.json'),'utf8'))
+  return {...raw,skillEnabled:true,usesSkillGauge:false}
+ }))))
+ for(let teamIndex=0;teamIndex<realTeams.length;teamIndex++){
+  const realClasses=realTeams[teamIndex]
+  for(const stage of sorted){
+   const realTeam=realClasses.map((cls,i)=>({classId:cls.id,characterId:cls.characterId,...slots[i]}))
+   const realCharacters=realClasses.map(cls=>({character_id:cls.characterId,level:2}))
+   const realSeed=0x246000+teamIndex*10000+stage.chapter*100+stage.order
+   const realLogs=buildLogs(stage,enemies,realClasses,2,realSeed,true)
+   assert.ok(realLogs.some(w=>w.actions.some(a=>a.automated===false&&a.action==='skill1')),stage.id+': real roster must execute a manual skill (team '+teamIndex+')')
+   const realInput={stage,enemies:[...enemies.values()],classes:realClasses,rules:DEFAULT_BATTLE_RULES,team:realTeam,characters:realCharacters,actionLogs:realLogs,seed:realSeed}
+   const realResult=simulateStageBattle(realInput)
+   const realEdgeResult=simulateEdgeStageBattle(realInput)
+   assert.deepEqual(realEdgeResult,realResult,stage.id+': real LINE Rangers/MHA skill replay must match Edge (team '+teamIndex+')')
+   realRosterScenarios++
+  }
+ }
+ console.log('Real roster replay verified: '+realRosterScenarios+' client/Edge scenarios across all 100 stages, using Brown, Bakugo, Ochaco and Todoroki skill sets.')} finally { await rm(tmp,{recursive:true,force:true}) }
 
 console.log('Campaign audit passed: '+ids.size+' stages, '+waveCount+' waves, '+encounterCount+' enemy placements, '+bossCount+' boss stages.')
