@@ -79,6 +79,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
   const [ready, setReady] = useState(false)
+  const [ownershipReady, setOwnershipReady] = useState(false)
+  const [ownershipError, setOwnershipError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [message, setMessage] = useState('')
@@ -148,14 +150,24 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       if (cancelled) return
       const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
       applyServerCollection(snapshot.characters, snapshot.inventory, classToCharacter)
+      const serverOwnedRoster = filterOwnedRoster(data, snapshot.characters.map(character => character.character_id))
+      setFormation(current => cleanFormation(current, serverOwnedRoster))
       syncStageClears(snapshot.stage_clears.map(item => item.stage_id))
       const profile = snapshot.profile
       applyServerProfile(profile)
-    }).catch(() => {})
+      setOwnershipError('')
+      setOwnershipReady(true)
+    }).catch(error => {
+      if (!cancelled) setOwnershipError('ตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์ไม่สำเร็จ กรุณาโหลดหน้าเกมใหม่ · ' + (error instanceof Error ? error.message : String(error)))
+    })
     return () => { cancelled = true }
   }, [ready, data])
 
   const start = async (stageOverride: GameplayStage | null = selectedStage) => {
+    if (!ownershipReady) {
+      setMessage(ownershipError || 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์ กรุณารอสักครู่')
+      return
+    }
     const targetStage = stageOverride
     const cleaned = cleanFormation(formation, ownedData)
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
@@ -333,7 +345,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
               setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
               setStage('setup')
             }} />
-            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
+            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
         </main>
       </div>
     </div>
