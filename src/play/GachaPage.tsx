@@ -5,7 +5,7 @@ import { unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile } from './profile'
 import { GEAR, GEAR_BY_ID, isPctStat } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, hasSummonPool, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
 import { initializeServerProgress, summonServerCharacters } from './account'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
@@ -41,7 +41,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const draw=async(count:1|10)=>{
   if(revealing||!serverReady)return
   if(tab!=='ranger'){setNotice(lang==='th'?'ตู้นี้ยังไม่เปิดให้บริการระหว่างย้ายระบบไปยังเซิร์ฟเวอร์':'This banner is temporarily unavailable while server-side inventory is being completed.');return}
-  if(!hasSummonPool(summonCharacters.length)){setNotice(lang==='th'?'ตู้สุ่มนี้ยังไม่มีตัวละครที่พร้อมให้สุ่ม':'This banner has no available Rangers.');return}
+  if(summonCharacters.length!==10){setNotice(lang==='th'?'ข้อมูลตัวละครในตู้ยังโหลดไม่ครบ จึงปิดการสุ่มเพื่อป้องกันการได้รับตัวละครที่แสดงผลไม่ได้':'The full normal banner roster is not loaded. Summoning is paused to prevent invisible rewards.');return}
   setNotice('')
   try{
    const response=await summonServerCharacters(count,crypto.randomUUID())
