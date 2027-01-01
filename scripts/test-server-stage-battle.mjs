@@ -7,11 +7,10 @@ import { pathToFileURL } from 'node:url'
 const ROOT = process.cwd()
 const edgeEntry = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
-const edgeBattle = await readFile('supabase/functions/player-stage-battle/battle.ts', 'utf8')
-const edgeAi = await readFile('supabase/functions/player-stage-battle/ai.ts', 'utf8')
-assert.ok(edgeEntry.includes("from './stageBattleSimulation.ts'"), 'Edge Function must bundle the authoritative simulator locally')
+assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
+assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
+assert.ok(edgeEntry.includes('engine.simulateStageBattle({'), 'Edge Function must replay Guild Raid battles on the server')
 assert.deepEqual(edgeConfig, {}, 'Edge Function must not require a remote import map')
-assert.ok(!edgeBattle.includes("@/lib/") && !edgeAi.includes("@/lib/"), 'Deno battle dependencies must use explicit local imports')
 const bundle = async (entry, name) => {
   const outfile = path.join(ROOT, 'node_modules', '.tmp-' + name + '.mjs')
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent', alias: { '@': path.join(ROOT, 'src') } })
@@ -71,6 +70,16 @@ const result = simulateStageBattle({ ...input, actionLogs: logs })
 if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w.actionsUsed !== 1)) {
   throw new Error('two-wave authoritative replay failed: ' + JSON.stringify(result))
 }
+const raidStage = { ...stage, id: 'test-guild-raid', chapter: 0, order: 0, waves: [{ id: 'raid-boss', enemies: [{ enemyId: 'weak-enemy', slot: 'front-0' }] }] }
+const raidResult = simulateStageBattle({
+  ...input,
+  stage: raidStage,
+  enemies: [{ ...enemy, stats: { ...enemy.stats, hp: 100 } }],
+  actionLogs: [{ waveIndex: 0, actions: [{ actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false }] }],
+})
+if (raidResult.winner !== 0 || raidResult.damageDealt < 100 || raidResult.waves.length !== 1) {
+  throw new Error('single-boss Guild Raid replay failed: ' + JSON.stringify(raidResult))
+}
 const badTarget = [{ waveIndex: 0, actions: [{ ...logs[0].actions[0], targetUid: '0-front-0' }] }, logs[1]]
 let rejected = false
 try { simulateStageBattle({ ...input, actionLogs: badTarget }) } catch { rejected = true }
@@ -101,4 +110,5 @@ if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.
 console.log('✓ server replay accepts valid manual and auto actions across multiple waves')
 console.log('✓ server replay rejects forged targets and unowned characters')
 console.log('✓ wave carry-over and deterministic replay verified')
+console.log('✓ single-boss Guild Raid replay verified')
 await Promise.all([rm(simBundle.outfile, { force: true }), rm(battleBundle.outfile, { force: true })])
