@@ -677,7 +677,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         const enemy = enemyById.get(entry.enemyId)
         const kit = enemy ? kits.get(enemy.assetVariantId) : undefined
         if (!enemy || !kit) return []
-        const combatEnemy = isGuildRaid ? { ...enemy, stats: { ...enemy.stats, hp: 1_000_000_000 } } : enemy
+        const combatEnemy = isGuildRaid ? { ...enemy, stats: { ...enemy.stats, hp: Number.MAX_SAFE_INTEGER } } : enemy
         const cls = enemyAsCombatClass(combatEnemy)
         const adapted = adaptRangerConfigForGameplay(kit.config, cls)
         const [row, lane] = entry.slot.split('-') as [Row, string]

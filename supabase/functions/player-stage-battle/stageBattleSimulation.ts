@@ -224,6 +224,10 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           // real player action is present, complete only the missing tail with
           // deterministic server-legal actions. Empty logs remain rejected, and
           // this never grants unavailable skills or accepts a forged actor/target.
+          if (input.allowIncomplete && waveLog.actions.length > 0) {
+            endedByTimeout = true
+            break
+          }
           assert(waveLog.actions.length > 0, 'missing player action in replay: ' + replayDiagnostic(actor, { recordedActionCount: waveLog.actions.length }))
           const fallbackPlan = battle.planAuto(actor)
           assert(fallbackPlan, 'server replay produced no legal fallback action')
@@ -290,6 +294,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           }))
           battle.perform(actor, fallbackPlan)
           battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
         // Keep the recorded target whenever it is still legal. If an AUTO target
@@ -348,7 +353,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       battle.endTurn(actor)
     }
 
-    assert(guard < 2000 && battle.over, 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn }))
+    assert(guard < 2000 && (battle.over || endedByTimeout), 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn, endedByTimeout }))
     // The live AUTO controller can enqueue/record another player action while
     // the final hit is resolving. Once the authoritative battle is over, those
     // trailing records cannot affect the result; validate their shape/identity

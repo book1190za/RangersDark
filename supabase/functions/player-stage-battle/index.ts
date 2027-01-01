@@ -363,7 +363,7 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
     waves: [{ id: "guild-boss", enemies: [{ enemyId: enemy.id, slot: "front-0" }] }],
   };
   const engine = await loadReplayEngine();
-  const raidEnemies = catalog.enemies.map(row => row.id === enemy.id ? { ...row, stats: { ...row.stats, hp: 1_000_000_000 } } : row);
+  const raidEnemies = catalog.enemies.map(row => row.id === enemy.id ? { ...row, stats: { ...row.stats, hp: Number.MAX_SAFE_INTEGER } } : row);
   const replay = engine.simulateStageBattle({
     allowIncomplete: timedOut,
     stage: raidStage,
