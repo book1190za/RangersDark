@@ -22,9 +22,9 @@ import { enemyAsCombatClass, newGameplayStage, type GameplayEnemy, type Gameplay
 import { adaptRangerConfigForGameplay } from '@/lib/gameplayAdapter'
 import { ENERGY_STONE_FULL } from './energyStone'
 import StageSelection from './StageSelection'
-import { recordStageClear, useStageClears } from './stageProgress'
-import { rollStageDrop, stageRewardsFor, STAGE_DROP_ITEMS, type StageDropId } from './stageDrops'
-import { addAccountExp, energyCostForStage, loadProfile, saveProfile, spendEnergy } from './profile'
+import { syncStageClears } from './stageProgress'
+import { STAGE_DROP_ITEMS, type StageDropId } from './stageDrops'
+import { loadProfile, saveProfile } from './profile'
 import './player.css'
 import PWAInstall from './PWAInstall'
 import AppUpdate from './AppUpdate'
@@ -34,7 +34,9 @@ import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
 import { attackGuildBoss, type RaidBoss } from './guildApi'
-import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, grantHeroExp, addExpItems, addEnhancementMaterials } from './collection'
+import { initializeServerProgress } from './account'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, heroLevelMul, applyServerCollection } from './collection'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes'
 const pageFromPath = (): Page => {
@@ -81,6 +83,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [kits, setKits] = useState<Map<string, RangerKit> | null>(null)
   const [seed, setSeed] = useState(1)
+  const [stageBattleId, setStageBattleId] = useState<string | null>(null)
+  const stageRequestId = useRef<string | null>(null)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
   useEffect(() => {
@@ -138,12 +142,6 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
     const practiceReady = cleaned.every(team => SLOT_KEYS.some(key => team[key]))
     if (targetStage ? !playerReady : !practiceReady) return
-    const featherCost = targetStage && !raidMode ? energyCostForStage(targetStage.chapter) : 0
-    if (targetStage && !raidMode && loadProfile().energy < featherCost) {
-      setMessage(`ขนนกไม่เพียงพอ ต้องใช้ ${featherCost} ขนนก · กดรอให้ฟื้นฟูตามเวลา`)
-      setStage('setup')
-      return
-    }
     setFormation(cleaned)
     setMessage('')
     setStage('loading')
@@ -171,18 +169,40 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         map.set(id, { assets, config, info: null })
         setProgress({ done: i + 1, total: ids.length })
       }
+      let challenge: Awaited<ReturnType<typeof startPlayerStageBattle>> | null = null
       if (targetStage && !raidMode) {
-        const spent = spendEnergy(loadProfile(), featherCost)
-        if (!spent) {
-          for (const kit of map.values()) kit.assets.dispose()
-          setMessage(`ขนนกไม่เพียงพอ ต้องใช้ ${featherCost} ขนนก`)
-          setStage('setup')
-          return
-        }
-        saveProfile(spent)
+        const team: StageTeamSlot[] = SLOT_KEYS.flatMap(key => {
+          const playId = cleaned[0][key]
+          if (!playId) return []
+          const row = data.find(item => item.playId === playId)
+          if (!row) return []
+          const [position, lane] = key.split('-') as [Row, string]
+          return [{ classId: row.playId, characterId: row.gameplayCharacter.id, row: position, lane: Number(lane) }]
+        })
+        const requestId = stageRequestId.current ?? crypto.randomUUID()
+        stageRequestId.current = requestId
+        challenge = await startPlayerStageBattle(targetStage, team, requestId)
+        stageRequestId.current = null
+        setStageBattleId(challenge.battle_id)
+        const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+        applyServerCollection(challenge.characters, challenge.inventory, classToCharacter)
+        syncStageClears(challenge.stage_clears.map(item => item.stage_id))
+        const serverProfile = challenge.profile
+        saveProfile({
+          ...loadProfile(),
+          name: serverProfile.display_name || loadProfile().name,
+          level: serverProfile.level,
+          accountTier: serverProfile.account_tier,
+          exp: serverProfile.exp,
+          gold: serverProfile.gold,
+          gem: serverProfile.gems,
+          energy: serverProfile.energy,
+          energyMax: serverProfile.energy_max,
+          energyUpdatedAt: Date.parse(serverProfile.energy_updated_at) || Date.now(),
+        })
       }
       setKits(map)
-      setSeed(Date.now() % 100000)
+      setSeed(challenge?.seed ?? (Date.now() % 100000))
       setStage('battle')
     } catch (error) {
       for (const kit of map.values()) kit.assets.dispose()
@@ -191,6 +211,9 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     }
   }
   const backToSetup = () => {
+    if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).catch(() => {})
+    setStageBattleId(null)
+    stageRequestId.current = null
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
     if (raidMode) { setRaidMode(false); setSelectedStage(null); setStage('guild') }
