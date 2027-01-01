@@ -212,6 +212,8 @@ const INTRO_START_FADE = 0.3
 const WAVE_EXIT_WAIT_SEC = 0.22
 const WAVE_EXIT_SPEED = 520
 const WAVE_EXIT_STAGGER_SEC = 0.07
+/** Maximum time to wait for KO visuals before allowing a cleared wave to advance. */
+const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3.5
 // ตาย: เล่นท่ากระเด็น → ตัวหายไป → วิญญาณ (eff_die / eff_die_enemy) ลอยขึ้นแล้วจางหาย
 const DEATH_KNOCK_SEC = 0.6   // ท่ากระเด็น
 const SOUL_SEC = 1.4          // วิญญาณลอยจนหาย
@@ -591,10 +593,19 @@ export class BattleScene {
   private stepWaveExit(dt: number): void {
     const state = this.waveExit
     if (!state) return
-    // Let the defeated enemy finish its knockback/soul animation first.
-    // This avoids having the winning party leave while the final KO is still playing.
-    if (this.views.some(v => !v.unit.alive && !v.gone)) return
     state.t += dt
+    // Let KO visuals finish normally, but never let a missing animation callback
+    // or a stale death state block the next wave forever.
+    const pendingDeaths = this.views.filter(v => !v.unit.alive && !v.gone)
+    if (pendingDeaths.length && state.t < WAVE_EXIT_DEATH_WAIT_MAX_SEC) return
+    if (pendingDeaths.length) {
+      for (const v of pendingDeaths) {
+        v.gone = true
+        v.dying = null
+        v.reacting = false
+        this.deferredDeathUntil.delete(v.unit.uid)
+      }
+    }
     const survivors = this.views.filter(v => v.unit.team === 0 && v.unit.alive && !v.gone)
     if (!state.started && state.t >= WAVE_EXIT_WAIT_SEC) {
       state.started = true
@@ -1329,7 +1340,11 @@ export class BattleScene {
     // that animation, so its old onEnd callback will never fire. Explicitly move
     // the resolved action to wait, otherwise the whole battle gets stuck in 'act'.
     const active = this.run
-    if (active?.actor === v && active.resolved && active.step === 'act') {
+    if (active?.actor === v && active.step === 'act') {
+      // The KO clip replaces the action clip, so its onEnd callback can never
+      // run. If the action has not spawned yet, cancel it; if it has spawned,
+      // leave it unresolved so an in-flight projectile can still resolve it.
+      if (!active.spawned) active.resolved = true
       active.step = 'wait'
       active.waitLeft = Math.max(TURN_PAUSE_SEC, DEATH_KNOCK_SEC)
     }
