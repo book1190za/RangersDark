@@ -193,11 +193,20 @@ export function ensureStarterCharacters(ids: string[]): void {
 export const ownsCharacter = (c: Collection, id: string): boolean => c.ownedCharacters.includes(id)
 
 /** Replace progression caches with the authenticated server snapshot; keep local-only cosmetic/team settings intact. */
+export function backupLegacyCollection(): void {
+  try {
+    const backupKey = 'lr:legacy-collection-before-server'
+    const raw = localStorage.getItem(KEY)
+    if (raw && !localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw)
+  } catch { /* keep the server snapshot usable even if local backup storage is unavailable */ }
+}
+
 export function applyServerCollection(
   characters: Array<{ character_id: string; level: number; exp: number }>,
   inventory: Array<{ item_id: string; quantity: number }>,
   classToCharacter: Record<string, string>,
 ): void {
+  backupLegacyCollection()
   const owned = new Map(characters.map(row => [row.character_id, row]))
   const levels: Record<string, number> = {}
   const heroExp: Record<string, number> = {}
