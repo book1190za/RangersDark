@@ -34,7 +34,10 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
     const tick = () => {
       const remaining = Math.max(0, expiry - Date.now())
       setGuestCountdown([Math.floor(remaining / 3600000), Math.floor((remaining % 3600000) / 60000), Math.floor((remaining % 60000) / 1000)].map(v => String(v).padStart(2, '0')).join(':'))
-      if (remaining <= 0 && !expiredHandled) {\n        expiredHandled = true\n        void signOut().finally(() => { setSession(null); setServerProfileStatus('idle'); onSessionChange?.(false); setError('Guest ID หมดอายุครบ 24 ชั่วโมงแล้ว บัญชีนี้ถูกปิดการใช้งาน') })\n      }
+      if (remaining <= 0 && !expiredHandled) {
+        expiredHandled = true
+        void signOut().finally(() => { setSession(null); setServerProfileStatus('idle'); onSessionChange?.(false); setError('Guest ID หมดอายุครบ 24 ชั่วโมงแล้ว บัญชีนี้ถูกปิดการใช้งาน') })
+      }
     }
     tick()
     const timer = window.setInterval(tick, 1000)
