@@ -505,50 +505,74 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
 
   useEffect(() => { advanceLock.current = false }, [scene])
 
+  const submitStageClear = async (logs: StageWaveActionLog[]) => {
+    if (!stageBattleId) {
+      setStageSubmitError('ไม่พบรหัสการต่อสู้จากเซิร์ฟเวอร์')
+      setStageComplete(true)
+      return
+    }
+    pendingActionLogsRef.current = logs
+    try {
+      const result = await onStageComplete(stageBattleId, logs)
+      pendingActionLogsRef.current = null
+      if (!result.won || !result.rewards) {
+        setStageFailed(true)
+        setStageSubmitError('เซิร์ฟเวอร์ตรวจสอบแล้วว่าผลการต่อสู้ไม่ผ่าน จึงไม่ได้รับรางวัล')
+        setStageComplete(true)
+        return
+      }
+      setGoldReward(result.rewards.gold)
+      setGemReward(result.rewards.gems)
+      setAccountExpReward(result.rewards.account_exp)
+      const drop = result.rewards.drop_id
+      setDropReward(drop && Object.prototype.hasOwnProperty.call(STAGE_DROP_ITEMS, drop) ? drop as StageDropId : null)
+      setStageComplete(true)
+    } catch (error) {
+      setStageSubmitError(error instanceof Error ? error.message : 'ส่งผลการต่อสู้ไปยังเซิร์ฟเวอร์ไม่สำเร็จ')
+      setStageComplete(true)
+    }
+  }
+
+  const retryStageSubmission = () => {
+    if (pendingActionLogsRef.current) void submitStageClear(pendingActionLogsRef.current)
+  }
+
   useEffect(() => {
-    if (!stageDef || stageComplete || advanceLock.current || !scene.battle.over || scene.battle.winner !== 0) return
+    if (!stageDef || stageComplete || advanceLock.current || !scene.battle.over) return
+    if (scene.battle.winner !== 0) {
+      if (isGuildRaid || !stageBattleId) return
+      advanceLock.current = true
+      void onStageFail(stageBattleId).then(() => {
+        setStageFailed(true)
+        setStageComplete(true)
+      }).catch(error => {
+        setStageFailed(true)
+        setStageSubmitError(error instanceof Error ? error.message : 'ไม่สามารถบันทึกผลแพ้ของด่านได้')
+        setStageComplete(true)
+      })
+      return
+    }
     advanceLock.current = true
     const carry = {
       hp: new Map(scene.battle.units.filter(u => u.team === 0).map(u => [u.uid, u.hp])),
       gauge: scene.battle.gameplayGauge[0],
     }
+    const waveLogs = [...actionLogsRef.current, {
+      waveIndex,
+      actions: [...scene.battle.playerActionLog],
+    }]
     scene.beginWaveExit(() => {
       if (waveIndex + 1 < stageDef.waves.length) {
+        actionLogsRef.current = waveLogs
         carryRef.current = carry
         setWaveIndex(i => i + 1)
+      } else if (isGuildRaid) {
+        void onRaidComplete(scene.battle.damageDealt[0]).then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
       } else {
-        if (isGuildRaid) {
-          void onRaidComplete(scene.battle.damageDealt[0]).then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
-        } else {
-        // Clear rewards: every Ranger selected for this stage receives EXP; grant one usable EXP item.
-        const activeIds = [...new Set(SLOT_KEYS.map(key => formation[0][key]).filter((id): id is string => !!id).map(id => data.find(row => row.playId === id)?.playId).filter((id): id is string => !!id))]
-        for (const id of activeIds) grantHeroExp(id, 120)
-        addExpItems(1)
-        const firstClear = !clearedStages[stageDef.id]
-        const rewards = stageRewardsFor(stageDef)
-        const bonusDrop = rollStageDrop(stageDef, firstClear)
-        if (bonusDrop) {
-          const amount = STAGE_DROP_ITEMS[bonusDrop].amount
-          if (bonusDrop === 'exp_tome') addExpItems(amount)
-          else if (bonusDrop === 'basic_stone') addEnhancementMaterials(amount, 0)
-          else if (bonusDrop === 'advanced_stone') addEnhancementMaterials(0, amount)
-          setDropReward(bonusDrop)
-        }
-        addEnhancementMaterials(1, stageDef.order % 5 === 0 ? 1 : 0)
-        const wallet = loadProfile()
-        wallet.gold += rewards.gold
-        if (firstClear) wallet.gem += rewards.firstClearGems
-        const accountExp = 80 + stageDef.chapter * 20 + stageDef.order * 5
-        saveProfile(addAccountExp(wallet, accountExp))
-        setAccountExpReward(accountExp)
-        setGoldReward(rewards.gold)
-        setGemReward(firstClear ? rewards.firstClearGems : 0)
-        recordStageClear(stageDef.id)
-        setStageComplete(true)
-        }
+        void submitStageClear(waveLogs)
       }
     })
-  }, [revision, scene, stageDef, stageComplete, waveIndex, formation, data, clearedStages, isGuildRaid, onRaidComplete])
+  }, [revision, scene, stageDef, stageComplete, waveIndex, isGuildRaid, stageBattleId, onStageFail, onStageComplete, onRaidComplete])
 
   useEffect(() => { scene.speed = speed }, [scene, speed])
   useEffect(() => { scene.auto = auto }, [scene, auto])
