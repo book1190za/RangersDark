@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, exportLocalPlayerSave, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -144,7 +144,16 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
               {mode === 'login' && <><button type="button" onClick={() => { setMode('register'); setMessage(''); setError('') }}>สมัครสมาชิกใหม่</button><button type="button" onClick={() => { setMode('reset'); setMessage(''); setError('') }}>ลืมรหัสผ่าน?</button></>}
             </div>
           </form>}
-        <p className="rd-account-foot">ข้อมูลบัญชีถูกจัดเก็บอย่างปลอดภัยผ่าน Supabase Authentication</p>
+        <button className="rd-account-export" type="button" onClick={() => {
+          try {
+            const count = exportLocalPlayerSave()
+            setError('')
+            setMessage('ดาวน์โหลดไฟล์สำรองเซฟแล้ว (' + count + ' รายการ) · เก็บไฟล์นี้ไว้ก่อนเปลี่ยนอุปกรณ์')
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'สำรองเซฟไม่สำเร็จ')
+          }
+        }}>↓ ดาวน์โหลดไฟล์สำรองเซฟในเครื่อง</button>
+        <p className="rd-account-foot">ไฟล์สำรองนี้ไม่รวมข้อมูลเข้าสู่ระบบ และไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์</p>
       </section>
     </div>}
   </>
