@@ -219,7 +219,8 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         // players only enable/disable the AUTO controller; they do not select targets.
         const selectable = battle.selectableTargets(actor, action)
         const recordedTarget = battle.unit(entry.targetUid)
-        const target = recordedTarget && selectable.includes(recordedTarget)
+        assert(recordedTarget, 'player target does not exist')
+        const target = selectable.includes(recordedTarget)
           ? recordedTarget
           : (autoPlan?.action === action && selectable.includes(autoPlan.target)
             ? autoPlan.target
