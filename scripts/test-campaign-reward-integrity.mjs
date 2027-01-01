@@ -13,7 +13,7 @@ const play = await readFile('src/play/PlayMode.tsx', 'utf8')
 const edge = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 
 const functionBody = (source, name) => {
-  const start = source.indexOf('create or replace function private.' + name)
+  const start = source.toLowerCase().indexOf('create or replace function private.' + name.toLowerCase())
   assert.ok(start >= 0, 'missing SQL function ' + name)
   const end = source.indexOf('$$;', start)
   assert.ok(end > start, 'unterminated SQL function ' + name)
