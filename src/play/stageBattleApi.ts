@@ -42,7 +42,7 @@ async function request<T>(body: Record<string, unknown>): Promise<T> {
   return result as T
 }
 
-export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[], requestId = crypto.randomUUID()): Promise<StageBattleStart> {
+export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<StageBattleStart> {
   return request<StageBattleStart>({
     action: 'start',
     request_id: requestId,
@@ -59,4 +59,4 @@ export async function failPlayerStageBattle(battleId: string): Promise<void> {
 export async function cancelPlayerStageBattle(battleId: string): Promise<void> {
   await request({ action: 'cancel', battle_id: battleId })
 }
-export type { PlayerBattleAction, StageWaveActionLog, StageTeamSlot }
+export type { StageWaveActionLog, StageTeamSlot }
