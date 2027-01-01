@@ -93,6 +93,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [autoNextStage, setAutoNextStage] = useState(false)
   const stageRequestIdentity = useRef<string | null>(null)
   const raidRequestIdentity = useRef<string | null>(null)
+  const startLock = useRef(false)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
   useEffect(() => {
@@ -164,7 +165,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     return () => { cancelled = true }
   }, [ready, data])
 
-  const start = async (stageOverride: GameplayStage | null = selectedStage) => {
+  const startInternal = async (stageOverride: GameplayStage | null = selectedStage) => {
     if (!ownershipReady) {
       setMessage(ownershipError || 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์ กรุณารอสักครู่')
       return
@@ -305,6 +306,17 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       for (const kit of map.values()) kit.assets.dispose()
       setMessage(`戰鬥載入失敗：${String(error)}`)
       setStage('setup')
+    }
+  }
+  // Lock synchronously before the first await. Otherwise rapid taps can create
+  // multiple server challenges for one stage and charge energy more than once.
+  const start = async (stageOverride: GameplayStage | null = selectedStage) => {
+    if (startLock.current) return
+    startLock.current = true
+    try {
+      await startInternal(stageOverride)
+    } finally {
+      startLock.current = false
     }
   }
   const backToSetup = () => {
