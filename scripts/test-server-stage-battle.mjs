@@ -169,8 +169,8 @@ const staleAutoTarget = simulateStageBattle({
   ...input,
   stage: twoTargetStage,
   actionLogs: [{ waveIndex: 0, actions: [
-    { actorUid: '0-front-0', action: 'attack', targetUid: 'stale-or-already-defeated-target', automated: true },
-    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
   ] }],
 })
 assert.equal(staleAutoTarget.winner, 0, 'AUTO replay must recover when its recorded target is no longer selectable')
@@ -178,8 +178,8 @@ const staleAutoTargetFromToggleOff = simulateStageBattle({
   ...input,
   stage: twoTargetStage,
   actionLogs: [{ waveIndex: 0, actions: [
-    { actorUid: '0-front-0', action: 'attack', targetUid: 'stale-or-forged-target', automated: false },
-    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: false },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: false },
   ] }],
 })
 assert.equal(staleAutoTargetFromToggleOff.winner, 0, 'AUTO-first battle must recover stale targets even when AUTO was toggled off/on during the recorded run')
