@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getLang } from './i18n'
-import { fmtNum } from './profile'
+import { fmtNum, loadProfile, saveProfile } from './profile'
 import { claimDailyQuest, loadDailyQuests, type DailyQuest, type DailyQuestSnapshot } from './dailyQuestApi'
 import './daily-quests.css'
 
@@ -55,6 +55,8 @@ export default function DailyQuestsPage({ onBack }: { onBack: () => void }) {
     setError('')
     try {
       const result = await claimDailyQuest(quest.id)
+      const currentProfile = loadProfile()
+      saveProfile({ ...currentProfile, gold: Number(result.profile.gold), gem: Number(result.profile.gems) })
       await refresh()
       setNotice(result.already_claimed ? w.claimed : lang === 'th'
         ? `รับรางวัลสำเร็จ +${fmtNum(result.reward?.gems ?? quest.reward.gems)} เพชร และ +${fmtNum(result.reward?.gold ?? quest.reward.gold)} ทอง`
