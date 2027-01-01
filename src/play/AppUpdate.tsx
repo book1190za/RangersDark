@@ -17,6 +17,8 @@ export default function AppUpdate() {
     if (!('serviceWorker' in navigator)) return
     let alive = true
     let interval = 0
+    let observedRegistration: ServiceWorkerRegistration | null = null
+    let onUpdateFound: (() => void) | null = null
 
     const check = async () => {
       try {
@@ -25,19 +27,23 @@ export default function AppUpdate() {
         inspect(registration)
 
         // Listen before asking the browser to check, so fast installs are not missed.
-        const onUpdateFound = () => {
-          const worker = registration.installing
-          if (!worker) return
-          const onStateChange = () => {
-            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-              setAvailable(true)
-              setMessage('')
+        if (observedRegistration !== registration) {
+          if (observedRegistration && onUpdateFound) observedRegistration.removeEventListener('updatefound', onUpdateFound)
+          observedRegistration = registration
+          onUpdateFound = () => {
+            const worker = registration.installing
+            if (!worker) return
+            const onStateChange = () => {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                setAvailable(true)
+                setMessage('')
+              }
             }
+            worker.addEventListener('statechange', onStateChange)
+            onStateChange()
           }
-          worker.addEventListener('statechange', onStateChange)
-          onStateChange()
+          registration.addEventListener('updatefound', onUpdateFound)
         }
-        registration.addEventListener('updatefound', onUpdateFound)
 
         await registration.update()
         if (!alive) return
@@ -68,6 +74,7 @@ export default function AppUpdate() {
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('focus', onVisibility)
       navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
+      if (observedRegistration && onUpdateFound) observedRegistration.removeEventListener('updatefound', onUpdateFound)
     }
   }, [inspect])
 
