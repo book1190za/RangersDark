@@ -1,4 +1,27 @@
-import { simulateStageBattle, type StageReplayInput } from './stageBattleSimulation.ts';
+type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number> };
+type ReplayResult = { winner: number; damageDealt: number; waves: any[] };
+let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => ReplayResult }> | null = null;
+async function loadReplayEngine() {
+  if (!replayEngine) {
+    const pending = (async () => {
+      const response = await fetch(SITE + "/engine/server-stage-battle.js?v=campaign-replay-v1", { headers: { "Cache-Control": "no-cache" } });
+      if (!response.ok) throw new Error("ไม่สามารถโหลดตัวจำลองการต่อสู้ฝั่งเซิร์ฟเวอร์ได้");
+      const source = await response.text();
+      if (source.length < 1000 || source.length > 2_000_000) throw new Error("ไฟล์ตัวจำลองการต่อสู้ไม่ถูกต้อง");
+      const bytes = new TextEncoder().encode(source);
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(bytes.length, offset + 0x8000)));
+      }
+      const moduleUrl = "data:text/javascript;base64," + btoa(binary);
+      const module = await import(moduleUrl);
+      if (typeof module.simulateStageBattle !== "function") throw new Error("ไม่พบฟังก์ชันตรวจสอบผลการต่อสู้");
+      return module as { simulateStageBattle: (input: StageReplayInput) => ReplayResult };
+    })();
+    replayEngine = pending.catch(error => { replayEngine = null; throw error; });
+  }
+  return replayEngine!;
+}
 
 type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
@@ -16,7 +39,7 @@ type Catalog = {
   characters: Array<{ id: string }>;
   classes: Array<{ id: string; characterId: string; assetVariantId: string; stats: unknown }>;
   rules: unknown;
-  enemies: Array<{ id: string; assetVariantId: string }>;
+  enemies: Array<{ id: string; assetVariantId: string; stats: any; names: any; normalAttack: any; normalSupport?: any; skill?: any; skillActivationRate?: number; abilities: any[] }>;
   stages: Array<{ id: string; chapter: number; order: number; waves: Array<{ enemies: Array<{ enemyId: string }> }> }>;
 };
 let cachedCatalog: { until: number; value: Catalog } | null = null;
@@ -197,12 +220,75 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
     seed: Number(challenge.seed),
     skillResByAsset,
   };
-  const replay = simulateStageBattle(replayInput);
+  const engine = await loadReplayEngine();
+  const replay = engine.simulateStageBattle(replayInput);
   if (replay.winner !== 0) {
     return await rpc<any>("player_stage_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
   }
   const result = await rpc<any>("player_stage_finish", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
   return { ...result, won: true, battle: replay };
+}
+
+async function startRaidBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.request_id)) throw new Error("รหัสคำขอกิลเรดไม่ถูกต้อง");
+  if (typeof body.boss_id !== "string" || !body.boss_id) throw new Error("ไม่พบรหัสบอสกิลเรด");
+  const team = orderedTeam(body.team, catalog);
+  const bosses = await rest<any[]>("guild_boss_pool?select=*&id=eq." + encodeURIComponent(body.boss_id) + "&limit=1", serviceKey);
+  const boss = bosses[0];
+  if (!boss) throw new Error("ไม่พบข้อมูลบอสกิลเรด");
+  const enemy = catalog.enemies.find(row => row.assetVariantId === boss.asset_variant_id);
+  if (!enemy) throw new Error("ไม่พบข้อมูลศัตรูของบอสในแคตตาล็อก");
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  const challenge = await rpc<any>("guild_raid_start", {
+    p_user_id: userId, p_request_id: body.request_id, p_boss_id: boss.id, p_team: team, p_seed: seed,
+  }, serviceKey);
+  const characters = await ownedCharacters(userId, serviceKey);
+  return { ...challenge, boss, enemy_id: enemy.id, team, characters };
+}
+
+async function finishRaidBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
+  if (!Array.isArray(body.action_logs) || body.action_logs.length > 10) throw new Error("ข้อมูลบันทึกการต่อสู้กิลเรดไม่ถูกต้อง");
+  const rows = await rest<any[]>(
+    "guild_raid_battles?select=*&id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    serviceKey,
+  );
+  const challenge = rows[0];
+  if (!challenge) throw new Error("ไม่พบคำขอการต่อสู้กิลเรด");
+  if (challenge.result) return challenge.result;
+  if (Date.parse(challenge.expires_at) <= Date.now()) {
+    return await rpc<any>("guild_raid_finish", { p_user_id: userId, p_battle_id: challenge.id, p_damage: 0 }, serviceKey);
+  }
+  const bosses = await rest<any[]>("guild_boss_pool?select=*&id=eq." + encodeURIComponent(challenge.boss_id) + "&limit=1", serviceKey);
+  const boss = bosses[0];
+  if (!boss) throw new Error("ไม่พบข้อมูลบอสกิลเรด");
+  const enemy = catalog.enemies.find(row => row.assetVariantId === boss.asset_variant_id);
+  if (!enemy) throw new Error("ไม่พบข้อมูลศัตรูของบอสในแคตตาล็อก");
+  const bossEnemy = { ...enemy, stats: { ...enemy.stats, hp: Number(challenge.boss_hp_remaining) } };
+  const stage = { id: "guild-raid-" + challenge.boss_id, chapter: 0, order: 0, waves: [{ enemies: [{ enemyId: enemy.id, slot: "front-0" }] }] };
+  const team = orderedTeam(challenge.team, catalog);
+  const characters = await ownedCharacters(userId, serviceKey);
+  const owned = new Map(characters.map(row => [row.character_id, row]));
+  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("ข้อมูลการครอบครองเรนเจอร์เปลี่ยนแปลง");
+  const assetIds = [...team.map(slot => catalog.classes.find(cls => cls.id === slot.classId)!.assetVariantId), enemy.assetVariantId];
+  const skillResByAsset = await skillResistance(assetIds);
+  const engine = await loadReplayEngine();
+  const replay = engine.simulateStageBattle({
+    stage, enemies: [bossEnemy], classes: catalog.classes, rules: catalog.rules,
+    team, characters, actionLogs: body.action_logs as StageWaveActionLog[],
+    seed: Number(challenge.seed), skillResByAsset,
+  });
+  if (!Number.isFinite(replay.damageDealt) || replay.damageDealt < 0) throw new Error("ผลดาเมจกิลเรดไม่ถูกต้อง");
+  const result = await rpc<any>("guild_raid_finish", {
+    p_user_id: userId, p_battle_id: challenge.id, p_damage: Math.floor(replay.damageDealt),
+  }, serviceKey);
+  if (result.status !== "completed") throw new Error("การต่อสู้กิลเรดหมดอายุหรือถูกยกเลิก");
+  return { ...result, won: result.remaining_hp <= 0, battle: { winner: replay.winner, damageDealt: replay.damageDealt } };
+}
+
+async function cancelRaidBattle(userId: string, body: any, serviceKey: string) {
+  if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
+  return await rpc<any>("guild_raid_cancel", { p_user_id: userId, p_battle_id: body.battle_id }, serviceKey);
 }
 
 async function handle(req: Request): Promise<Response> {
@@ -222,6 +308,9 @@ async function handle(req: Request): Promise<Response> {
       const result = await rpc<any>("player_stage_fail", { p_user_id: user.id, p_battle_id: body.battle_id }, serviceKey);
       return json(200, result);
     }
+    if (body.action === "raid_start") return json(200, await startRaidBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "raid_finish") return json(200, await finishRaidBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "raid_cancel") return json(200, await cancelRaidBattle(user.id, body, serviceKey));
     return fail(400, "ไม่รู้จักคำสั่ง");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
