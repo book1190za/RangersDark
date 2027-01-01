@@ -97,3 +97,8 @@ for (const fragment of [
   "values\n    (v_uid, 'brown', 'starter'),\n    (v_uid, 'cony', 'starter'),\n    (v_uid, 'james', 'starter')",
 ]) assert.ok(serverProgress.toLowerCase().includes(fragment.toLowerCase()), 'missing server-owned progression rule: ' + fragment)
 assert.ok(!serverProgress.toLowerCase().includes('insert into public.player_profiles select'), 'legacy browser-authored saves must never be bulk-imported')
+
+const progressRpcSecurity = await fs.readFile(new URL('../supabase/migrations/20270101000253_secure_player_progress_rpc_invoker.sql', import.meta.url), 'utf8')
+assert.ok(progressRpcSecurity.includes('security invoker'), 'exposed profile RPC must not be SECURITY DEFINER')
+assert.ok(progressRpcSecurity.includes('grant execute on function private.player_progress_sync() to authenticated'), 'only signed-in users may invoke the private profile routine')
+assert.ok(progressRpcSecurity.includes('revoke all on function public.player_progress_sync() from public, anon'), 'profile RPC must not be callable by public or anonymous users')
