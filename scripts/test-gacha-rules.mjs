@@ -36,7 +36,7 @@ try {
   check('Each collaboration Ranger gets 30% / 6', rules.gachaItemChance(6), 0.3 / 6)
   check('Gear banner gold chance stays at 60%', rules.GEAR_GACHA_GOLD_CHANCE, 0.60)
   check('Gear banner item pool stays at 40%', rules.GEAR_GACHA_ITEM_POOL_CHANCE, 0.40)
-  check('Each gear template keeps 40% / 15', rules.gearGachaItemChance(15), 0.4 / 15)
+  check('Each gear template keeps 40% / 18', rules.gearGachaItemChance(18), 0.4 / 18)
 
   // Deterministic one-million-pull simulation of the exact 70/30 character-banner decision.
   let seed = 0x5eed1234
@@ -59,7 +59,7 @@ try {
   check('One-million-pull simulation 3-star overall remains at 22.5%', three / samples, 0.225)
   check('One-million-pull simulation first normal Ranger remains at 2.727%', firstRanger / samples, 0.3 / 11)
   check('Ranger individual odds share the remaining pool', rules.gachaItemChance(3), 0.30 / 3)
-  check('Gear individual odds share the remaining pool', rules.gearGachaItemChance(15), 0.40 / 15)
+  check('Gear individual odds share the remaining pool', rules.gearGachaItemChance(18), 0.40 / 18)
   check('Empty summon pool is blocked', rules.hasSummonPool(0) ? 1 : 0, 0)
   check('Negative summon pool is blocked', rules.hasSummonPool(-1) ? 1 : 0, 0)
   check('Non-integer summon pool is blocked', rules.hasSummonPool(1.5) ? 1 : 0, 0)
@@ -67,7 +67,7 @@ try {
   check('Gold roll at 69.99% awards currency', rules.rollGachaGold(0.699) ? 1 : 0, 1)
   check('Gold roll at 70% selects an item', rules.rollGachaGold(0.70) ? 1 : 0, 0)
   check('Ranger odds sum to 100%', rules.GACHA_GOLD_CHANCE + 3 * rules.gachaItemChance(3), 1)
-  check('Gear odds sum to 100%', rules.GEAR_GACHA_GOLD_CHANCE + 15 * rules.gearGachaItemChance(15), 1)
+  check('Gear odds sum to 100%', rules.GEAR_GACHA_GOLD_CHANCE + 18 * rules.gearGachaItemChance(18), 1)
   check('MHA characters are routed to collaboration banner', rules.isCollabGachaCharacter('mha_deku') ? 1 : 0, 1)
   check('All six collaboration characters have exact banner eligibility', ['mha_deku','mha_bakugo','mha_todoroki','mha_ochaco','mha_shigaraki','mha_all-might'].every(rules.isCollabGachaCharacter) ? 1 : 0, 1)
   check('Collaboration banner matching ignores ID casing', rules.isCollabGachaCharacter('MHA_DEKU') ? 1 : 0, 1)
