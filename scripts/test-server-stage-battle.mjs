@@ -255,7 +255,24 @@ const mismatchProbe = {
 }
 let mismatchDiagnostic = ''
 try { simulateStageBattle(mismatchProbe) } catch (error) { mismatchDiagnostic = error instanceof Error ? error.message : String(error) }
+
 assert.ok(mismatchDiagnostic.includes('recordedActorUid') && mismatchDiagnostic.includes('eligiblePlayerActors') && mismatchDiagnostic.includes('phaseTeam'), 'actor-order rejections must include safe replay-state diagnostics')
+
+// Reproduce the live AUTO queue issue: the same actor is recorded twice even
+// though the server has already marked it acted. The second tick must resolve
+// for the remaining eligible actor, identically in the client and Edge replay.
+const duplicateAutoActor = {
+  ...reorderedInput,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-1', action: 'attack', targetUid: '1-front-0', automated: true },
+    { actorUid: '0-front-1', action: 'attack', targetUid: '1-front-0', automated: true },
+  ] }],
+}
+const duplicateAutoResult = simulateStageBattle(duplicateAutoActor)
+const edgeDuplicateAutoResult = simulateEdgeStageBattle(duplicateAutoActor)
+assert.deepEqual(edgeDuplicateAutoResult, duplicateAutoResult, 'Edge replay must recover duplicate AUTO actor records identically')
+assert.equal(duplicateAutoResult.winner, 0, 'a stale duplicate AUTO actor record must not reject a valid clear')
+assert.equal(duplicateAutoResult.waves[0].actionsUsed, 2, 'recovered AUTO actor ticks must consume both submitted log entries')
 
 const trailingAutoActions = simulateStageBattle({
   ...input,
