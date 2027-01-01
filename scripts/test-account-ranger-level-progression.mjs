@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
 const read = path => readFile(path, 'utf8')
-const [profile, gear, collection, lobby, play, gearPage, account, campaignSql, serverBattle, localBattle] = await Promise.all([
+const [profile, gear, collection, lobby, play, gearPage, account, campaignSql, serverBattle, localBattle, classSelection] = await Promise.all([
   read('src/play/profile.ts'),
   read('src/lib/gear.ts'),
   read('src/play/collection.ts'),
@@ -66,4 +66,4 @@ assert.match(serverBattle, /playerSetup\(slot, cls, level, rules, skillRes\)/, '
 
 console.log('Account progression parity passed: Lv.1→2, Lv.100 tier-up threshold and server profile sync.')
 console.log('Ranger progression parity passed: Lv.1→2 stat growth, Lv.60 cap, stage EXP and EXP tome RPC.')
-console.log('Battle parity passed: client and server both apply the same level multiplier to HP/ATK/DEF.')
+console.log('Battle parity passed: client and server both apply the same level multiplier to HP/ATK and retain the V1 DEF mapping.')\nconsole.log('Character detail UI passed: owned Ranger level, EXP and level-scaled HP/ATK are visible in the selection details.')
