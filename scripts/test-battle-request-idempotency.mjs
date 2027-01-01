@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 
 const api = await readFile('src/play/stageBattleApi.ts', 'utf8')
 const play = await readFile('src/play/PlayMode.tsx', 'utf8')
+const edge = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 assert.ok(api.includes("'rangersdark:pending-battle:' + session.user.id"), 'pending battle keys must be scoped to the authenticated account')
 assert.ok(api.includes('localStorage.getItem(key)') && api.includes('localStorage.setItem(key, JSON.stringify(next))'), 'pending battle request IDs must survive page reloads')
 assert.ok(api.includes('export async function getPendingBattleRequest'), 'campaign and raid start requests must reuse a pending idempotency key')
