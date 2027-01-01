@@ -70,6 +70,9 @@ jobs:
       - name: Run full gameplay regression suite
         run: npm test
 
+      - name: Test server-authoritative campaign and AUTO replay parity
+        run: npm run test:server-stage-battle
+
       - name: Check admin server syntax
         run: npm run check:admin
 
