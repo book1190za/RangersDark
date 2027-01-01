@@ -1,0 +1,196 @@
+-- Server-authoritative 24-hour Guest ID lifecycle.
+-- Anonymous users are isolated from guild ownership so expiry cleanup cannot
+-- be blocked by a RESTRICT foreign key or remove a permanent guild's data.
+
+create table if not exists private.guest_accounts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours'),
+  constraint guest_accounts_expiry_window check (expires_at = created_at + interval '24 hours')
+);
+
+create index if not exists guest_accounts_expires_at_idx
+  on private.guest_accounts (expires_at);
+
+alter table private.guest_accounts enable row level security;
+revoke all on table private.guest_accounts from public, anon, authenticated;
+
+create or replace function private.guest_account_register()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_is_anonymous boolean;
+  v_expiry timestamptz;
+begin
+  if v_uid is null then
+    raise exception 'กรุณาเข้าสู่ระบบก่อนสร้าง Guest ID';
+  end if;
+
+  select u.is_anonymous into v_is_anonymous
+  from auth.users u
+  where u.id = v_uid;
+
+  if coalesce(v_is_anonymous, false) is not true then
+    raise exception 'บัญชีนี้ไม่ใช่ Guest ID';
+  end if;
+
+  insert into private.guest_accounts(user_id)
+  values (v_uid)
+  on conflict (user_id) do nothing;
+
+  select g.expires_at into strict v_expiry
+  from private.guest_accounts g
+  where g.user_id = v_uid;
+
+  if v_expiry <= now() then
+    raise exception 'Guest ID หมดอายุแล้ว';
+  end if;
+
+  return jsonb_build_object(
+    'is_guest', true,
+    'expires_at', v_expiry,
+    'server_now', now()
+  );
+end;
+$function$;
+
+create or replace function private.guest_account_status()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_is_anonymous boolean;
+  v_expiry timestamptz;
+begin
+  if v_uid is null then
+    raise exception 'กรุณาเข้าสู่ระบบก่อนตรวจสอบ Guest ID';
+  end if;
+
+  select u.is_anonymous into v_is_anonymous
+  from auth.users u
+  where u.id = v_uid;
+
+  if not found then
+    raise exception 'บัญชีนี้ไม่มีอยู่แล้ว';
+  end if;
+
+  if v_is_anonymous is not true then
+    return jsonb_build_object('is_guest', false, 'server_now', now());
+  end if;
+
+  select g.expires_at into v_expiry
+  from private.guest_accounts g
+  where g.user_id = v_uid;
+
+  if v_expiry is null then
+    raise exception 'ไม่พบวันหมดอายุของ Guest ID';
+  end if;
+
+  return jsonb_build_object(
+    'is_guest', true,
+    'expires_at', v_expiry,
+    'server_now', now(),
+    'expired', v_expiry <= now()
+  );
+end;
+$function$;
+
+revoke all on function private.guest_account_register() from public, anon;
+revoke all on function private.guest_account_status() from public, anon;
+grant execute on function private.guest_account_register() to authenticated;
+grant execute on function private.guest_account_status() to authenticated;
+
+create or replace function public.guest_account_register()
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.guest_account_register();
+$function$;
+
+create or replace function public.guest_account_status()
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.guest_account_status();
+$function$;
+
+revoke all on function public.guest_account_register() from public, anon;
+revoke all on function public.guest_account_status() from public, anon;
+grant execute on function public.guest_account_register() to authenticated;
+grant execute on function public.guest_account_status() to authenticated;
+
+-- Guest accounts cannot own or join guilds. This prevents expiry deletion
+-- from being blocked by guild ownership and keeps guild data permanent.
+create or replace function private.reject_guest_guild_membership()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid;
+  v_is_anonymous boolean;
+begin
+  if tg_table_name = 'guilds' then
+    v_user_id := new.leader_id;
+  else
+    v_user_id := new.user_id;
+  end if;
+
+  select u.is_anonymous into v_is_anonymous
+  from auth.users u
+  where u.id = v_user_id;
+
+  if coalesce(v_is_anonymous, false) then
+    raise exception 'Guest ID ยังไม่สามารถสร้างหรือเข้าร่วมกิลด์ได้ กรุณาสมัครสมาชิกถาวรก่อน';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function private.reject_guest_guild_membership() from public, anon, authenticated;
+
+drop trigger if exists reject_guest_guild_owner on public.guilds;
+create trigger reject_guest_guild_owner
+before insert or update of leader_id on public.guilds
+for each row execute function private.reject_guest_guild_membership();
+
+drop trigger if exists reject_guest_guild_member on public.guild_members;
+create trigger reject_guest_guild_member
+before insert or update of user_id on public.guild_members
+for each row execute function private.reject_guest_guild_membership();
+
+-- Run cleanup every minute. Deleting auth.users cascades only the expired
+-- guest's own game rows, inventory, equipment, presence and Auth sessions.
+do $schedule$
+begin
+  if not exists (
+    select 1 from cron.job
+    where jobname = 'rangers-dark-expired-guest-cleanup'
+  ) then
+    perform cron.schedule(
+      'rangers-dark-expired-guest-cleanup',
+      '* * * * *',
+      $command$
+        delete from auth.users u
+        using private.guest_accounts g
+        where u.id = g.user_id
+          and u.is_anonymous is true
+          and g.expires_at <= now();
+      $command$
+    );
+  end if;
+end;
+$schedule$;
