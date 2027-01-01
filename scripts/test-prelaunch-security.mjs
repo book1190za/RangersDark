@@ -167,7 +167,7 @@ assert.ok(campaignEdge.includes('player_stage_finish'), 'campaign Edge Function 
 assert.ok(campaignEdge.includes('player_stage_fail'), 'failed battles must consume the one-use challenge')
 assert.ok(!campaignEdge.includes('body.damage'), 'campaign Edge Function must not accept client-submitted damage')
 
-const guildRaidMigration = await fs.readFile(new URL('../supabase/migrations/20270101013000_server_authoritative_guild_raid_battles.sql', import.meta.url), 'utf8')
+const guildRaidMigration = await fs.readFile(new URL('../supabase/migrations/20270101013053_server_authoritative_guild_raid_battles.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'create table if not exists public.player_guild_raid_battles',
   'alter table public.player_guild_raid_battles enable row level security',
@@ -211,7 +211,7 @@ assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)')
 assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
 assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
 
-const gearMigrationSql = await fs.readFile(new URL('../supabase/migrations/20270101014500_server_authoritative_gear_inventory.sql', import.meta.url), 'utf8')
+const gearMigrationSql = await fs.readFile(new URL('../supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'create table if not exists public.gear_templates',
   'create table if not exists public.player_gear',
