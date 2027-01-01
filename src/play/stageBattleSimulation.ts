@@ -196,16 +196,14 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         const action = entry.action
         assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')
         assert(battle.canUse(actor, action), 'player action is not available')
-        if (entry.automated) {
-          const plan = battle.planAuto(actor)
-          assert(plan, 'auto battle produced no action')
-          assert(plan.action === action && plan.target.uid === entry.targetUid, 'auto battle replay diverged')
-          battle.perform(actor, plan)
-        } else {
-          const target = battle.unit(entry.targetUid)
-          assert(target && battle.selectableTargets(actor, action).includes(target), 'player target is not selectable')
-          battle.perform(actor, { action, target })
-        }
+        // Auto decisions are recorded by the live client. Re-running the AI here
+        // can choose a different legal target when client/server RNG consumption
+        // differs (for example after animation or status-resolution changes).
+        // Replay the recorded decision, but validate it exactly like a manual move:
+        // the action must be available and the target must be selectable.
+        const target = battle.unit(entry.targetUid)
+        assert(target && battle.selectableTargets(actor, action).includes(target), 'player target is not selectable')
+        battle.perform(actor, { action, target })
         battle.endTurn(actor)
         continue
       }
