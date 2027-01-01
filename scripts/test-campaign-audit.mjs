@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 
 const stageDir='data/game/stages'
 const enemyDir='data/game/enemies'
-const stageFiles=(await readdir(stageDir)).filter(f=>/^c\\d+-\\d+\\.json$/.test(f))
+const stageFiles=(await readdir(stageDir)).filter(f=>/^c\d+-\d+\.json$/.test(f))
 const enemyFiles=(await readdir(enemyDir)).filter(f=>f.endsWith('.json'))
 const enemies=new Map(await Promise.all(enemyFiles.map(async f=>{const x=JSON.parse(await readFile(path.join(enemyDir,f),'utf8'));return [x.id,x]})))
 assert.equal(stageFiles.length,100,'campaign must contain all 10 chapters × 10 stages')
@@ -17,7 +17,7 @@ for(const file of stageFiles){
  const stage=JSON.parse(await readFile(path.join(stageDir,file),'utf8'))
  stages.push(stage)
  assert.ok(!ids.has(stage.id),'duplicate stage id '+stage.id);ids.add(stage.id)
- assert.deepEqual([stage.chapter,stage.order],[Number(file.match(/^c(\\d+)-(\\d+)\\.json$/)[1]),Number(file.match(/^c\\d+-(\\d+)\\.json$/)[1])],file+': chapter/order must match id')
+ assert.deepEqual([stage.chapter,stage.order],[Number(file.match(/^c(\d+)-(\d+)\.json$/)[1]),Number(file.match(/^c\d+-(\d+)\.json$/)[1])],file+': chapter/order must match id')
  assert.ok(['th','en','zh','jp'].every(k=>stage.names?.[k]),file+': localized stage names missing')
  assert.ok(Array.isArray(stage.waves)&&stage.waves.length>0,file+': stage must contain waves')
  assert.ok(stage.mapImage?.startsWith('/maps/'),file+': map image missing')
