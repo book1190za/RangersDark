@@ -280,7 +280,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   return <div className="play-app ep-app ep-new-year">
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
-        <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
+        <button className="ep-brand" onClick={() => { if (stage === 'battle') backToSetup(); else if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
         <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
