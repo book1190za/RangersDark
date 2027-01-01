@@ -228,6 +228,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           assert(fallbackPlan, 'server replay produced no legal fallback action')
           battle.perform(actor, fallbackPlan)
           battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
         actionIndex += 1
@@ -256,6 +257,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           }))
           battle.perform(actor, autoPlan)
           battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
         if (!entry.automated) {
@@ -307,6 +309,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         assert(target, 'player target is not selectable: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid, targetAlive: recordedTarget.alive, selectableTargetUids: selectable.map(unit => unit.uid), automated: entry.automated }))
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
+        if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
         continue
       }
 
