@@ -30,7 +30,9 @@ try {
   check('Normal characters stay out of collaboration banner', rules.isCollabGachaCharacter('regular_hero_duncan') ? 1 : 0, 0)
   check('Fully implemented source skill can enter a summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'damage', value: 100 }] } }) ? 1 : 0, 1)
   check('Disabled source skill cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: false, skill: { effects: [{ type: 'damage', value: 100 }] } }) ? 1 : 0, 0)
-  check('Unmapped source effect cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'speedDown', value: 40 }] } }) ? 1 : 0, 0)
+  check('Mapped speed-down effect can enter a summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'speedDown', value: 40 }] } }) ? 1 : 0, 1)
+  check('Mapped speed-up effect can enter a summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'speedUp', value: 40 }] } }) ? 1 : 0, 1)
+  check('Unmapped skill-gauge modifier cannot enter a summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [{ type: 'skillGaugeGainModifier', value: 40 }] } }) ? 1 : 0, 0)
   check('Empty source skill cannot enter any summon pool', rules.isGachaSkillReady({ skillEnabled: true, skill: { effects: [] } }) ? 1 : 0, 0)
   check('Collaboration pool matching is explicit', rules.isCollabGachaCharacter('deku') ? 1 : 0, 0)
   for (const id of ['jessica', 'moon', 'sally']) {
