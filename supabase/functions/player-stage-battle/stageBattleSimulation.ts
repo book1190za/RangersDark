@@ -196,6 +196,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       ...details,
     })
     let guard = 0
+    let endedByTimeout = false
     while (!battle.over && guard++ < 2000) {
       let actor = battle.nextActor()
       if (!actor) break
