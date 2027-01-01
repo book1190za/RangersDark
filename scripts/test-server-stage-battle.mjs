@@ -364,6 +364,7 @@ const raidLoss = simulateStageBattle({
   actionLogs: [{ waveIndex: 0, actions: [{ actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false }] }],
 })
 if (raidLoss.winner !== 1) throw new Error('guild raid loss replay failed: ' + JSON.stringify(raidLoss))
+assert.ok(raidLoss.damageDealt > 0, 'guild raid loss must preserve damage dealt before party wipe')
 
 console.log('✓ server replay accepts valid manual and auto actions across multiple waves')
 console.log('✓ single-wave guild raid win/loss is replayed server-side')
