@@ -400,6 +400,12 @@ async function heroExpUse(userId: string, body: any, serviceKey: string) {
   return await rpc<any>("player_gear_use_exp", { p_user_id: userId, p_request_id: body.request_id, p_character_id: body.character_id }, serviceKey);
 }
 
+async function redeemCode(userId: string, body: any, serviceKey: string) {
+  const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+  if (!/^[A-Z0-9-]{4,32}$/.test(code)) throw new Error("รูปแบบโค้ดไม่ถูกต้อง");
+  return await rpc<any>("player_redeem_code", { p_user_id: userId, p_code: code }, serviceKey);
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return fail(405, "method not allowed");
@@ -409,6 +415,7 @@ async function handle(req: Request): Promise<Response> {
     const body = JSON.parse(textBody);
     const user = await authenticate(req);
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+    if (body.action === "redeem_code") return json(200, await redeemCode(user.id, body, serviceKey));
     if (body.action === "pending") return json(200, await pendingBattleState(user.id, body, serviceKey));
     if (body.action === "gear_sync") return json(200, await gearSync(user.id, serviceKey));
     if (body.action === "gear_summon") return json(200, await gearSummon(user.id, body, serviceKey));
