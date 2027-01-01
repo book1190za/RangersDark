@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -13,6 +13,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [serverProfileStatus, setServerProfileStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
 
   useEffect(() => {
     let alive = true
@@ -78,7 +79,13 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
           : session && mode !== 'update' ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
             <strong>{session.user.email ?? 'RangersDark Member'}</strong>
-            <span>เชื่อมต่อบัญชีแล้ว · ข้อมูลเกมบันทึกในอุปกรณ์นี้</span>
+            <span>{serverProfileStatus === 'ready'
+              ? 'บัญชีเชื่อมต่อแล้ว · โปรไฟล์เซิร์ฟเวอร์เริ่มต้นแล้ว · ความคืบหน้าเกมเดิมยังอยู่ในเครื่อง'
+              : serverProfileStatus === 'loading'
+                ? 'บัญชีเชื่อมต่อแล้ว · กำลังเตรียมโปรไฟล์เซิร์ฟเวอร์…'
+                : serverProfileStatus === 'error'
+                  ? 'บัญชีเชื่อมต่อแล้ว · ยังเชื่อมโปรไฟล์เซิร์ฟเวอร์ไม่ได้ · ข้อมูลเกมยังอยู่ในเครื่อง'
+                  : 'บัญชีเชื่อมต่อแล้ว · ข้อมูลเกมบันทึกในอุปกรณ์นี้'}</span>
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
