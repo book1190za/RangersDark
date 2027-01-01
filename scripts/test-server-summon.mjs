@@ -31,3 +31,13 @@ assert.doesNotMatch(page, /rollGachaGold|saveProfile\(p\)|addGear\(/, 'browser m
 assert.match(account, /\/rest\/v1\/rpc\/player_summon/, 'account client must call the protected RPC')
 assert.match(account, /validSession\(\)/, 'summon RPC must require a verified session')
 console.log('Server-authoritative normal summon regression checks passed.')
+
+const gearMigration = readFileSync('supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', 'utf8')
+const edge = readFileSync('supabase/functions/player-stage-battle/index.ts', 'utf8')
+assert.match(collabMigration, /if random\(\) < 0\.60 then/, 'collaboration gold chance must be exactly 60 percent')
+assert.match(collabMigration, /random\(\) \* 6/, 'collaboration item selection must be uniform across six entries')
+assert.match(collabMigration, /random\(\) \* 11/, 'normal item selection must be uniform across eleven entries')
+assert.match(edge, /const roll = crypto\.getRandomValues\(new Uint32Array\(1\)\)\[0\] \/ 4294967296;[\s\S]*?if \(roll < 0\.60\)/, 'gear gold chance must be generated server-side at 60 percent using cryptographic randomness')
+assert.match(edge, /engine\.GEAR\[crypto\.getRandomValues\(new Uint32Array\(1\)\)\[0\] % engine\.GEAR\.length\]/, 'gear item selection must be uniform over the complete server-side pool')
+assert.match(gearMigration, /v_cost := case when p_count=1 then 40 else 200 end/, 'gear summon cost must remain server-authoritative')
+console.log('Normal, collaboration and gear banner server odds are aligned at 60% currency / 40% item pool.')
