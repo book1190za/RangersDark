@@ -11,8 +11,8 @@ assert.ok(source.includes('Available at 100%') && source.includes('เกจเ�
 assert.ok(source.includes('c.skill.target.count') && source.includes('selectorLabel(c.skill.target.selector)'), 'target count and target-selection rules must be visible')
 assert.ok(source.includes('hasValueToken'), 'effect formatter must avoid repeating percentage values')
 assert.ok(!source.includes('authored(c.skill.description) ? <p className="ep-authored-description">{c.skill.description}</p> : <>'), 'authored descriptions must not hide skill mechanics')
-const playable = ['brown_test','cony','james','jessica_guardian','moon_blue','u2034h-sally', ...classFiles.filter(n => n.startsWith('mha_')).map(n => n.replace(/\.json$/,''))]
-const ids = [...new Set(playable)]
+const ids = classFiles.map(name => name.replace(/\.json$/,''))
+assert.equal(ids.length,36,'all checked-in character class definitions must be audited')
 for (const id of ids) {
   const file = path.join('data/game/classes', id + '.json')
   let cls
