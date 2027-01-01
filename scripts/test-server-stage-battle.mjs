@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
-import { mkdir, rm } from 'node:fs/promises'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const ROOT = process.cwd()
+const edgeEntry = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
+const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
+const edgeBattle = await readFile('supabase/functions/player-stage-battle/battle.ts', 'utf8')
+const edgeAi = await readFile('supabase/functions/player-stage-battle/ai.ts', 'utf8')
+assert.ok(edgeEntry.includes("from './stageBattleSimulation.ts'"), 'Edge Function must bundle the authoritative simulator locally')
+assert.deepEqual(edgeConfig, {}, 'Edge Function must not require a remote import map')
+assert.ok(!edgeBattle.includes("@/lib/") && !edgeAi.includes("@/lib/"), 'Deno battle dependencies must use explicit local imports')
 const bundle = async (entry, name) => {
   const outfile = path.join(ROOT, 'node_modules', '.tmp-' + name + '.mjs')
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent', alias: { '@': path.join(ROOT, 'src') } })
