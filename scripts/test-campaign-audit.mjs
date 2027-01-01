@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict'
-import { readdir, readFile, access } from 'node:fs/promises'
+import { readdir, readFile, access, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
+import { build } from 'esbuild'
+import { pathToFileURL } from 'node:url'
 
 const stageDir='data/game/stages'
 const enemyDir='data/game/enemies'
-const stageFiles=(await readdir(stageDir)).filter(f=>/^c\d+-\d+\.json$/.test(f))
+const stageFiles=(await readdir(stageDir)).filter(f=>/^c\\d+-\\d+\\.json$/.test(f))
 const enemyFiles=(await readdir(enemyDir)).filter(f=>f.endsWith('.json'))
 const enemies=new Map(await Promise.all(enemyFiles.map(async f=>{const x=JSON.parse(await readFile(path.join(enemyDir,f),'utf8'));return [x.id,x]})))
 assert.equal(stageFiles.length,100,'campaign must contain all 10 chapters × 10 stages')
 const ids=new Set()
 let waveCount=0, encounterCount=0, bossCount=0
+const stages=[]
 for(const file of stageFiles){
  const stage=JSON.parse(await readFile(path.join(stageDir,file),'utf8'))
+ stages.push(stage)
  assert.ok(!ids.has(stage.id),'duplicate stage id '+stage.id);ids.add(stage.id)
- assert.deepEqual([stage.chapter,stage.order],[Number(file.match(/^c(\d+)-(\d+)\.json$/)[1]),Number(file.match(/^c\d+-(\d+)\.json$/)[1])],file+': chapter/order must match id')
+ assert.deepEqual([stage.chapter,stage.order],[Number(file.match(/^c(\\d+)-(\\d+)\\.json$/)[1]),Number(file.match(/^c\\d+-(\\d+)\\.json$/)[1])],file+': chapter/order must match id')
  assert.ok(['th','en','zh','jp'].every(k=>stage.names?.[k]),file+': localized stage names missing')
  assert.ok(Array.isArray(stage.waves)&&stage.waves.length>0,file+': stage must contain waves')
  assert.ok(stage.mapImage?.startsWith('/maps/'),file+': map image missing')
@@ -38,4 +42,109 @@ for(const file of stageFiles){
 }
 assert.equal(ids.size,100)
 assert.equal(bossCount,20,'each chapter must have mid-boss and final-boss stages')
+
+// Exercise the exact client/server replay simulator on every authored campaign stage.
+// A high-power roster must clear every stage; a one-HP roster must lose every stage.
+const tmp=path.resolve('node_modules/.tmp-campaign-battle-audit')
+await mkdir(tmp,{recursive:true})
+try {
+ await build({
+  entryPoints:{sim:'src/play/stageBattleSimulation.ts',battle:'src/play/battle.ts',schema:'src/lib/gameplaySchema.ts'},
+  bundle:true,format:'esm',platform:'node',outdir:tmp,logLevel:'silent',alias:{'@':path.resolve('src')}
+ })
+ const [{simulateStageBattle,enemyBattleStats},{Battle},{DEFAULT_BATTLE_RULES}] = await Promise.all([
+  import(pathToFileURL(path.join(tmp,'sim.js')).href+'?audit='+Date.now()),
+  import(pathToFileURL(path.join(tmp,'battle.js')).href+'?audit='+Date.now()),
+  import(pathToFileURL(path.join(tmp,'schema.js')).href+'?audit='+Date.now()),
+ ])
+ const enemyClassOf = enemy => ({
+  schemaVersion:1,id:'enemy:'+enemy.id,characterId:'enemy:'+enemy.id,assetVariantId:enemy.assetVariantId,
+  role:'enemy',names:enemy.names,stats:enemy.stats,
+  normalAttack:{...enemy.normalAttack,skillGaugeGain:0},
+  normalSupport:enemy.normalSupport??{target:'singleAlly',animation:'skill2',effects:[]},
+  skillEnabled:!!enemy.skill,usesSkillGauge:false,skillActivationRate:enemy.skillActivationRate??20,
+  skill:enemy.skill??{name:'',description:'',icon:'',target:{side:'enemy',count:1,selector:'random'},effects:[{type:'damage',value:100}]},
+  abilities:enemy.abilities??[],
+ })
+ const makePlayerClass = mode => ({
+  schemaVersion:1,id:'audit-player-class',characterId:'audit-player',assetVariantId:'audit-player',
+  role:'fighter',names:{th:'ผู้ทดสอบ',en:'Audit Ranger',zh:'測試角色',jp:'監査レンジャー'},
+  stats:{hp:mode==='win'?100000000:1,attack:mode==='win'?100000000:0,critRate:0,critDamage:3,hitRate:100},
+  normalAttack:{target:'single',hits:1,skillGaugeGain:0,effects:[]},
+  normalSupport:{target:'singleAlly',effects:[]},
+  skillEnabled:true,skill:{name:'Audit Strike',description:'',icon:'',target:{side:'enemy',count:1,selector:'manual'},effects:[{type:'damage',value:100}]},
+  abilities:[],
+ })
+ const makePlayerSetup = (cls,level) => ({
+  rangerId:cls.assetVariantId,characterId:cls.characterId,classId:cls.id,assetVariantId:cls.assetVariantId,
+  gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row:'front',lane:0,
+  stats:{hp:Math.round(cls.stats.hp*(1+2/59*(level-1))),atk:Math.round(cls.stats.attack*(1+2/59*(level-1))),def:0,spd:100,crit:0,critDmg:300,evade:0,hit:100,skillEvade:0,skillHit:100,skillRes:0,skillDmgRes:0},
+  passives:[],level,
+ })
+ function makeEnemySetup(enemy,slot){
+  const cls=enemyClassOf(enemy),[row,laneText]=slot.split('-')
+  return {rangerId:enemy.assetVariantId,characterId:cls.characterId,classId:cls.id,assetVariantId:enemy.assetVariantId,
+   gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row,lane:Number(laneText),
+   stats:enemyBattleStats(cls.stats,0),passives:[],level:1}
+ }
+ function buildLogs(stage,enemyMap,cls,level,seed){
+  const player=makePlayerSetup(cls,level), logs=[]
+  let carryHp=null,carryGauge=0
+  for(let waveIndex=0;waveIndex<stage.waves.length;waveIndex++){
+   const wave=stage.waves[waveIndex]
+   const battle=new Battle([[player],[...wave.enemies.map(e=>makeEnemySetup(enemyMap.get(e.enemyId),e.slot))]],(seed+waveIndex)>>>0)
+   if(carryHp){for(const unit of battle.units.filter(u=>u.team===0)){const hp=carryHp.get(unit.uid);if(hp!==undefined){unit.hp=Math.max(0,Math.min(unit.maxHp,hp));unit.alive=unit.hp>0}}battle.gameplayGauge[0]=carryGauge}
+   const actions=[],charges=new Map()
+   let guard=0
+   while(!battle.over&&guard++<2000){
+    const actor=battle.nextActor();if(!actor)break
+    const start=battle.beginTurn(actor)
+    if(battle.over)break
+    if(start.killed||start.stunned||!actor.alive){battle.endTurn(actor);continue}
+    if(actor.team===0){
+     const target=battle.selectableTargets(actor,'attack')[0]
+     assert.ok(target,stage.id+': player has no legal attack target')
+     actions.push({actorUid:actor.uid,action:'attack',targetUid:target.uid,automated:true})
+     battle.perform(actor,{action:'attack',target})
+     battle.endTurn(actor);continue
+    }
+    const charge=charges.get(actor.uid)
+    if(charge){
+     const targets=battle.selectableTargets(actor,charge.action),locked=battle.unit(charge.targetUid)
+     const target=locked?.alive&&targets.includes(locked)?locked:battle.autoPlanTarget(actor,charge.action)
+     if(!target){charges.delete(actor.uid);battle.endTurn(actor);continue}
+     charge.progress+=1
+     if(charge.progress>=charge.required){charges.delete(actor.uid);battle.perform(actor,{action:charge.action,target})}
+     battle.endTurn(actor);continue
+    }
+    const plan=battle.planAuto(actor)
+    if(!plan){battle.endTurn(actor);continue}
+    const chargeTurns=plan.caster?0:battle.enemyChargeTurns(actor,plan.action)
+    if(chargeTurns>0){charges.set(actor.uid,{action:plan.action,targetUid:plan.target.uid,required:chargeTurns,progress:1});battle.endTurn(actor);continue}
+    battle.perform(actor,plan);battle.endTurn(actor)
+   }
+   assert.ok(guard<2000&&battle.over,stage.id+': generated battle did not terminate')
+   logs.push({waveIndex,actions})
+   if(battle.winner!==0)break
+   carryHp=new Map(battle.units.filter(u=>u.team===0).map(u=>[u.uid,u.hp]))
+   carryGauge=battle.gameplayGauge[0]
+  }
+  while(logs.length<stage.waves.length)logs.push({waveIndex:logs.length,actions:[]})
+  return logs
+ }
+ const sorted=[...stages].sort((a,b)=>a.chapter-b.chapter||a.order-b.order)
+ let wins=0,losses=0
+ for(const stage of sorted){
+  const high=makePlayerClass('win'),highLogs=buildLogs(stage,enemies,high,60,0xabc000+stage.chapter*100+stage.order)
+  const win=simulateStageBattle({stage,enemies:[...enemies.values()],classes:[high],rules:DEFAULT_BATTLE_RULES,team:[{classId:high.id,characterId:high.characterId,row:'front',lane:0}],characters:[{character_id:high.characterId,level:60}],actionLogs:highLogs,seed:0xabc000+stage.chapter*100+stage.order})
+  assert.equal(win.winner,0,stage.id+': strong team should win')
+  wins++
+  const low=makePlayerClass('lose'),lowLogs=buildLogs(stage,enemies,low,1,0xdef000+stage.chapter*100+stage.order)
+  const loss=simulateStageBattle({stage,enemies:[...enemies.values()],classes:[low],rules:DEFAULT_BATTLE_RULES,team:[{classId:low.id,characterId:low.characterId,row:'front',lane:0}],characters:[{character_id:low.characterId,level:1}],actionLogs:lowLogs,seed:0xdef000+stage.chapter*100+stage.order})
+  assert.equal(loss.winner,1,stage.id+': one-HP team should lose')
+  losses++
+ }
+ console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages.')
+} finally { await rm(tmp,{recursive:true,force:true}) }
+
 console.log('Campaign audit passed: '+ids.size+' stages, '+waveCount+' waves, '+encounterCount+' enemy placements, '+bossCount+' boss stages.')
