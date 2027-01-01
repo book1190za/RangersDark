@@ -38,6 +38,10 @@ export type GuildRaidBattleFinish = {
   daily_limit: number
   battle?: { winner: number; damageDealt: number; waves: Array<{ waveIndex: number; turns: number; playerHp: number; playerMaxHp: number; enemyHp: number; enemyMaxHp: number; actionsUsed: number }> }
 }
+export type RedeemCodeResult = {
+  success: true; code: string; rewards: { gold: number; gems: number }
+  profile: StageServerProfile
+}
 export type StageBattleFinish = {
   battle_id: string; stage_id: string; won: boolean; first_clear?: boolean
   rewards: null | { gold: number; gems: number; account_exp: number; hero_exp_each: number; drop_id: string | null; drop_amount: number }
@@ -122,6 +126,9 @@ export async function startPlayerStageBattle(stage: { id: string }, team: StageT
 }
 export async function finishPlayerStageBattle(battleId: string, actionLogs: StageWaveActionLog[]): Promise<StageBattleFinish> {
   return request<StageBattleFinish>({ action: 'finish', battle_id: battleId, action_logs: actionLogs })
+}
+export async function redeemPlayerCode(code: string): Promise<RedeemCodeResult> {
+  return request<RedeemCodeResult>({ action: 'redeem_code', code })
 }
 export async function failPlayerStageBattle(battleId: string): Promise<void> {
   await request({ action: 'fail', battle_id: battleId })
