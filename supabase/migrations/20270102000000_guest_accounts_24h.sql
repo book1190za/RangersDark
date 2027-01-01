@@ -236,9 +236,20 @@ end;
 $function$;
 
 revoke all on function private.enforce_guest_account_expiry() from public, anon, authenticated;
-grant usage on schema private to authenticator;
-grant execute on function private.enforce_guest_account_expiry() to authenticator;
-alter role authenticator set pgrst.db_pre_request = 'private.enforce_guest_account_expiry';
+create or replace function public.enforce_guest_account_expiry()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  perform private.enforce_guest_account_expiry();
+end;
+$function$;
+
+revoke all on function public.enforce_guest_account_expiry() from public, anon, authenticated, service_role;
+grant execute on function public.enforce_guest_account_expiry() to authenticator, anon, authenticated, service_role;
+alter role authenticator set pgrst.db_pre_request = 'public.enforce_guest_account_expiry';
 notify pgrst, 'reload config';
 
 -- Run cleanup every minute. Deleting auth.users cascades only the expired
