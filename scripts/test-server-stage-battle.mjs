@@ -164,6 +164,7 @@ const equippedHammerInput = {
 const equippedHammerBattle = simulateStageBattle(equippedHammerInput)
 const edgeEquippedHammerBattle = simulateEdgeStageBattle(equippedHammerInput)
 assert.deepEqual(edgeEquippedHammerBattle, equippedHammerBattle, 'campaign replay with equipped Christmas gear must match Edge server replay')
+console.log('Equipped gear battle probe', { baseDamage: baseOneWave.damageDealt, gearedDamage: equippedHammerBattle.damageDealt, baseEnemyHp: baseOneWave.waves[0]?.enemyHp, gearedEnemyHp: equippedHammerBattle.waves[0]?.enemyHp, computedAtk: hammerStats.atk })
 assert.ok(equippedHammerBattle.damageDealt > baseOneWave.damageDealt, 'equipped Christmas Snowman Hammer must increase real campaign battle damage')
 if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w.actionsUsed !== 1)) {
   throw new Error('two-wave authoritative replay failed: ' + JSON.stringify(result))
