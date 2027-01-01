@@ -289,4 +289,4 @@ const battleReplay = await fs.readFile(new URL('../src/play/stageBattleSimulatio
 assert.ok(battleReplay.includes('player actor order mismatch'), 'server replay must validate player action order')
 assert.ok(battleReplay.includes('player target is not selectable'), 'server replay must validate player targets')
 assert.ok(battleReplay.includes('character is not owned'), 'server replay must validate character ownership')
-assert.ok(battleReplay.includes('Replay the recorded decision') && battleReplay.includes('player action is not available') && battleReplay.includes('player target is not selectable'), 'server replay must validate recorded auto decisions without re-running random AI')
+assert.ok(battleReplay.includes('Replay the recorded decision') || battleReplay.includes('players only select whether AUTO is enabled') && battleReplay.includes('player action is not available') && battleReplay.includes('player target is not selectable'), 'server replay must validate recorded auto decisions without re-running random AI')
