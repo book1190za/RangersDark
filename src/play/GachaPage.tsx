@@ -5,7 +5,7 @@ import { unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile } from './profile'
 import { GEAR, GEAR_BY_ID, isPctStat } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, gachaItemChance, hasSummonPool, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, hasSummonPool, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
 import { initializeServerProgress, summonServerCharacters } from './account'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
