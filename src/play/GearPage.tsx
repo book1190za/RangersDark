@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
+import { playGameSfx } from './audio'
 import { applyServerCollection, applyServerGear, applyServerHeroExp, useCollection, itemByUid, ownerOf, heroStats, heroLevel, heroExp, heroExpToNext, gearEnhancementQuote } from './collection'
 import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
@@ -56,28 +57,28 @@ export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>voi
  const runEquip=async(uid:string)=>{
   if(!hero||busy||!serverReady)return
   setBusy(true)
-  try{const snapshot=await equipServerGear(hero.gameplayCharacter.id,uid);applyServerGear(snapshot.gear,snapshot.equipment,snapshot.inventory,classToCharacter);setProfile(current=>({...current,gold:Number(snapshot.profile.gold),gem:Number(snapshot.profile.gems)}));setFeedback('สวมใส่อุปกรณ์สำเร็จ')}
+  try{const snapshot=await equipServerGear(hero.gameplayCharacter.id,uid);applyServerGear(snapshot.gear,snapshot.equipment,snapshot.inventory,classToCharacter);setProfile(current=>({...current,gold:Number(snapshot.profile.gold),gem:Number(snapshot.profile.gems)}));setFeedback('สวมใส่อุปกรณ์สำเร็จ');playGameSfx('equip')}
   catch(error){setFeedback(error instanceof Error?error.message:'สวมใส่อุปกรณ์ไม่สำเร็จ')}
   finally{setBusy(false)}
  }
  const runUnequip=async()=>{
   if(!hero||busy||!serverReady)return
   setBusy(true)
-  try{const snapshot=await unequipServerGear(hero.gameplayCharacter.id,slot);applyServerGear(snapshot.gear,snapshot.equipment,snapshot.inventory,classToCharacter);setFeedback('ถอดอุปกรณ์สำเร็จ')}
+  try{const snapshot=await unequipServerGear(hero.gameplayCharacter.id,slot);applyServerGear(snapshot.gear,snapshot.equipment,snapshot.inventory,classToCharacter);setFeedback('ถอดอุปกรณ์สำเร็จ');playGameSfx('equip')}
   catch(error){setFeedback(error instanceof Error?error.message:'ถอดอุปกรณ์ไม่สำเร็จ')}
   finally{setBusy(false)}
  }
  const runEnhance=async(uid:string)=>{
   if(busy||!serverReady)return
   setBusy(true)
-  try{const requestId=enhanceRequestIds.current[uid]??await getPendingGearRequestId('gear-enhance:'+uid,uid);enhanceRequestIds.current[uid]=requestId;const result=await enhanceServerGear(uid,requestId);applyServerGear(result.gear,result.equipment,result.inventory,classToCharacter);setProfile(current=>({...current,gold:Number(result.profile.gold),gem:Number(result.profile.gems)}));setFeedback(result.success?'ตีบวกสำเร็จ · +'+result.level:'ตีบวกไม่สำเร็จ · ระดับยังคง +'+result.level);await clearPendingGearRequestId('gear-enhance:'+uid);delete enhanceRequestIds.current[uid]}
+  try{const requestId=enhanceRequestIds.current[uid]??await getPendingGearRequestId('gear-enhance:'+uid,uid);enhanceRequestIds.current[uid]=requestId;const result=await enhanceServerGear(uid,requestId);applyServerGear(result.gear,result.equipment,result.inventory,classToCharacter);setProfile(current=>({...current,gold:Number(result.profile.gold),gem:Number(result.profile.gems)}));setFeedback(result.success?'ตีบวกสำเร็จ · +'+result.level:'ตีบวกไม่สำเร็จ · ระดับยังคง +'+result.level);playGameSfx(result.success?'equip':'hit');await clearPendingGearRequestId('gear-enhance:'+uid);delete enhanceRequestIds.current[uid]}
   catch(error){setFeedback(error instanceof Error?error.message:'ตีบวกไม่สำเร็จ · กดอีกครั้งเพื่อส่งคำขอเดิม')}
   finally{setBusy(false)}
  }
  const runUseExp=async()=>{
   if(!hero||busy||!serverReady)return
   setBusy(true)
-  try{const requestId=expRequestIds.current[hero.playId]??await getPendingGearRequestId('hero-exp:'+hero.gameplayCharacter.id,hero.gameplayCharacter.id);expRequestIds.current[hero.playId]=requestId;const result=await useServerHeroExp(hero.gameplayCharacter.id,requestId);applyServerHeroExp(result.character,result.inventory,classToCharacter);setFeedback('ใช้ตำรา EXP สำเร็จ');await clearPendingGearRequestId('hero-exp:'+hero.gameplayCharacter.id);delete expRequestIds.current[hero.playId]}
+  try{const requestId=expRequestIds.current[hero.playId]??await getPendingGearRequestId('hero-exp:'+hero.gameplayCharacter.id,hero.gameplayCharacter.id);expRequestIds.current[hero.playId]=requestId;const result=await useServerHeroExp(hero.gameplayCharacter.id,requestId);applyServerHeroExp(result.character,result.inventory,classToCharacter);setFeedback('ใช้ตำรา EXP สำเร็จ');playGameSfx('reward');await clearPendingGearRequestId('hero-exp:'+hero.gameplayCharacter.id);delete expRequestIds.current[hero.playId]}
   catch(error){setFeedback(error instanceof Error?error.message:'ใช้ตำรา EXP ไม่สำเร็จ · กดอีกครั้งเพื่อส่งคำขอเดิม')}
   finally{setBusy(false)}
  }

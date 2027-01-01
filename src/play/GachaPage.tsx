@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
+import { playGameSfx } from './audio'
 import { applyServerCollection, applyServerGear, unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile } from './profile'
 import { GEAR, GEAR_BY_ID, RARITIES, isPctStat } from '@/lib/gear'
@@ -64,7 +65,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
       (statName[result.elem.stat]??result.elem.stat)+' +'+result.elem.value+(isPctStat(result.elem.stat)?'%':'')]
      return {kind:'gear',name:tpl.name[lang],rarity:RARITIES.indexOf(tpl.rarity)+1,isNew:true,detail:w.acquired,image:tpl.icon,stats}
     })
-    setResults(out);setRevealed(0);setRevealing(out.length>0)
+    setResults(out);setRevealed(0);setRevealing(out.length>0);playGameSfx('gacha')
     await clearPendingGearRequestId('gear-summon')
     gearRequestId.current=null
     gearRequestCount.current=null
@@ -86,7 +87,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     return {kind:'ranger',name:characterNameOf(row),rarity:draw.rarity,isNew:!!draw.is_new,detail:draw.is_new?w.new:w.duplicate,image:'/rangers/'+row.item.id+'/thumb.png',stats:[row.gameplayClass.names.en]}
    })
    setProfile(current=>({...current,gold:Number(response.profile.gold),gem:Number(response.profile.gems)}))
-   setResults(out);setRevealed(0);setRevealing(out.length>0)
+   setResults(out);setRevealed(0);setRevealing(out.length>0);playGameSfx('gacha')
   }catch(error){
    setNotice(error instanceof Error?error.message:'การสุ่มไม่สำเร็จ กรุณาลองใหม่')
   }
