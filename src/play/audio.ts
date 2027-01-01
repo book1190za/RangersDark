@@ -74,8 +74,21 @@ function startMusic(): void {
   musicPlayer = player
   void player.play().catch(error => console.warn('LINE Rangers BGM playback blocked:', error))
 }
+const COMBAT_SFX = new Set<GameSfx>(['attack', 'skill', 'hit', 'critical', 'ko', 'summon'])
+
+function stopCombatSfx(): void {
+  for (const effect of COMBAT_SFX) {
+    for (const player of effectPlayers.get(effect) ?? []) {
+      player.pause()
+      try { player.currentTime = 0 } catch { /* media may not be ready */ }
+    }
+  }
+}
+
 function playAsset(effect: GameSfx): void {
   if (typeof window === 'undefined' || !settings.sfxEnabled) return
+  // A delayed animation callback must never restart battle sounds over the result screen.
+  if (COMBAT_SFX.has(effect) && musicScene !== 'battle') return
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
   const minGap = effect === 'hit' ? 65 : effect === 'ui' ? 35 : 0
   if (minGap && now - (lastPlayed.get(effect) ?? 0) < minGap) return
@@ -124,6 +137,7 @@ export function unlockGameAudio(): void {
 export function setMusicScene(scene: AudioScene): void {
   if (musicScene === scene) return
   musicScene = scene
+  if (scene !== 'battle') stopCombatSfx()
   stopMusic()
   startMusic()
 }
