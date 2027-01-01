@@ -915,19 +915,49 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 }
 
 
-/* Guild raid round countdown */
+/* Guild raid countdown: pin it above the battle canvas/HUD instead of
+   leaving it in normal flow where the full-screen canvas can cover it. */
 .ep-raid-timer {
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  margin: 8px auto 12px;
-  padding: 8px 18px;
-  border: 1px solid rgba(255, 190, 82, .42);
+  position: fixed;
+  z-index: 32;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 7px 16px;
+  border: 1px solid rgba(255, 190, 82, .58);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(76, 42, 18, .94), rgba(24, 27, 40, .96));
+  background: linear-gradient(135deg, rgba(76, 42, 18, .97), rgba(24, 27, 40, .97));
   color: #ffe4b0;
-  font-weight: 700;
+  font-size: clamp(11px, 1.5vw, 14px);
+  font-weight: 800;
   letter-spacing: .04em;
+  line-height: 1.25;
   text-align: center;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .24);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .42), 0 0 18px rgba(255, 190, 82, .16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
-.ep-raid-timer b { color: #fff; font-variant-numeric: tabular-nums; font-size: 1.12em; margin: 0 5px; }
+.ep-raid-timer b {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.2em;
+  margin: 0 3px;
+  text-shadow: 0 0 10px rgba(255, 220, 160, .45);
+}
+@media (max-width: 560px) {
+  .ep-raid-timer {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+}
