@@ -145,10 +145,11 @@ async function startBattle(userId: string, body: any, catalog: Catalog, serviceK
     p_team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
     p_seed: seed,
   }, serviceKey);
-  const profile = await rest<Array<{ energy: number; energy_max: number; energy_updated_at: string }>>(
-    "player_profiles?select=energy,energy_max,energy_updated_at&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
-    serviceKey,
-  );
+  const [profile, inventory, clears] = await Promise.all([
+    rest<any[]>("player_profiles?select=user_id,display_name,level,account_tier,exp,gold,gems,energy,energy_max,energy_updated_at&user_id=eq." + encodeURIComponent(userId) + "&limit=1", serviceKey),
+    rest<any[]>("player_inventory?select=item_id,quantity&user_id=eq." + encodeURIComponent(userId), serviceKey),
+    rest<any[]>("player_stage_clears?select=stage_id,chapter,stage_order,cleared_at&user_id=eq." + encodeURIComponent(userId), serviceKey),
+  ]);
   return {
     battle_id: result.battle_id,
     seed: Number(result.seed),
@@ -156,7 +157,10 @@ async function startBattle(userId: string, body: any, catalog: Catalog, serviceK
     energy: profile[0]?.energy ?? result.energy,
     energy_max: profile[0]?.energy_max ?? result.energy_max,
     energy_updated_at: profile[0]?.energy_updated_at ?? result.energy_updated_at,
+    profile: profile[0] ?? null,
     characters,
+    inventory,
+    stage_clears: clears,
   };
 }
 async function finishBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
