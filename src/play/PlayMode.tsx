@@ -41,6 +41,7 @@ import { initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
 import { heroLevelMul } from '@/lib/gear'
+import { enemyBattleStats } from './stageBattleSimulation'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes'
 const pageFromPath = (): Page => {
@@ -658,7 +659,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
           category: adapted.category,
           role: adapted.role,
           skills: adapted.skills,
-          stats: adapted.stats,
+          // Match the authoritative replay engine exactly; adapted legacy stats can drift from the gameplay catalog.
+          stats: enemyBattleStats(cls.stats, adapted.stats.skillRes),
           passives: [],
           level: 1,
         }]
