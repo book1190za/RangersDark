@@ -39,11 +39,11 @@ const currentGearMigration = readFileSync('supabase/migrations/20270102120000_da
 assert.match(currentGearMigration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'current gear summon price must be 10,000 / 100,000 Gold')
 console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing are checked against their latest migrations.')
 
-const oddsMigration = readFileSync('supabase/migrations/20270102123000_increase_gacha_item_pool_odds.sql', 'utf8')
-assert.equal((oddsMigration.match(/private\.gacha_random_int\(10000\) < 4000/g) || []).length, 2,
+const oddsMigration = readFileSync('supabase/migrations/20270102123000_adjust_character_summon_cost_preserve_low_odds.sql', 'utf8')
+assert.equal((oddsMigration.match(/private\.gacha_random_int\(10000\) < 6000/g) || []).length, 2,
   'normal and collaboration banners must use 60% Gold / 40% character pool odds')
-assert.doesNotMatch(oddsMigration, /private\.gacha_random_int\(10000\) < 6000/,
-  'the latest migration must not leave the previous 60% Gold rate active')
+assert.doesNotMatch(oddsMigration, /private\.gacha_random_int\(10000\) < 4000/,
+  'the latest migration must not restore the increased 60% character pool odds')
 assert.match(oddsMigration, /then 100 else 900 end/, 'both character banners must charge 100 / 900 Gems')
 assert.match(oddsMigration, /for update/i, 'updated summon functions must continue locking the player wallet')
 assert.match(oddsMigration, /on conflict \(user_id, request_id\) do nothing/i, 'updated summon functions must remain idempotent')
@@ -56,4 +56,4 @@ const gearEdge = readFileSync('supabase/functions/player-stage-battle/index.ts',
 assert.match(gearEdge, /function secureRandomInt\(maxExclusive: number\)/, 'gear banner must use unbiased cryptographic bounded random helper')
 assert.match(gearEdge, /secureRandomInt\(10_000\) < 6_000/, 'gear banner must retain exact 60% currency odds')
 assert.match(gearEdge, /engine\.GEAR\[secureRandomInt\(engine\.GEAR\.length\)\]/, 'gear selection must avoid modulo bias')
-console.log('Crypto RNG, updated 40/60 Ranger odds, star-tier distribution, and gear pool fairness checks passed.')
+console.log('Crypto RNG, preserved low 40/60 Ranger odds, star-tier distribution, and gear pool fairness checks passed.')
