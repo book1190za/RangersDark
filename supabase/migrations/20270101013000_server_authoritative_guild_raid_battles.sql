@@ -20,6 +20,7 @@ alter table public.player_guild_raid_battles enable row level security;
 revoke all on table public.player_guild_raid_battles from public, anon, authenticated;
 grant all on table public.player_guild_raid_battles to service_role;
 comment on table public.player_guild_raid_battles is 'One-use server-issued guild raid challenges with deterministic battle replay and idempotent result recording.';
+create index if not exists player_guild_raid_battles_expiry_idx on public.player_guild_raid_battles(expires_at);
 
 -- The Edge Function calls guild_raid_sync with its service-role key; that SECURITY INVOKER wrapper needs this private helper grant.
 grant execute on function private.ensure_guild_raid_cycle() to service_role;
@@ -76,6 +77,7 @@ begin
 
   -- Acquire the weekly-cycle advisory lock before member/guild row locks to avoid rollover deadlocks.
   v_cycle_id := private.ensure_guild_raid_cycle();
+  delete from public.player_guild_raid_battles where expires_at < now() - interval '14 days';
 
   select * into v_member
   from public.guild_members
