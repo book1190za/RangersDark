@@ -48,7 +48,7 @@ console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing ar
 
 const oddsMigration = readFileSync('supabase/migrations/20270102125000_align_gem_summon_cost_and_daily_income.sql', 'utf8')
 assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 4000').length - 1, 2,
-  'normal and collaboration banners must use 40% Gold / 60% character pool odds')
+  'normal and collaboration banners must keep 60% Gold / 40% character pool odds')
 assert.ok(!oddsMigration.includes('private.gacha_random_int(10000) < 6000'),
   'the final migration must not leave the previous 60% Gold rate active')
 assert.equal(oddsMigration.split('v_gem_cost := case when p_count = 1 then 100 else 900 end').length - 1, 2,
