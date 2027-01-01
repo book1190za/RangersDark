@@ -115,6 +115,13 @@ assert.ok(accountPanel.includes('await initializeServerProgress()'), 'restored s
 assert.ok(accountPanel.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must clearly state local progression is not migrated yet')
 
 
+
+const starterBootstrapMigration = await fs.readFile(new URL('../supabase/migrations/20270101012130_fix_starter_roster_bootstrap_order.sql', import.meta.url), 'utf8')
+const starterBootstrapStart = starterBootstrapMigration.indexOf('insert into public.player_characters(user_id, character_id, acquisition_source)')
+const starterOwnershipCheck = starterBootstrapMigration.indexOf('from public.player_characters c', starterBootstrapStart)
+assert.ok(starterBootstrapStart >= 0 && starterOwnershipCheck > starterBootstrapStart, 'starter Rangers must be inserted before player ownership is validated')
+assert.ok(starterBootstrapMigration.includes("values (p_user_id, 'brown', 'starter'), (p_user_id, 'cony', 'starter'), (p_user_id, 'james', 'starter')"), 'first-login starter roster must be Brown, Cony, and James')
+
 const campaignMigration = await fs.readFile(new URL('../supabase/migrations/20270101005903_server_authoritative_campaign_battles.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'create table if not exists public.player_stage_battles',
