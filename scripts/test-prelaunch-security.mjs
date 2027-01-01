@@ -286,7 +286,7 @@ assert.ok(collectionSource.includes('lr:legacy-collection-before-server'), 'coll
 assert.ok(stageProgressSource.includes('rangerepic:legacy-stage-clears-before-server'), 'stage sync must preserve previous local unlocks')
 
 const battleReplay = await fs.readFile(new URL('../src/play/stageBattleSimulation.ts', import.meta.url), 'utf8')
-assert.ok(battleReplay.includes('player actor order mismatch'), 'server replay must validate player action order')
+assert.ok(battleReplay.includes('recorded player actor does not exist') && battleReplay.includes('battle.unit(entry.actorUid)'), 'server replay must validate recorded actor roster identity after reconciling stale actor order')
 assert.ok(battleReplay.includes('player target is not selectable:') && battleReplay.includes('assert(recordedTarget, \'player target does not exist:') && battleReplay.includes('const selectable = battle.selectableTargets(actor, action)'), 'AUTO replay must always resolve a selectable player target and report safe diagnostics')
 assert.ok(battleReplay.includes('character is not owned'), 'server replay must validate character ownership')
 assert.ok(battleReplay.includes('players only enable/disable the AUTO controller') && battleReplay.includes('player action is not available') && battleReplay.includes('autoPlan?.action === action'), 'server replay must validate recorded AUTO decisions and recover stale targets')
