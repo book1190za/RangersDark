@@ -218,7 +218,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         // Even though the server replays the recorded action/target (never a fresh AI choice),
         // it must consume the same RNG draws or later enemy turns drift and valid wins can fail.
         const autoPlan = entry.automated ? battle.planAuto(actor) : null
-        assert(entry.actorUid === actor.uid, 'player actor order mismatch')
+        assert(entry.actorUid === actor.uid, 'player actor order mismatch: ' + JSON.stringify({ waveIndex, actionIndex: actionIndex - 1, recordedActorUid: entry.actorUid, expectedActorUid: actor.uid, phaseTeam: battle.gameplayPhase, eligiblePlayerActors: battle.gameplayActorChoices(0).map(unit => unit.uid), playerUnits: battle.units.filter(unit => unit.team === 0).map(unit => ({ uid: unit.uid, alive: unit.alive })), automated: entry.automated }))
         const action = entry.action
         assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')
         assert(battle.canUse(actor, action), 'player action is not available')

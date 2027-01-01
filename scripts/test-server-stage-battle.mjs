@@ -236,6 +236,16 @@ const edgeReorderedResult = simulateEdgeStageBattle(reorderedInput)
 assert.deepEqual(edgeReorderedResult, reorderedResult, 'Edge replay must match client when eligible player actor order differs')
 assert.equal(reorderedResult.winner, 0, 'valid player actor order from the live log must not reject a stage clear')
 assert.equal(reorderedResult.waves[0].actionsUsed, 2, 'reordered player actor replay must consume both recorded actions')
+const mismatchProbe = {
+  ...reorderedInput,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+  ] }],
+}
+let mismatchDiagnostic = ''
+try { simulateStageBattle(mismatchProbe) } catch (error) { mismatchDiagnostic = error instanceof Error ? error.message : String(error) }
+assert.ok(mismatchDiagnostic.includes('recordedActorUid') && mismatchDiagnostic.includes('eligiblePlayerActors') && mismatchDiagnostic.includes('phaseTeam'), 'actor-order rejections must include safe replay-state diagnostics')
 
 const trailingAutoActions = simulateStageBattle({
   ...input,
