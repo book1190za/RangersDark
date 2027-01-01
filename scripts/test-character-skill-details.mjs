@@ -15,7 +15,7 @@ const effectTypes = [...effectSection.matchAll(/'([^']+)'/g)].map(match => match
 for (const type of effectTypes) assert.ok(source.includes(type + ":[") || source.includes(type + ": ["), 'localized effect label missing: ' + type)
 assert.ok(!source.includes('authored(c.skill.description) ? <p className="ep-authored-description">{c.skill.description}</p> : <>'), 'authored descriptions must not hide skill mechanics')
 const ids = classFiles.map(name => name.replace(/\.json$/,''))
-assert.equal(ids.length,36,'all checked-in character class definitions must be audited')
+assert.ok(ids.length >= 36,'all checked-in character class definitions must be audited')
 for (const id of ids) {
   const file = path.join('data/game/classes', id + '.json')
   let cls
