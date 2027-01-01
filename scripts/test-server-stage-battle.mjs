@@ -98,7 +98,21 @@ const autoLogs = [
 ]
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
+
+const raidStage = { ...stage, id: 'guild-raid-test', waves: [stage.waves[0]] }
+const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
+if (raidWin.winner !== 0 || raidWin.waves.length !== 1) throw new Error('single-wave guild raid replay failed: ' + JSON.stringify(raidWin))
+const raidBoss = { ...enemy, id: 'raid-boss', stats: { ...enemy.stats, hp: 10000, attack: 2000 } }
+const raidLoss = simulateStageBattle({
+  ...input,
+  stage: { ...raidStage, waves: [{ id: 'guild-boss', enemies: [{ enemyId: 'raid-boss', slot: 'front-0' }] }] },
+  enemies: [raidBoss],
+  actionLogs: [{ waveIndex: 0, actions: [{ actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false }] }],
+})
+if (raidLoss.winner !== 1) throw new Error('guild raid loss replay failed: ' + JSON.stringify(raidLoss))
+
 console.log('✓ server replay accepts valid manual and auto actions across multiple waves')
+console.log('✓ single-wave guild raid win/loss is replayed server-side')
 console.log('✓ server replay rejects forged targets and unowned characters')
 console.log('✓ wave carry-over and deterministic replay verified')
 await Promise.all([rm(simBundle.outfile, { force: true }), rm(battleBundle.outfile, { force: true })])
