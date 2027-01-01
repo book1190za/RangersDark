@@ -33,7 +33,7 @@ import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
-import { attackGuildBoss, type RaidBoss } from './guildApi'
+import { startGuildRaidBattle, finishGuildRaidBattle, cancelGuildRaidBattle, type RaidBoss, type GuildRaidBattleResult } from './guildApi'
 import { initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
@@ -85,6 +85,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [kits, setKits] = useState<Map<string, RangerKit> | null>(null)
   const [seed, setSeed] = useState(1)
   const [stageBattleId, setStageBattleId] = useState<string | null>(null)
+  const [selectedRaidBoss, setSelectedRaidBoss] = useState<RaidBoss | null>(null)
   const stageRequestId = useRef<string | null>(null)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
@@ -184,8 +185,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         map.set(id, { assets, config, info: null })
         setProgress({ done: i + 1, total: ids.length })
       }
-      let challenge: Awaited<ReturnType<typeof startPlayerStageBattle>> | null = null
-      if (targetStage && !raidMode) {
+      let battleSeed = Date.now() % 100000
+      if (targetStage) {
         const team: StageTeamSlot[] = SLOT_KEYS.flatMap(key => {
           const playId = cleaned[0][key]
           if (!playId) return []
@@ -196,16 +197,25 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         })
         const requestId = stageRequestId.current ?? crypto.randomUUID()
         stageRequestId.current = requestId
-        challenge = await startPlayerStageBattle(targetStage, team, requestId)
+        if (raidMode) {
+          if (!selectedRaidBoss) throw new Error('ไม่พบข้อมูลบอสกิลเรด')
+          const challenge = await startGuildRaidBattle(selectedRaidBoss, team, requestId)
+          setStageBattleId(challenge.battle_id)
+          setSelectedRaidBoss({ ...selectedRaidBoss, hp_remaining: challenge.boss_hp_remaining, hp_total: challenge.boss_hp_total })
+          battleSeed = challenge.seed
+        } else {
+          const challenge = await startPlayerStageBattle(targetStage, team, requestId)
+          setStageBattleId(challenge.battle_id)
+          const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+          applyServerCollection(challenge.characters, challenge.inventory, classToCharacter)
+          syncStageClears(challenge.stage_clears.map(item => item.stage_id))
+          applyServerProfile(challenge.profile)
+          battleSeed = challenge.seed
+        }
         stageRequestId.current = null
-        setStageBattleId(challenge.battle_id)
-        const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
-        applyServerCollection(challenge.characters, challenge.inventory, classToCharacter)
-        syncStageClears(challenge.stage_clears.map(item => item.stage_id))
-        applyServerProfile(challenge.profile)
       }
       setKits(map)
-      setSeed(challenge?.seed ?? (Date.now() % 100000))
+      setSeed(battleSeed)
       setStage('battle')
     } catch (error) {
       for (const kit of map.values()) kit.assets.dispose()
@@ -214,12 +224,12 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     }
   }
   const backToSetup = () => {
-    if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).catch(() => {})
+    if (stageBattleId) void (raidMode ? cancelGuildRaidBattle(stageBattleId) : cancelPlayerStageBattle(stageBattleId)).catch(() => {})
     setStageBattleId(null)
     stageRequestId.current = null
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
-    if (raidMode) { setRaidMode(false); setSelectedStage(null); setStage('guild') }
+    if (raidMode) { setRaidMode(false); setSelectedRaidBoss(null); setSelectedStage(null); setStage('guild') }
     else setStage('setup')
   }
   const startGuildRaid = (boss: RaidBoss) => {
@@ -233,11 +243,12 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     raidStage.mapImage = stages[0]?.mapImage ?? '/maps/map1_full.jpg'
     raidStage.waves = [{ id: 'guild-boss', name: boss.name, enemies: [{ enemyId: enemy.id, slot: 'front-0' }] }]
     setRaidMode(true)
+    setSelectedRaidBoss(boss)
     setSelectedStage(raidStage)
     setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} onStageComplete={async (battleId, actionLogs) => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} raidBoss={selectedRaidBoss} stageBattleId={stageBattleId} onStageComplete={async (battleId, actionLogs) => {
     const result = await finishPlayerStageBattle(battleId, actionLogs)
     setStageBattleId(null)
     if (result.won && result.profile && result.characters && result.inventory && result.stage_clears) {
@@ -248,8 +259,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       applyServerProfile(profile)
     }
     return result
-  }} onStageFail={async battleId => { await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async damage => (await attackGuildBoss(damage)).damage} onBack={backToSetup} onRestart={() => {
-    if (selectedStage && !raidMode) backToSetup()
+  }} onStageFail={async battleId => { if (raidMode) await cancelGuildRaidBattle(battleId); else await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async (battleId, actionLogs) => { const result = await finishGuildRaidBattle(battleId, actionLogs); setStageBattleId(null); return result }} onBack={backToSetup} onRestart={() => {
+    if (selectedStage) backToSetup()
     else setSeed(s => s + 1)
   }} onNext={() => {
     if (raidMode) { backToSetup(); return }
@@ -269,7 +280,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   return <div className="play-app ep-app ep-new-year">
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
-        <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
+        <button className="ep-brand" onClick={() => { if (stage === 'battle') backToSetup(); else if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
         <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
@@ -354,7 +365,7 @@ function LangSwitch() {
 
 // ────────────────────────────────────────────────────────────
 
-function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, stageBattleId, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
+function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, raidBoss, stageBattleId, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
   formation: Formation
   kits: Map<string, RangerKit>
   seed: number
@@ -363,10 +374,11 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
   isGuildRaid: boolean
+  raidBoss: RaidBoss | null
   stageBattleId: string | null
   onStageComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<StageBattleFinish>
   onStageFail: (battleId: string) => Promise<void>
-  onRaidComplete: (damage: number) => Promise<number>
+  onRaidComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<GuildRaidBattleResult>
   onBack: () => void
   onRestart: () => void
   onNext: () => void
@@ -381,6 +393,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const [stageFailed, setStageFailed] = useState(false)
   const [stageSubmitError, setStageSubmitError] = useState('')
   const [raidDamage, setRaidDamage] = useState(0)
+  const [raidRemainingHp, setRaidRemainingHp] = useState(raidBoss?.hp_remaining ?? 0)
+  const [raidAttempts, setRaidAttempts] = useState(0)
   const [raidError, setRaidError] = useState('')
   const [dropReward, setDropReward] = useState<StageDropId | null>(null)
   const [goldReward, setGoldReward] = useState(0)
@@ -431,10 +445,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         category: d.config.category,
         role: d.config.role,
         skills: d.config.skills,
-        stats: stageDef && !isGuildRaid
+        stats: stageDef
           ? { ...d.config.stats, hp: Math.round(d.config.stats.hp * heroLevelMul(heroLevel(collection, d.playId))), atk: Math.round(d.config.stats.atk * heroLevelMul(heroLevel(collection, d.playId))), def: Math.round(d.config.stats.def * heroLevelMul(heroLevel(collection, d.playId))) }
           : heroStats(collection, d.playId, d.config),
-        passives: stageDef && !isGuildRaid ? [] : heroPassives(collection, d.playId, d.config.passives),
+        passives: stageDef ? [] : heroPassives(collection, d.playId, d.config.passives),
         level: heroLevel(collection, d.playId),
       }]
     }
@@ -469,7 +483,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
           category: adapted.category,
           role: adapted.role,
           skills: adapted.skills,
-          stats: adapted.stats,
+          stats: isGuildRaid && raidBoss?.hp_remaining != null ? { ...adapted.stats, hp: raidBoss.hp_remaining } : adapted.stats,
           passives: [],
           level: 1,
         }]
@@ -488,7 +502,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       battle.gameplayGauge[0] = carryRef.current.gauge
     }
     return new BattleScene(battle, kits, thumbs, rerender)
-  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection])
+  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection, isGuildRaid, raidBoss])
 
   // เปิดให้เครื่องมือตรวจภาพเรียก scene ได้ (เช่นสั่งเดินเฟรมแล้วดัมพ์ภาพ) — ใช้ตอนพัฒนา
   useEffect(() => {
@@ -532,7 +546,18 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   useEffect(() => {
     if (!stageDef || stageComplete || advanceLock.current || !scene.battle.over) return
     if (scene.battle.winner !== 0) {
-      if (isGuildRaid || !stageBattleId) return
+      if (isGuildRaid && stageBattleId) {
+        advanceLock.current = true
+        const logs = [...actionLogsRef.current, { waveIndex, actions: [...scene.battle.playerActionLog] }]
+        void onRaidComplete(stageBattleId, logs).then(result => {
+          setRaidDamage(result.damage)
+          setRaidRemainingHp(result.remaining_hp)
+          setRaidAttempts(result.daily_attempts)
+          setStageComplete(true)
+        }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
+        return
+      }
+      if (!stageBattleId) return
       advanceLock.current = true
       void onStageFail(stageBattleId).then(() => {
         setStageFailed(true)
@@ -559,7 +584,13 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         carryRef.current = carry
         setWaveIndex(i => i + 1)
       } else if (isGuildRaid) {
-        void onRaidComplete(scene.battle.damageDealt[0]).then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
+        if (!stageBattleId) { setRaidError('ไม่พบรหัสการต่อสู้กิลเรด'); setStageComplete(true); return }
+        void onRaidComplete(stageBattleId, waveLogs).then(result => {
+          setRaidDamage(result.damage)
+          setRaidRemainingHp(result.remaining_hp)
+          setRaidAttempts(result.daily_attempts)
+          setStageComplete(true)
+        }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
       } else {
         void submitStageClear(waveLogs)
       }
