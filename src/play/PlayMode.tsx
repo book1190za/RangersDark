@@ -36,7 +36,8 @@ import PatchNotes from './PatchNotes'
 import { attackGuildBoss, type RaidBoss } from './guildApi'
 import { initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
-import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, heroLevelMul, applyServerCollection } from './collection'
+import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
+import { heroLevelMul } from '@/lib/gear'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes'
 const pageFromPath = (): Page => {
@@ -135,6 +136,31 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     if (!ready) return
     try { localStorage.setItem(FORMATION_KEY, JSON.stringify(formation)) } catch { /* optional persistence */ }
   }, [formation, ready])
+
+  useEffect(() => {
+    if (!ready || !data.length) return
+    let cancelled = false
+    void initializeServerProgress().then(snapshot => {
+      if (cancelled) return
+      const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+      applyServerCollection(snapshot.characters, snapshot.inventory, classToCharacter)
+      syncStageClears(snapshot.stage_clears.map(item => item.stage_id))
+      const profile = snapshot.profile
+      saveProfile({
+        ...loadProfile(),
+        name: profile.display_name || loadProfile().name,
+        level: profile.level,
+        accountTier: profile.account_tier,
+        exp: profile.exp,
+        gold: profile.gold,
+        gem: profile.gems,
+        energy: profile.energy,
+        energyMax: profile.energy_max,
+        energyUpdatedAt: Date.parse(profile.energy_updated_at) || Date.now(),
+      })
+    }).catch(() => {})
+    return () => { cancelled = true }
+  }, [ready, data])
 
   const start = async (stageOverride: GameplayStage | null = selectedStage) => {
     const targetStage = stageOverride
