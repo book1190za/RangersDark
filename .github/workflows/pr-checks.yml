@@ -103,6 +103,9 @@ jobs:
       - name: Test pre-launch database and raid security guards
         run: npm run test:prelaunch-security
 
+      - name: Test server-authoritative campaign and Guild Raid replay
+        run: npm run test:server-stage-battle
+
       - name: Test server-authoritative campaign battle replay
         run: npm run test:server-stage-battle
 
