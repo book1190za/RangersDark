@@ -7,8 +7,7 @@ import { stageDropFor, stageRewardsFor, stageGuaranteedItemsFor, STAGE_DROP_ITEM
 import { energyCostForStage, energyTimeToNext, loadProfile, type Profile } from './profile'
 
 const localized = (names: { en?: string | null; th?: string | null; zh?: string | null; jp?: string | null }, fallback: string) => {
-  const lang = getLang()
-  return names[lang] || names.en || names.th || names.zh || names.jp || fallback
+  return names.th?.trim() || fallback
 }
 const stageName = (s: GameplayStage) => localized(s.names, s.id)
 const enemyName = (e: GameplayEnemy) => localized(e.names, e.id)
@@ -52,7 +51,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
           const enoughFeathers = profile.energy >= featherCost
           return <article className={`ep-stage-card ${isUnlocked(stage) ? '':'is-locked'}`} key={stage.id}>
             <div className="ep-stage-number">{stage.order}</div>
-            <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2>{clearedStages[stage.id] && <span className="ep-stage-cleared">{lang === 'th' ? 'ผ่านแล้ว' : 'CLEARED'}</span>}<p>{stage.description || ui('stageWaveLabel',{n:String(stage.waves.length)})}</p>
+            <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2>{clearedStages[stage.id] && <span className="ep-stage-cleared">{lang === 'th' ? 'ผ่านแล้ว' : 'CLEARED'}</span>}<p>ด่านนี้มี {stage.waves.length} ระลอกการต่อสู้</p>
               <div className="ep-stage-drop-preview"><small>{lang === 'th' ? 'ของดรอป' : lang === 'zh' ? '掉落' : lang === 'jp' ? 'ドロップ' : 'DROPS'} · {Math.round(drop.chance*100)}%</small><div>{drop.pool.map(id => <img key={id} src={STAGE_DROP_ITEMS[id].icon} alt={STAGE_DROP_ITEMS[id].name[lang]} title={STAGE_DROP_ITEMS[id].name[lang]}/>)}</div>
                 <button type="button" className="ep-drop-details" onClick={() => setDetailStage(stage)}>{lang === 'th' ? 'ⓘ ดูรายละเอียดรางวัลทั้งหมด' : 'ⓘ View drop details'}</button>
               </div>

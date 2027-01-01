@@ -441,7 +441,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
             : stage === 'patchnotes' ? <PatchNotes onBack={() => { history.pushState({}, '', '/'); setStage('lobby') }} />
             : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
               setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
-              setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
+              setNotice(`เลือก ${nameOf(row)} แล้ว สามารถเพิ่มตัวละครนี้เข้าทีมได้`)
               setStage('setup')
             }} />
             : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
@@ -1123,10 +1123,11 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
   const th = lang === 'th'
   const label = (z: string, e: string, t = e) => zh ? z : th ? t : e
   const stats = cls?.stats
-  const attackDescription = cls?.normalAttack.description?.trim() ?? ''
-  const supportDescription = cls?.normalSupport.description?.trim() ?? ''
-  const energyMoveDescription = cls && cls.skillEnabled !== false ? cls.skill.description?.trim() ?? '' : ''
-  const abilityDescriptions = cls?.abilities.map(ability => ability.description?.trim() ?? '').filter(Boolean) ?? []
+  const thaiText = (value: string | undefined) => value?.trim() && /[\u0E00-\u0E7F]/.test(value) && !/[\u3400-\u9fff]/.test(value) ? value.trim() : ''
+  const attackDescription = thaiText(cls?.normalAttack.description)
+  const supportDescription = thaiText(cls?.normalSupport.description)
+  const energyMoveDescription = cls && cls.skillEnabled !== false ? thaiText(cls.skill.description) : ''
+  const abilityDescriptions = cls?.abilities.map(ability => thaiText(ability.description)).filter(Boolean) ?? []
   const statuses = unit.statuses
 
   const attack = Math.round(stats?.attack ?? unit.atk)
