@@ -32,6 +32,13 @@ assert.match(account, /\/rest\/v1\/rpc\/player_summon/, 'account client must cal
 assert.match(account, /validSession\(\)/, 'summon RPC must require a verified session')
 console.log('Server-authoritative normal summon regression checks passed.')
 
+const economyMigration = readFileSync('supabase/migrations/20270101183456_adjust_character_summon_gem_cost_and_restore_intended_rates.sql', 'utf8')
+assert.match(economyMigration, /then 100 else 900 end/, 'normal and collaboration character banners must charge 100 Gems for one pull and 900 for ten')
+assert.match(economyMigration, /gacha_random_int\(10000\) < 6000/, 'server must keep the intentionally low 40% Ranger pool chance and 60% Gold consolation rate')
+assert.match(page, /100 \/ 900 Gems/, 'Gacha UI must show the exact server-side character summon costs')
+assert.match(page, /GACHA_GOLD_CHANCE/, 'Gacha UI must continue to show the unchanged drop rates')
+console.log('Character summon costs are 100/900 Gems; the low 40% Ranger pool chance is preserved.')
+
 const gearMigration = readFileSync('supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', 'utf8')
 const edge = readFileSync('supabase/functions/player-stage-battle/index.ts', 'utf8')
 assert.match(gearMigration, /v_cost := case when p_count=1 then 40 else 200 end/, 'gear summon cost must remain server-authoritative')
