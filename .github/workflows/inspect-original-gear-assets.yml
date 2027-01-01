@@ -1,0 +1,36 @@
+name: Inspect original LINE Rangers gear assets
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  inspect-original-gear-pack:
+    if: github.head_ref == 'fix/christmas-gear-combat-integration'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official-source gear icon archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://rangers.lerico.net/gear_icon/hd_gear_icon_20261222183715502.zip" \
+            --output /tmp/gear-icons.zip
+          sha256sum /tmp/gear-icons.zip | tee /tmp/gear-icons.sha256
+          unzip -Z1 /tmp/gear-icons.zip | tee /tmp/gear-icons-files.txt
+          mkdir -p /tmp/gear-icons
+          unzip -q /tmp/gear-icons.zip -d /tmp/gear-icons
+          echo "Archive file count: $(wc -l < /tmp/gear-icons-files.txt)"
+          echo "Christmas-like filenames:"
+          grep -Ei 'christmas|xmas|snow|tree|skate|blessing|keychain' /tmp/gear-icons-files.txt || true
+      - name: Upload original gear icon archive for exact asset inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-line-rangers-gear-icons
+          path: |
+            /tmp/gear-icons.zip
+            /tmp/gear-icons.sha256
+            /tmp/gear-icons-files.txt
+            /tmp/gear-icons
+          if-no-files-found: error
+          retention-days: 3
