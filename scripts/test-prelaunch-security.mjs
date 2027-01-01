@@ -159,6 +159,7 @@ const guildRaidMigration = await fs.readFile(new URL('../supabase/migrations/202
 for (const fragment of [
   'create table if not exists public.player_guild_raid_battles',
   'alter table public.player_guild_raid_battles enable row level security',
+  'create index if not exists player_guild_raid_battles_expiry_idx',
   'revoke all on table public.player_guild_raid_battles from public, anon, authenticated',
   'create or replace function private.player_guild_raid_start',
   'create or replace function private.player_guild_raid_finish',
