@@ -84,15 +84,17 @@ export type GuildRaidBattleResult = {
   status: string; damage: number; remaining_hp: number; boss_hp: number
   cycle_id: string; daily_attempts: number; daily_limit: number
 }
-export async function startGuildRaidBattle(boss: RaidBoss, team: StageTeamSlot[], requestId = crypto.randomUUID() as string): Promise<GuildRaidBattleStart> {
+export async function startGuildRaidBattle(boss: RaidBoss, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<GuildRaidBattleStart> {
   return request<GuildRaidBattleStart>('/functions/v1/player-stage-battle', {
     method: 'POST', body: JSON.stringify({ action: 'raid_start', boss_id: boss.id, team, request_id: requestId }),
   })
 }
 export async function finishGuildRaidBattle(battleId: string, actionLogs: StageWaveActionLog[]): Promise<GuildRaidBattleResult> {
-  return request<GuildRaidBattleResult>('/functions/v1/player-stage-battle', {
+  const result = await request<GuildRaidBattleResult>('/functions/v1/player-stage-battle', {
     method: 'POST', body: JSON.stringify({ action: 'raid_finish', battle_id: battleId, action_logs: actionLogs }),
   })
+  if (result.status !== 'completed') throw new Error('การต่อสู้กิลเรดหมดอายุหรือถูกยกเลิก')
+  return result
 }
 export async function cancelGuildRaidBattle(battleId: string): Promise<GuildRaidBattleResult> {
   return request<GuildRaidBattleResult>('/functions/v1/player-stage-battle', {
