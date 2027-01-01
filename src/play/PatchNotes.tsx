@@ -6,13 +6,12 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
-    date: '01 JAN 2027', version: 'FREE PLAN PASSWORD GUARD', title: 'เพิ่มตัวช่วยตรวจความแข็งแรงรหัสผ่าน', category: 'security', tag: 'ACCOUNT SECURITY',
+    date: '01 JAN 2027', version: 'PASSWORD SECURITY UPDATE', title: 'เพิ่มตัวช่วยตรวจความแข็งแรงรหัสผ่าน', category: 'security', tag: 'ACCOUNT SECURITY',
     summary: 'เพิ่มการตรวจรูปแบบรหัสผ่านใหม่ในหน้าสมัครสมาชิกและตั้งรหัสผ่านใหม่ โดยยังคงใช้ Supabase Auth เป็นผู้ตรวจสอบบัญชีหลัก',
     items: [
       'กำหนดรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร',
       'ต้องมีอักษรภาษาอังกฤษตัวพิมพ์เล็ก ตัวพิมพ์ใหญ่ ตัวเลข และสัญลักษณ์',
       'ใช้กับการสมัครสมาชิกและการตั้งรหัสผ่านใหม่ ไม่บังคับเปลี่ยนรหัสผ่านของสมาชิกเดิม',
-      'แพ็กเกจ Supabase Free ยังไม่มีระบบตรวจรหัสผ่านที่เคยรั่วไหลจากฝั่ง Auth; ตัวตรวจในหน้าเว็บไม่สามารถแทนการป้องกันระดับเซิร์ฟเวอร์ได้',
     ],
   },
   {

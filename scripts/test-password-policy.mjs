@@ -10,6 +10,7 @@ for (const rule of ['password.length < 8', '/[a-z]/', '/[A-Z]/', '/[0-9]/', '/[^
 }
 assert.ok(panel.includes('validateNewPassword(password)'), 'registration and password recovery UI must call the validator')
 assert.ok(panel.includes("mode === 'register' || mode === 'update'"), 'existing-password login must not be blocked by the new-password policy')
-assert.ok(notes.includes('FREE PLAN PASSWORD GUARD'), 'password policy update must be documented in in-game patch notes')
-assert.ok(notes.includes('ตัวตรวจในหน้าเว็บไม่สามารถแทนการป้องกันระดับเซิร์ฟเวอร์ได้'), 'patch notes must disclose the free-plan limitation')
-console.log('✓ Free-plan password strength guard tests passed')
+assert.ok(notes.includes('PASSWORD SECURITY UPDATE'), 'password-strength update must be documented in neutral in-game patch notes')
+assert.ok(notes.includes('กำหนดรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร'), 'patch notes must summarize the new-password requirements')
+assert.ok(!notes.includes('Supabase Free') && !notes.includes('แพ็กเกจ Supabase'), 'in-game patch notes must not mention hosting plans')
+console.log('✓ Password strength guard tests passed')
