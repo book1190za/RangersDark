@@ -79,7 +79,11 @@ assert.deepEqual(replayStats, {
 }, 'client/server enemy stats must use the exact gameplay catalog values')
 assert.deepEqual(edgeEnemyBattleStats(enemy.stats, 17), replayStats, 'Edge replay must use the same enemy stat mapping')
 const playModeSource = await readFile('src/play/PlayMode.tsx', 'utf8')
+const gameplayApiSource = await readFile('src/lib/gameplayApi.ts', 'utf8')
+const stageFunctionSource = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 assert.ok(playModeSource.includes('stats: enemyBattleStats(cls.stats, adapted.stats.skillRes)'), 'live campaign enemy stats must use the authoritative replay mapping')
+assert.ok(gameplayApiSource.includes("cache: 'no-store'") && gameplayApiSource.includes('/gameplay/index.json?v='), 'live client must bypass stale cached gameplay catalogs')
+assert.ok(stageFunctionSource.includes('cache: "no-store"') && stageFunctionSource.includes('/gameplay/index.json?v=') && !stageFunctionSource.includes('cachedCatalog'), 'Edge replay must fetch the same fresh catalog instead of retaining a stale isolate cache')
 const stage = {
   schemaVersion: 1, id: 'test-stage', chapter: 1, order: 1,
   names: { th: 'Test', en: 'Test', zh: 'Test', jp: 'Test' }, description: '', mapImage: '',
