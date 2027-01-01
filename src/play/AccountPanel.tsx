@@ -116,7 +116,6 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
     </button>}
     {open && <div className="rd-account-backdrop" role="presentation" onMouseDown={e => { if (!required && e.target === e.currentTarget) setOpen(false) }}>
       <section className="rd-account-dialog" role="dialog" aria-modal="true" aria-labelledby="rd-account-title">
-        {!required && <button className="rd-account-close" type="button" onClick={() => setOpen(false)} aria-label="ปิด">×</button>}
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
         <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
@@ -154,6 +153,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
           }
         }}>↓ ดาวน์โหลดไฟล์สำรองเซฟในเครื่อง</button>
         <p className="rd-account-foot">ไฟล์สำรองนี้ไม่รวมข้อมูลเข้าสู่ระบบ และไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์</p>
+        {!required && <button className="rd-modal-dismiss" type="button" onClick={() => setOpen(false)}>ปิดหน้าต่าง</button>}
       </section>
     </div>}
   </>
