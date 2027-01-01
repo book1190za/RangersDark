@@ -21,6 +21,8 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   useLang()
   const clearedStages = useStageClears()
   const [detailStage, setDetailStage] = useState<GameplayStage | null>(null)
+  const [jumpStageId, setJumpStageId] = useState<string | null>(null)
+  const [jumpRequest, setJumpRequest] = useState(0)
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
   const [clock, setClock] = useState(Date.now())
   useEffect(() => {
@@ -35,6 +37,22 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
   const [chapter, setChapter] = useState(chapters[0] ?? 1)
   const orderedStages = useMemo(() => [...stages].sort((a,b)=>a.chapter-b.chapter || a.order-b.order), [stages])
   const rows = orderedStages.filter(s => s.chapter === chapter)
+  const latestClearedStage = [...orderedStages].reverse().find(stage => !!clearedStages[stage.id]) ?? null
+  useEffect(() => {
+    if (!jumpStageId) return
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(`ep-stage-${jumpStageId}`)
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      target?.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [chapter, jumpStageId, jumpRequest])
+  const jumpToLatestClear = () => {
+    if (!latestClearedStage) return
+    setJumpStageId(latestClearedStage.id)
+    setJumpRequest(request => request + 1)
+    setChapter(latestClearedStage.chapter)
+  }
   const isUnlocked = (stage: GameplayStage) => { const index = orderedStages.findIndex(s => s.id === stage.id); return index === 0 || (index > 0 && !!clearedStages[orderedStages[index - 1].id]) }
   const enemyMap = useMemo(() => new Map(enemies.map(e => [e.id, e])), [enemies])
   const lang = getLang()
@@ -44,12 +62,13 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
     <div className="ep-page-heading"><button className="ep-back" onClick={onBack}>← {ui('backToMap')}</button><span className="ep-eyebrow">ADVENTURE / STAGES</span><h1>{ui('stageChooseTitle')}</h1><p>{ui('stageIntro')}</p><div className="ep-feather-status"><img src="/items/feather.svg" alt=""/><strong>{profile.energy}/{profile.energyMax}</strong><span>ขนนก</span><small>{profile.energy >= profile.energyMax ? etaText : `อีก ${etaText} เติม 1 ขนนก`}</small><em>Lv. {profile.level} · +2 ขีดจำกัดต่อเลเวล</em></div></div>
     {!stages.length ? <p className="ep-empty">{ui('stageNone')}</p> : <>
       <div className="ep-chapter-tabs">{chapters.map(n => <button key={n} className={n===chapter?'selected':''} onClick={()=>setChapter(n)}>{ui('stageChapterLabel',{n:String(n)})}</button>)}</div>
+      {latestClearedStage && <div className="ep-latest-shortcut-row"><button type="button" className="ep-latest-shortcut" onClick={jumpToLatestClear}><span aria-hidden="true">↗</span><span>{lang === 'th' ? 'ด่านที่ผ่านล่าสุด' : lang === 'zh' ? '最近通關關卡' : lang === 'jp' ? '最後にクリアしたステージ' : 'Latest cleared stage'}</span><b>{stageName(latestClearedStage)}</b></button></div>}
       <div className="ep-stage-map" style={{ backgroundImage: `linear-gradient(180deg,rgba(8,13,24,.2),rgba(8,13,24,.88)),url("${rows[0]?.mapImage || '/maps/map1_full.jpg'}")` }}>
         <div className="ep-stage-grid">{rows.map(stage => {
           const drop = stageDropFor(stage)
           const featherCost = energyCostForStage(stage.chapter)
           const enoughFeathers = profile.energy >= featherCost
-          return <article className={`ep-stage-card ${isUnlocked(stage) ? '':'is-locked'}`} key={stage.id}>
+          return <article id={`ep-stage-${stage.id}`} tabIndex={-1} className={`ep-stage-card ${isUnlocked(stage) ? '':'is-locked'}`} key={stage.id}>
             <div className="ep-stage-number">{stage.order}</div>
             <div className="ep-stage-copy"><small>{stage.id}</small><h2>{stageName(stage)}</h2>{clearedStages[stage.id] && <span className="ep-stage-cleared">{lang === 'th' ? 'ผ่านแล้ว' : 'CLEARED'}</span>}<p>ด่านนี้มี {stage.waves.length} ระลอกการต่อสู้</p>
               <div className="ep-stage-drop-preview"><small>{lang === 'th' ? 'ของดรอป' : lang === 'zh' ? '掉落' : lang === 'jp' ? 'ドロップ' : 'DROPS'} · {Math.round(drop.chance*100)}%</small><div>{drop.pool.map(id => <img key={id} src={STAGE_DROP_ITEMS[id].icon} alt={STAGE_DROP_ITEMS[id].name[lang]} title={STAGE_DROP_ITEMS[id].name[lang]}/>)}</div>

@@ -379,3 +379,15 @@ body { background: var(--pa-bg); touch-action: manipulation; overscroll-behavior
   .tb-reserve { margin-top: 6px; padding-top: 5px; }
   .tb-reserve-slots { gap: 5px; }
 }
+
+
+/* Latest cleared stage quick-jump */
+.ep-latest-shortcut-row { display: flex; justify-content: flex-end; margin: 0 0 12px; }
+.ep-latest-shortcut { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; max-width: 100%; padding: 9px 14px; border: 1px solid rgba(245,197,66,.55); border-radius: 10px; background: linear-gradient(135deg, rgba(245,197,66,.16), rgba(23,33,66,.92)); color: var(--pa-text, #e8eefc); cursor: pointer; text-align: left; }
+.ep-latest-shortcut > span:first-child { color: var(--pa-gold, #f5c542); font-size: 17px; }
+.ep-latest-shortcut > span:nth-child(2) { color: var(--pa-dim, #97a5c9); font-size: 12px; }
+.ep-latest-shortcut b { color: var(--pa-gold2, #ffe08a); font-size: 13px; }
+.ep-latest-shortcut:hover { border-color: var(--pa-gold, #f5c542); box-shadow: 0 0 0 2px rgba(245,197,66,.12); }
+.ep-stage-card { scroll-margin: 110px 0; }
+.ep-stage-card:focus { outline: 2px solid var(--pa-gold, #f5c542); outline-offset: 4px; }
+@media (max-width: 600px) { .ep-latest-shortcut-row { justify-content: stretch; } .ep-latest-shortcut { width: 100%; justify-content: flex-start; } }
