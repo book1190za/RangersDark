@@ -214,6 +214,7 @@ assert.equal((campaignEdge.match(/type StageTeamSlot =/g) ?? []).length, 1, 'Edg
 assert.equal((campaignEdge.match(/type StageWaveActionLog =/g) ?? []).length, 1, 'Edge Function must declare StageWaveActionLog only once')
 assert.ok(!campaignEdge.includes('const replay = simulateStageBattle('), 'Guild Raid must not call an undefined static simulator')
 assert.ok(campaignEdge.includes('player_guild_raid_finish'), 'guild raid score must be updated only by the service-side result RPC')
+assert.ok(campaignEdge.includes('equippedGearSnapshot(userId, team, serviceKey)') && campaignEdge.includes('gear_snapshot=is.null'), 'campaign and raid replay must use an immutable server-owned gear snapshot')
 assert.ok(!campaignEdge.includes('body.damage'), 'guild raid must never accept client-submitted damage')
 const raidClientApi = await fs.readFile(new URL('../src/play/stageBattleApi.ts', import.meta.url), 'utf8')
 assert.ok(raidClientApi.includes("action: 'raid_start'") && raidClientApi.includes("action: 'raid_finish'"), 'guild raid client must use server challenge and replay endpoints')
@@ -221,8 +222,8 @@ const guildPageRaid = await fs.readFile(new URL('../src/play/GuildPage.tsx', imp
 assert.ok(guildPageRaid.includes('const RAID_COMBAT_READY = true'), 'guild raid must only be enabled when server replay is connected')
 const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)'), 'guild raid must submit action logs rather than client damage')
-assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
-assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
+assert.ok(playMode.includes('passives: stageDef ? heroPassives(collection, d.playId, [])') && playMode.includes('const gearSnapshot = await syncPlayerGear()'), 'live campaign gear passives must come from the server-hydrated equipment snapshot')
+assert.ok(playMode.includes('effectiveStats({') && playMode.includes('equippedItems(collection, d.playId)'), 'client stage stats must apply the server-hydrated gear with the shared stat calculator')
 
 const gearMigrationSql = await fs.readFile(new URL('../supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', import.meta.url), 'utf8')
 for (const fragment of [

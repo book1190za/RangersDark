@@ -1,5 +1,6 @@
 import type { ActionName, Row, Stats } from './lib/rangerConfig.ts'
 import { newGameplayEffect, type BattleRulesV1, type GameplayClass } from './lib/gameplaySchema.ts'
+import { effectiveStats, gearPassives, type GearItem } from '@/lib/gear'
 
 type GameplayEnemy = {
   id: string; assetVariantId: string; names: GameplayClass['names']; stats: GameplayClass['stats']
@@ -19,6 +20,7 @@ function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
   }
 }
 import { Battle, type Unit, type UnitSetup } from './battle.ts'
+export { gameplaySkillEvadeChance } from './battle.ts'
 
 export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
 export type PlayerBattleAction = { actorUid: string; action: ActionName; targetUid: string; automated: boolean }
@@ -35,6 +37,9 @@ export interface StageReplayInput {
   actionLogs: StageWaveActionLog[]
   seed: number
   skillResByAsset?: Record<string, number>
+  /** Server-authoritative gear captured when the battle challenge starts. */
+  gearByCharacter?: Record<string, GearItem[]>
+  allowIncomplete?: boolean
 }
 
 export interface StageReplayResult {
@@ -45,16 +50,12 @@ export interface StageReplayResult {
 
 type ChargeState = { action: ActionName; targetUid: string; required: number; progress: number }
 const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
-const HERO_GROWTH = 2 / 59
-const heroLevelMul = (level: number) => 1 + HERO_GROWTH * (Math.max(1, Math.min(60, Math.round(level || 1))) - 1)
-
 function slotKey(slot: StageTeamSlot): string { return slot.row + '-' + slot.lane }
 
-function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rules: BattleRulesV1, skillRes: number): UnitSetup {
-  const mul = heroLevelMul(level)
-  const stats: Stats = {
-    hp: Math.round(cls.stats.hp * mul),
-    atk: Math.round(cls.stats.attack * mul),
+export function playerBattleStats(cls: GameplayClass, level: number, skillRes: number, gearItems: GearItem[] = []): Stats {
+  const base: Stats = {
+    hp: Math.max(1, cls.stats.hp),
+    atk: Math.max(0, cls.stats.attack),
     def: 0,
     spd: 100,
     crit: cls.stats.critRate,
@@ -62,10 +63,15 @@ function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rul
     evade: 0,
     hit: cls.stats.hitRate,
     skillEvade: 0,
-    skillHit: cls.stats.hitRate,
+    skillHit: 0,
     skillRes: Math.max(0, skillRes),
     skillDmgRes: 0,
   }
+  return effectiveStats(base, level, gearItems)
+}
+
+function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rules: BattleRulesV1, skillRes: number, gearItems: GearItem[] = []): UnitSetup {
+  const combatStats = playerBattleStats(cls, level, skillRes, gearItems)
   return {
     rangerId: cls.assetVariantId,
     characterId: cls.characterId,
@@ -75,8 +81,8 @@ function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rul
     gameplayRules: rules,
     row: slot.row,
     lane: slot.lane,
-    stats,
-    passives: [],
+    stats: combatStats,
+    passives: gearPassives(gearItems),
     level,
   }
 }
@@ -93,7 +99,7 @@ export function enemyBattleStats(stats: GameplayClass['stats'], skillRes = 0): S
     evade: 0,
     hit: stats.hitRate,
     skillEvade: 0,
-    skillHit: stats.hitRate,
+    skillHit: 0,
     skillRes: Math.max(0, Number(skillRes) || 0),
     skillDmgRes: 0,
   }
@@ -142,7 +148,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     const cls = classes.find(row => row.id === slot.classId)
     assert(cls && cls.characterId === slot.characterId, 'class does not belong to selected character')
     const skillRes = Number(input.skillResByAsset?.[cls.assetVariantId] ?? 0)
-    return playerSetup(slot, cls, level, rules, skillRes)
+    return playerSetup(slot, cls, level, rules, skillRes, input.gearByCharacter?.[slot.characterId] ?? [])
   }).sort((a, b) => SLOT_ORDER.indexOf((a.row + '-' + a.lane) as typeof SLOT_ORDER[number]) - SLOT_ORDER.indexOf((b.row + '-' + b.lane) as typeof SLOT_ORDER[number]))
 
   const enemyById = new Map(enemies.map(enemy => [enemy.id, enemy]))

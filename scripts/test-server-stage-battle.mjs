@@ -14,10 +14,16 @@ const raidFinishMigration = await readFile('supabase/migrations/20270101162000_g
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
 assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
+assert.ok(edgeEntry.includes('equippedGearSnapshot(userId, team, serviceKey)'), 'campaign and raid challenges must snapshot server-owned equipped gear')
+assert.ok(edgeEntry.includes('gear_snapshot=is.null'), 'challenge retries must not overwrite the original gear snapshot')
+assert.ok(edgeEntry.includes('gearByCharacter'), 'authoritative replay must receive captured equipped gear')
+assert.ok(playModeSource.includes('const gearSnapshot = await syncPlayerGear()') && playModeSource.includes('applyServerGear(gearSnapshot.gear, gearSnapshot.equipment'), 'live battle must hydrate server-owned equipment before constructing units')
+assert.ok(playModeSource.includes('equippedItems(collection, d.playId)'), 'live campaign units must apply equipped gear stats')
 const replaySource = await readFile('src/play/stageBattleSimulation.ts', 'utf8')
 const edgeReplaySource = await readFile('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'utf8')
 const edgeBattleSource = await readFile('supabase/functions/player-stage-battle/battle.ts', 'utf8')
 const clientBattleSource = await readFile('src/play/battle.ts', 'utf8')
+assert.ok(clientBattleSource.includes('if (attacker.gameplayClass && normal)') && clientBattleSource.includes('gameplaySkillEvadeChance(this.effSkillHit(attacker), this.effSkillEvade(target))'), 'Gameplay V1 skill attacks must use Skill Evade and Skill Surehit')
 assert.ok(clientBattleSource.includes('if (this.turn >= TURN_LIMIT && this.winner === null) this.timeUp()'), 'live Gameplay V1 must enforce the shared turn cap')
 assert.ok(edgeBattleSource.includes('if (this.turn >= TURN_LIMIT && this.winner === null) this.timeUp()'), 'server replay Gameplay V1 must enforce the same turn cap')
 assert.ok(replaySource.includes('const autoPlan = entry.automated ? battle.planAuto(actor) : null'), 'server replay must consume the same AUTO RNG draws as the live client')
@@ -56,8 +62,8 @@ const bundle = async (entry, name) => {
 const simBundle = await bundle('src/play/stageBattleSimulation.ts', 'stage-replay')
 const edgeSimBundle = await bundle('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'edge-stage-replay')
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
-const { simulateStageBattle, enemyBattleStats } = simBundle.module
-const { enemyBattleStats: edgeEnemyBattleStats } = edgeSimBundle.module
+const { simulateStageBattle, enemyBattleStats, playerBattleStats, gameplaySkillEvadeChance } = simBundle.module
+const { enemyBattleStats: edgeEnemyBattleStats, playerBattleStats: edgePlayerBattleStats, gameplaySkillEvadeChance: edgeGameplaySkillEvadeChance } = edgeSimBundle.module
 const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
 const { GEAR, GEAR_BY_ID, rollLines } = simBundle.module
 if (!Array.isArray(GEAR) || GEAR.length !== 18 || Object.keys(GEAR_BY_ID).length !== 18 || typeof rollLines !== 'function') {
@@ -90,6 +96,24 @@ const playerClass = {
   skill: { name: 'Skill', description: '', icon: '', target: { side: 'enemy', count: 1, selector: 'lowestHp' }, effects: [{ type: 'damage', value: 100 }] },
   abilities: [],
 }
+assert.equal(typeof playerBattleStats, 'function', 'client replay must expose the equipped-gear stat calculator')
+assert.equal(typeof edgePlayerBattleStats, 'function', 'Edge replay must expose the same equipped-gear stat calculator')
+const testGear = (tpl, uid) => ({ uid, tpl, level: 0, subs: [], elem: { stat: 'hit', value: 0 } })
+const hammerStats = playerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')])
+const bootsStats = playerBattleStats(playerClass, 1, 0, [testGear('christmas_tree_skate_boots', 'boots')])
+const keychainStats = playerBattleStats(playerClass, 1, 0, [testGear('christmas_blessing_keychain', 'keychain')])
+assert.equal(hammerStats.atk, 870, 'equipped Snowman Hammer must add 74% ATK')
+assert.equal(playerBattleStats(playerClass, 1, 0, []).skillHit, 0, 'Gameplay V1 skill surehit starts at zero rather than reusing normal hitRate')
+assert.equal(hammerStats.skillHit, 4, 'equipped Snowman Hammer must apply 4 Skill Surehit points')
+assert.equal(bootsStats.skillEvade, 8.4, 'equipped Tree Skate Boots must preserve 8.4 Skill Evade')
+assert.equal(edgePlayerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')]).skillHit, 4, 'Edge replay must apply the same Skill Surehit bonus')
+assert.equal(keychainStats.spd, 107, 'equipped Blessing Keychain must apply +7 move speed')
+assert.equal(keychainStats.skillRes, 8.4, 'equipped Blessing Keychain must preserve 8.4 Skill Resistance')
+assert.equal(gameplaySkillEvadeChance(0, 8.4), 8.4, 'Gameplay V1 skill attacks must honor 8.4 Skill Evade')
+assert.equal(gameplaySkillEvadeChance(4, 8.4), 4.4, 'Skill Surehit must reduce the target Skill Evade chance')
+assert.equal(gameplaySkillEvadeChance(10, 8.4), 0, 'Skill Surehit must not produce a negative evade chance')
+assert.equal(edgeGameplaySkillEvadeChance(4, 8.4), 4.4, 'Edge replay must use the same Gameplay V1 skill-evasion calculation')
+assert.deepEqual(edgePlayerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')]), hammerStats, 'Edge replay must calculate equipped gear exactly like client replay')
 const enemy = {
   schemaVersion: 1, id: 'weak-enemy', assetVariantId: 'enemy-asset',
   names: { th: 'Enemy', en: 'Enemy', zh: 'Enemy', jp: 'Enemy' }, description: '',
@@ -101,7 +125,7 @@ const enemy = {
 const replayStats = enemyBattleStats(enemy.stats, 17)
 assert.deepEqual(replayStats, {
   hp: 100, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300,
-  evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 17, skillDmgRes: 0,
+  evade: 0, hit: 100, skillEvade: 0, skillHit: 0, skillRes: 17, skillDmgRes: 0,
 }, 'client/server enemy stats must use the exact gameplay catalog values')
 assert.deepEqual(edgeEnemyBattleStats(enemy.stats, 17), replayStats, 'Edge replay must use the same enemy stat mapping')
 const gameplayApiSource = await readFile('src/lib/gameplayApi.ts', 'utf8')
@@ -129,6 +153,25 @@ const logs = [
 const result = simulateStageBattle({ ...input, actionLogs: logs })
 const edgeResult = simulateEdgeStageBattle({ ...input, actionLogs: logs })
 assert.deepEqual(edgeResult, result, 'deployed Edge Function replay must match the client source simulator exactly')
+
+// Exercise the actual multi-wave simulator with an equipped Christmas weapon,
+// not only the isolated stat helper. The Edge replay must produce the same result.
+const oneWaveStage = { ...stage, waves: [stage.waves[0]] }
+const oneWaveLogs = [logs[0]]
+// Keep the target far above cumulative battle damage so the ATK bonus is observable in actual battle output.
+const highHpEnemy = { ...enemy, stats: { ...enemy.stats, hp: 100000000 } }
+const highHpInput = { ...input, enemies: [highHpEnemy] }
+const baseOneWave = simulateStageBattle({ ...highHpInput, stage: oneWaveStage, actionLogs: oneWaveLogs })
+const equippedHammerInput = {
+  ...highHpInput,
+  stage: oneWaveStage,
+  actionLogs: oneWaveLogs,
+  gearByCharacter: { brown: [testGear('christmas_snowman_hammer', 'hammer-battle')] },
+}
+const equippedHammerBattle = simulateStageBattle(equippedHammerInput)
+const edgeEquippedHammerBattle = simulateEdgeStageBattle(equippedHammerInput)
+assert.deepEqual(edgeEquippedHammerBattle, equippedHammerBattle, 'campaign replay with equipped Christmas gear must match Edge server replay')
+assert.ok(equippedHammerBattle.damageDealt > baseOneWave.damageDealt, 'equipped Christmas Snowman Hammer must increase real campaign battle damage')
 if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w.actionsUsed !== 1)) {
   throw new Error('two-wave authoritative replay failed: ' + JSON.stringify(result))
 }
@@ -394,6 +437,16 @@ const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [l
 const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
 assert.deepEqual(edgeRaidWin, raidWin, 'Edge Function raid replay must match the client raid battle exactly')
 if (raidWin.winner !== 0 || raidWin.waves.length !== 1) throw new Error('single-wave guild raid replay failed: ' + JSON.stringify(raidWin))
+const equippedRaidInput = {
+  ...highHpInput,
+  stage: raidStage,
+  actionLogs: [logs[0]],
+  gearByCharacter: { brown: [testGear('christmas_snowman_hammer', 'hammer-raid')] },
+}
+const equippedRaidWin = simulateStageBattle(equippedRaidInput)
+const edgeEquippedRaidWin = simulateEdgeStageBattle(equippedRaidInput)
+assert.deepEqual(edgeEquippedRaidWin, equippedRaidWin, 'guild raid replay with equipped Christmas gear must match Edge server replay')
+assert.ok(equippedRaidWin.damageDealt > raidWin.damageDealt, 'equipped Christmas gear must affect real guild raid damage')
 
 const timeoutBoss = { ...enemy, stats: { ...enemy.stats, hp: 1_000_000_000, attack: 0 } }
 const timeoutRaidInput = { ...input, stage: raidStage, enemies: [timeoutBoss], actionLogs: [{ waveIndex: 0, actions: [autoLogs[0].actions[0]] }], allowIncomplete: true }

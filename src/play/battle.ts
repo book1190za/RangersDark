@@ -215,6 +215,11 @@ export const ATTACK_ENERGY_GAIN = 1
  */
 export const CAPS = { crit: 100, evade: 60, skillEvade: 60, skillRes: 70, skillDmgRes: 60 }
 
+/** Gameplay V1 skill attacks use dedicated Skill Evade and Skill Surehit rates. */
+export function gameplaySkillEvadeChance(attackerSkillHit: number, targetSkillEvade: number): number {
+  return clamp(targetSkillEvade - attackerSkillHit, 0, CAPS.skillEvade)
+}
+
 /**
  * ตัวปรับความแรงทั้งเกม — จูนคู่กับ MAX_HIT_RATIO ด้วย scripts/analyze-rules.mjs ให้เกมยาวราว 45 เทิร์น
  * (เดิม 2.1 + เพดาน 40% → ตีโดนเพดาน 31% ของการตีทั้งหมด บัฟ ATK/คริ/ธาตุแทบไม่มีผล)
@@ -960,11 +965,12 @@ export class Battle {
 
   /** โอกาสหลบจริง (%) หลังหักความแม่นยำและติดเพดาน */
   evadeChance(attacker: Unit, target: Unit, normal: boolean): number {
-    // Gameplay V1 hitRate is a direct hit probability and has no Evade stat.
-    if (attacker.gameplayClass) return clamp(100 - this.effHit(attacker), 0, 100)
+    // Gameplay V1 normal attacks use direct hitRate; skill attacks still honor
+    // the original Skill Evade / Skill Surehit gear stats.
+    if (attacker.gameplayClass && normal) return clamp(100 - this.effHit(attacker), 0, 100)
     return normal
       ? clamp(this.effEvade(target) - this.effHit(attacker), 0, CAPS.evade)
-      : clamp(this.effSkillEvade(target) - this.effSkillHit(attacker), 0, CAPS.skillEvade)
+      : gameplaySkillEvadeChance(this.effSkillHit(attacker), this.effSkillEvade(target))
   }
   resistChance(target: Unit): number {
     return clamp(this.effSkillRes(target), 0, CAPS.skillRes)

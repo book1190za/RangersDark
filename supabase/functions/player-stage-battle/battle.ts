@@ -174,6 +174,7 @@ export interface Unit {
   skillEvade: number
   skillHit: number
   skillRes: number
+  skillAttackCancel: number
   /** ลดดาเมจที่ได้รับจากสกิล (%) */
   skillDmgRes: number
   element?: Element
@@ -214,6 +215,9 @@ export const ATTACK_ENERGY_GAIN = 1
  * เกม 5v5 เทิร์นละตัว ตัวหนึ่งได้เล่นแค่ไม่กี่ครั้ง ถ้าหลบ/ต้านได้ 90% สกิลแทบไม่มีความหมาย
  */
 export const CAPS = { crit: 100, evade: 60, skillEvade: 60, skillRes: 70, skillDmgRes: 60 }
+export function gameplaySkillEvadeChance(attackerSkillHit: number, targetSkillEvade: number, targetSkillAttackCancel = 0): number {
+  return clamp(targetSkillEvade + targetSkillAttackCancel - attackerSkillHit, 0, CAPS.skillEvade)
+}
 
 /**
  * ตัวปรับความแรงทั้งเกม — จูนคู่กับ MAX_HIT_RATIO ด้วย scripts/analyze-rules.mjs ให้เกมยาวราว 45 เทิร์น
@@ -452,6 +456,7 @@ export class Battle {
       skillEvade: s.skillEvade ?? 0,
       skillHit: s.skillHit ?? 0,
       skillRes: s.skillRes ?? 0,
+      skillAttackCancel: s.skillAttackCancel ?? 0,
       skillDmgRes: s.skillDmgRes ?? 0,
       element: u.element,
       category: u.category,
@@ -937,6 +942,7 @@ export class Battle {
   effSkillEvade(u: Unit): number { return u.skillEvade + this.pctOf(u, 'skillEvadeUp') - this.pctOf(u, 'skillEvadeDown') }
   effSkillHit(u: Unit): number { return u.skillHit + this.pctOf(u, 'skillHitUp') - this.pctOf(u, 'skillHitDown') }
   effSkillRes(u: Unit): number { return u.skillRes + this.pctOf(u, 'skillResUp') - this.pctOf(u, 'skillResDown') }
+  effSkillAttackCancel(u: Unit): number { return u.skillAttackCancel }
   effSkillDmgRes(u: Unit): number { return u.skillDmgRes + this.pctOf(u, 'skillDmgResUp') }
   /**
    * ตัวคูณดาเมจที่ "เป้า" รับ: เปราะบาง − ความทนทาน (แทน DEF ขึ้น/ลง) · ดาเมจจากสกิลหักต้านความเสียหายสกิลอีกชั้น
@@ -961,10 +967,10 @@ export class Battle {
   /** โอกาสหลบจริง (%) หลังหักความแม่นยำและติดเพดาน */
   evadeChance(attacker: Unit, target: Unit, normal: boolean): number {
     // Gameplay V1 hitRate is a direct hit probability and has no Evade stat.
-    if (attacker.gameplayClass) return clamp(100 - this.effHit(attacker), 0, 100)
+    if (attacker.gameplayClass && normal) return clamp(100 - this.effHit(attacker), 0, 100)
     return normal
       ? clamp(this.effEvade(target) - this.effHit(attacker), 0, CAPS.evade)
-      : clamp(this.effSkillEvade(target) - this.effSkillHit(attacker), 0, CAPS.skillEvade)
+      : gameplaySkillEvadeChance(this.effSkillHit(attacker), this.effSkillEvade(target), this.effSkillAttackCancel(target))
   }
   resistChance(target: Unit): number {
     return clamp(this.effSkillRes(target), 0, CAPS.skillRes)
