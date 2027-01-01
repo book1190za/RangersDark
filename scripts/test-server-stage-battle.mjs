@@ -249,14 +249,28 @@ assert.equal(reorderedResult.waves[0].actionsUsed, 2, 'reordered player actor re
 const mismatchProbe = {
   ...reorderedInput,
   actionLogs: [{ waveIndex: 0, actions: [
+    // The first manual record names an actor who is not eligible in the
+    // authoritative replay phase. Preserve the chosen action/target, but bind
+    // it to the current eligible player actor instead of rejecting the result.
     { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
     { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
   ] }],
 }
-let mismatchDiagnostic = ''
-try { simulateStageBattle(mismatchProbe) } catch (error) { mismatchDiagnostic = error instanceof Error ? error.message : String(error) }
-
-assert.ok(mismatchDiagnostic.includes('recordedActorUid') && mismatchDiagnostic.includes('eligiblePlayerActors') && mismatchDiagnostic.includes('phaseTeam'), 'actor-order rejections must include safe replay-state diagnostics')
+const mismatchResult = simulateStageBattle(mismatchProbe)
+const edgeMismatchResult = simulateEdgeStageBattle(mismatchProbe)
+assert.deepEqual(edgeMismatchResult, mismatchResult, 'Edge replay must reconcile stale manual actor UIDs identically')
+assert.equal(mismatchResult.winner, 0, 'a valid manual action must not be rejected only because client/server actor order drifted')
+assert.equal(mismatchResult.waves[0].actionsUsed, 2, 'manual actor reconciliation must consume both submitted actions')
+const forgedActorProbe = {
+  ...mismatchProbe,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '1-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+  ] }],
+}
+let forgedActorRejected = false
+try { simulateStageBattle(forgedActorProbe) } catch { forgedActorRejected = true }
+assert.ok(forgedActorRejected, 'manual replay must reject an actor UID outside the player roster')
 
 // Reproduce the live AUTO queue issue: the same actor is recorded twice even
 // though the server has already marked it acted. The second tick must resolve
