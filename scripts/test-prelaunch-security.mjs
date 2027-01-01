@@ -60,7 +60,7 @@ const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.
 assert.ok(guildPage.includes('กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'), 'Guild UI must explain why raid combat is temporarily unavailable')
 console.log('Pre-launch security guard tests passed')
 
-const cloudSaveLockdown = await fs.readFile(new URL('../supabase/migrations/20270101090000_disable_client_authored_cloud_save.sql', import.meta.url), 'utf8')
+const cloudSaveLockdown = await fs.readFile(new URL('../supabase/migrations/20270101000019_disable_client_authored_cloud_save.sql', import.meta.url), 'utf8')
 assert.ok(cloudSaveLockdown.includes('revoke insert, update, delete, truncate, references, trigger'), 'legacy cloud-save writes must be revoked')
 assert.ok(cloudSaveLockdown.includes('grant select on table public.player_saves to authenticated'), 'authenticated owners must retain read access to legacy saves')
 
@@ -83,7 +83,7 @@ assert.ok(guildRewards.includes('if (!saveProfile(nextProfile))'), 'guild reward
 assert.ok(profile.includes('processedGuildRewardIds'), 'profile schema must persist claimed guild reward IDs')
 assert.ok(profile.includes('export function saveProfile(profile: Profile): boolean'), 'profile save must report whether the local write succeeded')
 
-const serverProgress = await fs.readFile(new URL('../supabase/migrations/20270101120000_server_owned_player_profiles.sql', import.meta.url), 'utf8')
+const serverProgress = await fs.readFile(new URL('../supabase/migrations/20261231235932_server_owned_player_profiles.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'create table if not exists public.player_profiles',
   'create table if not exists public.player_characters',
