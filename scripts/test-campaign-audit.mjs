@@ -72,7 +72,7 @@ try {
   schemaVersion:1,id:'audit-player-class-'+index,characterId:'audit-player-'+index,assetVariantId:'audit-player-'+index,
   role:'fighter',names:{th:'ผู้ทดสอบ',en:'Audit Ranger',zh:'測試角色',jp:'監査レンジャー'},
   stats:{hp:mode==='win'?100000000:1,attack:mode==='win'?100000000:0,critRate:0,critDamage:3,hitRate:100},
-  normalAttack:{target:'single',hits:1,skillGaugeGain:0,effects:[]},
+  normalAttack:{target:'single',hits:1,skillGaugeGain:100,effects:[]},
   normalSupport:{target:'singleAlly',effects:[]},
   skillEnabled:true,skill:{name:'Audit Strike',description:'',icon:'',target:{side:'enemy',count:1,selector:'manual'},effects:[{type:'damage',value:100}]},
   abilities:[],
@@ -89,7 +89,7 @@ try {
    gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row,lane:Number(laneText),
    stats:enemyBattleStats(cls.stats,0),passives:[],level:1}
  }
- function buildLogs(stage,enemyMap,classes,level,seed){
+ function buildLogs(stage,enemyMap,classes,level,seed,mixedManual=false){
   const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0}]
   const players=classes.map((cls,index)=>makePlayerSetup(cls,level,slots[index])), logs=[]
   let carryHp=null,carryGauge=0
@@ -107,11 +107,21 @@ try {
     if(battle.over)break
     if(start.killed||start.stunned||!actor.alive){battle.endTurn(actor);continue}
     if(actor.team===0){
-     // Match the live AUTO controller: planAuto consumes RNG before the recorded action is replayed.
-     const plan=battle.planAuto(actor)
-     assert.ok(plan,stage.id+': AUTO player plan missing')
+     let plan,automated=true
+     if(mixedManual&&actions.length%2===1){
+      // Alternate real manual commands with AUTO so the replay verifies both paths and skill gauge use.
+      const action=battle.canUse(actor,'skill1')?'skill1':'attack'
+      const target=battle.selectableTargets(actor,action)[0]
+      assert.ok(target,stage.id+': manual player action has no legal target')
+      plan={action,target}
+      automated=false
+     }else{
+      // Match the live AUTO controller: planAuto consumes RNG before the recorded action is replayed.
+      plan=battle.planAuto(actor)
+     }
+     assert.ok(plan,stage.id+': player plan missing')
      assert.ok(!plan.caster,stage.id+': campaign audit fixture must not summon an unconfigured reserve')
-     actions.push({actorUid:actor.uid,action:plan.action,targetUid:plan.target.uid,automated:true})
+     actions.push({actorUid:actor.uid,action:plan.action,targetUid:plan.target.uid,automated})
      battle.perform(actor,plan)
      battle.endTurn(actor);continue
     }
@@ -169,6 +179,21 @@ try {
    losses++;teamScenarios++
   }
  }
- console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages and 1–3 Ranger team sizes ('+teamScenarios+' team scenarios), including reversed actor selection.')} finally { await rm(tmp,{recursive:true,force:true}) }
+ console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages and 1–3 Ranger team sizes ('+teamScenarios+' team scenarios), including reversed actor selection.')
+ let mixedScenarios=0
+ for(const stage of sorted){
+  const mixed=Array.from({length:3},(_,i)=>makePlayerClass('win',i))
+  const mixedTeam=mixed.map((cls,i)=>({classId:cls.id,characterId:cls.characterId,...slots[i]}))
+  const mixedCharacters=mixed.map(cls=>({character_id:cls.characterId,level:60}))
+  const mixedSeed=0x135000+stage.chapter*100+stage.order
+  const mixedLogs=buildLogs(stage,enemies,mixed,60,mixedSeed,true)
+  assert.ok(mixedLogs.some(w=>w.actions.some(a=>a.automated===false&&a.action==='skill1')),stage.id+': mixed audit must execute a manual skill')
+  const mixedInput={stage,enemies:[...enemies.values()],classes:mixed,rules:DEFAULT_BATTLE_RULES,team:mixedTeam,characters:mixedCharacters,actionLogs:mixedLogs,seed:mixedSeed}
+  const mixedResult=simulateStageBattle(mixedInput)
+  const mixedEdgeResult=simulateEdgeStageBattle(mixedInput)
+  assert.deepEqual(mixedEdgeResult,mixedResult,stage.id+': Edge replay must match client for mixed manual/AUTO skill battle')
+  mixedScenarios++
+ }
+ console.log('Campaign mixed-control replay verified: '+mixedScenarios+' three-Ranger stages with alternating manual skills and AUTO actions.')} finally { await rm(tmp,{recursive:true,force:true}) }
 
 console.log('Campaign audit passed: '+ids.size+' stages, '+waveCount+' waves, '+encounterCount+' enemy placements, '+bossCount+' boss stages.')
