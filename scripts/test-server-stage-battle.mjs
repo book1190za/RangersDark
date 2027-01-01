@@ -79,7 +79,11 @@ assert.deepEqual(replayStats, {
 }, 'client/server enemy stats must use the exact gameplay catalog values')
 assert.deepEqual(edgeEnemyBattleStats(enemy.stats, 17), replayStats, 'Edge replay must use the same enemy stat mapping')
 const playModeSource = await readFile('src/play/PlayMode.tsx', 'utf8')
+const gameplayApiSource = await readFile('src/lib/gameplayApi.ts', 'utf8')
+const stageFunctionSource = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 assert.ok(playModeSource.includes('stats: enemyBattleStats(cls.stats, adapted.stats.skillRes)'), 'live campaign enemy stats must use the authoritative replay mapping')
+assert.ok(gameplayApiSource.includes("cache: 'no-store'") && gameplayApiSource.includes('/gameplay/index.json?v='), 'live client must bypass stale cached gameplay catalogs')
+assert.ok(stageFunctionSource.includes('cache: "no-store"') && stageFunctionSource.includes('/gameplay/index.json?v=') && !stageFunctionSource.includes('cachedCatalog'), 'Edge replay must fetch the same fresh catalog instead of retaining a stale isolate cache')
 const stage = {
   schemaVersion: 1, id: 'test-stage', chapter: 1, order: 1,
   names: { th: 'Test', en: 'Test', zh: 'Test', jp: 'Test' }, description: '', mapImage: '',
@@ -271,6 +275,24 @@ const forgedActorProbe = {
 let forgedActorRejected = false
 try { simulateStageBattle(forgedActorProbe) } catch { forgedActorRejected = true }
 assert.ok(forgedActorRejected, 'manual replay must reject an actor UID outside the player roster')
+
+// A client/server catalog or gauge-state drift can leave a recorded manual
+// skill unavailable to the authoritative replay. The server must not grant
+// that skill or reject the entire result: resolve the tick with a legal,
+// deterministic server-selected action instead.
+const unavailableManualSkillProbe = {
+  ...input,
+  enemies: [{ ...enemy, stats: { ...enemy.stats, hp: 1, attack: 0 } }],
+  stage: { ...stage, waves: [stage.waves[0]] },
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'skill1', targetUid: '1-front-0', automated: false },
+  ] }],
+}
+const unavailableManualSkillResult = simulateStageBattle(unavailableManualSkillProbe)
+const edgeUnavailableManualSkillResult = simulateEdgeStageBattle(unavailableManualSkillProbe)
+assert.deepEqual(edgeUnavailableManualSkillResult, unavailableManualSkillResult, 'Edge replay must reconcile unavailable manual skills identically')
+assert.equal(unavailableManualSkillResult.winner, 0, 'an unavailable manual skill must be reconciled without rejecting a completed win')
+assert.equal(unavailableManualSkillResult.waves[0].actionsUsed, 1, 'manual skill fallback must consume exactly one legal action tick')
 
 // Reproduce the live AUTO queue issue: the same actor is recorded twice even
 // though the server has already marked it acted. The second tick must resolve

@@ -64,9 +64,10 @@ export const loadGameplayRules = async (): Promise<BattleRulesV1> =>
 export async function loadGameplayCatalog(): Promise<GameplayCatalog> {
   const loadStatic = async (): Promise<GameplayCatalog> => {
     let lastError: unknown = null
-    for (const url of ['/gameplay/index.json', 'gameplay/index.json']) {
+    const cacheBust = Date.now().toString(36)
+    for (const url of ['/gameplay/index.json?v=' + cacheBust, 'gameplay/index.json?v=' + cacheBust]) {
       try {
-        const res = await fetch(url, { cache: 'no-cache' })
+        const res = await fetch(url, { cache: 'no-store', headers: { 'Cache-Control': 'no-store' } })
         if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url)
         return checkedCatalog(await res.json() as GameplayCatalog)
       } catch (error) {

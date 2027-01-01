@@ -46,7 +46,6 @@ type Catalog = {
   enemies: Array<{ id: string; assetVariantId: string; stats: any; names: any; normalAttack: any; normalSupport?: any; skill?: any; skillActivationRate?: number; abilities: any[] }>;
   stages: Array<{ id: string; chapter: number; order: number; waves: Array<{ enemies: Array<{ enemyId: string }> }> }>;
 };
-let cachedCatalog: { until: number; value: Catalog } | null = null;
 
 function json(status: number, value: unknown): Response {
   return new Response(JSON.stringify(value), {
@@ -75,10 +74,14 @@ function secureRandomInt(maxExclusive: number): number {
 }
 
 async function getCatalog(): Promise<Catalog> {
-  if (cachedCatalog && cachedCatalog.until > Date.now()) return cachedCatalog.value;
+  // Do not keep gameplay rules/classes in an isolate-level cache: a live client
+  // may already have loaded the latest static catalog while a warm Edge isolate
+  // still holds a previous skill-gauge configuration. Both sides must replay
+  // against freshly fetched files from the same production origin.
+  const cacheBust = Date.now().toString(36) + "-" + crypto.randomUUID();
   const [gameRes, adventureRes] = await Promise.all([
-    fetch(SITE + "/gameplay/index.json", { headers: { "Cache-Control": "no-cache" } }),
-    fetch(SITE + "/gameplay/adventure.json", { headers: { "Cache-Control": "no-cache" } }),
+    fetch(SITE + "/gameplay/index.json?v=" + cacheBust, { cache: "no-store", headers: { "Cache-Control": "no-store" } }),
+    fetch(SITE + "/gameplay/adventure.json?v=" + cacheBust, { cache: "no-store", headers: { "Cache-Control": "no-store" } }),
   ]);
   if (!gameRes.ok || !adventureRes.ok) throw new Error("ไม่สามารถโหลดข้อมูลเกมจากเว็บหลักได้");
   const game = await gameRes.json();
@@ -86,9 +89,7 @@ async function getCatalog(): Promise<Catalog> {
   if (!Array.isArray(game.classes) || !Array.isArray(game.characters) || !Array.isArray(adventure.enemies) || !Array.isArray(adventure.stages) || game.rules?.schemaVersion !== 1) {
     throw new Error("ข้อมูลเกมบนเว็บหลักไม่ถูกต้อง");
   }
-  const value: Catalog = { characters: game.characters, classes: game.classes, rules: game.rules, enemies: adventure.enemies, stages: adventure.stages };
-  cachedCatalog = { until: Date.now() + 5 * 60_000, value };
-  return value;
+  return { characters: game.characters, classes: game.classes, rules: game.rules, enemies: adventure.enemies, stages: adventure.stages };
 }
 
 function env(name: string): string {
