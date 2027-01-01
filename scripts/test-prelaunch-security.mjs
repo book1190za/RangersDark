@@ -199,6 +199,44 @@ const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.me
 assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid must submit action logs rather than client damage')
 assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
 assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
+
+const gearMigrationSql = await fs.readFile(new URL('../supabase/migrations/20270101014500_server_authoritative_gear_inventory.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  'create table if not exists public.gear_templates',
+  'create table if not exists public.player_gear',
+  'create table if not exists public.player_equipment',
+  'create table if not exists public.player_gear_summon_requests',
+  'create table if not exists public.player_gear_enhance_requests',
+  'create table if not exists public.player_gear_exp_requests',
+  'alter table public.player_gear enable row level security',
+  'alter table public.player_equipment enable row level security',
+  'revoke all on table public.gear_templates',
+  'grant all on table public.gear_templates',
+  'create or replace function private.player_gear_summon',
+  'create or replace function private.player_gear_equip',
+  'create or replace function private.player_gear_unequip',
+  'create or replace function private.player_gear_enhance',
+  'create or replace function private.player_gear_use_exp',
+  'random() < v_rate',
+  'v_cost := case when p_count=1 then 40 else 200 end',
+  'v_bonus := v_bonus + 20',
+  'request id already used',
+]) assert.ok(gearMigrationSql.toLowerCase().includes(fragment.toLowerCase()), 'missing server gear rule: ' + fragment)
+const gearEdgeSource = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
+for (const action of ['gear_sync','gear_summon','gear_equip','gear_unequip','gear_enhance','hero_exp_use']) {
+  assert.ok(gearEdgeSource.includes('body.action === "' + action + '"'), 'missing server gear Edge Function action: ' + action)
+}
+assert.ok(gearEdgeSource.includes('engine.GEAR.length !== 15') && gearEdgeSource.includes('engine.rollLines'), 'gear summons must be rolled from the server gear catalog')
+assert.ok(gearEdgeSource.includes('player_gear_summon'), 'gear summon must be stored by the server RPC')
+const gearClientApi = await fs.readFile(new URL('../src/play/gearApi.ts', import.meta.url), 'utf8')
+assert.ok(gearClientApi.includes("action: 'gear_summon'") && gearClientApi.includes("action: 'gear_enhance'"), 'client gear API must call the server')
+const gearPageSource = await fs.readFile(new URL('../src/play/GearPage.tsx', import.meta.url), 'utf8')
+assert.ok(gearPageSource.includes('equipServerGear') && gearPageSource.includes('enhanceServerGear') && gearPageSource.includes('useServerHeroExp'), 'Armory actions must be server-authoritative')
+assert.ok(!gearPageSource.includes('enhanceGear(') && !gearPageSource.includes('equipGear(') && !gearPageSource.includes('useHeroExpItem('), 'Armory must not mutate local gear or EXP')
+const gachaPageSource = await fs.readFile(new URL('../src/play/GachaPage.tsx', import.meta.url), 'utf8')
+assert.ok(gachaPageSource.includes('summonServerGear') && gachaPageSource.includes("if(tab==='gear')"), 'gear banner must use the server-side summon path')
+const collectionSource = await fs.readFile(new URL('../src/play/collection.ts', import.meta.url), 'utf8')
+assert.ok(collectionSource.includes('applyServerGear') && collectionSource.includes('serverGearUids'), 'server gear sync must preserve legacy local gear without treating it as server-owned')
 assert.ok(playMode.includes('STAGE_DROP_ITEMS.basic_stone.name[lang]') && playMode.includes('×1'), 'stage victory UI must show the guaranteed server basic stone')
 assert.ok(playMode.includes('stageDef.order % 5 === 0') && playMode.includes('STAGE_DROP_ITEMS.advanced_stone.name[lang]'), 'boss stage victory UI must show the guaranteed advanced stone')
 assert.ok(!playMode.includes('attackGuildBoss('), 'client must not submit a damage number to the legacy raid API')
