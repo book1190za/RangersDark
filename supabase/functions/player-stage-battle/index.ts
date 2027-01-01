@@ -156,10 +156,8 @@ async function startBattle(userId: string, body: any, catalog: Catalog, serviceK
     for (const entry of wave.enemies) if (!catalog.enemies.some(enemy => enemy.id === entry.enemyId)) throw new Error("ด่านอ้างอิงศัตรูที่ไม่มีอยู่");
   }
   const team = orderedTeam(body.team, catalog);
-  const characters = await ownedCharacters(userId, serviceKey);
-  const owned = new Map(characters.map(row => [row.character_id, row]));
-  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("คุณยังไม่มีเรนเจอร์ตัวนี้");
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  // The RPC bootstraps the starter roster transactionally before checking ownership.
   const result = await rpc<any>("player_stage_start", {
     p_user_id: userId,
     p_request_id: body.request_id,
@@ -170,6 +168,7 @@ async function startBattle(userId: string, body: any, catalog: Catalog, serviceK
     p_team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
     p_seed: seed,
   }, serviceKey);
+  const characters = await ownedCharacters(userId, serviceKey);
   const [profile, inventory, clears] = await Promise.all([
     rest<any[]>("player_profiles?select=user_id,display_name,level,account_tier,exp,gold,gems,energy,energy_max,energy_updated_at&user_id=eq." + encodeURIComponent(userId) + "&limit=1", serviceKey),
     rest<any[]>("player_inventory?select=item_id,quantity&user_id=eq." + encodeURIComponent(userId), serviceKey),

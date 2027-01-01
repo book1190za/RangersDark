@@ -143,6 +143,8 @@ const campaignDeno = JSON.parse(await fs.readFile(new URL('../supabase/functions
 assert.equal(Object.keys(campaignDeno).length, 0, 'Edge Function replay loader must not require an external import map')
 assert.ok(campaignEdge.includes('/auth/v1/user'), 'campaign Edge Function must verify the caller access token')
 assert.ok(campaignEdge.includes('player_stage_start'), 'campaign Edge Function must issue server-owned battle challenges')
+const startBlock = campaignEdge.slice(campaignEdge.indexOf('async function startBattle'), campaignEdge.indexOf('async function finishBattle'))
+assert.ok(startBlock.indexOf('rpc<any>(\"player_stage_start\"') < startBlock.indexOf('ownedCharacters(userId, serviceKey)'), 'starter roster bootstrap must happen before ownership snapshot validation')
 assert.ok(campaignEdge.includes('player_stage_finish'), 'campaign Edge Function must award server-owned stage rewards')
 assert.ok(campaignEdge.includes('player_stage_fail'), 'failed battles must consume the one-use challenge')
 assert.ok(!campaignEdge.includes('body.damage'), 'campaign Edge Function must not accept client-submitted damage')
