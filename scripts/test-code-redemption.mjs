@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 const root = process.cwd()
 const [migration, edge, api, modal, play, selection, notes] = await Promise.all([
-  readFile('supabase/migrations/20270101062000_first_clear_rewards_and_code_redemption.sql', 'utf8'),
+  readFile('supabase/migrations/20270101061525_first_clear_rewards_and_code_redemption.sql', 'utf8'),
   readFile('supabase/functions/player-stage-battle/index.ts', 'utf8'),
   readFile('src/play/stageBattleApi.ts', 'utf8'),
   readFile('src/play/RedeemCode.tsx', 'utf8'),
