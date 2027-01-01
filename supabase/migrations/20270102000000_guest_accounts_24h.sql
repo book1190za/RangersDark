@@ -15,6 +15,30 @@ create index if not exists guest_accounts_expires_at_idx
 alter table private.guest_accounts enable row level security;
 revoke all on table private.guest_accounts from public, anon, authenticated;
 
+
+-- Every anonymous Auth signup receives an expiry even if the browser closes
+-- before it can call the registration RPC.
+create or replace function private.create_guest_expiry_for_anonymous_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.is_anonymous is true then
+    insert into private.guest_accounts(user_id) values (new.id)
+    on conflict (user_id) do nothing;
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.create_guest_expiry_for_anonymous_user() from public, anon, authenticated;
+drop trigger if exists create_guest_expiry_after_auth_signup on auth.users;
+create trigger create_guest_expiry_after_auth_signup
+after insert on auth.users
+for each row execute function private.create_guest_expiry_for_anonymous_user();
+
 create or replace function private.guest_account_register()
 returns jsonb
 language plpgsql
