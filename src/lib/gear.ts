@@ -61,11 +61,13 @@ export const subAt = (line: StatLine, lv: number): StatLine => ({ stat: line.sta
 
 // ─────────────────────────────── แบบอุปกรณ์ ───────────────────────────────
 
+export type GearElement = Element | 'neutral'
+
 export interface GearTemplate {
   id: string
   slot: GearSlot
   rarity: Rarity
-  element: Element
+  element: GearElement
   set: SetId
   /** ค่าหลักที่ +0 */
   main: StatLine
@@ -82,7 +84,7 @@ export type SetId = 'blaze' | 'tide' | 'gale' | 'dawn' | 'masque' | 'christmas'
 
 export interface SetDef {
   id: SetId
-  element: Element
+  element: GearElement
   name: Named
   /** ครบ 2 ชิ้น */
   two: SetBonus
@@ -122,7 +124,7 @@ export const SETS: Record<SetId, SetDef> = {
     three: { stats: [L('critDmg', 30), L('skillHit', 10)] },
   },
   christmas: {
-    id: 'christmas', element: 'light', name: N('Christmas Collection', 'คอลเลกชันคริสต์มาส', '聖誕系列', 'クリスマスコレクション'),
+    id: 'christmas', element: 'neutral', name: N('Christmas Collection', 'คอลเลกชันคริสต์มาส', '聖誕系列', 'クリスマスコレクション'),
     // The source 9★ pieces are individually tuned; do not add an invented set bonus.
     two: {},
     three: {},
@@ -130,7 +132,7 @@ export const SETS: Record<SetId, SetDef> = {
 }
 export const SET_IDS = Object.keys(SETS) as SetId[]
 
-const G = (id: string, slot: GearSlot, rarity: Rarity, element: Element, set: SetId, main: StatLine, name: Named): GearTemplate =>
+const G = (id: string, slot: GearSlot, rarity: Rarity, element: GearElement, set: SetId, main: StatLine, name: Named): GearTemplate =>
   ({ id, slot, rarity, element, set, main, name, icon: `/gear/${id}.${id.startsWith('christmas_') ? 'svg' : 'png'}` })
 
 /** อุปกรณ์ทดสอบ 15 แบบ (อาวุธ 5 · เกราะ 5 · เครื่องประดับ 5) — เซ็ตละ 3 ชิ้น */
@@ -173,17 +175,17 @@ export const GEAR: GearTemplate[] = [
 
   // ── LINE Rangers Christmas 9★ featured gear (2026) ──
   {
-    ...G('christmas_snowman_hammer', 'weapon', 'mythic', 'light', 'christmas', L('atk', 74),
+    ...G('christmas_snowman_hammer', 'weapon', 'mythic', 'neutral', 'christmas', L('atk', 74),
       N('Christmas Snowman Hammer', 'ค้อนตุ๊กตาหิมะคริสต์มาส', '聖誕雪人槌', 'クリスマススノーマンハンマー')),
     category: 'int', fixed: [L('skillHit', 4)],
   },
   {
-    ...G('christmas_tree_skate_boots', 'armor', 'mythic', 'light', 'christmas', L('skillEvade', 8.4),
+    ...G('christmas_tree_skate_boots', 'armor', 'mythic', 'neutral', 'christmas', L('skillEvade', 8.4),
       N('Christmas Tree Skate Boots', 'รองเท้าสเก็ตต้นคริสต์มาส', '聖誕樹溜冰靴', 'クリスマスツリースケートブーツ')),
     category: 'agi',
   },
   {
-    ...G('christmas_blessing_keychain', 'acc', 'mythic', 'light', 'christmas', L('spd', 7),
+    ...G('christmas_blessing_keychain', 'acc', 'mythic', 'neutral', 'christmas', L('spd', 7),
       N('Christmas Blessing Keychain', 'พวงกุญแจพรคริสต์มาส', '聖誕祝福鑰匙圈', 'クリスマス祝福キーホルダー')),
     category: 'str', fixed: [L('skillRes', 8.4)],
   },
