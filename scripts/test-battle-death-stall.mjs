@@ -8,28 +8,28 @@ const deathStart = source.indexOf('private startDeath(v: UnitView): void')
 const deathEnd = source.indexOf('private syncDeaths(): void', deathStart)
 assert.ok(deathStart >= 0 && deathEnd > deathStart, 'startDeath implementation must exist')
 const deathBlock = source.slice(deathStart, deathEnd)
-assert.match(deathBlock, /active\\?\\.actor === v && active\\.step === 'act'/,
+assert.match(deathBlock, /active\?\.actor === v && active\.step === 'act'/,
   'KO during an unresolved action must release the actor from act state')
-assert.match(deathBlock, /if \\(!active\\.spawned\\) active\\.resolved = true/,
+assert.match(deathBlock, /if \(!active\.spawned\) active\.resolved = true/,
   'an action that has not launched must be cancelled without replaying after KO')
 assert.ok(deathBlock.includes('deathCandidates.find') && deathBlock.includes('animations[clip]?.length'),
   'KO animation must fall back when an imported death clip is missing or empty')
 assert.ok(deathBlock.includes('GUILD_RAID_KO_SHOT_WATCHDOG_SEC') && /active\.waitLeft = active\.spawned/.test(deathBlock),
   'a KO actor with an in-flight projectile must receive a bounded watchdog in every battle mode')
 
-assert.match(source, /const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3\\.5/,
+assert.match(source, /const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3\.5/,
   'wave exit must have a maximum KO visual wait')
 const waveStart = source.indexOf('private stepWaveExit(dt: number): void')
-const waveEnd = source.indexOf('\\n  /**', waveStart)
+const waveEnd = source.indexOf('\n  /**', waveStart)
 assert.ok(waveStart >= 0 && waveEnd > waveStart, 'stepWaveExit implementation must exist')
 const waveBlock = source.slice(waveStart, waveEnd)
 assert.ok(waveBlock.indexOf('state.t += dt') < waveBlock.indexOf('pendingDeaths.length && state.t < WAVE_EXIT_DEATH_WAIT_MAX_SEC'),
   'wave-exit watchdog clock must advance before the pending-death gate')
-assert.match(waveBlock, /v\\.gone = true[\\s\\S]*v\\.dying = null[\\s\\S]*deferredDeathUntil\\.delete/,
+assert.match(waveBlock, /v\.gone = true[\s\S]*v\.dying = null[\s\S]*deferredDeathUntil\.delete/,
   'expired KO visuals must be cleaned up so wave progression can continue')
 
 const runStart = source.indexOf('private stepRun(dt: number): void')
-const runEnd = source.indexOf('\\n  // ── คลิกเลือกเป้า', runStart)
+const runEnd = source.indexOf('\n  // ── คลิกเลือกเป้า', runStart)
 assert.ok(runStart >= 0 && runEnd > runStart, 'stepRun implementation must exist')
 const runBlock = source.slice(runStart, runEnd)
 assert.ok(runBlock.includes('if (r.actor.unit.alive) return')
@@ -38,14 +38,14 @@ assert.ok(runBlock.includes('if (r.actor.unit.alive) return')
   'a stuck projectile must resolve once and release its KO actor after the watchdog in every battle mode')
 
 const paintStart = source.indexOf('private paintUnit(ctx: CanvasRenderingContext2D, v: UnitView): void')
-const paintEnd = source.indexOf('\\n  private ', paintStart + 1)
+const paintEnd = source.indexOf('\n  private ', paintStart + 1)
 assert.ok(paintStart >= 0 && paintEnd > paintStart, 'paintUnit implementation must exist')
 const paintBlock = source.slice(paintStart, paintEnd)
 assert.match(playMode, /new BattleScene\\(battle, kits, thumbs, rerender, \\{ keepKoVisible: isGuildRaid \\}\\)/,
   'Guild Raid scenes must enable persistent KO sprite rendering')
-assert.match(source, /v\\.dying !== null && v\\.dying > DEATH_KNOCK_SEC \\+ SOUL_SEC && !this\\.keepKoVisible/,
+assert.match(source, /v\.dying !== null && v\.dying > DEATH_KNOCK_SEC \+ SOUL_SEC && !this\.keepKoVisible/,
   'KO sprites must not be marked gone during Guild Raid')
-assert.match(paintBlock, /v\\.dying !== null && v\\.dying > DEATH_KNOCK_SEC && !this\\.keepKoVisible/,
+assert.match(paintBlock, /v\.dying !== null && v\.dying > DEATH_KNOCK_SEC && !this\.keepKoVisible/,
   'Guild Raid KO sprites must remain drawable after the death animation')
 assert.ok(paintBlock.includes('this.keepKoVisible && !v.unit.alive') && paintBlock.includes('Object.values(v.kit.assets.sam.animations)'),
   'Guild Raid KO sprites must fall back to an available frame when their death clip has no frame')
