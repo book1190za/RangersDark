@@ -19,6 +19,25 @@ export type StageBattleStart = {
   energy_updated_at: string; profile: StageServerProfile; characters: StageServerCharacter[]
   inventory: StageServerInventory[]; stage_clears: StageServerClear[]
 }
+export type GuildRaidBattleStart = {
+  battle_id: string
+  seed: number
+  boss_id: string
+  cycle_id: string
+  daily_attempts: number
+  daily_limit: number
+}
+export type GuildRaidBattleFinish = {
+  battle_id: string
+  won: boolean
+  damage: number
+  remaining_hp: number | null
+  boss_hp: number | null
+  cycle_id: string
+  daily_attempts: number
+  daily_limit: number
+  battle?: { winner: number; damageDealt: number; waves: Array<{ waveIndex: number; turns: number; playerHp: number; playerMaxHp: number; enemyHp: number; enemyMaxHp: number; actionsUsed: number }> }
+}
 export type StageBattleFinish = {
   battle_id: string; stage_id: string; won: boolean; first_clear?: boolean
   rewards: null | { gold: number; gems: number; account_exp: number; hero_exp_each: number; drop_id: string | null; drop_amount: number }
@@ -59,4 +78,19 @@ export async function failPlayerStageBattle(battleId: string): Promise<void> {
 export async function cancelPlayerStageBattle(battleId: string): Promise<void> {
   await request({ action: 'cancel', battle_id: battleId })
 }
+export async function startPlayerGuildRaidBattle(bossId: string, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<GuildRaidBattleStart> {
+  return request<GuildRaidBattleStart>({
+    action: 'raid_start',
+    request_id: requestId,
+    boss_id: bossId,
+    team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
+  })
+}
+export async function finishPlayerGuildRaidBattle(battleId: string, actionLogs: StageWaveActionLog[]): Promise<GuildRaidBattleFinish> {
+  return request<GuildRaidBattleFinish>({ action: 'raid_finish', battle_id: battleId, action_logs: actionLogs })
+}
+export async function cancelPlayerGuildRaidBattle(battleId: string): Promise<void> {
+  await request({ action: 'raid_cancel', battle_id: battleId })
+}
+
 export type { StageWaveActionLog, StageTeamSlot }

@@ -56,7 +56,7 @@ const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.met
 assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
 assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
 const battleUi = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
-assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
+assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID FAILED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
 assert.ok(battleUi.includes("ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล"), 'failed raid submission must explain that no score was recorded')
 
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
@@ -155,6 +155,48 @@ assert.ok(startBlock.indexOf('rpc<any>(\"player_stage_start\"') < startBlock.ind
 assert.ok(campaignEdge.includes('player_stage_finish'), 'campaign Edge Function must award server-owned stage rewards')
 assert.ok(campaignEdge.includes('player_stage_fail'), 'failed battles must consume the one-use challenge')
 assert.ok(!campaignEdge.includes('body.damage'), 'campaign Edge Function must not accept client-submitted damage')
+
+const guildRaidMigration = await fs.readFile(new URL('../supabase/migrations/20270101013000_server_authoritative_guild_raid_battles.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  'create table if not exists public.player_guild_raid_battles',
+  'alter table public.player_guild_raid_battles enable row level security',
+  'create index if not exists player_guild_raid_battles_expiry_idx',
+  'revoke all on table public.player_guild_raid_battles from public, anon, authenticated',
+  'create or replace function private.player_guild_raid_start',
+  'create or replace function private.player_guild_raid_finish',
+  'create or replace function private.player_guild_raid_fail',
+  'grant execute on function private.ensure_guild_raid_cycle() to service_role',
+  "coalesce(auth.jwt()->>'role', '') <> 'service_role'",
+  'daily_attempts >= 3',
+  'least(p_damage, 20000::bigint, v_score.boss_hp_remaining)',
+  'grant execute on function public.player_guild_raid_start',
+  'grant execute on function public.player_guild_raid_finish',
+  'grant execute on function public.player_guild_raid_fail',
+]) assert.ok(guildRaidMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing secure guild raid rule: ' + fragment)
+const raidStartSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_start'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'))
+assert.ok(raidStartSql.indexOf('for share') < raidStartSql.indexOf('from public.guild_members'), 'guild raid start must take a shared cycle lock before member locks')
+assert.ok(raidStartSql.includes('if v_cycle_id is null then') && raidStartSql.includes('v_cycle_id := private.ensure_guild_raid_cycle()'), 'guild raid start must initialize a cycle only when no active cycle exists')
+assert.ok(!raidStartSql.includes('insert into public.guild_raid_scores'), 'abandoned challenges must not create a first-attack ranking timestamp')
+const raidFinishSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_fail'))
+assert.ok(raidFinishSql.includes('insert into public.guild_raid_scores'), 'first raid score row must be created only after a verified completed battle')
+assert.ok(raidFinishSql.indexOf('from public.guild_raid_cycles') < raidFinishSql.indexOf('for update'), 'raid finish must lock its cycle before battle/member rows')
+assert.ok(raidFinishSql.includes('for share'), 'raid finish must use a shared cycle lock so guilds can submit concurrently')
+
+assert.ok(campaignEdge.includes('body.action === "raid_start"'), 'guild raid start must issue a server challenge')
+assert.ok(campaignEdge.includes('body.action === "raid_finish"'), 'guild raid finish must replay actions on the server')
+assert.ok(campaignEdge.includes('simulateStageBattle({'), 'guild raid damage must be calculated by the authoritative battle simulator')
+assert.ok(campaignEdge.includes('player_guild_raid_finish'), 'guild raid score must be updated only by the service-side result RPC')
+assert.ok(!campaignEdge.includes('body.damage'), 'guild raid must never accept client-submitted damage')
+const raidClientApi = await fs.readFile(new URL('../src/play/stageBattleApi.ts', import.meta.url), 'utf8')
+assert.ok(raidClientApi.includes("action: 'raid_start'") && raidClientApi.includes("action: 'raid_finish'"), 'guild raid client must use server challenge and replay endpoints')
+const guildPageRaid = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
+assert.ok(guildPageRaid.includes('const RAID_COMBAT_READY = true'), 'guild raid must only be enabled when server replay is connected')
+const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
+assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid must submit action logs rather than client damage')
+assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
+assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
+assert.ok(!playMode.includes('attackGuildBoss('), 'client must not submit a damage number to the legacy raid API')
+
 
 const campaignClient = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 assert.ok(campaignClient.includes('startPlayerStageBattle(targetStage, team, requestId)'), 'campaign starts must request a server challenge')

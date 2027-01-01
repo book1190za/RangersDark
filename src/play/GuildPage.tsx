@@ -16,7 +16,7 @@ const timeLeft = (end: string, now: number) => {
   return days ? days + ' วัน ' + String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') : [hours, minutes, seconds].map(x => String(x).padStart(2, '0')).join(':')
 }
 const rewardFor = (rank: number) => rank === 1 ? 1500 : rank === 2 ? 1200 : rank === 3 ? 1000 : rank === 4 ? 800 : rank === 5 ? 700 : rank <= 10 ? 500 : 0
-const RAID_COMBAT_READY = false
+const RAID_COMBAT_READY = true
 
 export default function GuildPage({ onRaidStart }: { onRaidStart: (boss: RaidBoss) => void }) {
   const [snapshot, setSnapshot] = useState<GuildSnapshot | null>(null)
@@ -113,7 +113,7 @@ export default function GuildPage({ onRaidStart }: { onRaidStart: (boss: RaidBos
           <div className="guild-boss-top"><div><span className="guild-eyebrow">WEEKLY GUILD RAID</span><h2>{snapshot.boss.name}</h2><p>{snapshot.boss.description}</p></div><div className="guild-boss-badge">BOSS <b>01</b></div></div>
           <div className="guild-boss-art"><div className="guild-boss-aura" /><img src={'/rangers/' + snapshot.boss.asset_variant_id + '/thumb.png'} alt={snapshot.boss.name} onError={event => { (event.currentTarget as HTMLImageElement).style.visibility = 'hidden' }} /><span>WEEKLY GUARDIAN</span></div>
           <div className="guild-boss-hp"><div><span>บอสคงเหลือ</span><b>{fmt(remainingHp)} <small>/ {fmt(bossHpTotal)} HP</small></b></div><div className="guild-hp-track"><i style={{ width: hpPercent + '%' }} /></div><div className="guild-boss-meta"><span>ความเสียหายสะสมของกิล <b>{fmt(damage)}</b></span><span>เปลี่ยนบอสใน <b>{timeLeft(snapshot.cycle.ends_at, now)}</b></span></div></div>
-          {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 22:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={!RAID_COMBAT_READY || busy || attempts >= 3 || remainingHp <= 0} onClick={() => { if (RAID_COMBAT_READY) onRaidStart(snapshot.boss) }}>{remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : RAID_COMBAT_READY ? '⚔ เข้าสู่สนามรบ' : 'กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'}</button><small className="guild-footnote">ปิดการโจมตีชั่วคราวเพื่อป้องกันการส่งค่าดาเมจปลอมจากเบราว์เซอร์ จะเปิดอีกครั้งเมื่อเซิร์ฟเวอร์ตรวจสอบผลการต่อสู้ได้จริง</small></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
+          {guild ? <div className="guild-raid-actions"><div><span>สิทธิ์โจมตีวันนี้</span><strong>{Math.max(0, 3 - attempts)} <small>/ 3 ครั้ง</small></strong><small>รีเซ็ตทุกวัน เวลา 22:00 น. (เวลาไทย)</small></div><button className="guild-attack-button" disabled={!RAID_COMBAT_READY || busy || attempts >= 3 || remainingHp <= 0} onClick={() => { if (RAID_COMBAT_READY) onRaidStart(snapshot.boss) }}>{remainingHp <= 0 ? 'ปราบบอสสำเร็จ' : RAID_COMBAT_READY ? '⚔ เข้าสู่สนามรบ' : 'กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'}</button><small className="guild-footnote">ระบบจะตรวจสอบการต่อสู้แบบ Turn-Based และคำนวณดาเมจจากเซิร์ฟเวอร์ก่อนเพิ่มคะแนนกิล</small></div> : <div className="guild-join-prompt">เข้าร่วมหรือสร้างกิลก่อน จึงจะร่วมโจมตีบอสประจำสัปดาห์ได้</div>}
           
         </article>
 

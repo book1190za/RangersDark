@@ -231,6 +231,93 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
   return { ...result, won: true, battle: replay };
 }
 
+
+async function startGuildRaidBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.request_id)) throw new Error("รหัสคำขอเริ่มกิลเรดไม่ถูกต้อง");
+  const sync = await rpc<{ cycle: any; boss: { id: string; asset_variant_id: string } }>("guild_raid_sync", {}, serviceKey);
+  const boss = sync.boss;
+  if (!boss?.id || boss.id !== body.boss_id) throw new Error("บอสประจำสัปดาห์เปลี่ยนแล้ว กรุณาโหลดข้อมูลกิลใหม่");
+  const enemy = catalog.enemies.find(row => row.assetVariantId === boss.asset_variant_id);
+  if (!enemy) throw new Error("ไม่พบข้อมูลศัตรูของบอสประจำสัปดาห์");
+  const team = orderedTeam(body.team, catalog);
+  const characters = await ownedCharacters(userId, serviceKey);
+  const owned = new Set(characters.map(row => row.character_id));
+  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("คุณยังไม่มีเรนเจอร์ตัวนี้");
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  const result = await rpc<any>("player_guild_raid_start", {
+    p_user_id: userId,
+    p_request_id: body.request_id,
+    p_boss_id: boss.id,
+    p_team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
+    p_seed: seed,
+  }, serviceKey);
+  return {
+    battle_id: result.battle_id,
+    seed: Number(result.seed),
+    boss_id: result.boss_id,
+    cycle_id: result.cycle_id,
+    daily_attempts: result.daily_attempts,
+    daily_limit: result.daily_limit,
+  };
+}
+
+async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
+  if (!Array.isArray(body.action_logs) || body.action_logs.length > 50) throw new Error("ข้อมูลบันทึกการต่อสู้กิลเรดไม่ถูกต้อง");
+  const rows = await rest<any[]>(
+    "player_guild_raid_battles?select=battle_id,user_id,cycle_id,guild_id,boss_id,team,seed,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    serviceKey,
+  );
+  const challenge = rows[0];
+  if (!challenge) throw new Error("ไม่พบคำขอกิลเรด");
+  if (challenge.result) return { ...challenge.result, won: Boolean(challenge.result.won) };
+  if (challenge.finished_at || Date.parse(challenge.expires_at) <= Date.now()) throw new Error("คำขอกิลเรดหมดอายุหรือถูกใช้แล้ว");
+
+  const bossRows = await rest<Array<{ id: string; asset_variant_id: string }>>(
+    "guild_boss_pool?select=id,asset_variant_id&id=eq." + encodeURIComponent(challenge.boss_id) + "&limit=1",
+    serviceKey,
+  );
+  const boss = bossRows[0];
+  if (!boss) throw new Error("ไม่พบข้อมูลบอสกิลเรด");
+  const enemy = catalog.enemies.find(row => row.assetVariantId === boss.asset_variant_id);
+  if (!enemy) throw new Error("ไม่พบข้อมูลศัตรูของบอสกิลเรด");
+  const team = orderedTeam(challenge.team, catalog);
+  const characters = await ownedCharacters(userId, serviceKey);
+  const owned = new Set(characters.map(row => row.character_id));
+  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("ข้อมูลการครอบครองเรนเจอร์เปลี่ยนแปลง");
+  const skillResByAsset = await skillResistance([
+    ...team.map(slot => catalog.classes.find(cls => cls.id === slot.classId)!.assetVariantId),
+    enemy.assetVariantId,
+  ]);
+  const raidStage = {
+    id: "guild-raid-" + boss.id,
+    chapter: 1,
+    order: 1,
+    waves: [{ id: "guild-boss", enemies: [{ enemyId: enemy.id, slot: "front-0" }] }],
+  };
+  const replay = simulateStageBattle({
+    stage: raidStage,
+    enemies: catalog.enemies as any,
+    classes: catalog.classes as any,
+    rules: catalog.rules as any,
+    team,
+    characters,
+    actionLogs: body.action_logs as StageWaveActionLog[],
+    seed: Number(challenge.seed),
+    skillResByAsset,
+  });
+  if (replay.winner !== 0) {
+    const failed = await rpc<any>("player_guild_raid_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
+    return { ...failed, won: false, battle: replay };
+  }
+  const result = await rpc<any>("player_guild_raid_finish", {
+    p_user_id: userId,
+    p_battle_id: challenge.battle_id,
+    p_damage: Math.max(0, Math.floor(replay.damageDealt)),
+  }, serviceKey);
+  return { ...result, won: true, battle: replay };
+}
+
 async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return fail(405, "method not allowed");
@@ -243,6 +330,13 @@ async function handle(req: Request): Promise<Response> {
     const catalog = await getCatalog();
     if (body.action === "start") return json(200, await startBattle(user.id, body, catalog, serviceKey));
     if (body.action === "finish") return json(200, await finishBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "raid_start") return json(200, await startGuildRaidBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "raid_finish") return json(200, await finishGuildRaidBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "raid_fail" || body.action === "raid_cancel") {
+      if (!uuid(body.battle_id)) return fail(400, "รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
+      const result = await rpc<any>("player_guild_raid_fail", { p_user_id: user.id, p_battle_id: body.battle_id }, serviceKey);
+      return json(200, result);
+    }
     if (body.action === "cancel" || body.action === "fail") {
       if (!uuid(body.battle_id)) return fail(400, "รหัสการต่อสู้ไม่ถูกต้อง");
       const result = await rpc<any>("player_stage_fail", { p_user_id: user.id, p_battle_id: body.battle_id }, serviceKey);

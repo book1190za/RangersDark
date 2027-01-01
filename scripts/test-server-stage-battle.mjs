@@ -16,8 +16,10 @@ const bundle = async (entry, name) => {
   return { module: await import(pathToFileURL(outfile).href), outfile }
 }
 const simBundle = await bundle('src/play/stageBattleSimulation.ts', 'stage-replay')
+const edgeSimBundle = await bundle('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'edge-stage-replay')
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
 const { simulateStageBattle } = simBundle.module
+const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
 const publicBundlePath = path.resolve('public/engine/server-stage-battle.js')
 await mkdir(path.dirname(publicBundlePath), { recursive: true })
 await build({ entryPoints: ['src/play/stageBattleSimulation.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2022', minify: true, alias: { '@': path.join(ROOT, 'src') }, outfile: publicBundlePath, logLevel: 'silent' })
@@ -66,6 +68,8 @@ const logs = [
   { waveIndex: 1, actions: [{ actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false }] },
 ]
 const result = simulateStageBattle({ ...input, actionLogs: logs })
+const edgeResult = simulateEdgeStageBattle({ ...input, actionLogs: logs })
+assert.deepEqual(edgeResult, result, 'deployed Edge Function replay must match the client source simulator exactly')
 if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w.actionsUsed !== 1)) {
   throw new Error('two-wave authoritative replay failed: ' + JSON.stringify(result))
 }
@@ -96,7 +100,23 @@ const autoLogs = [
 ]
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
+
+const raidStage = { ...stage, id: 'guild-raid-test', waves: [stage.waves[0]] }
+const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
+const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
+assert.deepEqual(edgeRaidWin, raidWin, 'Edge Function raid replay must match the client raid battle exactly')
+if (raidWin.winner !== 0 || raidWin.waves.length !== 1) throw new Error('single-wave guild raid replay failed: ' + JSON.stringify(raidWin))
+const raidBoss = { ...enemy, id: 'raid-boss', stats: { ...enemy.stats, hp: 10000, attack: 2000 } }
+const raidLoss = simulateStageBattle({
+  ...input,
+  stage: { ...raidStage, waves: [{ id: 'guild-boss', enemies: [{ enemyId: 'raid-boss', slot: 'front-0' }] }] },
+  enemies: [raidBoss],
+  actionLogs: [{ waveIndex: 0, actions: [{ actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false }] }],
+})
+if (raidLoss.winner !== 1) throw new Error('guild raid loss replay failed: ' + JSON.stringify(raidLoss))
+
 console.log('✓ server replay accepts valid manual and auto actions across multiple waves')
+console.log('✓ single-wave guild raid win/loss is replayed server-side')
 console.log('✓ server replay rejects forged targets and unowned characters')
 console.log('✓ wave carry-over and deterministic replay verified')
-await Promise.all([rm(simBundle.outfile, { force: true }), rm(battleBundle.outfile, { force: true })])
+await Promise.all([rm(simBundle.outfile, { force: true }), rm(edgeSimBundle.outfile, { force: true }), rm(battleBundle.outfile, { force: true })])
