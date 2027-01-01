@@ -53,4 +53,4 @@ const gearEdge = readFileSync('supabase/functions/player-stage-battle/index.ts',
 assert.match(gearEdge, /function secureRandomInt\(maxExclusive: number\)/, 'gear banner must use unbiased cryptographic bounded random helper')
 assert.match(gearEdge, /secureRandomInt\(10_000\) < 6_000/, 'gear banner must retain exact 60% currency odds')
 assert.match(gearEdge, /engine\.GEAR\[secureRandomInt\(engine\.GEAR\.length\)\]/, 'gear selection must avoid modulo bias')
-console.log('Crypto RNG, exact 60/40 split, star-tier distribution, and gear pool fairness checks passed.')
+console.log('Crypto RNG, updated 40/60 Ranger odds, star-tier distribution, and gear pool fairness checks passed.')
