@@ -1,6 +1,23 @@
 import type { ActionName, Row, Stats } from '@/lib/rangerConfig'
-import { enemyAsCombatClass, type GameplayEnemy, type GameplayStage } from '@/lib/adventureSchema'
-import type { BattleRulesV1, GameplayClass } from '@/lib/gameplaySchema'
+import { newGameplayEffect, type BattleRulesV1, type GameplayClass } from '@/lib/gameplaySchema'
+
+type GameplayEnemy = {
+  id: string; assetVariantId: string; names: GameplayClass['names']; stats: GameplayClass['stats']
+  normalAttack: GameplayClass['normalAttack']; normalSupport?: GameplayClass['normalSupport']
+  skill?: GameplayClass['skill'] | null; skillActivationRate?: number; abilities: GameplayClass['abilities']
+}
+type GameplayStage = { id: string; chapter: number; order: number; waves: Array<{ enemies: Array<{ enemyId: string; slot: string }> }> }
+function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
+  return {
+    schemaVersion: 1, id: 'enemy:' + enemy.id, characterId: 'enemy:' + enemy.id,
+    assetVariantId: enemy.assetVariantId, role: 'enemy', names: enemy.names, stats: enemy.stats,
+    normalAttack: { ...enemy.normalAttack, skillGaugeGain: 0 },
+    normalSupport: enemy.normalSupport ?? { target: 'singleAlly', animation: 'skill2', effects: [] },
+    skillEnabled: !!enemy.skill, usesSkillGauge: false, skillActivationRate: enemy.skillActivationRate ?? 20,
+    skill: enemy.skill ?? { name: '', description: '', icon: '', target: { side: 'enemy', count: 1, selector: 'random' }, effects: [newGameplayEffect('damage')] },
+    abilities: enemy.abilities,
+  }
+}
 import { Battle, type UnitSetup } from './battle'
 
 export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
