@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
