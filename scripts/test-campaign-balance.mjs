@@ -6,6 +6,11 @@ const source = await read('data/game/enemies/training_boss.json')
 const adventure = await read('public/gameplay/adventure.json')
 const enemies = new Map(adventure.enemies.map(enemy => [enemy.id, enemy]))
 assert.equal(adventure.enemies.length, 80, 'campaign must publish 8 balanced enemies per chapter')
+for (const enemy of adventure.enemies) {
+  assert.ok(Number.isFinite(enemy.stats.hp) && enemy.stats.hp > 0, enemy.id + ': HP must be positive')
+  assert.ok(Number.isFinite(enemy.stats.attack) && enemy.stats.attack > 0, enemy.id + ': ATK must be positive')
+  assert.ok(enemy.stats.critDamage <= 2, enemy.id + ': critical damage must be capped')
+}
 for (let chapter = 1; chapter <= 10; chapter++) {
   const prefix = 'ch' + String(chapter).padStart(2, '0') + '_'
   const mob = enemies.get(prefix + 'mob')
