@@ -340,6 +340,15 @@ const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [l
 const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
 assert.deepEqual(edgeRaidWin, raidWin, 'Edge Function raid replay must match the client raid battle exactly')
 if (raidWin.winner !== 0 || raidWin.waves.length !== 1) throw new Error('single-wave guild raid replay failed: ' + JSON.stringify(raidWin))
+
+const timeoutBoss = { ...enemy, stats: { ...enemy.stats, hp: 1_000_000_000, attack: 0 } }
+const timeoutRaidInput = { ...input, stage: raidStage, enemies: [timeoutBoss], actionLogs: [{ waveIndex: 0, actions: [autoLogs[0].actions[0]] }], allowIncomplete: true }
+const timeoutRaid = simulateStageBattle(timeoutRaidInput)
+const edgeTimeoutRaid = simulateEdgeStageBattle(timeoutRaidInput)
+assert.deepEqual(edgeTimeoutRaid, timeoutRaid, 'Edge timed-out raid replay must match client replay')
+assert.equal(timeoutRaid.winner, 0, 'a server-authorized three-minute timeout must preserve the raid attempt')
+assert.ok(timeoutRaid.damageDealt > 0, 'timed-out raid must retain damage dealt before timeout')
+
 const raidBoss = { ...enemy, id: 'raid-boss', stats: { ...enemy.stats, hp: 10000, attack: 2000 } }
 const raidLoss = simulateStageBattle({
   ...input,

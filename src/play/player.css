@@ -913,3 +913,21 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .pwa-install-wrap,.rd-sound-settings {
   z-index: auto !important;
 }
+
+
+/* Guild raid round countdown */
+.ep-raid-timer {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 8px auto 12px;
+  padding: 8px 18px;
+  border: 1px solid rgba(255, 190, 82, .42);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(76, 42, 18, .94), rgba(24, 27, 40, .96));
+  color: #ffe4b0;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .24);
+}
+.ep-raid-timer b { color: #fff; font-variant-numeric: tabular-nums; font-size: 1.12em; margin: 0 5px; }

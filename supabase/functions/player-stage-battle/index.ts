@@ -1,6 +1,6 @@
 type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
-type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number> };
+type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number>; allowIncomplete?: boolean };
 
 let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] }; GEAR: any[]; GEAR_BY_ID: Record<string, any>; rollLines: (template: any, seed: number) => { subs: any[]; elem: any } }> | null = null;
 async function loadReplayEngine() {
@@ -330,13 +330,15 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
   if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
   if (!Array.isArray(body.action_logs) || body.action_logs.length > 50) throw new Error("ข้อมูลบันทึกการต่อสู้กิลเรดไม่ถูกต้อง");
   const rows = await rest<any[]>(
-    "player_guild_raid_battles?select=battle_id,user_id,cycle_id,guild_id,boss_id,team,seed,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    "player_guild_raid_battles?select=battle_id,user_id,cycle_id,guild_id,boss_id,team,seed,created_at,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
     serviceKey,
   );
   const challenge = rows[0];
   if (!challenge) throw new Error("ไม่พบคำขอกิลเรด");
   if (challenge.result) return { ...challenge.result, won: Boolean(challenge.result.won) };
   if (challenge.finished_at || Date.parse(challenge.expires_at) <= Date.now()) throw new Error("คำขอกิลเรดหมดอายุหรือถูกใช้แล้ว");
+  const timedOut = body.timed_out === true;
+  if (timedOut && Date.now() - Date.parse(challenge.created_at) < 180_000) throw new Error("ยังไม่ครบเวลาโจมตีบอส 3 นาที");
 
   const bossRows = await rest<Array<{ id: string; asset_variant_id: string }>>(
     "guild_boss_pool?select=id,asset_variant_id&id=eq." + encodeURIComponent(challenge.boss_id) + "&limit=1",
@@ -361,9 +363,11 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
     waves: [{ id: "guild-boss", enemies: [{ enemyId: enemy.id, slot: "front-0" }] }],
   };
   const engine = await loadReplayEngine();
+  const raidEnemies = catalog.enemies.map(row => row.id === enemy.id ? { ...row, stats: { ...row.stats, hp: 1_000_000_000 } } : row);
   const replay = engine.simulateStageBattle({
+    allowIncomplete: timedOut,
     stage: raidStage,
-    enemies: catalog.enemies as any,
+    enemies: raidEnemies as any,
     classes: catalog.classes as any,
     rules: catalog.rules as any,
     team,
