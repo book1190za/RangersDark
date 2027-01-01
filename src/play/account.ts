@@ -153,7 +153,15 @@ export async function verifySession(): Promise<AccountSession | null> {
   try {
     const user = await request('/auth/v1/user', { method: 'GET' }, session.access_token)
     if (!user?.id || user.id !== session.user.id) throw new Error('บัญชีสมาชิกไม่ถูกต้อง')
-    const verified: AccountSession = { ...session, user: { id: user.id, email: user.email } }
+    const verified: AccountSession = {
+      ...session,
+      user: {
+        id: user.id,
+        email: user.email,
+        is_anonymous: user.is_anonymous === true,
+        ...(session.user.guest_expires_at ? { guest_expires_at: session.user.guest_expires_at } : {}),
+      },
+    }
     storeSession(verified)
     return verified
   } catch {
@@ -166,12 +174,37 @@ export async function validSession(): Promise<AccountSession | null> {
   if (!accountConfigured) { storeSession(null); return null }
   const session = readSession()
   if (!session) return null
-  if (session.expires_at > Date.now() + 60_000) return session
+
+  const verifyGuest = async (candidate: AccountSession): Promise<AccountSession | null> => {
+    if (candidate.user.is_anonymous !== true) return candidate
+    try {
+      const status = await guestStatusWithToken(candidate.access_token)
+      if (!status?.is_guest || !status.expires_at || status.expired === true || Date.parse(status.expires_at) <= Date.parse(status.server_now)) {
+        storeSession(null)
+        return null
+      }
+      const verified = { ...candidate, user: { ...candidate.user, is_anonymous: true, guest_expires_at: status.expires_at } }
+      storeSession(verified)
+      return verified
+    } catch {
+      return null
+    }
+  }
+
+  if (session.expires_at > Date.now() + 60_000) return await verifyGuest(session)
+
   try {
     const body = await request('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token }) })
-    const next: AccountSession = { access_token: body.access_token, refresh_token: body.refresh_token, expires_at: Date.now() + Number(body.expires_in ?? 3600) * 1000, user: body.user }
-    storeSession(next)
-    return next
+    const next: AccountSession = {
+      access_token: body.access_token,
+      refresh_token: body.refresh_token,
+      expires_at: Date.now() + Number(body.expires_in ?? 3600) * 1000,
+      user: body.user,
+    }
+    const verified = await verifyGuest(next)
+    if (!verified) return null
+    storeSession(verified)
+    return verified
   } catch {
     storeSession(null)
     return null
