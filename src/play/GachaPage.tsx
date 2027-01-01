@@ -7,7 +7,7 @@ import { GEAR, GEAR_BY_ID, RARITIES, isPctStat } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
 import { initializeServerProgress, summonServerCharacters } from './account'
-import { summonServerGear } from './gearApi'
+import { summonServerGear, getPendingGearRequestId, clearPendingGearRequestId } from './gearApi'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
 type GachaTab = 'ranger'|'collab'|'gear'
@@ -49,7 +49,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
   try{
    if(tab==='gear'){
     if(gearRequestId.current&&gearRequestCount.current!==count){setNotice(lang==='th'?'กรุณาลองส่งคำขอสุ่มเกียร์เดิมให้สำเร็จก่อนเปลี่ยนจำนวนครั้ง':'Retry the previous gear summon with the same count before starting a different pull.');return}
-    const requestId=gearRequestId.current??crypto.randomUUID()
+    const requestId=gearRequestId.current??await getPendingGearRequestId('gear-summon',String(count))
     gearRequestId.current=requestId
     gearRequestCount.current=count
     const response=await summonServerGear(count,requestId)
@@ -66,6 +66,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
      return {kind:'gear',name:tpl.name[lang],rarity:RARITIES.indexOf(tpl.rarity)+1,isNew:true,detail:w.acquired,image:tpl.icon,stats}
     })
     setResults(out);setRevealed(0);setRevealing(out.length>0)
+    await clearPendingGearRequestId('gear-summon')
     gearRequestId.current=null
     gearRequestCount.current=null
     return
