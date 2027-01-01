@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { rm } from 'node:fs/promises'
+import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -12,6 +12,11 @@ const bundle = async (entry, name) => {
 const simBundle = await bundle('src/play/stageBattleSimulation.ts', 'stage-replay')
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
 const { simulateStageBattle } = simBundle.module
+const publicBundlePath = path.resolve('public/engine/server-stage-battle.js')
+await mkdir(path.dirname(publicBundlePath), { recursive: true })
+await build({ entryPoints: ['src/play/stageBattleSimulation.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2022', minify: true, alias: { '@': path.join(ROOT, 'src') }, outfile: publicBundlePath, logLevel: 'silent' })
+const deployedEngine = await import(pathToFileURL(publicBundlePath).href + '?test=' + Date.now())
+assert.equal(typeof deployedEngine.simulateStageBattle, 'function', 'public server replay bundle must export the authoritative simulator')
 const { Battle } = battleBundle.module
 const rules = {
   schemaVersion: 1, skillGaugeMax: 100, defaultNormalAttackGaugeGain: 5, defaultCritDamageMultiplier: 3,
