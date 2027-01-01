@@ -205,7 +205,7 @@ check('Database migration keeps the original 9-star base stats and role types', 
 
 check('Equipped item labels resolve the localized template name, not the UID', gearPageSource.includes('GEAR_BY_ID[it.tpl]?.name[lang]'), true)
 check('Gear equipped by another Ranger keeps the existing move-and-equip server action', gearPageSource.includes('owner&&owner!==hero.playId?w.moveEquip:w.equip') && gearPageSource.includes('onClick={()=>runEquip(it.uid)}'), true)
-check('Gear ownership displays the actual localized Ranger name even when selected', gearPageSource.includes('owner?data.find(d=>d.playId===owner):undefined') && gearPageSource.includes('owner&&ownerRanger?<small className="rd-gear-owner"') && gearPageSource.includes('{w.equippedBy}: <strong>{ownerName}</strong>'), true)
+check('Gear ownership displays the actual localized Ranger name even when selected', gearPageSource.includes('owner?data.find(d=>d.playId===owner):undefined') && gearPageSource.includes('owner&&ownerRanger&&ownerRanger.gameplayCharacter.id!==hero.gameplayCharacter.id?<small className="rd-gear-owner"') && gearPageSource.includes('{w.equippedBy}: <strong>{ownerName}</strong>'), true)
 check('Gear ownership does not expose playId or gear UID as the Ranger display name', gearPageSource.includes('characterNameOf(ownerRanger)') && !gearPageSource.includes('Equipped by another Ranger'), true)
 const patchNotesSource = await readFile('src/play/PatchNotes.tsx', 'utf8')
 check('Gear owner character-name fix is documented in in-game Patch Notes', patchNotesSource.includes('GEAR OWNER CHARACTER NAME & EQUIP CLARITY') && patchNotesSource.includes('แสดงชื่อเรนเจอร์จริงตามภาษาที่เลือก'), true)
