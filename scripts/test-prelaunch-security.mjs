@@ -78,13 +78,24 @@ assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cl
 
 const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
 const guildRewards = guildApi.slice(guildApi.indexOf('export async function reconcileGuildRewards'), guildApi.indexOf('export async function transferGuildLeadership'))
-assert.ok(guildRewards.includes('loadProfile()') && guildRewards.includes('saveProfile('), 'paid guild rewards must credit the active local profile')
+const guildRewardMigration = await fs.readFile(new URL('../supabase/migrations/20270101050000_server_authoritative_guild_reward_claims.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  'add column if not exists claimed_at timestamptz',
+  'create or replace function private.guild_claim_raid_rewards()',
+  'update public.guild_raid_rewards',
+  'and claimed_at is null',
+  'set claimed_at = now()',
+  'create or replace function public.guild_claim_raid_rewards()',
+  'security invoker',
+  'grant execute on function public.guild_claim_raid_rewards() to authenticated',
+]) assert.ok(guildRewardMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing server-owned guild reward rule: ' + fragment)
+assert.ok(guildRewards.includes("rpc<{"), 'guild reward reconciliation must call a typed server RPC')
+assert.ok(guildRewards.includes("'guild_claim_raid_rewards'"), 'guild reward reconciliation must use the atomic claim RPC')
+assert.ok(guildRewards.includes('applyServerProfile(result.profile)'), 'claimed Gems must update the canonical server profile')
+assert.ok(!guildRewards.includes('loadProfile()') && !guildRewards.includes('saveProfile('), 'guild reward currency must never be minted only in localStorage')
 assert.ok(!guildRewards.includes('player_saves'), 'guild reward credit must not depend on the retired cloud-save table')
 assert.ok(!guildRewards.includes('syncPlayerSave'), 'guild reward credit must not attempt disabled cloud sync')
-assert.ok(guildRewards.includes('processedGuildRewardIds'), 'guild rewards must use profile-persisted duplicate guards')
-assert.ok(guildRewards.includes('if (!saveProfile(nextProfile))'), 'guild reward claim must report local storage failures instead of silently losing rewards')
-assert.ok(profile.includes('processedGuildRewardIds'), 'profile schema must persist claimed guild reward IDs')
-assert.ok(profile.includes('export function saveProfile(profile: Profile): boolean'), 'profile save must report whether the local write succeeded')
+assert.ok(profile.includes('export function saveProfile(profile: Profile): boolean'), 'local profile save must report whether the local write succeeded')
 
 const serverProgress = await fs.readFile(new URL('../supabase/migrations/20261231235932_server_owned_player_profiles.sql', import.meta.url), 'utf8')
 for (const fragment of [

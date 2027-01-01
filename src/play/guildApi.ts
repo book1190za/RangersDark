@@ -1,5 +1,5 @@
 import { accountConfigured, validSession, type AccountSession } from './account'
-import { loadProfile, saveProfile } from './profile'
+import { applyServerProfile } from './profile'
 
 declare global {
   interface Window { RANGERSDARK_SUPABASE?: { url?: string; anonKey?: string } }
@@ -81,32 +81,26 @@ export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage:
 }
 
 /**
- * Apply already-paid guild rewards to this device's profile exactly once.
- * Currency and processed reward IDs are committed in the same localStorage
- * write, so a reload between the credit and a separate marker cannot double-pay.
+ * Claim weekly guild raid rewards into the canonical server-owned gem wallet.
+ * The RPC marks each reward claimed and credits the wallet atomically, so
+ * polling, reloads, and concurrent requests cannot double-pay a reward.
  */
-export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void> {
+export async function reconcileGuildRewards(_rewards: RaidReward[]): Promise<void> {
   const session = await validSession()
   if (!session) return
 
-  const profile = loadProfile()
-  const processed = new Set(profile.processedGuildRewardIds)
-  const pending = rewards.filter(item =>
-    !processed.has(item.id)
-    && Number.isFinite(Number(item.diamonds))
-    && Number(item.diamonds) > 0
-  )
-  if (!pending.length) return
+  const result = await rpc<{
+    claimed_gems: number
+    profile: {
+      user_id: string; display_name: string; level: number; account_tier: number; exp: number
+      gold: number; gems: number; energy: number; energy_max: number; energy_updated_at: string
+    }
+  }>('guild_claim_raid_rewards')
 
-  const rewardTotal = pending.reduce((sum, item) => sum + Math.floor(Number(item.diamonds)), 0)
-  const nextProfile = {
-    ...profile,
-    gem: Math.max(0, Math.floor(profile.gem)) + rewardTotal,
-    processedGuildRewardIds: [...processed, ...pending.map(item => item.id)].slice(-5000),
+  if (!result?.profile || result.profile.user_id !== session.user.id || !Number.isFinite(Number(result.claimed_gems))) {
+    throw new Error('ข้อมูลรับรางวัลกิลจากเซิร์ฟเวอร์ไม่ถูกต้อง')
   }
-  if (!saveProfile(nextProfile)) {
-    throw new Error('บันทึกรางวัลกิลลงอุปกรณ์ไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บแล้วลองใหม่')
-  }
+  applyServerProfile(result.profile)
 }
 
 export async function transferGuildLeadership(userId: string): Promise<void> {
