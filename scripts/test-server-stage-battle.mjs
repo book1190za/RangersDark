@@ -12,8 +12,8 @@ assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must loa
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
 const replaySource = await readFile('src/play/stageBattleSimulation.ts', 'utf8')
 const edgeReplaySource = await readFile('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'utf8')
-assert.ok(replaySource.includes('if (entry.automated) battle.planAuto(actor)'), 'server replay must consume the same AUTO RNG draws as the live client')
-assert.ok(edgeReplaySource.includes('if (entry.automated) battle.planAuto(actor)'), 'Edge replay copy must preserve AUTO RNG synchronization')
+assert.ok(replaySource.includes('const autoPlan = entry.automated ? battle.planAuto(actor) : null'), 'server replay must consume the same AUTO RNG draws as the live client')
+assert.ok(edgeReplaySource.includes('const autoPlan = entry.automated ? battle.planAuto(actor) : null'), 'Edge replay copy must preserve AUTO RNG synchronization')
 assert.ok(edgeEntry.includes('searchParams.set("v", crypto.randomUUID())'), 'server replay bundle URL must be cache-busted per isolate so stale simulator builds cannot reject valid wins')
 assert.ok(edgeEntry.includes('cache: "no-store"'), 'server replay bundle fetch must bypass intermediary caches')
 assert.ok(edgeEntry.includes('[player-stage-battle] request failed'), 'failed result submissions must leave a safe diagnostic in function logs')
@@ -165,6 +165,24 @@ const recordedAuto = simulateStageBattle({
   ] }],
 })
 assert.equal(recordedAuto.winner, 0, 'server replay must accept a recorded legal auto target even when AI tie-breaking would pick another target')
+const staleAutoTarget = simulateStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+  ] }],
+})
+assert.equal(staleAutoTarget.winner, 0, 'AUTO replay must recover when its recorded target is no longer selectable')
+const staleAutoTargetFromToggleOff = simulateStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: false },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: false },
+  ] }],
+})
+assert.equal(staleAutoTargetFromToggleOff.winner, 0, 'AUTO-first battle must recover stale targets even when AUTO was toggled off/on during the recorded run')
 
 const raidStage = { ...stage, id: 'guild-raid-test', waves: [stage.waves[0]] }
 const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
