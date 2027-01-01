@@ -6,7 +6,7 @@ import { GEAR_BY_ID, GEAR_SLOTS, type GearSlot } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
 import { fmtNum, loadProfile } from './profile'
 import { initializeServerProgress } from './account'
-import { syncPlayerGear, equipServerGear, unequipServerGear, enhanceServerGear, useServerHeroExp } from './gearApi'
+import { syncPlayerGear, equipServerGear, unequipServerGear, enhanceServerGear, useServerHeroExp, getPendingGearRequestId, clearPendingGearRequestId } from './gearApi'
 
 const words={
  en:{title:'ARMORY',sub:'Equip weapons, armor and accessories. Gear ownership, equipment and enhancement are verified by the game server.',hero:'RANGER',level:'LEVEL',inventory:'INVENTORY',equipped:'EQUIPPED',weapon:'Weapon',armor:'Armor',acc:'Accessory',equip:'EQUIP',remove:'REMOVE',empty:'No gear in this slot.',hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',crit:'CRIT',critDmg:'CRIT DMG',hit:'HIT',evade:'EVADE',skillHit:'SKILL HIT',skillRes:'SKILL RES',power:'Effective stats',owned:'Owned Rangers',exp:'EXP',expItem:'EXP item',useExp:'USE EXP ITEM',toNext:'to next level',max:'MAX LEVEL'},
@@ -69,19 +69,19 @@ export default function GearPage({data,onBack}:{data:RangerData[];onBack:()=>voi
  }
  const runEnhance=async(uid:string)=>{
   if(busy||!serverReady)return
-  const requestId=enhanceRequestIds.current[uid]??crypto.randomUUID()
+  const requestId=enhanceRequestIds.current[uid]??await getPendingGearRequestId('gear-enhance:'+uid,uid)
   enhanceRequestIds.current[uid]=requestId
   setBusy(true)
-  try{const result=await enhanceServerGear(uid,requestId);delete enhanceRequestIds.current[uid];applyServerGear(result.gear,result.equipment,result.inventory,classToCharacter);setProfile(current=>({...current,gold:Number(result.profile.gold),gem:Number(result.profile.gems)}));setFeedback(result.success?'ตีบวกสำเร็จ · +'+result.level:'ตีบวกไม่สำเร็จ · ระดับยังคง +'+result.level)}
+  try{const result=await enhanceServerGear(uid,requestId);applyServerGear(result.gear,result.equipment,result.inventory,classToCharacter);setProfile(current=>({...current,gold:Number(result.profile.gold),gem:Number(result.profile.gems)}));setFeedback(result.success?'ตีบวกสำเร็จ · +'+result.level:'ตีบวกไม่สำเร็จ · ระดับยังคง +'+result.level);await clearPendingGearRequestId('gear-enhance:'+uid);delete enhanceRequestIds.current[uid]}
   catch(error){setFeedback(error instanceof Error?error.message:'ตีบวกไม่สำเร็จ · กดอีกครั้งเพื่อส่งคำขอเดิม')}
   finally{setBusy(false)}
  }
  const runUseExp=async()=>{
   if(!hero||busy||!serverReady)return
-  const requestId=expRequestIds.current[hero.playId]??crypto.randomUUID()
+  const requestId=expRequestIds.current[hero.playId]??await getPendingGearRequestId('hero-exp:'+hero.gameplayCharacter.id,hero.gameplayCharacter.id)
   expRequestIds.current[hero.playId]=requestId
   setBusy(true)
-  try{const result=await useServerHeroExp(hero.gameplayCharacter.id,requestId);delete expRequestIds.current[hero.playId];applyServerHeroExp(result.character,result.inventory,classToCharacter);setFeedback('ใช้ตำรา EXP สำเร็จ')}
+  try{const result=await useServerHeroExp(hero.gameplayCharacter.id,requestId);applyServerHeroExp(result.character,result.inventory,classToCharacter);setFeedback('ใช้ตำรา EXP สำเร็จ');await clearPendingGearRequestId('hero-exp:'+hero.gameplayCharacter.id);delete expRequestIds.current[hero.playId]}
   catch(error){setFeedback(error instanceof Error?error.message:'ใช้ตำรา EXP ไม่สำเร็จ · กดอีกครั้งเพื่อส่งคำขอเดิม')}
   finally{setBusy(false)}
  }
