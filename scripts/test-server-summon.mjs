@@ -41,9 +41,10 @@ console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing ar
 
 const oddsMigration = readFileSync('supabase/migrations/20270102123000_increase_gacha_item_pool_odds.sql', 'utf8')
 assert.equal((oddsMigration.match(/private\.gacha_random_int\(10000\) < 4000/g) || []).length, 2,
-  'normal and collaboration banners must use 40% Gold / 60% character pool odds')
+  'normal and collaboration banners must use 60% Gold / 40% character pool odds')
 assert.doesNotMatch(oddsMigration, /private\.gacha_random_int\(10000\) < 6000/,
   'the latest migration must not leave the previous 60% Gold rate active')
+assert.match(oddsMigration, /then 100 else 900 end/, 'both character banners must charge 100 / 900 Gems')
 assert.match(oddsMigration, /for update/i, 'updated summon functions must continue locking the player wallet')
 assert.match(oddsMigration, /on conflict \(user_id, request_id\) do nothing/i, 'updated summon functions must remain idempotent')
 const cryptoMigration = readFileSync('supabase/migrations/20270101080000_gacha_crypto_randomness.sql', 'utf8')
