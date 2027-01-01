@@ -8,7 +8,7 @@ assert.ok(api.includes('localStorage.getItem(key)') && api.includes('localStorag
 assert.ok(api.includes('export async function getPendingBattleRequest'), 'campaign and raid start requests must reuse a pending idempotency key')
 assert.ok(api.includes('encodeURIComponent(identity)'), 'pending request lock must be scoped to the stage or boss, not to a changing team')
 assert.ok(api.includes('contextMatches: boolean'), 'pending request lookup must report whether the current team matches the original payload')
-assert.ok(api.includes('contextMatches: saved.context === context'), 'pending request lookup must preserve the original request context for safe recovery')
+assert.ok(api.includes('contextMatches: authoritative.context === context'), 'pending request lookup must compare the current team against the server-authoritative challenge context')
 assert.ok(api.includes("action: 'pending'") && api.includes('remote.active'), 'saved request IDs must be verified against a live server challenge before restoring a team')
 assert.ok(api.includes('localStorage.removeItem(key)'), 'orphaned local request IDs must be cleared without resetting player data')
 assert.ok(edge.includes('async function pendingBattleState'), 'the server must return the authenticated account\'s active pending challenge')
