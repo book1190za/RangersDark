@@ -179,7 +179,7 @@ check('Same canonical Ranger shares equipped gear across every playable class va
 const gearPageSource = await readFile('src/play/GearPage.tsx', 'utf8')
 check('Equipped item labels resolve the localized template name, not the UID', gearPageSource.includes('GEAR_BY_ID[it.tpl]?.name[lang]'), true)
 check('Gear equipped by another Ranger can be moved through the server equip action', gearPageSource.includes('owner&&owner!==hero.playId?w.moveEquip:w.equip') && !gearPageSource.includes('Equipped by another Ranger'), true)
-check('Gear ownership displays the actual localized Ranger character name', gearPageSource.includes('ownerRanger?data.find(d=>d.playId===owner):undefined') && gearPageSource.includes('w.equippedBy}: <strong>{ownerName}</strong>'), true)
+check('Gear ownership displays the actual localized Ranger character name', gearPageSource.includes('ownerRanger?data.find(d=>d.playId===owner):undefined') && gearPageSource.includes('{w.equippedBy}: <strong>{ownerName}</strong>'), true)
 check('Gear ownership does not expose playId or gear UID as the Ranger display name', gearPageSource.includes('characterNameOf(ownerRanger)') && !gearPageSource.includes('Equipped by another Ranger'), true)
 const patchNotesSource = await readFile('src/play/PatchNotes.tsx', 'utf8')
 check('Gear owner character-name fix is documented in in-game Patch Notes', patchNotesSource.includes('GEAR OWNER CHARACTER NAME & EQUIP CLARITY') && patchNotesSource.includes('แสดงชื่อเรนเจอร์จริงตามภาษาที่เลือก'), true)
