@@ -128,6 +128,7 @@ declare
   v_contribution public.guild_raid_contributions%rowtype;
   v_damage bigint;
   v_remaining bigint;
+  v_daily integer;
   v_result jsonb;
 begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then raise exception 'server role required'; end if;
