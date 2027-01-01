@@ -62,5 +62,11 @@ try {
   assert.equal(replaced[0]['front-0'], 'party_3')
   assert.deepEqual(cleanFormation(null, rows), [emptyTeam(), emptyTeam()])
   assert.deepEqual(cleanFormation(['bad', 123], rows), [emptyTeam(), emptyTeam()])
+  const lobbySource = await readFile('src/play/Lobby.tsx', 'utf8')
+  const showcaseCss = await readFile('src/play/lobby-clean.css', 'utf8')
+  assert.match(lobbySource, /\[0,1,2\]\.map\(slot =>/, 'lobby renders exactly three showcase slots')
+  assert.match(lobbySource, /<HeroArt id=\{row\.item\.id\} config=\{row\.config\} \/>/, 'each selected Ranger uses the same animated HeroArt renderer as the featured Ranger above')
+  assert.match(showcaseCss, /\.rd-showcase-art\s*\{[^}]*height:120px/, 'showcase animation has a bounded desktop viewport')
+  assert.match(showcaseCss, /\.rd-showcase-art,\.rd-showcase-empty\s*\{height:96px\}/, 'showcase animation has a responsive mobile viewport')
   console.log('✓ Player roster: authored classes, grouping, migration, duplicate prevention, three-Ranger cap and empty catalogs')
 } finally { await rm(output, { force: true }) }
