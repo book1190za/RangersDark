@@ -98,7 +98,6 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const startLock = useRef(false)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
-  useEffect(() => { setMusicScene(stage === 'battle' && !stageComplete ? 'battle' : 'lobby') }, [stage, stageComplete])
   useEffect(() => {
     const unlock = () => unlockGameAudio()
     const click = (event: MouseEvent) => {
@@ -527,6 +526,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const rerender = useCallback(() => force(n => n + 1), [])
   const [waveIndex, setWaveIndex] = useState(0)
   const [stageComplete, setStageComplete] = useState(false)
+  useEffect(() => { setMusicScene(stage === 'battle' && !stageComplete ? 'battle' : 'lobby') }, [stage, stageComplete])
   const [autoNextCountdown, setAutoNextCountdown] = useState<number | null>(null)
   const onNextRef = useRef(onNext)
   onNextRef.current = onNext
