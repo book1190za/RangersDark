@@ -712,3 +712,16 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .rd-sound-test{min-height:38px;border:1px solid #d7b365;border-radius:8px;background:linear-gradient(180deg,#f2d28b,#c18d3e);color:#18232b;font-weight:900}
 .rd-sound-panel>p{margin:0;color:#91a5a8;font-size:10px;line-height:1.5}
 @media(max-width:760px){.rd-sound-panel{position:fixed;top:72px;right:10px;width:min(320px,calc(100vw - 20px));z-index:120}.rd-sound-settings>summary{min-width:38px;min-height:38px;padding:3px 5px}}
+
+
+/* Header popovers: keep expandable controls anchored and prevent stacked overlays on mobile. */
+.ep-game-topbar{position:sticky;top:0;z-index:80;overflow:visible}
+.ep-topbar-right{position:relative;z-index:81;isolation:isolate;align-items:center}
+.pwa-install-wrap,.rd-sound-settings{position:relative;z-index:82}
+.pwa-install-help,.rd-sound-panel{z-index:120;max-height:min(72dvh,560px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:760px){
+ .ep-game-topbar{overflow:visible}
+ .ep-topbar-right{position:relative;z-index:81}
+ .pwa-install-help{position:absolute;top:calc(100% + 10px);right:0;left:auto;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 100px)}
+ .rd-sound-panel{position:absolute;top:calc(100% + 10px);right:0;left:auto;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 100px)}
+}
