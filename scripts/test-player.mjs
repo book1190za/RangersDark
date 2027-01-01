@@ -171,7 +171,7 @@ function runToEnd(p, maxSec = 60) {
   p.update(100)
   check('x4 after first 100ms stays in cast at 24 frames', p.globalFrame, 24)
   p.update(100)
-  check('x4 after second 100ms enters release at correct 45-frame boundary', p.globalFrame, 52)
+  check('x4 after second 100ms crosses cast boundary without skipping release', p.globalFrame, 45)
   check('x4 release phase remains active after crossing', p.phase, 'release')
 }
 
