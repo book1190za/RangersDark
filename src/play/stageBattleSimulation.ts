@@ -223,11 +223,13 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         assert(recordedTarget, 'player target does not exist')
         const target = selectable.includes(recordedTarget)
           ? recordedTarget
-          : !recordedTarget.alive
+          : entry.automated
             ? (autoPlan?.action === action && selectable.includes(autoPlan.target)
               ? autoPlan.target
               : selectable[0])
-            : undefined
+            : !recordedTarget.alive
+              ? selectable[0]
+              : undefined
         assert(target, 'player target is not selectable')
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
