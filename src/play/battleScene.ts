@@ -33,6 +33,7 @@ import { properNameZhTw } from './zhNames'
 import { PANEL_FACE_ZOOM, drawFocused, imageReady, portraitCenter } from '@/lib/portrait'
 import { adaptRangerConfigForGameplay } from '@/lib/gameplayAdapter'
 import { advanceChargeProgress, initialChargeProgress, shouldReleaseChargedAction } from './chargeRules'
+import { playGameSfx } from './audio'
 
 export { STATUS_LABEL } from './statusLabels'
 
@@ -1095,6 +1096,7 @@ export class BattleScene {
     actor.dodgeWalking = false
 
     this.battle.commitAction(actorUnit, action)
+    playGameSfx(action === 'attack' ? 'attack' : 'skill')
     this.phase = 'acting'
     // สกิลที่ตั้งคัตซีนไว้: เล่นคัตซีนให้จบก่อน แล้วค่อยออกท่าจริง
     const play = this.cutinFor(actor, action)
@@ -1115,6 +1117,7 @@ export class BattleScene {
     summoner.dodging = false
     summoner.dodgeWalking = false
     this.battle.commitSummon(summonerUnit, casterUnit, action)
+    playGameSfx('summon')
     // ตัวอัญเชิญยืนหน้าที่ยืนเดิมของผู้อัญเชิญนิดหนึ่ง (Y เดียวกัน + นิดเดียว = อยู่ชั้นหน้าผู้อัญเชิญ)
     caster.slot = { x: summoner.slot.x + summoner.facing * SUMMON_AHEAD_PX, y: summoner.slot.y + 1 }
     caster.facing = summoner.facing
@@ -1311,6 +1314,7 @@ export class BattleScene {
     const deferredUntil = this.deferredDeathUntil.get(v.unit.uid)
     if (deferredUntil !== undefined && this.time < deferredUntil) return
     this.deferredDeathUntil.delete(v.unit.uid)
+    playGameSfx('ko')
 
     v.reacting = false
     v.dodging = false
@@ -1513,6 +1517,7 @@ export class BattleScene {
     if (hit.evaded) {
       this.popup(v, t('miss'), '#e5e7eb', false)
     } else if (hit.damage > 0) {
+      playGameSfx(hit.crit ? 'critical' : 'hit')
       this.popup(
         v,
         String(hit.damage) + (hit.elementMult > 1 ? ' ▲' : hit.elementMult < 1 ? ' ▼' : ''),

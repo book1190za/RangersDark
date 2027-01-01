@@ -687,3 +687,28 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
   .ep-team-proof { border-radius: 12px; }
   .ep-team-footer { padding: 14px; }
 }
+
+
+/* LINE RANGERS-inspired original game audio controls. */
+.rd-sound-settings{position:relative;z-index:90;flex:0 0 auto}
+.rd-sound-settings>summary{list-style:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:42px;min-height:42px;padding:4px 7px;border:1px solid #e6c06b55;border-radius:10px;background:linear-gradient(145deg,#263c3d,#15252d);color:#f4d38a;cursor:pointer;user-select:none}
+.rd-sound-settings>summary::-webkit-details-marker{display:none}
+.rd-sound-settings>summary span{font-size:20px;line-height:1}
+.rd-sound-settings>summary small{font-size:9px;font-weight:800;letter-spacing:.5px}
+.rd-sound-settings[open]>summary{border-color:#f2cc79;background:#3b3a2b}
+.rd-sound-panel{position:absolute;top:calc(100% + 10px);right:0;width:min(320px,calc(100vw - 24px));padding:15px;border:1px solid #c59b55;border-radius:14px;background:linear-gradient(155deg,#1d3439,#101c28 72%);box-shadow:0 18px 50px #000b;color:#f8f1df;display:grid;gap:12px}
+.rd-sound-heading,.rd-sound-toggle>span,.rd-sound-slider>span{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rd-sound-heading b{font-size:14px}
+.rd-sound-heading button{border:0;background:none;color:#e7c477;font-size:11px}
+.rd-sound-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #ffffff17;border-radius:9px;background:#ffffff08}
+.rd-sound-toggle>span{align-items:flex-start;flex-direction:column;gap:2px}
+.rd-sound-toggle b{font-size:12px}
+.rd-sound-toggle small{font-size:10px;color:#9db0b3}
+.rd-sound-toggle input{width:20px;height:20px;accent-color:#e7bd65;flex:none}
+.rd-sound-slider{display:grid;gap:6px;padding:0 2px}
+.rd-sound-slider span{font-size:11px;color:#c4d0ca}
+.rd-sound-slider b{color:#f4d38a;font-variant-numeric:tabular-nums}
+.rd-sound-slider input{width:100%;accent-color:#e7bd65}
+.rd-sound-test{min-height:38px;border:1px solid #d7b365;border-radius:8px;background:linear-gradient(180deg,#f2d28b,#c18d3e);color:#18232b;font-weight:900}
+.rd-sound-panel>p{margin:0;color:#91a5a8;font-size:10px;line-height:1.5}
+@media(max-width:760px){.rd-sound-panel{position:fixed;top:72px;right:10px;width:min(320px,calc(100vw - 20px));z-index:120}.rd-sound-settings>summary{min-width:38px;min-height:38px;padding:3px 5px}}
