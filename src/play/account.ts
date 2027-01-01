@@ -238,10 +238,10 @@ export async function summonServerCollabCharacters(count: 1 | 10, requestId: str
   return result
 }
 
-export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise<'local-only'> {
-  const session = await validSession()
-  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
-  return 'local-only'
+/** The authenticated account is backed by server-owned progression actions; never upload browser-authored legacy JSON. */
+export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise<'server-authoritative'> {
+  await initializeServerProgress()
+  return 'server-authoritative'
 }
 
 
