@@ -50,6 +50,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild }:
         <button className="rd-clean-mode mode-collection" onClick={onCharacters}><span>02 · COLLECTION</span><b>คลังเรนเจอร์</b><small>ดูตัวละคร สกิล ธาตุ และรายละเอียด</small><i>↗</i></button>
         <button className="rd-clean-mode mode-team" onClick={onTeam}><span>03 · FORMATION</span><b>จัดทีมต่อสู้</b><small>จัดตำแหน่งและเตรียมทีมให้พร้อม</small><i>↗</i></button>
         <button className="rd-clean-mode mode-guild" onClick={onGuild}><span>04 · COMMUNITY</span><b>กิล & กิลเรด</b><small>รวมพลังสมาชิก ปราบบอส และชิงอันดับ</small><i>↗</i></button>
+        <button className="rd-clean-mode mode-patch" onClick={onPatchNotes}><span>05 · GAME NEWS</span><b>แพทโน๊ต</b><small>อ่านข่าวอัปเดตและรายการแก้ไขล่าสุด</small><i>↗</i></button>
       </div>
     </section>
     <footer className="rd-clean-footer"><span>RANGERS DARK</span><small>PLAY TOGETHER · RISE TOGETHER</small><span>{data.length} playable classes</span></footer>
