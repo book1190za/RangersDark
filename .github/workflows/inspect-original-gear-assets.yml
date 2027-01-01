@@ -13,7 +13,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --silent --show-error --location -A "Mozilla/5.0" \
+          curl --silent --show-error --location --max-time 15 -A "Mozilla/5.0" \
             "https://rangers.lerico.net/en/data-updates-book" --output /tmp/handbook.html
           echo "Handbook script references:"
           grep -Eo '<script[^>]+src="[^"]+"' /tmp/handbook.html || true
@@ -22,7 +22,7 @@ jobs:
           while IFS= read -r src; do
             case "$src" in http*) url="$src" ;; /*) url="https://rangers.lerico.net$src" ;; *) url="https://rangers.lerico.net/$src" ;; esac
             name=$(basename "$src" | sed 's/[^A-Za-z0-9._-]/_/g')
-            curl --silent --show-error --location -A "Mozilla/5.0" "$url" --output "/tmp/handbook-js/$name" || true
+            curl --silent --show-error --location --max-time 15 -A "Mozilla/5.0" "$url" --output "/tmp/handbook-js/$name" || true
           done < /tmp/handbook-scripts.txt
           echo "Bundle references to archive paths:"
           grep -RoiE '.{0,120}(gear_icon|data-updates-book|\.zip|download).{0,160}' /tmp/handbook-js | head -100 || true
@@ -47,7 +47,7 @@ jobs:
           valid=0
           for url in "${urls[@]}"; do
             echo "Trying $url"
-            status=$(curl --silent --show-error --location --retry 1 -A "Mozilla/5.0" \
+            status=$(curl --silent --show-error --location --retry 1 --max-time 10 -A "Mozilla/5.0" \
               -H "Referer: https://rangers.lerico.net/en/data-updates-book" \
               -w "%{http_code} %{content_type}" "$url" -o /tmp/gear-icons-candidate.zip || true)
             echo "HTTP/content-type: $status"
