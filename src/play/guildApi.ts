@@ -1,5 +1,7 @@
 import { accountConfigured, validSession, type AccountSession } from './account'
-import { loadProfile, saveProfile } from './profile'
+import { loadProfile, saveProfile, applyServerProfile } from './profile'
+import { initializeServerProgress } from './account'
+import type { StageTeamSlot, StageWaveActionLog } from './stageBattleApi'
 
 declare global {
   interface Window { RANGERSDARK_SUPABASE?: { url?: string; anonKey?: string } }
@@ -9,7 +11,7 @@ const KEY = window.RANGERSDARK_SUPABASE?.anonKey ?? ''
 
 export type Guild = { id: string; name: string; description: string; leader_id: string; member_count: number; raid_points: number; created_at: string }
 export type GuildMember = { guild_id: string; user_id: string; display_name: string; role: 'leader' | 'officer' | 'member'; joined_at: string; last_active_at: string }
-export type RaidBoss = { id: string; name: string; asset_variant_id: string; description: string; base_hp: number }
+export type RaidBoss = { id: string; name: string; asset_variant_id: string; description: string; base_hp: number; hp_remaining?: number; hp_total?: number }
 export type RaidCycle = { id: string; boss_id: string; starts_at: string; ends_at: string; status: string }
 export type RaidScore = { cycle_id: string; guild_id: string; damage: number; boss_hp_remaining: number; boss_hp_total: number; attacks: number; updated_at: string; first_attack_at: string }
 export type RaidContribution = { cycle_id: string; guild_id: string; user_id: string; damage: number; attacks: number; daily_attempts: number; daily_date: string }
@@ -74,10 +76,28 @@ export async function leaveGuild(): Promise<void> { await rpc('guild_leave') }
 export async function manageGuildMember(userId: string, action: 'promote' | 'demote' | 'kick'): Promise<void> {
   await rpc('guild_manage_member', { p_target: userId, p_action: action })
 }
-export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage: number; remaining_hp: number; boss_hp: number; daily_attempts: number; daily_limit: number }> {
-  // Never trust damage calculated in the browser. The database RPC is revoked
-  // until a server-side deterministic replay validates the actual battle.
-  throw new Error('SERVER_AUTHORITATIVE_RAID_DISABLED: ระบบกิลเรดจะเปิดอีกครั้งเมื่อเซิร์ฟเวอร์ตรวจสอบผลการต่อสู้ได้')
+export type GuildRaidBattleStart = {
+  battle_id: string; seed: number; boss_id: string; guild_id: string; cycle_id: string
+  boss_hp_remaining: number; boss_hp_total: number; daily_attempts: number; daily_limit: number
+}
+export type GuildRaidBattleResult = {
+  status: string; damage: number; remaining_hp: number; boss_hp: number
+  cycle_id: string; daily_attempts: number; daily_limit: number
+}
+export async function startGuildRaidBattle(boss: RaidBoss, team: StageTeamSlot[], requestId = crypto.randomUUID() as string): Promise<GuildRaidBattleStart> {
+  return request<GuildRaidBattleStart>('/functions/v1/player-stage-battle', {
+    method: 'POST', body: JSON.stringify({ action: 'raid_start', boss_id: boss.id, team, request_id: requestId }),
+  })
+}
+export async function finishGuildRaidBattle(battleId: string, actionLogs: StageWaveActionLog[]): Promise<GuildRaidBattleResult> {
+  return request<GuildRaidBattleResult>('/functions/v1/player-stage-battle', {
+    method: 'POST', body: JSON.stringify({ action: 'raid_finish', battle_id: battleId, action_logs: actionLogs }),
+  })
+}
+export async function cancelGuildRaidBattle(battleId: string): Promise<GuildRaidBattleResult> {
+  return request<GuildRaidBattleResult>('/functions/v1/player-stage-battle', {
+    method: 'POST', body: JSON.stringify({ action: 'raid_cancel', battle_id: battleId }),
+  })
 }
 
 /**
@@ -88,25 +108,17 @@ export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage:
 export async function reconcileGuildRewards(rewards: RaidReward[]): Promise<void> {
   const session = await validSession()
   if (!session) return
-
   const profile = loadProfile()
   const processed = new Set(profile.processedGuildRewardIds)
-  const pending = rewards.filter(item =>
-    !processed.has(item.id)
-    && Number.isFinite(Number(item.diamonds))
-    && Number(item.diamonds) > 0
-  )
+  const pending = rewards.filter(item => !processed.has(item.id) && Number(item.diamonds) > 0)
   if (!pending.length) return
-
-  const rewardTotal = pending.reduce((sum, item) => sum + Math.floor(Number(item.diamonds)), 0)
-  const nextProfile = {
-    ...profile,
-    gem: Math.max(0, Math.floor(profile.gem)) + rewardTotal,
+  const snapshot = await initializeServerProgress()
+  applyServerProfile(snapshot.profile)
+  const current = loadProfile()
+  if (!saveProfile({
+    ...current,
     processedGuildRewardIds: [...processed, ...pending.map(item => item.id)].slice(-5000),
-  }
-  if (!saveProfile(nextProfile)) {
-    throw new Error('บันทึกรางวัลกิลลงอุปกรณ์ไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บแล้วลองใหม่')
-  }
+  })) throw new Error('บันทึกสถานะรางวัลกิลไม่สำเร็จ')
 }
 
 export async function transferGuildLeadership(userId: string): Promise<void> {
