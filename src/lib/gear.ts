@@ -72,9 +72,13 @@ export interface GearTemplate {
   name: Named
   /** รูปไอคอน (public/gear/) */
   icon: string
+  /** Fixed source effects that are always active in addition to the rolled options. */
+  fixed?: StatLine[]
+  /** Original LINE Rangers role type for featured gear; informational in this battle system. */
+  category?: 'str' | 'agi' | 'int'
 }
 
-export type SetId = 'blaze' | 'tide' | 'gale' | 'dawn' | 'masque'
+export type SetId = 'blaze' | 'tide' | 'gale' | 'dawn' | 'masque' | 'christmas'
 
 export interface SetDef {
   id: SetId
@@ -116,6 +120,12 @@ export const SETS: Record<SetId, SetDef> = {
     id: 'masque', element: 'dark', name: N('Midnight Masque', 'หน้ากากเที่ยงคืน', '午夜假面', '真夜中の仮面'),
     two: { stats: [L('crit', 8)] },
     three: { stats: [L('critDmg', 30), L('skillHit', 10)] },
+  },
+  christmas: {
+    id: 'christmas', element: 'light', name: N('Christmas Collection', 'คอลเลกชันคริสต์มาส', '聖誕系列', 'クリスマスコレクション'),
+    // The source 9★ pieces are individually tuned; do not add an invented set bonus.
+    two: {},
+    three: {},
   },
 }
 export const SET_IDS = Object.keys(SETS) as SetId[]
@@ -160,6 +170,23 @@ export const GEAR: GearTemplate[] = [
     N('Brown’s Sunny Cookie', 'คุกกี้ตะวันของบราวน์', '熊大陽光餅乾', 'ブラウンのお日さまクッキー')),
   G('bandana_star', 'acc', 'common', 'dark', 'masque', L('critDmg', 15),
     N('Night Star Bandana', 'ผ้าโพกหัวดาวรัตติกาล', '暗夜之星頭巾', '夜星のバンダナ')),
+
+  // ── LINE Rangers Christmas 9★ featured gear (2026) ──
+  {
+    ...G('christmas_snowman_hammer', 'weapon', 'mythic', 'light', 'christmas', L('atk', 74),
+      N('Christmas Snowman Hammer', 'ค้อนตุ๊กตาหิมะคริสต์มาส', '聖誕雪人槌', 'クリスマススノーマンハンマー')),
+    category: 'int', fixed: [L('skillHit', 4)],
+  },
+  {
+    ...G('christmas_tree_skate_boots', 'armor', 'mythic', 'light', 'christmas', L('skillEvade', 8.4),
+      N('Christmas Tree Skate Boots', 'รองเท้าสเก็ตต้นคริสต์มาส', '聖誕樹溜冰靴', 'クリスマスツリースケートブーツ')),
+    category: 'agi',
+  },
+  {
+    ...G('christmas_blessing_keychain', 'acc', 'mythic', 'light', 'christmas', L('spd', 7),
+      N('Christmas Blessing Keychain', 'พวงกุญแจพรคริสต์มาส', '聖誕祝福鑰匙圈', 'クリスマス祝福キーホルダー')),
+    category: 'str', fixed: [L('skillRes', 8.4)],
+  },
 ]
 export const GEAR_BY_ID: Record<string, GearTemplate> = Object.fromEntries(GEAR.map(g => [g.id, g]))
 
@@ -252,7 +279,7 @@ export function gearStatLines(items: GearItem[], heroElement?: Element): StatLin
   for (const it of items) {
     if (!GEAR_BY_ID[it.tpl]) continue
     const l = itemLines(it, heroElement)
-    lines.push(l.main, ...l.subs)
+    lines.push(l.main, ...(tpl.fixed ?? []), ...l.subs)
     if (l.elemOn) lines.push(l.elem)
   }
   for (const b of activeSetBonuses(items)) lines.push(...(b.stats ?? []))
