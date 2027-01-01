@@ -54,7 +54,7 @@ import { BattleAI } from './ai.ts'
 import { playableIdentityOfRanger, type AssetVariantId, type CharacterId, type ClassId } from './lib/characterModel.ts'
 import type {
   AbilityCondition, AbilityTrigger, BattleRulesV1, GameplayClass, GameplayEffect, GameplayEffectType,
-} from './lib/gameplaySchema'
+} from './lib/gameplaySchema.ts'
 import { gameplayEffectToLegacy, gameplayEffectsSupported, gameplayNormalAttackSkill } from './lib/gameplayAdapter.ts'
 
 /** smart = ให้คะแนนทุกทางเลือก · basic = แบบเดิม (สุ่มท่า ตีตัวเลือดน้อยสุด) · random = สุ่มล้วน */
