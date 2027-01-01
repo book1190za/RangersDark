@@ -173,11 +173,12 @@
 @media(max-width:640px){.ep-game-panel{padding:6px}.ep-game-panel-card{max-height:calc(100dvh - 12px);border-radius:14px}.ep-game-panel-card>.ep-selection,.ep-game-panel-card>.ep-stage-page,.ep-game-panel-card>.ep-team-page{padding-left:14px;padding-right:14px}}
 
 /* Unified in-game shell: navigation and all game screens remain inside one game viewport. */
-.ep-game-shell{min-height:100dvh;background:radial-gradient(ellipse at 72% 12%,#244b53 0,transparent 42%),#08131d;color:#f5f1e7;display:flex;flex-direction:column}
-.ep-game-topbar{height:76px;flex:0 0 76px;padding:10px clamp(16px,3vw,42px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;background:#07111be8}
+.ep-game-shell{min-height:100dvh;min-width:0;width:100%;max-width:100%;background:radial-gradient(ellipse at 72% 12%,#244b53 0,transparent 42%),#08131d;color:#f5f1e7;display:flex;flex-direction:column}
+.ep-game-topbar{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:76px;height:auto;flex:0 0 auto;padding:10px clamp(12px,3vw,42px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff18;background:#07111be8}
+.ep-game-topbar>*{min-width:0;max-width:100%}
 .ep-game-topbar .ep-brand{padding:0;background:none;border:0;text-align:left;font-size:22px;letter-spacing:2px;font-weight:900;color:#fff}
 .ep-game-topbar .ep-brand span{color:#edb955}.ep-game-topbar .ep-brand small{display:block;color:#8fa4ac;font-size:9px;letter-spacing:3px;margin-top:3px}
-.ep-topbar-right{display:flex;align-items:center;gap:20px}.ep-game-body{flex:1;min-height:calc(100dvh - 76px);display:grid;grid-template-columns:104px minmax(0,1fr)}
+.ep-topbar-right{display:flex;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:clamp(8px,1.5vw,20px)}.ep-topbar-right>*{min-width:0;max-width:100%;flex:0 1 auto}.ep-topbar-right button{max-width:100%;white-space:normal}.ep-game-body{flex:1;min-height:calc(100dvh - 76px);display:grid;grid-template-columns:104px minmax(0,1fr)}
 .ep-game-nav{display:flex;flex-direction:column;gap:10px;padding:24px 12px;background:#07111bd9;border-right:1px solid #ffffff16}
 .ep-game-nav button{min-height:76px;border:1px solid transparent;border-radius:12px;background:transparent;color:#8ea3aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .ep-game-nav button b{font-size:25px;line-height:1;color:#d2b16e}.ep-game-nav button span{font-size:9px;font-weight:900;letter-spacing:1px}
@@ -790,3 +791,42 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .rd-modal-dismiss:disabled{opacity:.55;cursor:wait}
 .rd-modal-dismiss:focus-visible,.inapp-notice-dismiss:focus-visible{outline:3px solid #ffe5a0;outline-offset:3px}
 .inapp-notice-dismiss{min-height:36px;padding:7px 13px;border:1px solid #f3dba8;border-radius:7px;background:linear-gradient(135deg,#ffe5a0,#c9903d);color:#27170f;font-size:12px;font-weight:900;cursor:pointer;touch-action:manipulation}
+
+
+/* Responsive game header: keep every account/tool control inside the viewport. */
+@media (max-width: 760px) {
+  .ep-game-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    align-items: start;
+    gap: 9px;
+    padding: 10px max(12px, env(safe-area-inset-left)) 10px max(12px, env(safe-area-inset-right));
+  }
+  .ep-game-topbar .ep-brand {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+  }
+  .ep-game-topbar .ep-brand small {
+    max-width: 100%;
+    font-size: 8px;
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+  }
+  .ep-topbar-right {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 7px 9px;
+  }
+  .ep-topbar-right>* {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .ep-game-topbar { padding-left: 10px; padding-right: 10px; }
+  .ep-topbar-right { gap: 6px 7px; }
+}
