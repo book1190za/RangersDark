@@ -82,8 +82,8 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
           onSessionChange?.(true)
           const serverReady = await bootstrapServerProfile()
           setMessage(serverReady
-            ? 'สมัครสำเร็จ · โปรไฟล์เซิร์ฟเวอร์เริ่มต้นแล้ว · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'
-            : 'สมัครสำเร็จ · โปรไฟล์เซิร์ฟเวอร์ยังเชื่อมต่อไม่ได้ · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้')
+            ? 'สมัครสำเร็จ · โปรไฟล์เซิร์ฟเวอร์พร้อมใช้งาน · ความคืบหน้าหลังจากนี้บันทึกผ่านระบบเกมบนเซิร์ฟเวอร์ · เซฟเก่าในเครื่องไม่ถูกนำเข้าอัตโนมัติ'
+            : 'สมัครสำเร็จ · ยังเชื่อมต่อโปรไฟล์เซิร์ฟเวอร์ไม่ได้ · กรุณาอย่าเริ่มเล่นจนกว่าจะเชื่อมต่อสำเร็จ')
         } else {
           setMessage('สมัครสำเร็จแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')
           setMode('login')
@@ -94,8 +94,8 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
         onSessionChange?.(true)
         const serverReady = await bootstrapServerProfile()
         setMessage(serverReady
-          ? 'เข้าสู่ระบบสำเร็จ · โปรไฟล์เซิร์ฟเวอร์เริ่มต้นแล้ว · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'
-          : 'เข้าสู่ระบบสำเร็จ · โปรไฟล์เซิร์ฟเวอร์ยังเชื่อมต่อไม่ได้ · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้')
+          ? 'เข้าสู่ระบบสำเร็จ · โปรไฟล์เซิร์ฟเวอร์พร้อมใช้งาน · ความคืบหน้าหลังจากนี้บันทึกผ่านระบบเกมบนเซิร์ฟเวอร์ · เซฟเก่าในเครื่องไม่ถูกนำเข้าอัตโนมัติ'
+          : 'เข้าสู่ระบบสำเร็จ · ยังเชื่อมต่อโปรไฟล์เซิร์ฟเวอร์ไม่ได้ · กรุณาอย่าเริ่มเล่นจนกว่าจะเชื่อมต่อสำเร็จ')
       }
       setPassword('')
     } catch (err) { setError(err instanceof Error ? err.message : 'ดำเนินการไม่สำเร็จ') }
@@ -124,12 +124,12 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
             <strong>{session.user.email ?? 'RangersDark Member'}</strong>
             <span>{serverProfileStatus === 'ready'
-              ? 'บัญชีเชื่อมต่อแล้ว · โปรไฟล์เซิร์ฟเวอร์เริ่มต้นแล้ว · ความคืบหน้าเกมเดิมยังอยู่ในเครื่อง'
+              ? 'บัญชีเชื่อมต่อแล้ว · ความคืบหน้าหลังจากนี้บันทึกผ่านระบบเกมบนเซิร์ฟเวอร์ · เซฟเก่าในเครื่องไม่ถูกนำเข้าอัตโนมัติ'
               : serverProfileStatus === 'loading'
                 ? 'บัญชีเชื่อมต่อแล้ว · กำลังเตรียมโปรไฟล์เซิร์ฟเวอร์…'
                 : serverProfileStatus === 'error'
-                  ? 'บัญชีเชื่อมต่อแล้ว · ยังเชื่อมโปรไฟล์เซิร์ฟเวอร์ไม่ได้ · ข้อมูลเกมยังอยู่ในเครื่อง'
-                  : 'บัญชีเชื่อมต่อแล้ว · ข้อมูลเกมบันทึกในอุปกรณ์นี้'}</span>
+                  ? 'บัญชีเชื่อมต่อแล้ว · โปรไฟล์เซิร์ฟเวอร์ยังไม่พร้อม · กรุณาอย่าเริ่มเล่นจนกว่าจะเชื่อมต่อสำเร็จ'
+                  : 'บัญชีเชื่อมต่อแล้ว · กำลังตรวจสอบข้อมูลความคืบหน้าจากเซิร์ฟเวอร์'}</span>
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
