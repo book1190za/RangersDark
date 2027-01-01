@@ -7,11 +7,9 @@ import { pathToFileURL } from 'node:url'
 const ROOT = process.cwd()
 const edgeEntry = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
-const edgeBattle = await readFile('supabase/functions/player-stage-battle/battle.ts', 'utf8')
-const edgeAi = await readFile('supabase/functions/player-stage-battle/ai.ts', 'utf8')
-assert.ok(edgeEntry.includes("from './stageBattleSimulation.ts'"), 'Edge Function must bundle the authoritative simulator locally')
+assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
+assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
 assert.deepEqual(edgeConfig, {}, 'Edge Function must not require a remote import map')
-assert.ok(!edgeBattle.includes("@/lib/") && !edgeAi.includes("@/lib/"), 'Deno battle dependencies must use explicit local imports')
 const bundle = async (entry, name) => {
   const outfile = path.join(ROOT, 'node_modules', '.tmp-' + name + '.mjs')
   await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent', alias: { '@': path.join(ROOT, 'src') } })
