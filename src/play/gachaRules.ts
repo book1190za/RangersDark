@@ -2,9 +2,13 @@ import { gameplayEffectsSupported } from '../lib/gameplayAdapter'
 import type { GameplayClass } from '../lib/gameplaySchema'
 
 /** Shared summon odds and consolation payouts. */
-export const GACHA_GOLD_CHANCE = 0.60
+export const GACHA_GOLD_CHANCE = 0.70
 export const GACHA_ITEM_POOL_CHANCE = 1 - GACHA_GOLD_CHANCE
-/** Conditional star distribution for a Ranger after the 40% Ranger-pool roll. */
+/** Gear banner keeps its existing independent 60% Gold / 40% gear odds. */
+export const GEAR_GACHA_GOLD_CHANCE = 0.60
+export const GEAR_GACHA_ITEM_POOL_CHANCE = 1 - GEAR_GACHA_GOLD_CHANCE
+export const gearGachaItemChance = (poolSize: number): number => poolSize > 0 ? GEAR_GACHA_ITEM_POOL_CHANCE / poolSize : 0
+/** Conditional star distribution for a Ranger after the 30% Ranger-pool roll. */
 export const GACHA_RARITY_RATES = [
   { rarity: 5, chance: 0.05 },
   { rarity: 4, chance: 0.20 },
