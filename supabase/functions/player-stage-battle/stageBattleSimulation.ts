@@ -81,23 +81,28 @@ function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rul
   }
 }
 
+/** Keep the Edge Function replay stats mapping byte-for-byte equivalent to the client engine. */
+export function enemyBattleStats(stats: GameplayClass['stats'], skillRes = 0): Stats {
+  return {
+    hp: Math.max(1, stats.hp),
+    atk: Math.max(0, stats.attack),
+    def: 0,
+    spd: 100,
+    crit: stats.critRate,
+    critDmg: stats.critDamage * 100,
+    evade: 0,
+    hit: stats.hitRate,
+    skillEvade: 0,
+    skillHit: stats.hitRate,
+    skillRes: Math.max(0, Number(skillRes) || 0),
+    skillDmgRes: 0,
+  }
+}
+
 function enemySetup(enemy: GameplayEnemy, slot: string, rules: BattleRulesV1, skillResByAsset: Record<string, number> = {}): UnitSetup {
   const [row, laneText] = slot.split('-') as [Row, string]
   const cls = enemyAsCombatClass(enemy)
-  const stats: Stats = {
-    hp: Math.max(1, cls.stats.hp),
-    atk: Math.max(0, cls.stats.attack),
-    def: 0,
-    spd: 100,
-    crit: cls.stats.critRate,
-    critDmg: cls.stats.critDamage * 100,
-    evade: 0,
-    hit: cls.stats.hitRate,
-    skillEvade: 0,
-    skillHit: cls.stats.hitRate,
-    skillRes: Math.max(0, Number(skillResByAsset[enemy.assetVariantId] ?? 0)),
-    skillDmgRes: 0,
-  }
+  const stats = enemyBattleStats(cls.stats, skillResByAsset[enemy.assetVariantId] ?? 0)
   return {
     rangerId: enemy.assetVariantId,
     characterId: cls.characterId,
