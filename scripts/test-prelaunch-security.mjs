@@ -266,8 +266,8 @@ const gachaPageSource = await fs.readFile(new URL('../src/play/GachaPage.tsx', i
 assert.ok(gachaPageSource.includes('summonServerGear') && gachaPageSource.includes("if(tab==='gear')"), 'gear banner must use the server-side summon path')
 const gearCollectionSource = await fs.readFile(new URL('../src/play/collection.ts', import.meta.url), 'utf8')
 assert.ok(gearCollectionSource.includes('applyServerGear') && gearCollectionSource.includes('serverGearUids'), 'server gear sync must preserve legacy local gear without treating it as server-owned')
-assert.ok(playMode.includes('STAGE_DROP_ITEMS.basic_stone.name[lang]') && playMode.includes('×1'), 'stage victory UI must show the guaranteed server basic stone')
-assert.ok(playMode.includes('stageDef.order % 5 === 0') && playMode.includes('STAGE_DROP_ITEMS.advanced_stone.name[lang]'), 'boss stage victory UI must show the guaranteed advanced stone')
+assert.ok(playMode.includes('stageGuaranteedItemsFor(stageDef)') && playMode.includes('STAGE_DROP_ITEMS[id].name[lang]') && playMode.includes('firstClearReward && stageDef'), 'stage victory UI must show guaranteed items only on the first clear')
+assert.ok(playMode.includes('stageGuaranteedItemsFor(stageDef)') && playMode.includes('firstClearReward'), 'boss stage guaranteed advanced stone must be tied to first clear')
 assert.ok(!playMode.includes('attackGuildBoss('), 'client must not submit a damage number to the legacy raid API')
 
 
