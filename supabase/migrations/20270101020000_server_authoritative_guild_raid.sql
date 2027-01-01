@@ -98,6 +98,12 @@ begin
   values(v_cycle.id,v_member.guild_id,0,v_hp_total,v_hp_total)
   on conflict(cycle_id,guild_id) do nothing;
   select * into v_score from public.guild_raid_scores where cycle_id=v_cycle.id and guild_id=v_member.guild_id for update;
+  if v_score.boss_hp_total=0 then
+    update public.guild_raid_scores
+    set boss_hp_total=v_hp_total,boss_hp_remaining=greatest(0,v_hp_total-damage),updated_at=now()
+    where cycle_id=v_cycle.id and guild_id=v_member.guild_id;
+    select * into v_score from public.guild_raid_scores where cycle_id=v_cycle.id and guild_id=v_member.guild_id for update;
+  end if;
   if v_score.boss_hp_remaining<=0 then raise exception 'กิลของคุณปราบบอสประจำสัปดาห์ได้แล้ว'; end if;
 
   insert into public.guild_raid_contributions(cycle_id,guild_id,user_id,daily_date)
