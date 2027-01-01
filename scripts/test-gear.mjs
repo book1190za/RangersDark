@@ -29,8 +29,8 @@ const check = (name, got, want) => {
 const base = { hp: 5000, atk: 400, def: 250, spd: 100, crit: 10, critDmg: 150, evade: 5, hit: 5, skillEvade: 5, skillHit: 5, skillRes: 10 }
 
 // ── ข้อมูลอุปกรณ์ ──
-check('อุปกรณ์ 15 แบบ', G.GEAR.length, 15)
-check('อาวุธ/เกราะ/เครื่องประดับ อย่างละ 5', G.GEAR_SLOTS.map(s => G.GEAR.filter(g => g.slot === s).length), [5, 5, 5])
+check('อุปกรณ์ 18 แบบ รวมเกียร์คริสต์มาสต้นแบบ', G.GEAR.length, 18)
+check('อาวุธ/เกราะ/เครื่องประดับ อย่างละ 6', G.GEAR_SLOTS.map(s => G.GEAR.filter(g => g.slot === s).length), [6, 6, 6])
 check('มีครบ 5 ระดับ', G.RARITIES.every(r => G.GEAR.some(g => g.rarity === r)), true)
 check('ทุกชิ้นมีชื่อครบ 4 ภาษา', G.GEAR.every(g => ['en', 'th', 'zh', 'jp'].every(l => g.name[l])), true)
 check('เซ็ตละ 3 ชิ้น ครบทุกช่อง', G.SET_IDS.every(id => {
@@ -38,7 +38,12 @@ check('เซ็ตละ 3 ชิ้น ครบทุกช่อง', G.SET_
   return p.length === 3 && new Set(p.map(g => g.slot)).size === 3
 }), true)
 check('ทุกชิ้นธาตุตรงกับเซ็ตของตัวเอง', G.GEAR.every(g => G.SETS[g.set].element === g.element), true)
-check('โบนัสเซ็ตไม่ซ้ำกันเลยสักชุด', new Set(G.SET_IDS.map(id => JSON.stringify([G.SETS[id].two, G.SETS[id].three]))).size, 5)
+check('โบนัสเซ็ตไม่ซ้ำกันเลยสักชุด', new Set(G.SET_IDS.map(id => JSON.stringify([G.SETS[id].two, G.SETS[id].three]))).size, 6)
+
+check('มีเกียร์คริสต์มาส 9 ดาวครบ 3 ช่องและชื่ออ้างอิงต้นแบบ', (() => { const xs=G.GEAR.filter(g=>g.set==='christmas'); return [xs.length, xs.map(g=>g.slot).sort(), xs.every(g=>g.rarity==='mythic' && g.category)] })(), [3,['acc','armor','weapon'],true])
+check('ค้อนหิมะมี ATK +74% และ Skill Hit +4%', G.gearStatLines([{uid:'x',tpl:'christmas_snowman_hammer',level:0,subs:[],elem:{stat:'hit',value:1}}]).filter(x=>x.stat==='atk'||x.stat==='skillHit'), [{stat:'atk',value:74},{stat:'skillHit',value:4}])
+check('พวงกุญแจคริสต์มาสมี Speed +7% และ Skill Resistance +8.4%', G.gearStatLines([{uid:'x',tpl:'christmas_blessing_keychain',level:0,subs:[],elem:{stat:'hit',value:1}}]).filter(x=>x.stat==='spd'||x.stat==='skillRes'), [{stat:'spd',value:7},{stat:'skillRes',value:8.4}])
+check('เกียร์คริสต์มาสไม่ให้โบนัสเซ็ตที่แต่งขึ้นเอง', G.activeSetBonuses(['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map((tpl,i)=>({uid:String(i),tpl,level:0,subs:[],elem:{stat:'hit',value:1}}))).flatMap(b=>b.stats??[]), [])
 
 // ── ค่าสุ่ม ──
 const tpl = G.GEAR_BY_ID.katana_blaze
@@ -173,7 +178,7 @@ const serverEquipment = G.GEAR.map((tpl, i) => ({
 const classMap = Object.fromEntries(G.GEAR.map((tpl, i) => ['class-' + i, 'character-' + i]))
 classMap['class-0-alt'] = 'character-0'
 C.applyServerGear(serverGear, serverEquipment, [], classMap)
-check('Server sync retains all 15 supported gear items', C.getCollection().gear.length, 15)
+check('Server sync retains all 18 supported gear items', C.getCollection().gear.length, 18)
 check('Every weapon/armor/accessory template hydrates into its declared slot', G.GEAR.every((tpl, i) => C.getCollection().equip['class-' + i]?.[tpl.slot] === 'server-gear-' + i), true)
 check('Same canonical Ranger shares equipped gear across every playable class variant', [C.getCollection().equip['class-0']?.weapon, C.getCollection().equip['class-0-alt']?.weapon], ['server-gear-0', 'server-gear-0'])
 const gearPageSource = await readFile('src/play/GearPage.tsx', 'utf8')
