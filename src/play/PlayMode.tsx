@@ -86,8 +86,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [seed, setSeed] = useState(1)
   const [stageBattleId, setStageBattleId] = useState<string | null>(null)
   const [raidBattleId, setRaidBattleId] = useState<string | null>(null)
-  const stageRequestContext = useRef<string | null>(null)
-  const raidRequestContext = useRef<string | null>(null)
+  const stageRequestIdentity = useRef<string | null>(null)
+  const raidRequestIdentity = useRef<string | null>(null)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
   useEffect(() => {
@@ -200,14 +200,14 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         if (raidMode) {
           const bossId = targetStage.id.replace(/^guild-raid-/, '')
           const requestContext = JSON.stringify({ bossId, team })
-          raidRequestContext.current = requestContext
-          const requestId = await getPendingBattleRequestId('guild-raid', requestContext)
+          raidRequestIdentity.current = bossId
+          const requestId = await getPendingBattleRequestId('guild-raid', bossId, requestContext)
           raidChallenge = await startPlayerGuildRaidBattle(bossId, team, requestId)
           setRaidBattleId(raidChallenge.battle_id)
         } else {
           const requestContext = JSON.stringify({ stageId: targetStage.id, team })
-          stageRequestContext.current = requestContext
-          const requestId = await getPendingBattleRequestId('campaign', requestContext)
+          stageRequestIdentity.current = targetStage.id
+          const requestId = await getPendingBattleRequestId('campaign', targetStage.id, requestContext)
           challenge = await startPlayerStageBattle(targetStage, team, requestId)
           setStageBattleId(challenge.battle_id)
           const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
@@ -227,12 +227,12 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   }
   const backToSetup = () => {
     if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).then(async () => {
-      if (stageRequestContext.current) await clearPendingBattleRequestId('campaign', stageRequestContext.current)
-      stageRequestContext.current = null
+      if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
+      stageRequestIdentity.current = null
     }).catch(() => {})
     if (raidBattleId) void cancelPlayerGuildRaidBattle(raidBattleId).then(async () => {
-      if (raidRequestContext.current) await clearPendingBattleRequestId('guild-raid', raidRequestContext.current)
-      raidRequestContext.current = null
+      if (raidRequestIdentity.current) await clearPendingBattleRequestId('guild-raid', raidRequestIdentity.current)
+      raidRequestIdentity.current = null
     }).catch(() => {})
     setStageBattleId(null)
     setRaidBattleId(null)
@@ -258,8 +258,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   }
   if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} raidBattleId={raidBattleId} onStageComplete={async (battleId, actionLogs) => {
     const result = await finishPlayerStageBattle(battleId, actionLogs)
-    if (stageRequestContext.current) await clearPendingBattleRequestId('campaign', stageRequestContext.current)
-    stageRequestContext.current = null
+    if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
+    stageRequestIdentity.current = null
     setStageBattleId(null)
     if (result.won && result.profile && result.characters && result.inventory && result.stage_clears) {
       const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
@@ -271,13 +271,13 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     return result
   }} onStageFail={async battleId => {
     await failPlayerStageBattle(battleId)
-    if (stageRequestContext.current) await clearPendingBattleRequestId('campaign', stageRequestContext.current)
-    stageRequestContext.current = null
+    if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
+    stageRequestIdentity.current = null
     setStageBattleId(null)
   }} onRaidComplete={async (battleId, actionLogs) => {
     const result = await finishPlayerGuildRaidBattle(battleId, actionLogs)
-    if (raidRequestContext.current) await clearPendingBattleRequestId('guild-raid', raidRequestContext.current)
-    raidRequestContext.current = null
+    if (raidRequestIdentity.current) await clearPendingBattleRequestId('guild-raid', raidRequestIdentity.current)
+    raidRequestIdentity.current = null
     setRaidBattleId(null)
     return { won: result.won, damage: result.damage }
   }} onBack={backToSetup} onRestart={() => {

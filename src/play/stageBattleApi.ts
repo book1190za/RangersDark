@@ -47,30 +47,49 @@ export type StageBattleFinish = {
   stage_clears?: StageServerClear[]
   battle?: { winner: number; damageDealt: number; waves: Array<{ waveIndex: number; turns: number; playerHp: number; playerMaxHp: number; enemyHp: number; enemyMaxHp: number; actionsUsed: number }> }
 }
-const pendingBattleMemory = new Map<string, string>()
+type PendingBattleRecord = { requestId: string; context: string }
+const pendingBattleMemory = new Map<string, PendingBattleRecord>()
 
-async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid', context: string): Promise<string> {
+async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid', identity: string): Promise<string> {
   const session = await validSession()
   if (!session?.user?.id) throw new Error('กรุณาเข้าสู่ระบบก่อนเริ่มการต่อสู้')
-  return 'rangersdark:pending-battle:' + session.user.id + ':' + scope + ':' + encodeURIComponent(context)
+  return 'rangersdark:pending-battle:' + session.user.id + ':' + scope + ':' + encodeURIComponent(identity)
+}
+
+function pendingTeamHint(context: string): string {
+  try {
+    const parsed = JSON.parse(context) as { team?: Array<{ character_id?: string; row?: string; lane?: number }> }
+    if (!Array.isArray(parsed.team)) return ''
+    return parsed.team.map(slot => [slot.character_id, slot.row && slot.lane !== undefined ? slot.row + '-' + slot.lane : ''].filter(Boolean).join(' ')).join(', ')
+  } catch { return '' }
 }
 
 /** Reuse the same server idempotency key after reloads or network timeouts. */
-export async function getPendingBattleRequestId(scope: 'campaign' | 'guild-raid', context: string): Promise<string> {
-  const key = await pendingBattleStorageKey(scope, context)
+export async function getPendingBattleRequestId(scope: 'campaign' | 'guild-raid', identity: string, context: string): Promise<string> {
+  const key = await pendingBattleStorageKey(scope, identity)
   let saved = pendingBattleMemory.get(key)
   if (!saved) {
-    try { saved = localStorage.getItem(key) ?? undefined } catch { /* fall back to this page's memory */ }
+    try {
+      const raw = localStorage.getItem(key)
+      if (raw) saved = JSON.parse(raw) as PendingBattleRecord
+    } catch { /* fall back to this page's memory */ }
   }
-  if (saved) { pendingBattleMemory.set(key, saved); return saved }
-  const requestId = crypto.randomUUID()
-  pendingBattleMemory.set(key, requestId)
-  try { localStorage.setItem(key, requestId) } catch { /* same-page retries remain protected */ }
-  return requestId
+  if (saved?.requestId && typeof saved.context === 'string') {
+    if (saved.context !== context) {
+      const hint = pendingTeamHint(saved.context)
+      throw new Error('มีคำขอเริ่มต่อสู้เดิมที่ยังไม่ยืนยัน กรุณาจัดทีมเดิมเพื่อดำเนินรายการค้างให้เสร็จก่อน' + (hint ? ' · ทีมเดิม: ' + hint : ''))
+    }
+    pendingBattleMemory.set(key, saved)
+    return saved.requestId
+  }
+  const next = { requestId: crypto.randomUUID(), context }
+  pendingBattleMemory.set(key, next)
+  try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* same-page retries remain protected */ }
+  return next.requestId
 }
 
-export async function clearPendingBattleRequestId(scope: 'campaign' | 'guild-raid', context: string): Promise<void> {
-  const key = await pendingBattleStorageKey(scope, context)
+export async function clearPendingBattleRequestId(scope: 'campaign' | 'guild-raid', identity: string): Promise<void> {
+  const key = await pendingBattleStorageKey(scope, identity)
   pendingBattleMemory.delete(key)
   try { localStorage.removeItem(key) } catch { /* ignore unavailable storage */ }
 }
