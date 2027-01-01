@@ -98,7 +98,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const startLock = useRef(false)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
-  useEffect(() => { setMusicScene(stage === 'battle' ? 'battle' : 'lobby') }, [stage])
+  useEffect(() => { setMusicScene(stage === 'battle' && !stageComplete ? 'battle' : 'lobby') }, [stage, stageComplete])
   useEffect(() => {
     const unlock = () => unlockGameAudio()
     const click = (event: MouseEvent) => {
