@@ -42,7 +42,7 @@ check('โบนัสเซ็ตไม่ซ้ำกันเลยสัก�
 
 check('มีเกียร์คริสต์มาส 9 ดาวครบ 3 ช่องและชื่ออ้างอิงต้นแบบ', (() => { const xs=G.GEAR.filter(g=>g.set==='christmas'); return [xs.length, xs.map(g=>g.slot).sort(), xs.every(g=>g.rarity==='mythic' && g.category)] })(), [3,['acc','armor','weapon'],true])
 check('ค้อนหิมะมี ATK +74% และ Skill Hit +4%', G.gearStatLines([{uid:'x',tpl:'christmas_snowman_hammer',level:0,subs:[],elem:{stat:'hit',value:1}}]).filter(x=>x.stat==='atk'||x.stat==='skillHit'), [{stat:'atk',value:74},{stat:'skillHit',value:4}])
-check('พวงกุญแจคริสต์มาสมี Speed +7% และ Skill Resistance +8.4%', G.gearStatLines([{uid:'x',tpl:'christmas_blessing_keychain',level:0,subs:[],elem:{stat:'hit',value:1}}]).filter(x=>x.stat==='spd'||x.stat==='skillRes'), [{stat:'spd',value:7},{stat:'skillRes',value:8.4}])
+check('พวงกุญแจคริสต์มาสมี Move Speed +7.0 และ Skill Resistance +8.4%', G.gearStatLines([{uid:'x',tpl:'christmas_blessing_keychain',level:0,subs:[],elem:{stat:'hit',value:1}}]).filter(x=>x.stat==='spd'||x.stat==='skillRes'), [{stat:'spd',value:7},{stat:'skillRes',value:8.4}])
 check('เกียร์คริสต์มาสไม่ให้โบนัสเซ็ตที่แต่งขึ้นเอง', G.activeSetBonuses(['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map((tpl,i)=>({uid:String(i),tpl,level:0,subs:[],elem:{stat:'hit',value:1}}))).flatMap(b=>b.stats??[]), [])
 
 // ── ค่าสุ่ม ──
@@ -185,9 +185,13 @@ const gearPageSource = await readFile('src/play/GearPage.tsx', 'utf8')
 const gachaPageSource = await readFile('src/play/GachaPage.tsx', 'utf8')
 const gearEdgeSource = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 const christmasMigration = await readFile('supabase/migrations/20270101195135_line_rangers_christmas_2026_gear.sql', 'utf8')
+const christmasSourceEffectsMigration = await readFile('supabase/migrations/20270102130000_christmas_gear_original_source_effects.sql', 'utf8')
 check('Server gear summon accepts the complete 18-template catalog', gearEdgeSource.includes('engine.GEAR.length !== 18'), true)
 check('Christmas 9-star templates are registered in the server database catalog', ['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].every(id => christmasMigration.includes(id)), true)
-check('Christmas featured pool icons are present and referenced as SVG assets', await Promise.all(['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map(async id => (await readFile('public/gear/'+id+'.svg','utf8')).includes('<svg'))).then(xs=>xs.every(Boolean)), true)
+check('Original non-combat Christmas source effects are persisted in the server catalog', christmasSourceEffectsMigration.includes('source_effects') && christmasSourceEffectsMigration.includes('rangerRegenerationTime') && christmasSourceEffectsMigration.includes('skillAttackCancelRate') && christmasSourceEffectsMigration.includes('rangerMineralCost'), true)
+check('Christmas featured gear references original LINE Rangers icon files', ['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map(id=>G.GEAR_BY_ID[id].icon), ['/gear/eq_2612_wpn_39_icon.png','/gear/eq_2612_amr_49_icon.png','/gear/eq_2612_acc_59_icon.png'])
+check('Christmas original icon PNGs are present and valid', await Promise.all(['eq_2612_wpn_39_icon.png','eq_2612_amr_49_icon.png','eq_2612_acc_59_icon.png'].map(async name => (await readFile('public/gear/'+name)).subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))).then(xs=>xs.every(Boolean)), true)
+check('Original non-combat Christmas effects are preserved for display', [G.GEAR_BY_ID.christmas_snowman_hammer.sourceEffects?.[0]?.value, G.GEAR_BY_ID.christmas_tree_skate_boots.sourceEffects?.map(x=>x.value), G.GEAR_BY_ID.christmas_blessing_keychain.sourceEffects?.[0]?.value], [-5,[4,-5],-5])
 check('Gear banner uses the complete catalog dynamically for per-item odds', gachaPageSource.includes('gearGachaItemChance(GEAR.length)'), true)
 check('Gear banner labels the full 18-item pool', gachaPageSource.includes('18 DESIGNED ITEMS'), true)
 check('Christmas role categories match source: STR, AGI, INT', ['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map(id=>G.GEAR_BY_ID[id].category), ['int','agi','str'])

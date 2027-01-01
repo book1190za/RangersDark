@@ -76,6 +76,8 @@ export interface GearTemplate {
   icon: string
   /** Fixed source effects that are always active in addition to the rolled options. */
   fixed?: StatLine[]
+  /** Exact original LINE Rangers lines that have no equivalent in this turn-based battle mode. */
+  sourceEffects?: Array<{ name: Named; value: number; unit: '%' }>
   /** Original LINE Rangers role type for featured gear; informational in this battle system. */
   category?: 'str' | 'agi' | 'int'
 }
@@ -178,16 +180,25 @@ export const GEAR: GearTemplate[] = [
     ...G('christmas_snowman_hammer', 'weapon', 'mythic', 'neutral', 'christmas', L('atk', 74),
       N('Christmas Snowman Hammer', 'ค้อนตุ๊กตาหิมะคริสต์มาส', '聖誕雪人槌', 'クリスマススノーマンハンマー')),
     category: 'int', fixed: [L('skillHit', 4)],
+    icon: '/gear/eq_2612_wpn_39_icon.png',
+    sourceEffects: [{ name: N('Ranger Regeneration Time', 'เวลาฟื้นฟูเรนเจอร์', '遊俠再生時間', 'レンジャー再生時間'), value: -5, unit: '%' }],
   },
   {
     ...G('christmas_tree_skate_boots', 'armor', 'mythic', 'neutral', 'christmas', L('skillEvade', 8.4),
       N('Christmas Tree Skate Boots', 'รองเท้าสเก็ตต้นคริสต์มาส', '聖誕樹溜冰靴', 'クリスマスツリースケートブーツ')),
     category: 'agi',
+    icon: '/gear/eq_2612_amr_49_icon.png',
+    sourceEffects: [
+      { name: N('Skill Attack Cancel Rate', 'อัตรายกเลิกการโจมตีสกิล', '技能攻擊取消率', 'スキル攻撃キャンセル率'), value: 4, unit: '%' },
+      { name: N('Ranger Mineral Cost', 'ค่าหินแร่เรนเจอร์', '遊俠礦石消耗', 'レンジャー鉱石コスト'), value: -5, unit: '%' },
+    ],
   },
   {
     ...G('christmas_blessing_keychain', 'acc', 'mythic', 'neutral', 'christmas', L('spd', 7),
       N('Christmas Blessing Keychain', 'พวงกุญแจพรคริสต์มาส', '聖誕祝福鑰匙圈', 'クリスマス祝福キーホルダー')),
     category: 'str', fixed: [L('skillRes', 8.4)],
+    icon: '/gear/eq_2612_acc_59_icon.png',
+    sourceEffects: [{ name: N('Ranger Mineral Cost', 'ค่าหินแร่เรนเจอร์', '遊俠礦石消耗', 'レンジャー鉱石コスト'), value: -5, unit: '%' }],
   },
 ]
 export const GEAR_BY_ID: Record<string, GearTemplate> = Object.fromEntries(GEAR.map(g => [g.id, g]))

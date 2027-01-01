@@ -1,14 +1,22 @@
 name: Inspect original LINE Rangers gear assets
 
+permissions:
+  contents: write
+
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 
 jobs:
   inspect-original-gear-pack:
-    if: github.head_ref == 'fix/christmas-gear-combat-integration'
+    if: github.head_ref == 'fix/christmas-gear-combat-integration' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Fetch official Handbook gear catalog and original icons
         shell: bash
         run: |
@@ -62,6 +70,25 @@ jobs:
           if not matched:
               print('No Christmas name match in current API. Sample catalog row:', json.dumps(rows[0] if rows else {},ensure_ascii=False)[:1500])
           PY
+      - name: Commit exact original Christmas gear icons to the PR branch
+        env:
+          PR_BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p public/gear
+          cp /tmp/gear-assets/eq_2612_wpn_39_icon.png public/gear/
+          cp /tmp/gear-assets/eq_2612_amr_49_icon.png public/gear/
+          cp /tmp/gear-assets/eq_2612_acc_59_icon.png public/gear/
+          git rm -f --ignore-unmatch public/gear/christmas_snowman_hammer.svg public/gear/christmas_tree_skate_boots.svg public/gear/christmas_blessing_keychain.svg
+          git add public/gear/eq_2612_wpn_39_icon.png public/gear/eq_2612_amr_49_icon.png public/gear/eq_2612_acc_59_icon.png
+          if git diff --cached --quiet; then
+            echo 'Original icons already present; no commit required.'
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Add original LINE Rangers Christmas gear icons'
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
       - name: Upload original catalog data and matching icons
         uses: actions/upload-artifact@v4
         with:
