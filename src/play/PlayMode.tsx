@@ -420,8 +420,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
     stageRequestIdentity.current = null
     setStageBattleId(null)
-  }} onRaidComplete={async (battleId, actionLogs) => {
-    const result = await finishPlayerGuildRaidBattle(battleId, actionLogs)
+  }} onRaidComplete={async (battleId, actionLogs, timedOut) => {
+    const result = await finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)
     if (raidRequestIdentity.current) await clearPendingBattleRequestId('guild-raid', raidRequestIdentity.current)
     raidRequestIdentity.current = null
     setRaidBattleId(null)
@@ -547,7 +547,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   onToggleAutoNextStage: () => void
   onStageComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<StageBattleFinish>
   onStageFail: (battleId: string) => Promise<void>
-  onRaidComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<{ won: boolean; damage: number }>
+  onRaidComplete: (battleId: string, actionLogs: StageWaveActionLog[], timedOut?: boolean) => Promise<{ won: boolean; damage: number }>
   onBack: () => void
   onRestart: () => void
   onNext: () => void
@@ -566,6 +566,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const [stageFailed, setStageFailed] = useState(false)
   const [stageSubmitError, setStageSubmitError] = useState('')
   const [raidDamage, setRaidDamage] = useState(0)
+  const [raidSecondsLeft, setRaidSecondsLeft] = useState(180)
+  const raidStartedAt = useRef(Date.now())
   const [raidFailed, setRaidFailed] = useState(false)
   const [raidError, setRaidError] = useState('')
   const [dropReward, setDropReward] = useState<StageDropId | null>(null)
@@ -578,6 +580,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const actionLogsRef = useRef<StageWaveActionLog[]>([])
   const pendingActionLogsRef = useRef<StageWaveActionLog[] | null>(null)
   const pendingRaidActionLogsRef = useRef<StageWaveActionLog[] | null>(null)
+  const pendingRaidTimedOutRef = useRef(false)
   const advanceLock = useRef(false)
   // เริ่มเกม: AUTO ปิด · ความเร็ว x1 (ผู้เล่นเลือกเปิดเอง)
   const [speed, setSpeed] = useState(1)
@@ -674,7 +677,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         const enemy = enemyById.get(entry.enemyId)
         const kit = enemy ? kits.get(enemy.assetVariantId) : undefined
         if (!enemy || !kit) return []
-        const cls = enemyAsCombatClass(enemy)
+        const combatEnemy = isGuildRaid ? { ...enemy, stats: { ...enemy.stats, hp: Number.MAX_SAFE_INTEGER } } : enemy
+        const cls = enemyAsCombatClass(combatEnemy)
         const adapted = adaptRangerConfigForGameplay(kit.config, cls)
         const [row, lane] = entry.slot.split('-') as [Row, string]
         return [{
@@ -775,10 +779,12 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
     if (pendingActionLogsRef.current) void submitStageClear(pendingActionLogsRef.current)
   }
 
-  const submitRaidBattle = useCallback((battleId: string, logs: StageWaveActionLog[]) => {
+  const submitRaidBattle = useCallback((battleId: string, logs: StageWaveActionLog[], timedOut = false) => {
     pendingRaidActionLogsRef.current = logs
-    void onRaidComplete(battleId, logs).then(result => {
+    pendingRaidTimedOutRef.current = timedOut
+    void onRaidComplete(battleId, logs, timedOut).then(result => {
       pendingRaidActionLogsRef.current = null
+      pendingRaidTimedOutRef.current = false
       setRaidError('')
       setRaidFailed(!result.won)
       setRaidDamage(result.damage)
@@ -789,8 +795,29 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
     })
   }, [onRaidComplete])
   const retryRaidSubmission = useCallback(() => {
-    if (raidBattleId && pendingRaidActionLogsRef.current) submitRaidBattle(raidBattleId, pendingRaidActionLogsRef.current)
+    if (raidBattleId && pendingRaidActionLogsRef.current) submitRaidBattle(raidBattleId, pendingRaidActionLogsRef.current, pendingRaidTimedOutRef.current)
   }, [raidBattleId, submitRaidBattle])
+
+  useEffect(() => {
+    if (!isGuildRaid || stageComplete) return
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((180_000 - (Date.now() - raidStartedAt.current)) / 1000))
+      setRaidSecondsLeft(left)
+      if (left === 0 && !advanceLock.current) {
+        advanceLock.current = true
+        scene.paused = true
+        if (!raidBattleId) {
+          setRaidError('ไม่พบรหัสคำขอกิลเรดจากเซิร์ฟเวอร์')
+          setStageComplete(true)
+          return
+        }
+        submitRaidBattle(raidBattleId, [{ waveIndex: 0, actions: [...scene.battle.playerActionLog] }], true)
+      }
+    }
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [isGuildRaid, stageComplete, raidBattleId, scene, submitRaidBattle])
 
   useEffect(() => {
     if (!stageDef || stageComplete || advanceLock.current || !scene.battle.over) return
@@ -1123,6 +1150,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
           <span>{ui('tapFullscreen')}</span>
         </button>
       )}
+      {isGuildRaid && !stageComplete && <div className="ep-raid-timer" role="timer">เวลาต่อสู้บอส <b>{Math.floor(raidSecondsLeft / 60)}:{String(raidSecondsLeft % 60).padStart(2, "0")}</b> / 03:00</div>}
       <div className="battle-stage">
         <canvas
           ref={canvasRef}

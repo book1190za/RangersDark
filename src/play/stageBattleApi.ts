@@ -144,8 +144,8 @@ export async function startPlayerGuildRaidBattle(bossId: string, team: StageTeam
     team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
   })
 }
-export async function finishPlayerGuildRaidBattle(battleId: string, actionLogs: StageWaveActionLog[]): Promise<GuildRaidBattleFinish> {
-  return request<GuildRaidBattleFinish>({ action: 'raid_finish', battle_id: battleId, action_logs: actionLogs })
+export async function finishPlayerGuildRaidBattle(battleId: string, actionLogs: StageWaveActionLog[], timedOut = false): Promise<GuildRaidBattleFinish> {
+  return request<GuildRaidBattleFinish>({ action: 'raid_finish', battle_id: battleId, action_logs: actionLogs, timed_out: timedOut })
 }
 export async function cancelPlayerGuildRaidBattle(battleId: string): Promise<void> {
   await request({ action: 'raid_cancel', battle_id: battleId })

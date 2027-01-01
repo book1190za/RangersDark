@@ -61,7 +61,7 @@ assert.ok(raidEdge.includes('async function startGuildRaidBattle') && raidEdge.i
 assert.ok(raidEdge.includes('player_guild_raid_start') && raidEdge.includes('player_guild_raid_finish'), 'guild raid score must be written through service-only RPCs after replay')
 const battleUi = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 assert.ok(battleUi.includes('startPlayerGuildRaidBattle(bossId, team, requestId)'), 'guild raid must start through the server challenge')
-assert.ok(battleUi.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid results must be replayed and saved by the server')
+assert.ok(battleUi.includes('finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)'), 'guild raid results must be replayed and saved by the server')
 assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID FAILED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
 assert.ok(battleUi.includes("ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล"), 'failed raid submission must explain that no score was recorded')
 
@@ -217,7 +217,7 @@ assert.ok(raidClientApi.includes("action: 'raid_start'") && raidClientApi.includ
 const guildPageRaid = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPageRaid.includes('const RAID_COMBAT_READY = true'), 'guild raid must only be enabled when server replay is connected')
 const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
-assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid must submit action logs rather than client damage')
+assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)'), 'guild raid must submit action logs rather than client damage')
 assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
 assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
 

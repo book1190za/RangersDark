@@ -196,6 +196,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       ...details,
     })
     let guard = 0
+    let endedByTimeout = false
     while (!battle.over && guard++ < 2000) {
       let actor = battle.nextActor()
       if (!actor) break
@@ -223,11 +224,16 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           // real player action is present, complete only the missing tail with
           // deterministic server-legal actions. Empty logs remain rejected, and
           // this never grants unavailable skills or accepts a forged actor/target.
+          if (input.allowIncomplete && waveLog.actions.length > 0) {
+            endedByTimeout = true
+            break
+          }
           assert(waveLog.actions.length > 0, 'missing player action in replay: ' + replayDiagnostic(actor, { recordedActionCount: waveLog.actions.length }))
           const fallbackPlan = battle.planAuto(actor)
           assert(fallbackPlan, 'server replay produced no legal fallback action')
           battle.perform(actor, fallbackPlan)
           battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
         actionIndex += 1
@@ -256,6 +262,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           }))
           battle.perform(actor, autoPlan)
           battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
         if (!entry.automated) {
@@ -287,6 +294,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           }))
           battle.perform(actor, fallbackPlan)
           battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
         // Keep the recorded target whenever it is still legal. If an AUTO target
@@ -307,6 +315,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         assert(target, 'player target is not selectable: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid, targetAlive: recordedTarget.alive, selectableTargetUids: selectable.map(unit => unit.uid), automated: entry.automated }))
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
+        if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
         continue
       }
 
@@ -344,7 +353,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       battle.endTurn(actor)
     }
 
-    assert(guard < 2000 && battle.over, 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn }))
+    assert(guard < 2000 && (battle.over || endedByTimeout), 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn, endedByTimeout }))
     // The live AUTO controller can enqueue/record another player action while
     // the final hit is resolving. Once the authoritative battle is over, those
     // trailing records cannot affect the result; validate their shape/identity
@@ -370,7 +379,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     const enemyMaxHp = enemyUnits.reduce((sum, row) => sum + row.maxHp, 0)
     finalDamage += battle.damageDealt[0]
     waveResults.push({ waveIndex, turns: battle.turn, playerHp, playerMaxHp, enemyHp, enemyMaxHp, actionsUsed: actionIndex })
-    if (battle.winner !== 0) return { winner: battle.winner ?? 1, damageDealt: finalDamage, waves: waveResults }
+    if (battle.over && battle.winner !== 0) return { winner: battle.winner ?? 1, damageDealt: finalDamage, waves: waveResults }
     carryHp = new Map(playerUnits.map(row => [row.uid, row.hp]))
     carryGauge = battle.gameplayGauge[0]
   }
