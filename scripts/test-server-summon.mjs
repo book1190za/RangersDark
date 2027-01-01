@@ -34,8 +34,10 @@ console.log('Server-authoritative normal summon regression checks passed.')
 
 const gearMigration = readFileSync('supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', 'utf8')
 const edge = readFileSync('supabase/functions/player-stage-battle/index.ts', 'utf8')
-assert.match(gearMigration, /v_cost := case when p_count=1 then 40 else 200 end/, 'gear summon cost must remain server-authoritative')
-console.log('Normal, collaboration and gear banner server odds are aligned at 60% currency / 40% item pool.')
+assert.match(gearMigration, /v_cost := case when p_count=1 then 40 else 200 end/, 'baseline gear summon migration must retain its original cost')
+const currentGearMigration = readFileSync('supabase/migrations/20270102120000_daily_quests_and_gear_summon_gold_cost.sql', 'utf8')
+assert.match(currentGearMigration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'current gear summon price must be 10,000 / 100,000 Gold')
+console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing are checked against their latest migrations.')
 
 const oddsMigration = readFileSync('supabase/migrations/20270102123000_increase_gacha_item_pool_odds.sql', 'utf8')
 assert.equal((oddsMigration.match(/private\.gacha_random_int\(10000\) < 4000/g) || []).length, 2,
