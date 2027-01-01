@@ -13,9 +13,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-delay 2 \
-            "https://rangers.lerico.net/gear_icon/hd_gear_icon_20261222183715502.zip" \
-            --output /tmp/gear-icons.zip
+          urls=(
+            "https://rangers.lerico.net/gear_icon/hd_gear_icon_20261222183715502.zip"
+            "https://rangers.lerico.net/res/gear_icon/hd_gear_icon_20261222183715502.zip"
+            "https://rangers.lerico.net/en/gear_icon/hd_gear_icon_20261222183715502.zip"
+          )
+          valid=0
+          for url in "${urls[@]}"; do
+            echo "Trying $url"
+            status=$(curl --silent --show-error --location --retry 1 -A "Mozilla/5.0" \
+              -H "Referer: https://rangers.lerico.net/en/data-updates-book" \
+              -w "%{http_code} %{content_type}" "$url" -o /tmp/gear-icons-candidate.zip || true)
+            echo "HTTP/content-type: $status"
+            file /tmp/gear-icons-candidate.zip || true
+            if unzip -tq /tmp/gear-icons-candidate.zip >/dev/null 2>&1; then
+              mv /tmp/gear-icons-candidate.zip /tmp/gear-icons.zip
+              valid=1
+              break
+            fi
+            echo "Response preview:"
+            head -c 300 /tmp/gear-icons-candidate.zip || true
+            echo
+          done
+          test "$valid" = "1"
           sha256sum /tmp/gear-icons.zip | tee /tmp/gear-icons.sha256
           unzip -Z1 /tmp/gear-icons.zip | tee /tmp/gear-icons-files.txt
           mkdir -p /tmp/gear-icons
