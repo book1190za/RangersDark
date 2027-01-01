@@ -728,3 +728,62 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
  .pwa-install-help{position:fixed;top:calc(76px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));left:auto;width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
  .rd-sound-panel{position:fixed;top:calc(76px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));left:auto;width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 }
+
+
+/* Mobile page scrolling: keep the document as the vertical scroll owner.
+   Nested overflow:auto containers can trap/disable swipe scrolling in iOS Safari
+   and some in-app browsers. The battle canvas remains fixed by its own .battle rule. */
+@media (max-width: 640px) {
+  html {
+    height: auto;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+  body {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+  #root {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+  .ep-game-shell {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .ep-game-body {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .ep-game-content {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: auto;
+    touch-action: pan-y;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .ep-game-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    padding-bottom: calc(7px + env(safe-area-inset-bottom));
+  }
+}
