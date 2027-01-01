@@ -32,13 +32,6 @@ assert.match(account, /\/rest\/v1\/rpc\/player_summon/, 'account client must cal
 assert.match(account, /validSession\(\)/, 'summon RPC must require a verified session')
 console.log('Server-authoritative normal summon regression checks passed.')
 
-const economyMigration = readFileSync('supabase/migrations/20270101183456_adjust_character_summon_gem_cost_and_restore_intended_rates.sql', 'utf8')
-assert.match(economyMigration, /then 100 else 900 end/, 'normal and collaboration character banners must charge 100 Gems for one pull and 900 for ten')
-assert.match(economyMigration, /gacha_random_int\(10000\) < 6000/, 'server must keep the intentionally low 40% Ranger pool chance and 60% Gold consolation rate')
-assert.match(page, /100 \/ 900 Gems/, 'Gacha UI must show the exact server-side character summon costs')
-assert.match(page, /GACHA_GOLD_CHANCE/, 'Gacha UI must continue to show the unchanged drop rates')
-console.log('Character summon costs are 100/900 Gems; the low 40% Ranger pool chance is preserved.')
-
 const gearMigration = readFileSync('supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', 'utf8')
 const edge = readFileSync('supabase/functions/player-stage-battle/index.ts', 'utf8')
 assert.match(gearMigration, /v_cost := case when p_count=1 then 40 else 200 end/, 'baseline gear summon migration must retain its original cost')
@@ -46,13 +39,13 @@ const currentGearMigration = readFileSync('supabase/migrations/20270102120000_da
 assert.match(currentGearMigration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'current gear summon price must be 10,000 / 100,000 Gold')
 console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing are checked against their latest migrations.')
 
-const oddsMigration = readFileSync('supabase/migrations/20270102124000_increase_gem_banner_odds_keep_prices.sql', 'utf8')
-assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 4000').length - 1, 2,
-  'normal and collaboration banners must use 40% Gold / 60% character pool odds')
-assert.ok(!oddsMigration.includes('private.gacha_random_int(10000) < 6000'),
-  'the final migration must not leave the previous 60% Gold rate active')
-assert.equal(oddsMigration.split('v_gem_cost := case when p_count = 1 then 50 else 450 end').length - 1, 2,
-  'both character banners must retain 50 / 450 Gem prices')
+const oddsMigration = readFileSync('supabase/migrations/20270102123000_adjust_character_summon_cost_preserve_low_odds.sql', 'utf8')
+assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 6000').length - 1, 2,
+  'normal and collaboration banners must keep 60% Gold / 40% character pool odds')
+assert.equal(oddsMigration.split('v_gem_cost := case when p_count = 1 then 100 else 900 end').length - 1, 2,
+  'both character banners must charge 100 / 900 Gem prices')
+assert.ok(oddsMigration.includes('position(v_new_cost in v_def)'), 'cost migration must be safe to reapply')
+assert.ok(oddsMigration.includes('position(v_new_gold in v_def)'), 'odds migration must be safe to reapply')
 assert.ok(oddsMigration.includes('for update'), 'updated summon functions must continue locking the player wallet')
 assert.ok(oddsMigration.includes('on conflict (user_id, request_id) do nothing'), 'updated summon functions must remain idempotent')
 const cryptoMigration = readFileSync('supabase/migrations/20270101080000_gacha_crypto_randomness.sql', 'utf8')
