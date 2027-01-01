@@ -146,6 +146,22 @@ const logs = [
 const result = simulateStageBattle({ ...input, actionLogs: logs })
 const edgeResult = simulateEdgeStageBattle({ ...input, actionLogs: logs })
 assert.deepEqual(edgeResult, result, 'deployed Edge Function replay must match the client source simulator exactly')
+
+// Exercise the actual multi-wave simulator with an equipped Christmas weapon,
+// not only the isolated stat helper. The Edge replay must produce the same result.
+const oneWaveStage = { ...stage, waves: [stage.waves[0]] }
+const oneWaveLogs = [logs[0]]
+const baseOneWave = simulateStageBattle({ ...input, stage: oneWaveStage, actionLogs: oneWaveLogs })
+const equippedHammerInput = {
+  ...input,
+  stage: oneWaveStage,
+  actionLogs: oneWaveLogs,
+  gearByCharacter: { brown: [testGear('christmas_snowman_hammer', 'hammer-battle')] },
+}
+const equippedHammerBattle = simulateStageBattle(equippedHammerInput)
+const edgeEquippedHammerBattle = simulateEdgeStageBattle(equippedHammerInput)
+assert.deepEqual(edgeEquippedHammerBattle, equippedHammerBattle, 'campaign replay with equipped Christmas gear must match Edge server replay')
+assert.ok(equippedHammerBattle.damageDealt > baseOneWave.damageDealt, 'equipped Christmas Snowman Hammer must increase real campaign battle damage')
 if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w.actionsUsed !== 1)) {
   throw new Error('two-wave authoritative replay failed: ' + JSON.stringify(result))
 }
@@ -411,6 +427,16 @@ const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [l
 const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
 assert.deepEqual(edgeRaidWin, raidWin, 'Edge Function raid replay must match the client raid battle exactly')
 if (raidWin.winner !== 0 || raidWin.waves.length !== 1) throw new Error('single-wave guild raid replay failed: ' + JSON.stringify(raidWin))
+const equippedRaidInput = {
+  ...input,
+  stage: raidStage,
+  actionLogs: [logs[0]],
+  gearByCharacter: { brown: [testGear('christmas_snowman_hammer', 'hammer-raid')] },
+}
+const equippedRaidWin = simulateStageBattle(equippedRaidInput)
+const edgeEquippedRaidWin = simulateEdgeStageBattle(equippedRaidInput)
+assert.deepEqual(edgeEquippedRaidWin, equippedRaidWin, 'guild raid replay with equipped Christmas gear must match Edge server replay')
+assert.ok(equippedRaidWin.damageDealt > raidWin.damageDealt, 'equipped Christmas gear must affect real guild raid damage')
 
 const timeoutBoss = { ...enemy, stats: { ...enemy.stats, hp: 1_000_000_000, attack: 0 } }
 const timeoutRaidInput = { ...input, stage: raidStage, enemies: [timeoutBoss], actionLogs: [{ waveIndex: 0, actions: [autoLogs[0].actions[0]] }], allowIncomplete: true }
