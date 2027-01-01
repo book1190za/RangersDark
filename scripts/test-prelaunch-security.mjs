@@ -144,6 +144,8 @@ for (const fragment of [
 const campaignEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
 assert.ok(campaignEdge.includes('engine.simulateStageBattle(replayInput)'), 'campaign Edge Function must replay battles on the server')
 assert.ok(campaignEdge.includes('await import(moduleUrl)'), 'campaign Edge Function must load the published standalone replay bundle')
+assert.equal([...campaignEdge.matchAll(/^type StageTeamSlot =/gm)].length, 1, 'Edge Function must declare StageTeamSlot exactly once')
+assert.equal([...campaignEdge.matchAll(/^type StageWaveActionLog =/gm)].length, 1, 'Edge Function must declare StageWaveActionLog exactly once')
 assert.ok(campaignEdge.includes('/engine/server-stage-battle.js'), 'campaign Edge Function must load the versioned public replay bundle')
 assert.ok(!campaignEdge.includes("from './stageBattleSimulation.ts'"), 'Edge Function must not statically import extensionless local engine modules')
 const campaignDeno = JSON.parse(await fs.readFile(new URL('../supabase/functions/player-stage-battle/deno.json', import.meta.url), 'utf8'))
