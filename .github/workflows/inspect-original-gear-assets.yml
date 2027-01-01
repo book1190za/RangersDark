@@ -26,6 +26,15 @@ jobs:
           done < /tmp/handbook-scripts.txt
           echo "Bundle references to archive paths:"
           grep -RoiE '.{0,120}(gear_icon|data-updates-book|\.zip|download).{0,160}' /tmp/handbook-js | head -100 || true
+          curl --silent --show-error --location -A "Mozilla/5.0" \
+            "https://rangers.lerico.net/api/get-current-res.js" --output /tmp/current-res.js || true
+          echo "Current resource endpoint preview:"
+          head -c 5000 /tmp/current-res.js || true
+          echo
+          echo "Data updates controller source:"
+          grep -RoiE '.{0,500}ctrlerDataUpdatesBook.{0,1800}' /tmp/handbook-js/app*.js | head -10 || true
+          echo "Archive name references in downloaded handbook resources:"
+          grep -RoiE '.{0,300}hd_gear_icon.{0,300}' /tmp/handbook-js /tmp/current-res.js || true
           echo "Equipment API/data route candidates:"
           grep -RoiE '.{0,180}(equipMap|itemCode|api/.{0,60}equip|equipments|EQUIP).{0,240}' /tmp/handbook-js/app*.js | head -160 || true
           echo "Equipment-related URL literals:"
