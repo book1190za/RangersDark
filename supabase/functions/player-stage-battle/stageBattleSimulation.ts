@@ -215,20 +215,16 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         assert(battle.canUse(actor, action), 'player action is not available')
         // Keep the recorded target whenever it is still legal. If an AUTO target
         // became unavailable because the live animation/turn state diverged from
-        // the authoritative replay, recover deterministically instead of rejecting
-        // an otherwise valid automated win. Manual player choices remain strict.
+        // the authoritative replay, recover deterministically. This game is AUTO-first:
+        // players only enable/disable the AUTO controller; they do not select targets.
         const selectable = battle.selectableTargets(actor, action)
         const recordedTarget = battle.unit(entry.targetUid)
         const target = recordedTarget && selectable.includes(recordedTarget)
           ? recordedTarget
-          : entry.automated
-            ? (autoPlan?.action === action && selectable.includes(autoPlan.target)
-              ? autoPlan.target
-              : selectable[0])
-            : undefined
-        assert(target, entry.automated
-          ? 'automated player action has no selectable target'
-          : 'player target is not selectable')
+          : (autoPlan?.action === action && selectable.includes(autoPlan.target)
+            ? autoPlan.target
+            : selectable[0])
+        assert(target, 'automated player action has no selectable target')
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
         continue
