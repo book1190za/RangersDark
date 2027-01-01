@@ -32,7 +32,7 @@ assert.match(play, /className="rd-modal-dismiss" onClick=\{onClose\}/, 'unit det
 assert.match(play, /className="inapp-notice-dismiss" type="button" title=\{ui\('close'\)\} onClick=\{\(\) => setHidden\(true\)\}>\{ui\('close'\)\}/, 'in-app browser notice must use a text close button')
 assert.doesNotMatch(play, /IconClose|aria-label=\{label\('關閉', 'Close', 'ปิด'\)\}>×/, 'game dialogs must not use X close icons')
 assert.match(pwa, /className="pwa-help-dismiss rd-modal-dismiss" onClick=\{closeHelp\}/, 'install dialog must use the shared bottom close button')
-assert.match(sound, /className="rd-modal-dismiss" type="button" onClick=\{\(\) => detailsRef\.current\?\.removeAttribute\('open'\)\}/, 'sound settings panel must use the shared yellow bottom close button')
+assert.match(sound, /className="rd-modal-dismiss" type="button" onClick=\{\(\)=>detailsRef\.current\?\.removeAttribute\('open'\)\}/, 'sound settings panel must use the shared yellow bottom close button')
 assert.doesNotMatch(sound, /rd-sound-close|×/, 'sound settings panel must not render an X close icon')
 assert.doesNotMatch(pwa, /pwa-help-close|>×<|>×<\//, 'install dialog must not render an X close icon')
 assert.match(playerCss, /\.rd-modal-dismiss\{display:block;width:100%;min-height:46px[^}]*linear-gradient\(135deg,#ffe5a0,#c9903d\)/, 'shared close button must be full-width, touch-friendly, and gold')
