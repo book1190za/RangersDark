@@ -90,7 +90,7 @@ const playerClass = {
   schemaVersion: 1, id: 'brown-class', characterId: 'brown', assetVariantId: 'brown-asset', role: 'fighter',
   names: { th: 'Brown', en: 'Brown', zh: 'Brown', jp: 'Brown' },
   stats: { hp: 1000, attack: 500, critRate: 0, critDamage: 3, hitRate: 100 },
-  normalAttack: { target: 'single', hits: 1, skillGaugeGain: 5, effects: [] },
+  normalAttack: { target: 'single', hits: 1, skillGaugeGain: 5, effects: [{ type: 'damage', value: 100 }] },
   normalSupport: { target: 'singleAlly', effects: [] },
   skill: { name: 'Skill', description: '', icon: '', target: { side: 'enemy', count: 1, selector: 'lowestHp' }, effects: [{ type: 'damage', value: 100 }] },
   abilities: [],
