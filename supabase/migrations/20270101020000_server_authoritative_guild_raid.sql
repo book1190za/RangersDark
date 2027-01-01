@@ -42,6 +42,7 @@ declare
   v_battle public.guild_raid_battles%rowtype;
   v_today date := (timezone('Asia/Bangkok', now()) - interval '22 hours')::date;
   v_daily integer;
+  v_member_count integer;
   v_hp_total bigint;
 begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then raise exception 'server role required'; end if;
@@ -76,6 +77,10 @@ begin
 
   select * into v_member from public.guild_members where user_id=p_user_id for update;
   if not found then raise exception 'เข้าร่วมกิลก่อนจึงจะลงกิลเรดได้'; end if;
+  insert into public.player_profiles(user_id) values(p_user_id) on conflict(user_id) do nothing;
+  insert into public.player_characters(user_id,character_id,level,exp,acquisition_source)
+  values (p_user_id,'brown',1,0,'starter'),(p_user_id,'cony',1,0,'starter'),(p_user_id,'james',1,0,'starter')
+  on conflict(user_id,character_id) do nothing;
   if exists (
     select 1 from jsonb_array_elements(p_team) x
     where not exists(select 1 from public.player_characters pc where pc.user_id=p_user_id and pc.character_id=x->>'characterId')
@@ -87,7 +92,8 @@ begin
   select * into v_boss from public.guild_boss_pool where id=v_cycle.boss_id and is_active;
   if not found then raise exception 'ไม่พบข้อมูลบอสกิลเรด'; end if;
 
-  v_hp_total := least(150000::bigint,greatest(3000::bigint,v_member.member_count::bigint*3000));
+  select member_count into v_member_count from public.guilds where id=v_member.guild_id;
+  v_hp_total := least(150000::bigint,greatest(3000::bigint,coalesce(v_member_count,1)::bigint*3000));
   insert into public.guild_raid_scores(cycle_id,guild_id,damage,boss_hp_remaining,boss_hp_total)
   values(v_cycle.id,v_member.guild_id,0,v_hp_total,v_hp_total)
   on conflict(cycle_id,guild_id) do nothing;
