@@ -33,7 +33,7 @@ import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
-import { startGuildRaidBattle, finishGuildRaidBattle, cancelGuildRaidBattle, type RaidBoss } from './guildApi'
+import { startGuildRaidBattle, finishGuildRaidBattle, cancelGuildRaidBattle, type RaidBoss, type GuildRaidBattleResult } from './guildApi'
 import { initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
@@ -365,7 +365,7 @@ function LangSwitch() {
 
 // ────────────────────────────────────────────────────────────
 
-function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, stageBattleId, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
+function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, raidBoss, stageBattleId, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
   formation: Formation
   kits: Map<string, RangerKit>
   seed: number
@@ -374,10 +374,11 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
   isGuildRaid: boolean
+  raidBoss: RaidBoss | null
   stageBattleId: string | null
   onStageComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<StageBattleFinish>
   onStageFail: (battleId: string) => Promise<void>
-  onRaidComplete: (damage: number) => Promise<number>
+  onRaidComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<GuildRaidBattleResult>
   onBack: () => void
   onRestart: () => void
   onNext: () => void
@@ -392,6 +393,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const [stageFailed, setStageFailed] = useState(false)
   const [stageSubmitError, setStageSubmitError] = useState('')
   const [raidDamage, setRaidDamage] = useState(0)
+  const [raidRemainingHp, setRaidRemainingHp] = useState(raidBoss?.hp_remaining ?? 0)
+  const [raidAttempts, setRaidAttempts] = useState(0)
   const [raidError, setRaidError] = useState('')
   const [dropReward, setDropReward] = useState<StageDropId | null>(null)
   const [goldReward, setGoldReward] = useState(0)
@@ -442,10 +445,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         category: d.config.category,
         role: d.config.role,
         skills: d.config.skills,
-        stats: stageDef && !isGuildRaid
+        stats: stageDef
           ? { ...d.config.stats, hp: Math.round(d.config.stats.hp * heroLevelMul(heroLevel(collection, d.playId))), atk: Math.round(d.config.stats.atk * heroLevelMul(heroLevel(collection, d.playId))), def: Math.round(d.config.stats.def * heroLevelMul(heroLevel(collection, d.playId))) }
           : heroStats(collection, d.playId, d.config),
-        passives: stageDef && !isGuildRaid ? [] : heroPassives(collection, d.playId, d.config.passives),
+        passives: stageDef ? [] : heroPassives(collection, d.playId, d.config.passives),
         level: heroLevel(collection, d.playId),
       }]
     }
@@ -480,7 +483,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
           category: adapted.category,
           role: adapted.role,
           skills: adapted.skills,
-          stats: adapted.stats,
+          stats: isGuildRaid && raidBoss?.hp_remaining != null ? { ...adapted.stats, hp: raidBoss.hp_remaining } : adapted.stats,
           passives: [],
           level: 1,
         }]
@@ -499,7 +502,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       battle.gameplayGauge[0] = carryRef.current.gauge
     }
     return new BattleScene(battle, kits, thumbs, rerender)
-  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection])
+  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection, isGuildRaid, raidBoss])
 
   // เปิดให้เครื่องมือตรวจภาพเรียก scene ได้ (เช่นสั่งเดินเฟรมแล้วดัมพ์ภาพ) — ใช้ตอนพัฒนา
   useEffect(() => {
@@ -543,7 +546,18 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   useEffect(() => {
     if (!stageDef || stageComplete || advanceLock.current || !scene.battle.over) return
     if (scene.battle.winner !== 0) {
-      if (isGuildRaid || !stageBattleId) return
+      if (isGuildRaid && stageBattleId) {
+        advanceLock.current = true
+        const logs = [...actionLogsRef.current, { waveIndex, actions: [...scene.battle.playerActionLog] }]
+        void onRaidComplete(stageBattleId, logs).then(result => {
+          setRaidDamage(result.damage)
+          setRaidRemainingHp(result.remaining_hp)
+          setRaidAttempts(result.daily_attempts)
+          setStageComplete(true)
+        }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
+        return
+      }
+      if (!stageBattleId) return
       advanceLock.current = true
       void onStageFail(stageBattleId).then(() => {
         setStageFailed(true)
@@ -570,7 +584,13 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         carryRef.current = carry
         setWaveIndex(i => i + 1)
       } else if (isGuildRaid) {
-        void onRaidComplete(scene.battle.damageDealt[0]).then(damage => { setRaidDamage(damage); setStageComplete(true) }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
+        if (!stageBattleId) { setRaidError('ไม่พบรหัสการต่อสู้กิลเรด'); setStageComplete(true); return }
+        void onRaidComplete(stageBattleId, waveLogs).then(result => {
+          setRaidDamage(result.damage)
+          setRaidRemainingHp(result.remaining_hp)
+          setRaidAttempts(result.daily_attempts)
+          setStageComplete(true)
+        }).catch(error => { setRaidError(error instanceof Error ? error.message : 'ส่งผลกิลเรดไม่สำเร็จ'); setStageComplete(true) })
       } else {
         void submitStageClear(waveLogs)
       }
