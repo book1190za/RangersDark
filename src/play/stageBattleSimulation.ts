@@ -19,6 +19,7 @@ function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
   }
 }
 import { Battle, type UnitSetup } from './battle'
+export { GEAR, GEAR_BY_ID, rollLines } from '@/lib/gear'
 
 export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
 export type PlayerBattleAction = { actorUid: string; action: ActionName; targetUid: string; automated: boolean }
