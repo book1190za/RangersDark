@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 
 const account = await readFile('src/play/account.ts', 'utf8')
 const panel = await readFile('src/play/AccountPanel.tsx', 'utf8')
-const migration = await readFile('supabase/migrations/20270102000000_guest_accounts_24h.sql', 'utf8')
+const migration = await readFile('supabase/migrations/20270101235234_guest_accounts_24h.sql', 'utf8')
 const gate = await readFile('src/play/AccessGate.tsx', 'utf8')
 
 assert.ok(account.includes("request('/auth/v1/signup'"), 'Guest must use Supabase anonymous Auth, not a client-only ID')
