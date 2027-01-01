@@ -1535,11 +1535,13 @@ export class BattleScene {
       playGameSfx(hit.crit ? 'critical' : 'hit')
       this.popup(
         v,
-        String(hit.damage) + (hit.elementMult > 1 ? ' ▲' : hit.elementMult < 1 ? ' ▼' : ''),
+        '−' + hit.damage.toLocaleString() + (hit.elementMult > 1 ? ' ▲' : hit.elementMult < 1 ? ' ▼' : ''),
         hit.trueDamage > 0 ? TRUE_DAMAGE_COLOR : hit.elementMult > 1 ? '#fb923c' : hit.elementMult < 1 ? '#9ca3af' : hit.crit ? '#fbbf24' : isSkill ? '#fde68a' : '#ffffff',
         hit.crit || isSkill,
       )
     }
+    const shieldBlocked = Math.max(0, hit.shieldBefore - hit.shieldAfter)
+    if (shieldBlocked > 0) this.popup(v, 'BLOCK ' + shieldBlocked.toLocaleString(), '#7dd3fc', true)
     if (hit.killed) this.startDeath(v)
   }
 
@@ -1561,7 +1563,7 @@ export class BattleScene {
     // ดูดเลือด (ผู้ใช้/แถว/ทั้งทีม)
     for (const l of res.lifesteal) {
       const v = this.view(l.uid)
-      if (v) this.popup(v, '+' + l.amount, '#4ade80', false)
+      if (v) this.popup(v, '+' + l.amount.toLocaleString() + ' HP', '#4ade80', false)
     }
     for (const o of res.outcomes) {
       const v = this.view(o.uid)
@@ -1577,11 +1579,15 @@ export class BattleScene {
           o.crit || isSkill)
       }
       if (!sequencedHits && o.shieldAbsorbed > 0 && o.damage === o.shieldAbsorbed) this.popup(v, t('blocked'), '#e5e7eb', false)
-      if (o.healed > 0) this.popup(v, '+' + o.healed, '#4ade80', true)
+      if (o.healed > 0) this.popup(v, '+' + o.healed.toLocaleString() + ' HP', '#4ade80', true)
+      if (o.applied.includes('shield')) {
+        const shield = v.unit.statuses.filter(status => status.type === 'shield').reduce((sum, status) => sum + (status.shieldHp ?? 0), 0)
+        if (shield > 0) this.popup(v, 'SHIELD +' + shield.toLocaleString(), '#7dd3fc', true)
+      }
       if (o.dispelled > 0) this.popup(v, t('dispel'), '#f472b6', false)
       if (o.cleansed > 0) this.popup(v, t('cleanse'), '#a7f3d0', false)
       if (o.advanced) this.popup(v, t('advanced'), '#fde047', false)
-      for (const st of o.applied) this.popup(v, statusLabel(st), isDebuffLabel(st) ? '#c084fc' : '#67e8f9', false)
+      for (const st of o.applied) if (st !== 'shield') this.popup(v, statusLabel(st), isDebuffLabel(st) ? '#c084fc' : '#67e8f9', false)
       for (const st of o.resisted) this.popup(v, t('resist') + ' ' + statusLabel(st), '#9ca3af', false)
 
       if (o.killed) {
@@ -2700,16 +2706,32 @@ export class BattleScene {
     const Z = CAMERA_ZOOM
     for (const p of this.popups) {
       const k = 1 - p.life / POPUP_LIFE
+      const fade = Math.min(1, (1 - k) * 2.4)
+      const x = p.at.x * Z
+      const y = p.at.y * Z - 12 - k * 46 - p.order * 25
+      const fontSize = p.big ? 20 : 16
       ctx.save()
-      ctx.globalAlpha = Math.min(1, (1 - k) * 2.2)
+      ctx.globalAlpha = fade
+      ctx.translate(x, y)
+      const popScale = (p.big ? 1.08 : 1) * (0.84 + 0.16 * Math.min(1, k * 9))
+      ctx.scale(popScale, popScale)
+      ctx.font = `900 ${fontSize}px LineBold, Krub, ui-sans-serif, system-ui`
       ctx.textAlign = 'center'
-      ctx.font = `bold ${p.big ? 24 : 18}px LineBold, Krub, ui-sans-serif, system-ui`
-      ctx.lineWidth = 4
-      ctx.strokeStyle = 'rgba(0,0,0,0.85)'
-      const x = p.at.x * Z, y = p.at.y * Z - 12 - k * 40 - p.order * 22
-      ctx.strokeText(p.text, x, y)
+      ctx.textBaseline = 'middle'
+      const width = Math.ceil(ctx.measureText(p.text).width + 24)
+      const height = p.big ? 31 : 26
+      ctx.shadowColor = p.color
+      ctx.shadowBlur = p.big ? 13 : 7
+      ctx.fillStyle = 'rgba(5,11,21,0.92)'
+      ctx.strokeStyle = p.color
+      ctx.lineWidth = 1.6
+      ctx.beginPath()
+      ctx.roundRect(-width / 2, -height / 2, width, height, 9)
+      ctx.fill()
+      ctx.stroke()
+      ctx.shadowBlur = 0
       ctx.fillStyle = p.color
-      ctx.fillText(p.text, x, y)
+      ctx.fillText(p.text, 0, 1)
       ctx.restore()
     }
   }
