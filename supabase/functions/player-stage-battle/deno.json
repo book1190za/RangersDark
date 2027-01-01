@@ -1,14 +1,13 @@
 {
   "imports": {
-    "@/lib/rangerConfig": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/rangerConfig.ts",
-    "@/lib/rangerClass": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/rangerClass.ts",
-    "@/lib/roleTraits": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/roleTraits.ts",
-    "@/lib/skills": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/skills.ts",
-    "@/lib/formation": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/formation.ts",
-    "@/lib/passives": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/passives.ts",
-    "@/lib/characterModel": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/characterModel.ts",
-    "@/lib/gameplaySchema": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/gameplaySchema.ts",
-    "@/lib/gameplayAdapter": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/gameplayAdapter.ts",
-    "@/lib/adventureSchema": "https://raw.githubusercontent.com/book1190za/RangersDark/23a4f95141de1fc6ae872a7a7556f8ca15f1e79f/src/lib/adventureSchema.ts"
+    "@/lib/rangerConfig": "./lib/rangerConfig.ts",
+    "@/lib/rangerClass": "./lib/rangerClass.ts",
+    "@/lib/roleTraits": "./lib/roleTraits.ts",
+    "@/lib/skills": "./lib/skills.ts",
+    "@/lib/formation": "./lib/formation.ts",
+    "@/lib/passives": "./lib/passives.ts",
+    "@/lib/characterModel": "./lib/characterModel.ts",
+    "@/lib/gameplaySchema": "./lib/gameplaySchema.ts",
+    "@/lib/gameplayAdapter": "./lib/gameplayAdapter.ts"
   }
 }
