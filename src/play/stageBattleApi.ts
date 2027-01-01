@@ -16,7 +16,8 @@ export type StageServerProfile = {
 }
 export type StageBattleStart = {
   battle_id: string; seed: number; stage_id: string; energy: number; energy_max: number
-  energy_updated_at: string; characters: StageServerCharacter[]
+  energy_updated_at: string; profile: StageServerProfile; characters: StageServerCharacter[]
+  inventory: StageServerInventory[]; stage_clears: StageServerClear[]
 }
 export type StageBattleFinish = {
   battle_id: string; stage_id: string; won: boolean; first_clear?: boolean
