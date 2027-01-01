@@ -711,7 +711,7 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .rd-sound-slider input{width:100%;accent-color:#e7bd65}
 .rd-sound-test{min-height:38px;border:1px solid #d7b365;border-radius:8px;background:linear-gradient(180deg,#f2d28b,#c18d3e);color:#18232b;font-weight:900}
 .rd-sound-panel>p{margin:0;color:#91a5a8;font-size:10px;line-height:1.5}
-@media(max-width:760px){.rd-sound-panel{position:fixed;top:72px;right:10px;width:min(320px,calc(100vw - 20px));z-index:120}.rd-sound-settings>summary{min-width:38px;min-height:38px;padding:3px 5px}}
+@media(max-width:760px){.rd-sound-panel{position:fixed;top:calc(76px + env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;z-index:120}.rd-sound-settings>summary{min-width:38px;min-height:38px;padding:3px 5px}}
 
 
 /* Header popovers: keep expandable controls anchored and prevent stacked overlays on mobile. */
