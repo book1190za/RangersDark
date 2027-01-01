@@ -12,6 +12,19 @@ export type AccountSession = { access_token: string; refresh_token: string; expi
 
 export const accountConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
+/**
+ * Free-plan UI guard for new passwords. This is a usability check only:
+ * Supabase Auth remains the authority and direct API requests can bypass the browser.
+ */
+export function validateNewPassword(password: string): string | null {
+  if (password.length < 8) return 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'
+  if (!/[a-z]/.test(password)) return 'รหัสผ่านต้องมีอักษรภาษาอังกฤษตัวพิมพ์เล็กอย่างน้อย 1 ตัว'
+  if (!/[A-Z]/.test(password)) return 'รหัสผ่านต้องมีอักษรภาษาอังกฤษตัวพิมพ์ใหญ่อย่างน้อย 1 ตัว'
+  if (!/[0-9]/.test(password)) return 'รหัสผ่านต้องมีตัวเลขอย่างน้อย 1 ตัว'
+  if (!/[^A-Za-z0-9]/.test(password)) return 'รหัสผ่านต้องมีสัญลักษณ์อย่างน้อย 1 ตัว'
+  return null
+}
+
 function readSession(): AccountSession | null {
   try {
     const value = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as AccountSession | null
