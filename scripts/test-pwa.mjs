@@ -23,6 +23,7 @@ assert.match(html, /pwa-192\.png|pwa-icon\.svg/i, 'App icon must be linked')
 assert.match(sw, /addEventListener\(['"]fetch['"]/i, 'Service worker must handle fetch requests')
 assert.match(sw, /addEventListener\(['"]message['"]/i, 'Service worker must accept explicit update activation messages')
 assert.match(sw, /SKIP_WAITING/, 'Service worker must support the in-app update action')
+assert.match(sw, /fetch\(new Request\(request, \{ cache: 'no-store' \}\)\)/, 'Navigation must bypass stale browser HTTP cache before offline fallback')
 assert.doesNotMatch(sw, /await self\.skipWaiting\(\)/, 'New service workers must wait for player confirmation')
 for (const file of ['apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png']) {
   const bytes = await fs.readFile(path.join(root, file))
