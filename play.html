@@ -18,6 +18,31 @@
   </head>
   <body>
     <script src="./rangersdark-config.js"></script>
+    <div id="rd-legacy-update" hidden role="status" aria-live="polite">
+      <span class="rd-legacy-update__copy"><strong>RANGERS DARK มีเว็บเวอร์ชันใหม่แล้ว</strong><small>ย้ายไปเว็บหลักเพื่อเล่นเวอร์ชันล่าสุด ข้อมูลบัญชีและความคืบหน้ายังคงเดิม</small></span>
+      <button type="button" id="rd-legacy-update-action">อัปเดตไปเว็บใหม่</button>
+    </div>
+    <style>
+      #rd-legacy-update{position:fixed;z-index:2147483000;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(237,190,95,.75);border-radius:14px;background:rgba(17,25,39,.98);box-shadow:0 12px 40px #0009;color:#f5f2e9;font:14px/1.4 system-ui,sans-serif}
+      #rd-legacy-update[hidden]{display:none}
+      #rd-legacy-update .rd-legacy-update__copy{display:grid;gap:3px;min-width:0;flex:1}
+      #rd-legacy-update strong{font-size:13px}
+      #rd-legacy-update small{color:#c1cad5;font-size:11px}
+      #rd-legacy-update button{flex:none;border:0;border-radius:9px;padding:11px 13px;background:#e9b85c;color:#1a2230;font-weight:800;font-size:12px;cursor:pointer}
+      @media(max-width:420px){#rd-legacy-update{gap:8px;padding:10px}#rd-legacy-update small{font-size:10px}#rd-legacy-update button{padding:10px;font-size:11px}}
+    </style>
+    <script>
+      (function () {
+        if (window.location.hostname !== 'book1190za.github.io') return;
+        var banner = document.getElementById('rd-legacy-update');
+        var button = document.getElementById('rd-legacy-update-action');
+        if (!banner || !button) return;
+        banner.hidden = false;
+        button.addEventListener('click', function () {
+          window.location.replace('https://rangersdark.pages.dev/?from=legacy-update');
+        });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/playMain.tsx"></script>
   </body>
