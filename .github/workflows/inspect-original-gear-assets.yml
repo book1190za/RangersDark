@@ -9,118 +9,63 @@ jobs:
     if: github.head_ref == 'fix/christmas-gear-combat-integration'
     runs-on: ubuntu-latest
     steps:
-      - name: Download official-source gear icon archive
+      - name: Fetch official Handbook gear catalog and original icons
         shell: bash
         run: |
           set -euo pipefail
-          curl --silent --show-error --location --max-time 15 -A "Mozilla/5.0" \
-            "https://rangers.lerico.net/en/data-updates-book" --output /tmp/handbook.html
-          echo "Handbook script references:"
-          grep -Eo '<script[^>]+src="[^"]+"' /tmp/handbook.html || true
-          grep -Eo '<script[^>]+src="[^"]+"' /tmp/handbook.html | sed -E 's/.*src="([^"]+)".*/\1/' > /tmp/handbook-scripts.txt || true
-          mkdir -p /tmp/handbook-js
-          while IFS= read -r src; do
-            case "$src" in http*) url="$src" ;; /*) url="https://rangers.lerico.net$src" ;; *) url="https://rangers.lerico.net/$src" ;; esac
-            name=$(basename "$src" | sed 's/[^A-Za-z0-9._-]/_/g')
-            curl --silent --show-error --location --max-time 15 -A "Mozilla/5.0" "$url" --output "/tmp/handbook-js/$name" || true
-          done < /tmp/handbook-scripts.txt
-          echo "Bundle references to archive paths:"
-          grep -RoiE '.{0,120}(gear_icon|data-updates-book|\.zip|download).{0,160}' /tmp/handbook-js | head -100 || true
-          curl --silent --show-error --location --max-time 10 -A "Mozilla/5.0" \
-            "https://rangers.lerico.net/api/get-current-res.js" --output /tmp/current-res.js || true
-          echo "Current resource endpoint preview:"
-          head -c 5000 /tmp/current-res.js || true
-          echo
-          echo "Data updates controller source:"
-          grep -RoiE '.{0,500}ctrlerDataUpdatesBook.{0,1800}' /tmp/handbook-js/app*.js | head -10 || true
-          echo "Archive name references in downloaded handbook resources:"
-          grep -RoiE '.{0,300}hd_gear_icon.{0,300}' /tmp/handbook-js /tmp/current-res.js || true
-          curl --silent --show-error --location --max-time 20 -A "Mozilla/5.0" \
-            "https://rangers.lerico.net/api/v2/equipments" --output /tmp/equipments.json || true
-          curl --silent --show-error --location --max-time 20 -A "Mozilla/5.0" \
-            "https://rangers.lerico.net/api/v2/translate?keys=en:EQUIP" --output /tmp/equip-translate.json || true
-          echo "Live equipment catalog match candidates:"
+          mkdir -p /tmp/gear-assets
+          curl --fail --silent --show-error --location --max-time 15 -A "Mozilla/5.0" \
+            "https://rangers.lerico.net/api/v2/equipments" --output /tmp/gear-assets/equipments.json
+          curl --fail --silent --show-error --location --max-time 15 -A "Mozilla/5.0" \
+            "https://rangers.lerico.net/api/v2/translate?keys=en:EQUIP" --output /tmp/gear-assets/equip-translate.json
           python - <<'PY'
-          import json
+          import json, subprocess
           from pathlib import Path
-          eq_path=Path('/tmp/equipments.json')
-          tr_path=Path('/tmp/equip-translate.json')
-          if eq_path.exists():
-              try:
-                  data=json.loads(eq_path.read_text())
-                  print('equipment root keys:', list(data)[:20])
-                  rows=data.get('equipments', [])
-                  translations=json.loads(tr_path.read_text()) if tr_path.exists() else {}
-                  print('translation root keys:', list(translations)[:10] if isinstance(translations,dict) else type(translations).__name__)
-                  blob=json.dumps(translations, ensure_ascii=False).lower()
-                  for row in rows:
-                      code=str(row.get('itemNameCode',''))
-                      name=''
-                      for key,val in (translations.items() if isinstance(translations,dict) else []):
-                          if isinstance(val,dict) and code in val:
-                              name=str(val[code]); break
-                      search=(name+' '+code+' '+json.dumps(row,ensure_ascii=False)).lower()
-                      if any(x in search for x in ('christmas','snowman','skate','blessing','keychain','xmas')):
-                          print(json.dumps({'itemCode':row.get('itemCode'),'itemNameCode':code,'name':name,'row':row},ensure_ascii=False))
-                  print('sample item:', json.dumps(rows[0] if rows else {},ensure_ascii=False)[:1200])
-              except Exception as exc:
-                  print('catalog parse error:', repr(exc))
-          else:
-              print('equipment catalog not retrieved')
+          root=Path('/tmp/gear-assets')
+          data=json.loads((root/'equipments.json').read_text())
+          translations=json.loads((root/'equip-translate.json').read_text())
+          def lookup(obj, code):
+              if isinstance(obj, dict):
+                  if code in obj and isinstance(obj[code], str):
+                      return obj[code]
+                  for value in obj.values():
+                      found=lookup(value, code)
+                      if found: return found
+              elif isinstance(obj, list):
+                  for value in obj:
+                      found=lookup(value, code)
+                      if found: return found
+              return ''
+          rows=data.get('equipments', [])
+          matched=[]
+          for row in rows:
+              code=str(row.get('itemNameCode',''))
+              name=lookup(translations, code)
+              blob=(name+' '+code+' '+json.dumps(row,ensure_ascii=False)).lower()
+              if any(k in blob for k in ('christmas','snowman','skate','blessing','keychain','xmas')):
+                  matched.append((row,name))
+          print('Total catalog gear entries:', len(rows))
+          print('Christmas target matches:', len(matched))
+          for row,name in matched:
+              item_code=str(row.get('itemCode',''))
+              print(json.dumps({'itemCode':item_code,'itemNameCode':row.get('itemNameCode'),'name':name,'row':row},ensure_ascii=False))
+              if item_code:
+                  url=f'https://rangers.lerico.net/res/gear_icon/{item_code}_icon.png'
+                  out=root/f'{item_code}_icon.png'
+                  result=subprocess.run(['curl','--silent','--show-error','--location','--max-time','10','-A','Mozilla/5.0','-w','%{http_code}','-o',str(out),url],capture_output=True,text=True)
+                  status=result.stdout.strip()
+                  if status!='200' or not out.exists() or out.stat().st_size<100:
+                      if out.exists(): out.unlink()
+                      print('Icon unavailable:', item_code, status, url)
+                  else:
+                      print('Original icon downloaded:', out.name, out.stat().st_size)
+          if not matched:
+              print('No Christmas name match in current API. Sample catalog row:', json.dumps(rows[0] if rows else {},ensure_ascii=False)[:1500])
           PY
-          echo "Equipment API/data route candidates:"
-          grep -RoiE '.{0,180}(equipMap|itemCode|api/.{0,60}equip|equipments|EQUIP).{0,240}' /tmp/handbook-js/app*.js | head -160 || true
-          echo "Equipment-related URL literals:"
-          grep -RhoE '"/[^"]*(equip|equipment)[^"]*' /tmp/handbook-js/app*.js | sort -u | head -100 || true
-          urls=(
-            "https://rangers.lerico.net/gear_icon/hd_gear_icon_20261222183715502.zip"
-            "https://rangers.lerico.net/res/gear_icon/hd_gear_icon_20261222183715502.zip"
-            "https://rangers.lerico.net/en/gear_icon/hd_gear_icon_20261222183715502.zip"
-          )
-          valid=0
-          for url in "${urls[@]}"; do
-            echo "Trying $url"
-            status=$(curl --silent --show-error --location --retry 1 --max-time 10 -A "Mozilla/5.0" \
-              -H "Referer: https://rangers.lerico.net/en/data-updates-book" \
-              -w "%{http_code} %{content_type}" "$url" -o /tmp/gear-icons-candidate.zip || true)
-            echo "HTTP/content-type: $status"
-            file /tmp/gear-icons-candidate.zip || true
-            if unzip -tq /tmp/gear-icons-candidate.zip >/dev/null 2>&1; then
-              mv /tmp/gear-icons-candidate.zip /tmp/gear-icons.zip
-              valid=1
-              break
-            fi
-            echo "Response preview:"
-            head -c 300 /tmp/gear-icons-candidate.zip || true
-            echo
-          done
-          mkdir -p /tmp/gear-icons
-          : > /tmp/gear-icons-files.txt
-          : > /tmp/gear-icons.sha256
-          if [ "$valid" = "1" ]; then
-            sha256sum /tmp/gear-icons.zip | tee /tmp/gear-icons.sha256
-            unzip -Z1 /tmp/gear-icons.zip | tee /tmp/gear-icons-files.txt
-            unzip -q /tmp/gear-icons.zip -d /tmp/gear-icons
-            echo "Archive file count: $(wc -l < /tmp/gear-icons-files.txt)"
-            echo "Christmas-like filenames:"
-            grep -Ei 'christmas|xmas|snow|tree|skate|blessing|keychain' /tmp/gear-icons-files.txt || true
-          else
-            echo "The Handbook lists the game resource path but does not host the ZIP at the tested URLs."
-            echo "Retaining the live Handbook metadata and app bundle for endpoint inspection."
-          fi
-      - name: Upload original gear icon archive for exact asset inspection
+      - name: Upload original catalog data and matching icons
         uses: actions/upload-artifact@v4
         with:
-          name: original-line-rangers-gear-icons
-          path: |
-            /tmp/gear-icons.zip
-            /tmp/gear-icons.sha256
-            /tmp/gear-icons-files.txt
-            /tmp/gear-icons
-            /tmp/handbook.html
-            /tmp/current-res.js
-            /tmp/equipments.json
-            /tmp/equip-translate.json
-            /tmp/handbook-js
-          if-no-files-found: warn
+          name: original-line-rangers-gear-assets
+          path: /tmp/gear-assets
+          if-no-files-found: error
           retention-days: 3
