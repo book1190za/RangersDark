@@ -33,9 +33,9 @@ import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
-import { attackGuildBoss, type RaidBoss } from './guildApi'
+import { type RaidBoss } from './guildApi'
 import { initializeServerProgress } from './account'
-import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
 import { heroLevelMul } from '@/lib/gear'
 
@@ -85,6 +85,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [kits, setKits] = useState<Map<string, RangerKit> | null>(null)
   const [seed, setSeed] = useState(1)
   const [stageBattleId, setStageBattleId] = useState<string | null>(null)
+  const [raidBattleId, setRaidBattleId] = useState<string | null>(null)
   const stageRequestId = useRef<string | null>(null)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
@@ -185,7 +186,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         setProgress({ done: i + 1, total: ids.length })
       }
       let challenge: Awaited<ReturnType<typeof startPlayerStageBattle>> | null = null
-      if (targetStage && !raidMode) {
+      let raidChallenge: Awaited<ReturnType<typeof startPlayerGuildRaidBattle>> | null = null
+      if (targetStage) {
         const team: StageTeamSlot[] = SLOT_KEYS.flatMap(key => {
           const playId = cleaned[0][key]
           if (!playId) return []
@@ -194,18 +196,24 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           const [position, lane] = key.split('-') as [Row, string]
           return [{ classId: row.playId, characterId: row.gameplayCharacter.id, row: position, lane: Number(lane) }]
         })
-        const requestId = stageRequestId.current ?? crypto.randomUUID()
-        stageRequestId.current = requestId
-        challenge = await startPlayerStageBattle(targetStage, team, requestId)
-        stageRequestId.current = null
-        setStageBattleId(challenge.battle_id)
-        const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
-        applyServerCollection(challenge.characters, challenge.inventory, classToCharacter)
-        syncStageClears(challenge.stage_clears.map(item => item.stage_id))
-        applyServerProfile(challenge.profile)
+        if (raidMode) {
+          const bossId = targetStage.id.replace(/^guild-raid-/, '')
+          raidChallenge = await startPlayerGuildRaidBattle(bossId, team)
+          setRaidBattleId(raidChallenge.battle_id)
+        } else {
+          const requestId = stageRequestId.current ?? crypto.randomUUID()
+          stageRequestId.current = requestId
+          challenge = await startPlayerStageBattle(targetStage, team, requestId)
+          stageRequestId.current = null
+          setStageBattleId(challenge.battle_id)
+          const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+          applyServerCollection(challenge.characters, challenge.inventory, classToCharacter)
+          syncStageClears(challenge.stage_clears.map(item => item.stage_id))
+          applyServerProfile(challenge.profile)
+        }
       }
       setKits(map)
-      setSeed(challenge?.seed ?? (Date.now() % 100000))
+      setSeed(challenge?.seed ?? raidChallenge?.seed ?? (Date.now() % 100000))
       setStage('battle')
     } catch (error) {
       for (const kit of map.values()) kit.assets.dispose()
@@ -215,7 +223,9 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   }
   const backToSetup = () => {
     if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).catch(() => {})
+    if (raidBattleId) void cancelPlayerGuildRaidBattle(raidBattleId).catch(() => {})
     setStageBattleId(null)
+    setRaidBattleId(null)
     stageRequestId.current = null
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
@@ -237,7 +247,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} onStageComplete={async (battleId, actionLogs) => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} raidBattleId={raidBattleId} onStageComplete={async (battleId, actionLogs) => {
     const result = await finishPlayerStageBattle(battleId, actionLogs)
     setStageBattleId(null)
     if (result.won && result.profile && result.characters && result.inventory && result.stage_clears) {
@@ -248,8 +258,12 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       applyServerProfile(profile)
     }
     return result
-  }} onStageFail={async battleId => { await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async damage => (await attackGuildBoss(damage)).damage} onBack={backToSetup} onRestart={() => {
-    if (selectedStage && !raidMode) backToSetup()
+  }} onStageFail={async battleId => { await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async (battleId, actionLogs) => {
+    const result = await finishPlayerGuildRaidBattle(battleId, actionLogs)
+    setRaidBattleId(null)
+    return { won: result.won, damage: result.damage }
+  }} onBack={backToSetup} onRestart={() => {
+    if (selectedStage) backToSetup()
     else setSeed(s => s + 1)
   }} onNext={() => {
     if (raidMode) { backToSetup(); return }
