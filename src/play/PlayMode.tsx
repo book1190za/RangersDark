@@ -6,7 +6,7 @@ import { migrateRangerConfig, withDefaultGround, type ActionName, type Row } fro
 import { Battle, type Team, type Unit, type UnitSetup } from './battle'
 import { BattleScene, VIEW_H, VIEW_W, type RangerKit } from './battleScene'
 import { toggleUnitCard, type HudHit } from './battleHud'
-import { LANGS, LANG_LABEL, cycleLang, setLang, statusLabel, type Lang } from './i18n'
+import { LANG_LABEL, cycleLang, setLang, statusLabel, type Lang } from './i18n'
 import { toggleCutins } from '@/lib/cutin'
 import SoundSettings from './SoundSettings'
 import RedeemCode from './RedeemCode'
@@ -493,7 +493,7 @@ function LangSwitch() {
   const opt = (l: Lang, label: string) => (
     <button key={l} className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{label}</button>
   )
-  return <div className="pa-lang-wrap"><span className="pa-lang-title">{ui("language")}</span><div className="pa-lang" role="group" aria-label={ui("language")}>{LANGS.map(l => opt(l, LANG_LABEL[l]))}</div></div>
+  return <div className="pa-lang-wrap"><span className="pa-lang-title">{ui("language")}</span><div className="pa-lang" role="group" aria-label={ui("language")}>{(['th'] as Lang[]).map(l => opt(l, LANG_LABEL[l]))}</div></div>
 }
 
 
