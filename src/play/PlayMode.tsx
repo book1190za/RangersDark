@@ -493,7 +493,7 @@ function LangSwitch() {
   const opt = (l: Lang, label: string) => (
     <button key={l} className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>{label}</button>
   )
-  return <div className="pa-lang-wrap"><span className="pa-lang-title">{ui("language")}</span><div className="pa-lang" role="group" aria-label={ui("language")}>{LANGS.map(l => opt(l, LANG_LABEL[l]))}</div></div>
+  return <div className="pa-lang-wrap"><span className="pa-lang-title">{ui("language")}</span><div className="pa-lang" role="group" aria-label={ui("language")}>{(['th'] as Lang[]).map(l => opt(l, LANG_LABEL[l]))}</div></div>
 }
 
 
