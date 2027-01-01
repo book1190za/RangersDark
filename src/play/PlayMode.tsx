@@ -554,10 +554,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
     if (!stageComplete) { resultSoundPlayed.current = false; return }
     if (resultSoundPlayed.current) return
     resultSoundPlayed.current = true
-    const won = !stageFailed && !raidFailed
+    const won = !stageFailed && !raidFailed && !stageSubmitError && !raidError
     playGameSfx(won ? 'victory' : 'defeat')
     if (won) window.setTimeout(() => playGameSfx('reward'), 420)
-  }, [stageComplete, stageFailed, raidFailed])
+  }, [stageComplete, stageFailed, raidFailed, stageSubmitError, raidError])
 
   // When auto-next is enabled, each newly entered campaign stage starts in AUTO x2.
   // Do not affect guild raids or the completed result screen.
@@ -899,8 +899,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const onHud = (hit: HudHit) => {
     // กดซ้ำเร็วๆ (ดับเบิลคลิก) ที่ปุ่มสลับ → นับครั้งเดียว ไม่งั้นเปิดแล้วปิดทันที / เปิดแล้วปิด AUTO ดูเหมือนกดไม่ติด
     if (!scene.hud.press(hit)) return
-    if (hit.kind === 'action') playGameSfx(hit.action === 'attack' ? 'attack' : 'skill')
-    else if (hit.kind === 'summon') playGameSfx('summon')
+    if (hit.kind !== 'action' && hit.kind !== 'summon' && hit.kind !== 'skillGauge' && hit.kind !== 'block') playGameSfx('ui')
     switch (hit.kind) {
       case 'action': scene.chooseAction(hit.action); break
       case 'summon': scene.chooseSummon(hit.index, hit.action); break
