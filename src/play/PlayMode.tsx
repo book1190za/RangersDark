@@ -516,6 +516,14 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const [speed, setSpeed] = useState(1)
   const [auto, setAuto] = useState(false)
   const [paused, setPaused] = useState(false)
+
+  // When auto-next is enabled, each newly entered campaign stage starts in AUTO x2.
+  // Do not affect guild raids or the completed result screen.
+  useEffect(() => {
+    if (!autoNextStage || !stageDef || isGuildRaid || stageComplete) return
+    setAuto(true)
+    setSpeed(2)
+  }, [autoNextStage, stageDef?.id, isGuildRaid, stageComplete])
   const [detailUid, setDetailUid] = useState<string | null>(null)
   const gestureRef = useRef<BattleGesture | null>(null)
   const longPressRef = useRef<number | null>(null)
