@@ -6,6 +6,17 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '01 JAN 2027', version: 'COLLAB SUMMON & COMPLETE ROSTER', title: 'เปิดตู้คอลแลปและใช้งานตัวละครได้ครบ', category: 'characters', tag: 'COLLAB ROSTER',
+    summary: 'เปิดตู้ My Hero Academia แยกจากตู้ปกติ พร้อมตรวจสอบและเปิดใช้สกิลของตัวละครที่มีอยู่ในระบบให้ครบ',
+    items: [
+      'เปิดตู้คอลแลปแบบสุ่ม 1 ครั้งและ 10 ครั้ง โดยใช้การหักเพชรและสุ่มผลจากเซิร์ฟเวอร์',
+      'คงตัวละคร My Hero Academia ทั้ง 6 คนและคลาสวิวัฒนาการทั้ง 23 แบบ พร้อมภาพและแอนิเมชันต้นฉบับ',
+      'เปิดใช้สกิลของ Deku, Bakugo, Todoroki, Ochaco, Shigaraki และ All Might ในระบบต่อสู้',
+      'เปิดใช้สกิลตัวเริ่มต้น Brown, Cony และ James พร้อมเพิ่ม Hero Duncan เข้าในตู้ปกติ',
+      'แยกคำขอสุ่มตู้คอลแลปจากตู้ปกติ ป้องกันการสุ่มซ้ำและตรวจสอบการครอบครอง/ทองชดเชยบนเซิร์ฟเวอร์',
+    ],
+  },
+  {
     date: '01 JAN 2027', version: 'LOCAL SAVE EXPORT', title: 'เพิ่มระบบดาวน์โหลดไฟล์สำรองเซฟ', category: 'security', tag: 'SAVE BACKUP',
     summary: 'เพิ่มเครื่องมือสำรองข้อมูลความคืบหน้าเดิมจากอุปกรณ์ โดยไม่ส่งข้อมูลเซฟที่แก้ไขจากเบราว์เซอร์ขึ้นเซิร์ฟเวอร์',
     items: [
