@@ -49,11 +49,13 @@ const tmp=path.resolve('node_modules/.tmp-campaign-battle-audit')
 await mkdir(tmp,{recursive:true})
 try {
  await build({
-  entryPoints:{sim:'src/play/stageBattleSimulation.ts',battle:'src/play/battle.ts',schema:'src/lib/gameplaySchema.ts'},
+  entryPoints:{sim:'src/play/stageBattleSimulation.ts',edgeSim:'supabase/functions/player-stage-battle/stageBattleSimulation.ts',battle:'src/play/battle.ts',schema:'src/lib/gameplaySchema.ts'},
+
   bundle:true,format:'esm',platform:'node',outdir:tmp,logLevel:'silent',alias:{'@':path.resolve('src')}
  })
- const [{simulateStageBattle,enemyBattleStats},{Battle},{DEFAULT_BATTLE_RULES}] = await Promise.all([
+ const [{simulateStageBattle,enemyBattleStats},{simulateStageBattle:simulateEdgeStageBattle},{Battle},{DEFAULT_BATTLE_RULES}] = await Promise.all([
   import(pathToFileURL(path.join(tmp,'sim.js')).href+'?audit='+Date.now()),
+  import(pathToFileURL(path.join(tmp,'edgeSim.js')).href+'?audit='+Date.now()),
   import(pathToFileURL(path.join(tmp,'battle.js')).href+'?audit='+Date.now()),
   import(pathToFileURL(path.join(tmp,'schema.js')).href+'?audit='+Date.now()),
  ])
@@ -138,10 +140,14 @@ try {
   const high=makePlayerClass('win'),highLogs=buildLogs(stage,enemies,high,60,0xabc000+stage.chapter*100+stage.order)
   const win=simulateStageBattle({stage,enemies:[...enemies.values()],classes:[high],rules:DEFAULT_BATTLE_RULES,team:[{classId:high.id,characterId:high.characterId,row:'front',lane:0}],characters:[{character_id:high.characterId,level:60}],actionLogs:highLogs,seed:0xabc000+stage.chapter*100+stage.order})
   assert.equal(win.winner,0,stage.id+': strong team should win')
+  const edgeWin=simulateEdgeStageBattle({stage,enemies:[...enemies.values()],classes:[high],rules:DEFAULT_BATTLE_RULES,team:[{classId:high.id,characterId:high.characterId,row:'front',lane:0}],characters:[{character_id:high.characterId,level:60}],actionLogs:highLogs,seed:0xabc000+stage.chapter*100+stage.order})
+  assert.deepEqual(edgeWin,win,stage.id+': Edge Function replay must match client replay on a full-power AUTO clear')
   wins++
   const low=makePlayerClass('lose'),lowLogs=buildLogs(stage,enemies,low,1,0xdef000+stage.chapter*100+stage.order)
   const loss=simulateStageBattle({stage,enemies:[...enemies.values()],classes:[low],rules:DEFAULT_BATTLE_RULES,team:[{classId:low.id,characterId:low.characterId,row:'front',lane:0}],characters:[{character_id:low.characterId,level:1}],actionLogs:lowLogs,seed:0xdef000+stage.chapter*100+stage.order})
   assert.equal(loss.winner,1,stage.id+': one-HP team should lose')
+  const edgeLoss=simulateEdgeStageBattle({stage,enemies:[...enemies.values()],classes:[low],rules:DEFAULT_BATTLE_RULES,team:[{classId:low.id,characterId:low.characterId,row:'front',lane:0}],characters:[{character_id:low.characterId,level:1}],actionLogs:lowLogs,seed:0xdef000+stage.chapter*100+stage.order})
+  assert.deepEqual(edgeLoss,loss,stage.id+': Edge Function replay must match client replay on a full-power loss replay')
   losses++
  }
  console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages.')
