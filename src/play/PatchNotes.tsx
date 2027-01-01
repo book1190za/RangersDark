@@ -6,6 +6,15 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '01 JAN 2027', version: 'STAGE REWARD PREVIEW', title: 'แสดงรางวัลรับประกันของแต่ละด่านให้ครบ', category: 'gameplay', tag: 'STAGE LOOT UI',
+    summary: 'ปรับหน้ารายละเอียดรางวัลให้ตรงกับของที่เซิร์ฟเวอร์มอบให้จริง แยกรางวัลรับประกันออกจากโบนัสสุ่มอย่างชัดเจน',
+    items: [
+      'แสดงตำรา EXP และหินตีบวกพื้นฐานเป็นรางวัลรับประกันทุกครั้งที่ชนะ',
+      'แสดงหินตีบวกชั้นสูงเพิ่มในด่านบอสทุก 5 ด่าน',
+      'แยกรายการโบนัสสุ่มและจำนวนไอเทมออกจากรางวัลรับประกัน',
+    ],
+  },
+  {
     date: '01 JAN 2027', version: 'SERVER PROGRESSION & RAID READINESS', title: 'ยืนยันระบบบันทึกความคืบหน้าและกิลเรดฝั่งเซิร์ฟเวอร์', category: 'system', tag: 'SERVER SAVE',
     summary: 'ปรับข้อความบัญชีให้ตรงกับระบบจริง และเพิ่มการตรวจสอบเส้นทางต่อสู้กิลเรดที่ใช้ Server Challenge และ Replay แทน API ดาเมจจากเบราว์เซอร์',
     items: [
