@@ -144,6 +144,37 @@ function runToEnd(p, maxSec = 60) {
   check('คลิปเล่นครั้งเดียว เฟรมสุดท้าย → ไม่ผสมกับอะไร', once.smoothFrame[0][2][4], 10, 1e-6)
 }
 
+// ── 8. High-speed phase transitions must use each phase's own FPS ──
+{
+  const stepMs = 100
+  const runAtRafStep = (speed) => {
+    const p = new SamPlayer(fakeSam())
+    let releaseAt = null
+    let elapsed = 0
+    p.playAction('cast', 'rel', { speed, onRelease: () => { releaseAt = elapsed } })
+    while (!p.isEnded && elapsed < 10) {
+      p.update(stepMs)
+      elapsed += stepMs / 1000
+    }
+    return { p, releaseAt, elapsed }
+  }
+  for (const speed of [2, 3, 4]) {
+    const result = runAtRafStep(speed)
+    const expectedRelease = 45 / (30 * SPEED_PROFILES[speed].cast)
+    const expectedTotal = expectedRelease + 15 / (30 * SPEED_PROFILES[speed].release)
+    check(`x${speed} 100ms RAF: release not skipped`, result.releaseAt !== null, true)
+    check(`x${speed} 100ms RAF: total duration respects both phases`, result.elapsed, Math.ceil(expectedTotal / 0.1) * 0.1, 0.1)
+    check(`x${speed} 100ms RAF: animation reaches end`, result.p.isEnded, true)
+  }
+  const p = new SamPlayer(fakeSam())
+  p.playAction('cast', 'rel', { speed: 4 })
+  p.update(100)
+  check('x4 after first 100ms stays in cast at 24 frames', p.globalFrame, 24)
+  p.update(100)
+  check('x4 after second 100ms enters release at correct 45-frame boundary', p.globalFrame, 52)
+  check('x4 release phase remains active after crossing', p.phase, 'release')
+}
+
 await rm(OUT, { force: true })
 console.log(`\n${pass} ผ่าน · ${fail} ไม่ผ่าน`)
 process.exit(fail ? 1 : 0)
