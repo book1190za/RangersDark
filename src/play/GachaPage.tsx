@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { addGear, getCollection, itemByUid, unlockCharacter, useCollection } from './collection'
-import { fmtNum, loadProfile, saveProfile } from './profile'
-import { GEAR, GEAR_BY_ID, isPctStat, type GearItem } from '@/lib/gear'
+import { unlockCharacter, useCollection } from './collection'
+import { fmtNum, loadProfile } from './profile'
+import { GEAR, GEAR_BY_ID, isPctStat } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, rollGachaGold, hasSummonPool, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
+import { GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, gachaItemChance, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
+import { initializeServerProgress, summonServerCharacters } from './account'
 
 type Lang = 'en' | 'th' | 'zh' | 'jp'
 type GachaTab = 'ranger'|'collab'|'gear'
@@ -16,16 +17,10 @@ const words = {
  zh:{title:'召喚之門',sub:'選擇卡池、查看內容，再召喚新的戰鬥夥伴。',ranger:'普通角色卡池',collab:'聯動角色卡池',gear:'裝備卡池',single:'召喚 ×1',ten:'召喚 ×10',cost:'召喚花費',gems:'寶石',result:'召喚結果',close:'關閉',owned:'已擁有角色',new:'新角色',duplicate:'重複角色 → 1,000 金幣',gold:'金幣',inventory:'裝備庫',empty:'選擇卡池並召喚以揭曉獎勵。',weapon:'武器',armor:'防具',acc:'飾品',pool:'本卡池可獲得',featured:'精選內容',reveal:'正在揭曉獎勵',skip:'全部揭曉',acquired:'已獲得',main:'主要屬性',element:'元素加成',displayTier:'星級僅供視覺展示，不影響基礎能力',ownedCount:'已收集',rangerDesc:'僅會抽到卡池角色；免費初始角色不會出現。',gearDesc:'可獲得全部 15 種裝備，每件都有獨立隨機屬性。',rates:'抽取機率',perItem:'單件機率',rarityRates:'裝備稀有度機率',goldReward:'金幣補償獎勵',goldChance:'獲得金幣機率',noFunds:'貨幣不足',need:'需要'},
  jp:{title:'召喚ゲート',sub:'ガチャを選び、ラインナップを確認して仲間を召喚しよう。',ranger:'通常ガチャ',collab:'コラボガチャ',gear:'ギアガチャ',single:'1回召喚',ten:'10回召喚',cost:'召喚コスト',gems:'ジェム',result:'召喚結果',close:'閉じる',owned:'所持レンジャー',new:'新レンジャー',duplicate:'重複 → ゴールド1,000',gold:'ゴールド',inventory:'ギア所持数',empty:'ガチャを選んで召喚すると報酬が表示されます。',weapon:'武器',armor:'防具',acc:'アクセサリー',pool:'このガチャの提供内容',featured:'ピックアップ',reveal:'報酬を公開中',skip:'すべて公開',acquired:'獲得済み',main:'メインステータス',element:'属性ボーナス',displayTier:'星は表示用ランクです。基礎能力は変化しません',ownedCount:'所持',rangerDesc:'召喚対象のみ出現し、無料初期キャラは含まれません。',gearDesc:'全15種類のギアが出現し、個別のランダム能力が付きます。',rates:'排出率',perItem:'各アイテムの確率',rarityRates:'ギアレア度別確率',goldReward:'ゴールド補償報酬',goldChance:'ゴールド獲得率',noFunds:'通貨が足りません',need:'必要'}
 }
-const pick = <T,>(items:T[]) => items[Math.floor(Math.random()*items.length)]
-const rarity = () => { const n=Math.random(); return n<.05?5:n<.25?4:3 }
 const FREE_STARTER_IDS = new Set(['brown','cony','james'])
 
 const pct = (n:number,total:number) => total ? (n/total*100).toFixed(2)+'%' : '0.00%'
 const statName:Record<string,string>={hp:'HP',atk:'ATK',def:'DEF',spd:'SPD',crit:'CRIT',critDmg:'CRIT DMG',hit:'HIT',evade:'EVADE',skillHit:'SKILL HIT',skillRes:'SKILL RES',skillEvade:'SKILL EVADE',skillDmgRes:'SKILL DMG RES'}
-function gearLines(item:GearItem,w:typeof words[Lang]) {
- const tpl=GEAR_BY_ID[item.tpl]; if(!tpl)return []
- return [w.main+': '+(statName[tpl.main.stat]??tpl.main.stat)+' +'+tpl.main.value+(isPctStat(tpl.main.stat)?'%':''),...item.subs.map(x=>(statName[x.stat]??x.stat)+' +'+x.value),w.element+': '+(statName[item.elem.stat]??item.elem.stat)+' +'+item.elem.value]
-}
 export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>void}) {
  const rawLang=getLang(),lang=(rawLang in words?rawLang:'en') as Lang,w=words[lang]
  const collection=useCollection()
@@ -35,48 +30,43 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const [revealed,setRevealed]=useState(0)
  const [revealing,setRevealing]=useState(false)
  const [notice,setNotice]=useState('')
+ const [serverReady,setServerReady]=useState(false)
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
  const summonCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&isNormalGachaEligible(row.gameplayCharacter.id)),[characters])
  const collabCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
  const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct((GEAR.filter(x=>x.rarity===r).length/GEAR.length)*(1-GACHA_GOLD_CHANCE),1)})),[])
  const totalGear=collection.gear.length
+ useEffect(()=>{let active=true;initializeServerProgress().then(snapshot=>{if(!active)return;setProfile(current=>({...current, name:snapshot.profile.display_name, level:snapshot.profile.level, accountTier:snapshot.profile.account_tier, exp:snapshot.profile.exp, gold:snapshot.profile.gold, gem:snapshot.profile.gems, energy:snapshot.profile.energy, energyMax:snapshot.profile.energy_max, energyUpdatedAt:Date.parse(snapshot.profile.energy_updated_at)||Date.now()}));setServerReady(true)}).catch(error=>{if(active){setServerReady(false);setNotice(error instanceof Error?error.message:'ไม่สามารถโหลดกระเป๋าเซิร์ฟเวอร์ได้')}});return()=>{active=false}},[])
  useEffect(()=>{if(!revealing)return;if(revealed>=results.length){setRevealing(false);return}const timer=window.setTimeout(()=>setRevealed(n=>Math.min(results.length,n+1)),430);return()=>window.clearTimeout(timer)},[revealing,revealed,results.length])
- const draw=(count:number)=>{
-  if(revealing)return
-  const isGear=tab==='gear',pool=tab==='collab'?collabCharacters:summonCharacters,cost=isGear?(count===1?40:200):(count===1?50:450),p=loadProfile()
-  if(!isGear&&!hasSummonPool(pool.length)){setNotice(lang==='th'?'ตู้สุ่มนี้ยังไม่มีตัวละครให้สุ่ม กรุณาลองใหม่ภายหลัง':lang==='zh'?'此卡池目前沒有可抽取角色，請稍後再試':lang==='jp'?'このガチャには現在キャラクターがいません。後でもう一度お試しください':'This banner has no available characters. Please try again later.');return}
-  if(!isGear&&p.gem<cost){setNotice(w.noFunds+' · '+w.need+' '+cost+' '+w.gems);return}
-  if(isGear&&p.gold<cost){setNotice(w.noFunds+' · '+w.need+' '+cost+' '+w.gold);return}
-  setNotice('');if(!isGear)p.gem-=cost;else p.gold-=cost
-  const out:PullResult[]=[]
-  for(let i=0;i<count;i++){
-   if(!isGear){
-    if(rollGachaGold()){
-     p.gold+=RANGER_GOLD_PAYOUT
-     out.push({kind:'gold',name:'+'+fmtNum(RANGER_GOLD_PAYOUT)+' '+w.gold,rarity:1,isNew:false,detail:w.goldReward,image:'',stats:[]})
-    }else{
-     const row=pick(pool);if(!row)continue
-     const isNew=unlockCharacter(row.gameplayCharacter.id);if(!isNew)p.gold+=1000
-     out.push({kind:'ranger',name:characterNameOf(row),rarity:rarity(),isNew,detail:isNew?w.new:w.duplicate,image:'/rangers/'+row.item.id+'/thumb.png',stats:[row.gameplayClass.names.en]})
+ const draw=async(count:1|10)=>{
+  if(revealing||!serverReady)return
+  if(tab!=='ranger'){setNotice(lang==='th'?'ตู้นี้ยังไม่เปิดให้บริการระหว่างย้ายระบบไปยังเซิร์ฟเวอร์':'This banner is temporarily unavailable while server-side inventory is being completed.');return}
+  if(!hasSummonPool(summonCharacters.length)){setNotice(lang==='th'?'ตู้สุ่มนี้ยังไม่มีตัวละครที่พร้อมให้สุ่ม':'This banner has no available Rangers.');return}
+  setNotice('')
+  try{
+   const response=await summonServerCharacters(count,crypto.randomUUID())
+   const out:PullResult[]=response.results.map(draw=>{
+    if(draw.kind==='gold'){
+     const amount=Number(draw.amount)||0
+     return {kind:'gold',name:'+'+fmtNum(amount)+' '+w.gold,rarity:1,isNew:false,detail:w.goldReward,image:'',stats:[]}
     }
-   }else{
-    if(rollGachaGold()){
-     p.gold+=GEAR_GOLD_PAYOUT
-     out.push({kind:'gold',name:'+'+fmtNum(GEAR_GOLD_PAYOUT)+' '+w.gold,rarity:1,isNew:false,detail:w.goldReward,image:'',stats:[]})
-    }else{
-     const tpl=pick(GEAR),uid=addGear(tpl.id),item=uid?itemByUid(getCollection(),uid):undefined
-     out.push({kind:'gear',name:tpl.name[lang],rarity:({common:1,rare:2,epic:3,legend:4,mythic:5} as const)[tpl.rarity],isNew:true,detail:w[tpl.slot]+' · '+tpl.rarity.toUpperCase(),image:tpl.icon,stats:item?gearLines(item,w):[]})
-    }
-   }
+    const row=characters.find(candidate=>candidate.gameplayCharacter.id===draw.character_id)
+    if(!row)throw new Error('เซิร์ฟเวอร์ส่งตัวละครที่ไม่มีข้อมูลในเกม')
+    if(draw.is_new)unlockCharacter(row.gameplayCharacter.id)
+    return {kind:'ranger',name:characterNameOf(row),rarity:draw.rarity,isNew:!!draw.is_new,detail:draw.is_new?w.new:w.duplicate,image:'/rangers/'+row.item.id+'/thumb.png',stats:[row.gameplayClass.names.en]}
+   })
+   setProfile(current=>({...current,gold:Number(response.profile.gold),gem:Number(response.profile.gems)}))
+   setResults(out);setRevealed(0);setRevealing(out.length>0)
+  }catch(error){
+   setNotice(error instanceof Error?error.message:'การสุ่มไม่สำเร็จ กรุณาลองใหม่')
   }
-  saveProfile(p);setProfile({...p});setResults(out);setRevealed(0);setRevealing(out.length>0)
  }
  const activeCharacters=tab==='collab'?collabCharacters:summonCharacters
  const featured=activeCharacters.find(x=>!collection.ownedCharacters.includes(x.gameplayCharacter.id))??activeCharacters[0]
  return <main className="rd-gacha rd-gacha-premium">
   <button className="rd-gacha-back" onClick={onBack}>← BACK</button>
   <header className="rd-gacha-head"><span>RANGERSDARK / SUMMON SYSTEM</span><h1>{w.title}</h1><p>{w.sub}</p><div className="rd-gacha-wallet"><b>◆ {fmtNum(profile.gem)} {w.gems}</b><b>● {fmtNum(profile.gold)} {w.gold}</b></div></header>
-  <div className="rd-gacha-tabs" role="tablist" aria-label="Summon banners"><button role="tab" aria-selected={tab==='ranger'} className={tab==='ranger'?'active':''} onClick={()=>{if(!revealing){setTab('ranger');setResults([]);setNotice('')}}}>✦ {w.ranger}</button><button role="tab" aria-selected={tab==='collab'} className={tab==='collab'?'active collab-active':''} onClick={()=>{if(!revealing){setTab('collab');setResults([]);setNotice('')}}}>✧ {w.collab}</button><button role="tab" aria-selected={tab==='gear'} className={tab==='gear'?'active':''} onClick={()=>{if(!revealing){setTab('gear');setResults([]);setNotice('')}}}>⚒ {w.gear}</button></div>
+  <div className="rd-gacha-tabs" role="tablist" aria-label="Summon banners"><button role="tab" aria-selected={tab==='ranger'} className={tab==='ranger'?'active':''} onClick={()=>{if(!revealing){setTab('ranger');setResults([]);setNotice('')}}}>✦ {w.ranger}</button><button role="tab" aria-selected={tab==='collab'} className={tab==='collab'?'active collab-active':''} disabled title="Server migration in progress" onClick={()=>setNotice('ตู้คอลแลปปิดชั่วคราวระหว่างย้ายระบบ')}>✧ {w.collab}</button><button role="tab" aria-selected={tab==='gear'} className={tab==='gear'?'active':''} disabled title="Server migration in progress" onClick={()=>setNotice('ตู้เกียร์ปิดชั่วคราวระหว่างย้ายระบบ')}>⚒ {w.gear}</button></div>
   <section className={'rd-gacha-hero '+(tab==='gear'?'gear-banner':tab==='collab'?'collab-banner':'ranger-banner')}>
    <div className="rd-gacha-hero-copy"><small>{w.featured} · {tab==='gear'?'15 DESIGNED ITEMS':tab==='collab'?'MY HERO ACADEMIA · '+collabCharacters.length+' READY HEROES':'NORMAL RANGER POOL'}</small><h2>{tab==='gear'?'ARCANE GEAR FORGE':tab==='collab'?'MY HERO ACADEMIA · HERO SUMMON':'RANGER RECRUITMENT'}</h2><p>{tab==='gear'?w.gearDesc:tab==='collab'?'Summon only My Hero Academia collaboration Rangers. These heroes never appear in the normal banner.':w.rangerDesc}</p><div className="rd-gacha-tier-row"><span>★ 5</span><span>★ 4</span><span>★ 3</span><small>{w.displayTier}</small></div></div>
    {tab!=='gear'&&featured?<div className="rd-gacha-feature-art"><img src={'/rangers/'+featured.item.id+'/thumb.png'} alt={characterNameOf(featured)}/><b>{characterNameOf(featured)}</b><small>{w.featured}</small></div>:<div className="rd-gacha-feature-gear">{['katana_blaze','blade_frost','plate_dawn'].map(id=><img key={id} src={GEAR_BY_ID[id].icon} alt={GEAR_BY_ID[id].name[lang]}/>)}</div>}
@@ -84,7 +74,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
   </section>
   <section className="rd-gacha-pool"><header><h2>{w.pool}</h2><span>{tab==='gear'?GEAR.length:activeCharacters.length} ITEMS</span></header><div className="rd-gacha-pool-grid">{tab!=='gear'?activeCharacters.map(row=><article key={row.gameplayCharacter.id} className={collection.ownedCharacters.includes(row.gameplayCharacter.id)?'is-owned':''}><img src={'/rangers/'+row.item.id+'/thumb.png'} alt={characterNameOf(row)}/><b>{characterNameOf(row)}</b><small>{collection.ownedCharacters.includes(row.gameplayCharacter.id)?w.ownedCount:row.gameplayClass.names.en}</small><em>{pct(gachaItemChance(activeCharacters.length),1)}</em></article>):GEAR.map(tpl=><article key={tpl.id} className={'gear-'+tpl.rarity}><img src={tpl.icon} alt={tpl.name[lang]}/><b>{tpl.name[lang]}</b><small>{w[tpl.slot]} · {tpl.rarity.toUpperCase()}</small><em>{statName[tpl.main.stat]??tpl.main.stat} +{tpl.main.value}{isPctStat(tpl.main.stat)?'%':''}</em><small>{pct(gachaItemChance(GEAR.length),1)}</small></article>)}</div></section>
   <section className="rd-gacha-rate-panel" aria-label={w.rates} style={{margin:'16px 0',padding:'14px',border:'1px solid rgba(255,255,255,.16)',borderRadius:'12px',background:'rgba(8,14,28,.72)'}}><h3 style={{margin:'0 0 10px'}}>{w.rates}</h3>{tab!=='gear'?<><p style={{margin:'0 0 8px'}}>{w.goldChance}: <b>{pct(GACHA_GOLD_CHANCE,1)}</b> · {w.goldReward}: <b>+{fmtNum(RANGER_GOLD_PAYOUT)} {w.gold}</b></p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))',gap:'8px'}}>{activeCharacters.map(row=><div key={row.gameplayCharacter.id} style={{display:'flex',justifyContent:'space-between',gap:'8px'}}><span>{characterNameOf(row)}</span><b>{pct(gachaItemChance(activeCharacters.length),1)}</b></div>)}</div></>:<><p style={{margin:'0 0 8px'}}>{w.goldChance}: <b>{pct(GACHA_GOLD_CHANCE,1)}</b> · {w.goldReward}: <b>+{fmtNum(GEAR_GOLD_PAYOUT)} {w.gold}</b></p><p style={{margin:'0 0 8px'}}>{w.perItem}: <b>{pct(gachaItemChance(GEAR.length),1)}</b> each ({GEAR.length} items)</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(110px,1fr))',gap:'8px'}}>{gearRarityRates.map(x=><div key={x.rarity} style={{display:'flex',justifyContent:'space-between',gap:'6px'}}><span>{x.rarity.toUpperCase()}</span><b>{x.rate}</b></div>)}</div></>}</section>
-  <section className="rd-gacha-actions"><div><small>{w.cost}</small><b>{tab==='gear'?'40 / 200 Gold':'50 / 450 Gems'}</b></div><button disabled={revealing} onClick={()=>draw(1)}>{w.single}</button><button className="gold" disabled={revealing} onClick={()=>draw(10)}>{w.ten}</button></section>
+  <section className="rd-gacha-actions"><div><small>{w.cost}</small><b>{tab==='gear'?'40 / 200 Gold':'50 / 450 Gems'}</b></div><button disabled={revealing||!serverReady} onClick={()=>draw(1)}>{w.single}</button><button className="gold" disabled={revealing||!serverReady} onClick={()=>draw(10)}>{w.ten}</button></section>
   {notice&&<p className="rd-gacha-notice" role="status">{notice}</p>}
   <section className="rd-gacha-results"><header><h2>{w.result}</h2><span>{results.length?revealed+' / '+results.length:'—'}</span></header>{results.length===0?<p className="rd-gacha-empty">{w.empty}</p>:<><div className="rd-gacha-grid">{results.map((r,i)=><article key={i} className={'rd-pull rarity-'+r.rarity+' '+(i<revealed?'is-revealed':'is-hidden')} style={{'--reveal-delay':(i*55)+'ms'} as React.CSSProperties}><div className="rd-pull-art">{r.kind==='gold'?<div className="rd-pull-gold-art" aria-label={w.gold}>🪙</div>:<img src={r.image} alt={r.name}/>}<span>{r.kind==='gold'?w.gold:'★'.repeat(r.rarity)}</span></div><strong>{r.name}</strong><span>{r.detail}</span>{r.stats.map((line,j)=><small className="rd-pull-stat" key={j}>{line}</small>)}<em>{r.kind==='gold'?w.goldReward:r.isNew?w.new:r.kind==='ranger'?'DUPLICATE':w.acquired}</em></article>)}</div>{revealing&&<div className="rd-gacha-reveal-status"><span>{w.reveal} · {revealed}/{results.length}</span><button onClick={()=>{setRevealed(results.length);setRevealing(false)}}>{w.skip}</button></div>}</>}<button className="rd-gacha-close" onClick={()=>{setResults([]);setRevealing(false);setRevealed(0)}}>{w.close}</button></section>
   <p className="rd-gacha-foot">{tab==='gear'?w.gearDesc:w.displayTier} · Gear stat rolls are stored on each owned item and flow into the Armory and battle calculation.</p>
