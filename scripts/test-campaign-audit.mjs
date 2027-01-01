@@ -4,6 +4,9 @@ import path from 'node:path'
 import { build } from 'esbuild'
 import { pathToFileURL } from 'node:url'
 
+const clientGameplayAdapter=await readFile('src/lib/gameplayAdapter.ts','utf8')
+const edgeGameplayAdapter=await readFile('supabase/functions/player-stage-battle/lib/gameplayAdapter.ts','utf8')
+assert.equal(edgeGameplayAdapter.replace(/\.ts(?=['"])/g,''),clientGameplayAdapter,'Edge Gameplay adapter must stay identical to the client adapter')
 const stageDir='data/game/stages'
 const enemyDir='data/game/enemies'
 const stageFiles=(await readdir(stageDir)).filter(f=>/^c\d+-\d+\.json$/.test(f))
