@@ -22,8 +22,6 @@ export const LANG_LABEL: Record<Lang, string> = { en: 'English', th: 'ไทย'
 type L4 = readonly [string, string, string, string]
 const STORAGE_KEY = 'lr:lang:v3'
 
-const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as string[]).includes(v)
-
 let lang: Lang = 'th'
 
 export const getLang = (): Lang => lang
