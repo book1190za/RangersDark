@@ -202,6 +202,9 @@ begin
     raise exception 'invalid guild raid result';
   end if;
 
+  -- Match the weekly-cycle lock order used by start/sync before locking battle/member rows.
+  perform private.ensure_guild_raid_cycle();
+
   select * into v_battle
   from public.player_guild_raid_battles
   where battle_id = p_battle_id and user_id = p_user_id
