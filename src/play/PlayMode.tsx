@@ -50,7 +50,7 @@ const APP_BASE_PATH = (() => {
     return path.endsWith('/') ? path : path + '/'
   } catch { return '/' }
 })()
-const appRoute = (path = '') => APP_BASE_PATH + path.replace(/^\\/+/, '')
+const appRoute = (path = '') => APP_BASE_PATH + path.replace(/^\/+/, '')
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
   return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : 'lobby'
