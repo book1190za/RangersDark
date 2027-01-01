@@ -1,5 +1,5 @@
 import { accountConfigured, validSession } from './account'
-import type { PlayerBattleAction, StageWaveActionLog, StageTeamSlot } from './stageBattleSimulation'
+import type { StageWaveActionLog, StageTeamSlot } from './stageBattleSimulation'
 
 declare global {
   interface Window { RANGERSDARK_SUPABASE?: { url?: string; anonKey?: string } }
