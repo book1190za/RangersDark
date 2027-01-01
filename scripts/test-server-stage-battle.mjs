@@ -16,6 +16,10 @@ assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must loa
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
 const replaySource = await readFile('src/play/stageBattleSimulation.ts', 'utf8')
 const edgeReplaySource = await readFile('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'utf8')
+const edgeBattleSource = await readFile('supabase/functions/player-stage-battle/battle.ts', 'utf8')
+const clientBattleSource = await readFile('src/play/battle.ts', 'utf8')
+assert.ok(clientBattleSource.includes('if (this.turn >= TURN_LIMIT && this.winner === null) this.timeUp()'), 'live Gameplay V1 must enforce the shared turn cap')
+assert.ok(edgeBattleSource.includes('if (this.turn >= TURN_LIMIT && this.winner === null) this.timeUp()'), 'server replay Gameplay V1 must enforce the same turn cap')
 assert.ok(replaySource.includes('const autoPlan = entry.automated ? battle.planAuto(actor) : null'), 'server replay must consume the same AUTO RNG draws as the live client')
 assert.ok(edgeReplaySource.includes('const autoPlan = entry.automated ? battle.planAuto(actor) : null'), 'Edge replay copy must preserve AUTO RNG synchronization')
 assert.ok(replaySource.includes('if (entry.automated) {\n          assert(autoPlan') && replaySource.includes('battle.perform(actor, autoPlan)'), 'campaign AUTO replay must execute the authoritative server plan instead of a stale-but-valid client action')
@@ -68,7 +72,7 @@ await mkdir(path.dirname(publicBundlePath), { recursive: true })
 await build({ entryPoints: ['src/play/stageBattleSimulation.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2022', minify: true, alias: { '@': path.join(ROOT, 'src') }, outfile: publicBundlePath, logLevel: 'silent' })
 const deployedEngine = await import(pathToFileURL(publicBundlePath).href + '?test=' + Date.now())
 assert.equal(typeof deployedEngine.simulateStageBattle, 'function', 'public server replay bundle must export the authoritative simulator')
-const { Battle } = battleBundle.module
+const { Battle, TURN_LIMIT } = battleBundle.module
 const rules = {
   schemaVersion: 1, skillGaugeMax: 100, defaultNormalAttackGaugeGain: 5, defaultCritDamageMultiplier: 3,
   critRateMin: 0, critRateMax: 100, hitRateMin: 0, hitRateMax: 100, statFloor: 0,
@@ -159,6 +163,35 @@ const autoLogs = [
 ]
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
+
+// Gameplay V1 used an early return in endTurn(), bypassing TURN_LIMIT.
+// A long support/heal loop could therefore reach overtime x6.82 and keep
+// running indefinitely. Exercise the exact Gameplay V1 phase path here.
+const overtimeBattle = new Battle([[
+  { rangerId: 'brown-asset', characterId: 'brown', classId: 'brown-class', assetVariantId: 'brown-asset',
+    gameplayClass: playerClass, gameplayRules: rules, row: 'front', lane: 0,
+    stats: { hp: 1000, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300, evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 0, skillDmgRes: 0 }, passives: [] },
+], [
+  { rangerId: 'enemy-asset', characterId: 'enemy:weak-enemy', classId: 'enemy:weak-enemy', assetVariantId: 'enemy-asset',
+    gameplayClass: { ...playerClass, id: 'enemy:weak-enemy', characterId: 'enemy:weak-enemy', usesSkillGauge: false, skillActivationRate: 0, stats: { ...enemy.stats, hp: 1000, attack: 1 }, normalAttack: enemy.normalAttack },
+    gameplayRules: rules, row: 'front', lane: 0,
+    stats: { hp: 1000, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300, evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 0, skillDmgRes: 0 }, passives: [] },
+]], 24680)
+overtimeBattle.units[0].hp = 900
+overtimeBattle.units[1].hp = 600
+let overtimeActions = 0
+while (!overtimeBattle.over && overtimeActions < TURN_LIMIT + 5) {
+  const next = overtimeBattle.nextActor()
+  assert.ok(next, 'Gameplay V1 must continue selecting actors until its turn cap')
+  overtimeBattle.beginTurn(next)
+  overtimeBattle.endTurn(next)
+  overtimeActions++
+}
+assert.equal(overtimeBattle.turn, TURN_LIMIT, 'Gameplay V1 must stop at the shared 80-turn cap')
+assert.equal(overtimeBattle.over, true, 'Gameplay V1 must finish at the turn cap')
+assert.equal(overtimeBattle.winner, 0, 'timeout must resolve from remaining team HP percentages')
+assert.equal(overtimeBattle.overtimeMult, 1 + (TURN_LIMIT - 48) * 0.06, 'overtime multiplier must be bounded at x2.92, never grow to x6.82')
+
 
 // Incomplete tails can occur after a manual or AUTO action has already been
 // dispatched when the live scene and replay cross a finish boundary. The server

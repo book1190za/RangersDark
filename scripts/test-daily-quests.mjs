@@ -21,6 +21,9 @@ for (const table of ['player_stage_battles','player_summon_requests','player_col
 }
 assert.match(migration, /old\.result is not null or new\.result is null/, 'retrying a cached result must not increment progress twice')
 assert.match(migration, /new\.result->>'success'.*false/, 'failed gear enhancement must not complete the successful-enhancement daily quest')
+const winOnly = await readFile('supabase/migrations/20270102123500_daily_quest_counts_confirmed_wins_only.sql', 'utf8')
+assert.ok(winOnly.includes("tg_table_name = 'player_stage_battles'") && winOnly.includes("new.result->'rewards'"), 'failed stages without a rewards object must not count as a clear quest')
+assert.ok(winOnly.includes("tg_table_name = 'player_gear_enhance_requests'") && winOnly.includes("new.result->>'success'"), 'failed gear enhancements must not count as successful daily quests')
 assert.match(migration, /claimed_at is not null/, 'server must prevent duplicate daily reward claims')
 assert.match(migration, /if v_progress\.progress < v_target then raise exception/, 'server must reject claims before a quest is complete')
 assert.match(migration, /gold=gold\+v_gold,gems=gems\+v_gems/, 'claim must credit Gold and Gems atomically')
