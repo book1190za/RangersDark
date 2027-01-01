@@ -19,3 +19,12 @@ assert.match(styles, /\.pwa-install-overlay\{position:fixed;inset:0;z-index:1000
 assert.match(styles, /\.pwa-install-help\{position:relative;width:min\(420px,100%\);max-height:/, 'dialog must fit viewport and scroll internally')
 assert.match(popovers, /rd:topbar-popover-open/, 'topbar popovers must share one coordinator')
 console.log('Centered install dialog interaction tests passed.')
+
+const accessGate = await readFile('src/play/AccessGate.tsx', 'utf8')
+const updateComponent = await readFile('src/play/AppUpdate.tsx', 'utf8')
+assert.match(accessGate, /<AppUpdate\s*\/>/, 'update prompt must be mounted outside the signed-in game so signed-out players also receive updates')
+assert.match(updateComponent, /registration\.addEventListener\('updatefound'/, 'update checker must observe newly installing workers')
+assert.match(updateComponent, /visibilitychange/, 'update checker must re-check when the app returns to foreground')
+assert.match(updateComponent, /SKIP_WAITING/, 'update action must activate the waiting worker')
+assert.match(updateComponent, /controllerchange/, 'page must reload after the new worker takes control')
+console.log('PWA update prompt lifecycle checks passed.')
