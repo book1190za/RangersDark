@@ -140,26 +140,28 @@ const autoLogs = [
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
 
-// If AUTO turn logs are incomplete, the server may finish the remaining turns
-// itself, but only when the wave contains at least one explicitly automated action.
+// Incomplete tails can occur after a manual or AUTO action has already been
+// dispatched when the live scene and replay cross a finish boundary. The server
+// may complete only the missing tail with legal deterministic actions; empty logs
+// and forged manual actor identities remain rejected by separate assertions.
 const fallbackEnemy = { ...enemy, stats: { ...enemy.stats, hp: 1200 } }
 const fallbackStage = { ...stage, waves: [stage.waves[0]] }
-const fallbackLogs = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0] }] }]
-const autoFallback = simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
-const edgeAutoFallback = simulateEdgeStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
-assert.deepEqual(edgeAutoFallback, autoFallback, 'Edge AUTO fallback must match client replay')
-assert.equal(autoFallback.winner, 0, 'server must complete a truncated but explicitly AUTO replay deterministically')
-assert.equal(autoFallback.waves[0].actionsUsed, fallbackLogs[0].actions.length, 'server-generated AUTO turns must not be counted as recorded player actions')
-const truncatedManual = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0], automated: false }] }]
+for (const automated of [true, false]) {
+  const fallbackLogs = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0], automated }] }]
+  const fallbackResult = simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
+  const edgeFallbackResult = simulateEdgeStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
+  assert.deepEqual(edgeFallbackResult, fallbackResult, 'Edge truncated-tail fallback must match client replay')
+  assert.equal(fallbackResult.winner, 0, 'server must complete a truncated mixed/manual replay deterministically')
+  assert.equal(fallbackResult.waves[0].actionsUsed, fallbackLogs[0].actions.length, 'server-generated fallback turns must not be counted as recorded player actions')
+}
 rejected = false
 let missingActionDiagnostic = ''
-try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: truncatedManual }) } catch (error) {
+try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: [{ waveIndex: 0, actions: [] }] }) } catch (error) {
   rejected = true
   missingActionDiagnostic = error instanceof Error ? error.message : String(error)
 }
-assert.ok(rejected, 'server must continue rejecting incomplete manual action logs')
+assert.ok(rejected, 'server must continue rejecting empty player action logs')
 assert.ok(missingActionDiagnostic.includes('recordedActionCount') && missingActionDiagnostic.includes('eligiblePlayerActors'), 'missing-action failures must include safe replay-state diagnostics')
-
 // Auto replay must honor the exact legal action/target captured by the live battle,
 // rather than re-running AI and rejecting a different tie-break/RNG outcome.
 const twoTargetStage = {
