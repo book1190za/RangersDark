@@ -1,0 +1,23 @@
+.rd-daily-page{max-width:1120px;margin:0 auto;padding:28px clamp(14px,3vw,36px) 48px;color:#f4f0e7}
+.rd-daily-back{border:1px solid #40516a;border-radius:9px;background:#152337;color:#dce5f1;padding:9px 13px;font-size:11px;font-weight:800;cursor:pointer}
+.rd-daily-hero{display:flex;justify-content:space-between;align-items:center;gap:22px;margin:20px 0 18px;padding:clamp(20px,4vw,34px);border:1px solid #b98b4655;border-radius:18px;background:radial-gradient(circle at 85% 15%,#dba94a22,transparent 40%),linear-gradient(125deg,#17283a,#101925)}
+.rd-daily-hero>div:first-child>span{color:#dfb96d;font-size:10px;font-weight:900;letter-spacing:2px}
+.rd-daily-hero h1{margin:8px 0;font-size:clamp(28px,4vw,42px);color:#ffe1a0}
+.rd-daily-hero p{margin:0;color:#aebccc;font-size:13px}
+.rd-daily-total{display:grid;gap:7px;min-width:190px;padding:14px 16px;border:1px solid #d2ad6b55;border-radius:12px;background:#0a1422aa}
+.rd-daily-total small{color:#aebccc;font-size:10px}.rd-daily-total b{color:#ffe2a2;font-size:14px}
+.rd-daily-cycle{display:grid;grid-template-columns:1fr auto;gap:9px 16px;align-items:center;margin:16px 0 20px;padding:14px 17px;border:1px solid #ffffff19;border-radius:12px;background:#111e2d}
+.rd-daily-cycle>div:first-child{display:flex;justify-content:space-between;gap:12px}.rd-daily-cycle span{font-weight:900;color:#e9d3a0}.rd-daily-cycle small{color:#93a4b8;font-size:10px}.rd-daily-cycle small b{color:#fff;font-variant-numeric:tabular-nums}
+.rd-daily-cycle-track,.rd-daily-progress{height:7px;overflow:hidden;border-radius:99px;background:#ffffff16}.rd-daily-cycle-track i,.rd-daily-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a77b36,#f5d17c);transition:width .2s}
+.rd-daily-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rd-daily-card{min-width:0;padding:18px;border:1px solid #34475c;border-radius:15px;background:linear-gradient(145deg,#1a2b3e,#111c2a);box-shadow:0 12px 28px #0002}
+.rd-daily-card.is-complete{border-color:#b18b4e99}.rd-daily-card.is-claimed{border-color:#558c7188;opacity:.82}
+.rd-daily-card-top{display:flex;justify-content:space-between;align-items:center}.rd-daily-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#d5aa5420;color:#f1ce83;font-size:21px}.rd-daily-state{font-size:9px;font-weight:900;letter-spacing:1px;color:#cbb27e}
+.rd-daily-card h2{margin:13px 0 5px;font-size:17px;color:#f5e6c4}.rd-daily-card p{min-height:38px;margin:0 0 15px;color:#aebccc;font-size:11px;line-height:1.6}
+.rd-daily-progress-label{display:flex;justify-content:space-between;margin-bottom:7px;color:#93a4b8;font-size:10px}.rd-daily-progress-label b{color:#f3e1bc;font-variant-numeric:tabular-nums}
+.rd-daily-reward{display:flex;flex-wrap:wrap;gap:12px;margin:15px 0;color:#e8ca8d;font-size:12px}.rd-daily-reward span+span{color:#e8d9b7}
+.rd-daily-claim{width:100%;min-height:42px;border:1px solid #e0bd75;border-radius:9px;background:linear-gradient(120deg,#f5d68e,#bb8b42);color:#21190d;font-size:11px;font-weight:950;letter-spacing:.04em;cursor:pointer}
+.rd-daily-claim:disabled{border-color:#536275;background:#253447;color:#91a0b0;cursor:not-allowed;opacity:.9}
+.rd-daily-notice,.rd-daily-error{padding:12px 15px;border-radius:10px;font-size:12px;line-height:1.6}.rd-daily-notice{border:1px solid #4c9270;background:#163c2d;color:#c5f2d5}.rd-daily-error{display:flex;justify-content:space-between;gap:10px;border:1px solid #a35c50;background:#40241f;color:#ffd1c4}.rd-daily-error button{border:0;background:transparent;color:#ffe0a0;font-weight:800}
+.rd-daily-loading{text-align:center;padding:50px 12px;color:#aebccc}.rd-daily-foot{margin-top:24px;padding-top:14px;border-top:1px solid #ffffff15;color:#75879b;font-size:9px;font-weight:900;letter-spacing:1.5px;text-align:center}
+@media(max-width:650px){.rd-daily-hero{align-items:stretch;flex-direction:column}.rd-daily-total{min-width:0;grid-template-columns:1fr 1fr}.rd-daily-total small{grid-column:1/-1}.rd-daily-grid{grid-template-columns:1fr}.rd-daily-cycle{grid-template-columns:1fr}.rd-daily-cycle>small{text-align:right}.rd-daily-card p{min-height:0}}
