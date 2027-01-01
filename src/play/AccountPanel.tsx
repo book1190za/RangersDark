@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, exportLocalPlayerSave, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, exportLocalPlayerSave, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, signInAsGuest, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -14,7 +14,31 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [serverProfileStatus, setServerProfileStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [guestCountdown, setGuestCountdown] = useState('24:00:00')
 
+  const startGuest = async () => {
+    setBusy(true); setError(''); setMessage('')
+    try {
+      const next = await signInAsGuest()
+      setSession(next); onSessionChange?.(true)
+      const serverReady = await bootstrapServerProfile()
+      setMessage(serverReady ? 'สร้าง Guest ID สำเร็จ · ใช้งานได้ 24 ชั่วโมง · ความคืบหน้าบันทึกบนเซิร์ฟเวอร์' : 'สร้าง Guest ID แล้ว แต่โปรไฟล์เซิร์ฟเวอร์ยังไม่พร้อม กรุณาอย่าเริ่มเล่นจนกว่าจะเชื่อมต่อสำเร็จ')
+    } catch (err) { setError(err instanceof Error ? err.message : 'สร้าง Guest ID ไม่สำเร็จ') }
+    finally { setBusy(false) }
+  }
+
+  useEffect(() => {
+    if (!session?.user.is_anonymous || !session.user.guest_expires_at) return
+    const expiry = Date.parse(session.user.guest_expires_at)
+    const tick = () => {
+      const remaining = Math.max(0, expiry - Date.now())
+      setGuestCountdown([Math.floor(remaining / 3600000), Math.floor((remaining % 3600000) / 60000), Math.floor((remaining % 60000) / 1000)].map(v => String(v).padStart(2, '0')).join(':'))
+      if (remaining <= 0) void signOut().finally(() => { setSession(null); setServerProfileStatus('idle'); onSessionChange?.(false); setError('Guest ID หมดอายุครบ 24 ชั่วโมงแล้ว บัญชีนี้ถูกปิดการใช้งาน') })
+    }
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [session?.user.id, session?.user.guest_expires_at, onSessionChange])
   const bootstrapServerProfile = async (): Promise<boolean> => {
     setServerProfileStatus('loading')
     try {
@@ -111,17 +135,18 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
 
   return <>
     {!required && <button className="rd-account-button" type="button" onClick={() => { setOpen(true); setError(''); setMessage('') }}>
-      <span className="rd-account-avatar">{session ? (session.user.email?.[0] ?? 'R').toUpperCase() : '♙'}</span>
-      <span>{session ? 'บัญชีสมาชิก' : 'สมาชิก / เข้าสู่ระบบ'}</span>
+      <span className="rd-account-avatar">{session ? (session.user.is_anonymous ? 'G' : (session.user.email?.[0] ?? 'R').toUpperCase()) : '♙'}</span>
+      <span>{session ? (session.user.is_anonymous ? 'Guest ID' : 'บัญชีสมาชิก') : 'สมาชิก / เข้าสู่ระบบ'}</span>
     </button>}
     {open && <div className="rd-account-backdrop" role="presentation" onMouseDown={e => { if (!required && e.target === e.currentTarget) setOpen(false) }}>
       <section className="rd-account-dialog" role="dialog" aria-modal="true" aria-labelledby="rd-account-title">
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
-        <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
+        <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session?.user.is_anonymous ? 'บัญชี Guest ID' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
           : session && mode !== 'update' ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{(session.user.email?.[0] ?? 'R').toUpperCase()}</div>
-            <strong>{session.user.email ?? 'RangersDark Member'}</strong>
+            <strong>{session.user.is_anonymous ? 'GUEST-' + session.user.id.slice(0, 8).toUpperCase() : session.user.email ?? 'RangersDark Member'}</strong>
+            {session.user.is_anonymous && <div className="rd-guest-expiry"><span>เวลาคงเหลือ</span><b>{guestCountdown}</b><small>หมดอายุ {session.user.guest_expires_at ? new Date(session.user.guest_expires_at).toLocaleString('th-TH') : 'กำลังตรวจสอบ…'}</small></div>}
             <span>{serverProfileStatus === 'ready'
               ? 'บัญชีเชื่อมต่อแล้ว · ความคืบหน้าหลังจากนี้บันทึกผ่านระบบเกมบนเซิร์ฟเวอร์ · เซฟเก่าในเครื่องไม่ถูกนำเข้าอัตโนมัติ'
               : serverProfileStatus === 'loading'
@@ -132,7 +157,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
-          </div> : <form onSubmit={submit}>
+          </div> : <><button className="rd-account-guest" type="button" disabled={busy || !accountConfigured} onClick={() => void startGuest()}>{busy ? 'กำลังสร้าง Guest ID…' : 'เข้าเล่นทันทีด้วย Guest ID (24 ชั่วโมง)'}</button><form onSubmit={submit}>
             {mode !== 'update' && <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>}
             {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="8+ ตัว · พิมพ์เล็ก/ใหญ่ · ตัวเลข · สัญลักษณ์" /></label>}
             {message && <p className="rd-account-message">{message}</p>}
@@ -142,7 +167,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
               {mode !== 'login' && mode !== 'update' && <button type="button" onClick={() => { setMode('login'); setMessage(''); setError('') }}>กลับไปเข้าสู่ระบบ</button>}
               {mode === 'login' && <><button type="button" onClick={() => { setMode('register'); setMessage(''); setError('') }}>สมัครสมาชิกใหม่</button><button type="button" onClick={() => { setMode('reset'); setMessage(''); setError('') }}>ลืมรหัสผ่าน?</button></>}
             </div>
-          </form>}
+          </form></>}
         <button className="rd-account-export" type="button" onClick={() => {
           try {
             const count = exportLocalPlayerSave()
