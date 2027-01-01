@@ -22,6 +22,8 @@ const noPlanBlock = source.slice(noPlanStart, source.indexOf('const chargeTurns'
 assert.ok(noPlanBlock.includes('this.battle.endTurn(actor)')
   && noPlanBlock.includes("this.phase = this.battle.over ? 'ended' : 'thinking'"),
   'an actor without a legal auto plan must be skipped safely instead of soft-locking the battle scene')
+assert.match(source, /if \(!this\.battle\.over\) this\.battle\.timeUp\(\)/,
+  'an impossible empty actor queue must resolve by the HP-based timeout rather than leave a frozen scene')
 
 assert.match(source, /const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3\.5/,
   'wave exit must have a maximum KO visual wait')
