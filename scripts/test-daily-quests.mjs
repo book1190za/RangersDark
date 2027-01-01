@@ -22,7 +22,7 @@ for (const table of ['player_stage_battles','player_summon_requests','player_col
 assert.match(migration, /old\.result is not null or new\.result is null/, 'retrying a cached result must not increment progress twice')
 assert.match(migration, /new\.result->>'success'.*false/, 'failed gear enhancement must not complete the successful-enhancement daily quest')
 const winOnly = await readFile('supabase/migrations/20270102123500_daily_quest_counts_confirmed_wins_only.sql', 'utf8')
-const dailyEconomy = await readFile('supabase/migrations/20270102125000_align_gem_summon_cost_and_daily_income.sql', 'utf8')
+const dailyEconomy = await readFile('supabase/migrations/20270102130000_reapply_increased_gacha_odds_and_daily_income.sql', 'utf8')
 assert.ok(dailyEconomy.includes("'gems',40,'gold',10000"), 'three daily stage wins must award 40 Gems')
 assert.equal((dailyEconomy.match(/'gems',20,'gold',5000/g) || []).length, 3, 'each other daily quest must award 20 Gems')
 assert.equal((dailyEconomy.match(/v_gem_cost := case when p_count = 1 then 100 else 900 end/g) || []).length, 2, 'normal and collaboration banners must use 100 / 900 Gems')
