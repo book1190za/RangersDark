@@ -570,6 +570,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
     pendingRaidActionLogsRef.current = logs
     void onRaidComplete(battleId, logs).then(result => {
       pendingRaidActionLogsRef.current = null
+      setRaidError('')
       setRaidFailed(!result.won)
       setRaidDamage(result.damage)
       setStageComplete(true)
