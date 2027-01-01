@@ -195,6 +195,7 @@ check('Christmas 9-star fixed effects are active in combat stat calculation', [
   G.gearStatLines([{uid:'x',tpl:'christmas_snowman_hammer',level:0,subs:[],elem:{stat:'hit',value:1}}]).filter(x=>x.stat==='atk'||x.stat==='skillHit'),
   G.gearStatLines([{uid:'y',tpl:'christmas_blessing_keychain',level:0,subs:[],elem:{stat:'spd',value:1}}]).filter(x=>x.stat==='spd'||x.stat==='skillRes'),
 ], [[{stat:'atk',value:74},{stat:'skillHit',value:4}],[{stat:'spd',value:7},{stat:'skillRes',value:8.4}]])
+check('Christmas role-type gear has no fabricated element match or elemental bonus', [G.GEAR_BY_ID.christmas_snowman_hammer.element, G.itemLines({uid:'n',tpl:'christmas_snowman_hammer',level:0,subs:[],elem:{stat:'hit',value:10}},'light').elemOn], ['neutral',false])
 check('Christmas 3-piece set does not add invented bonuses', G.activeSetBonuses(['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map((tpl,i)=>({uid:String(i),tpl,level:0,subs:[],elem:{stat:'hit',value:1}}))).flatMap(b=>b.stats??[]), [])
 check('Database migration keeps the original 9-star base stats and role types', christmasMigration.includes("'atk',74,'int'") && christmasMigration.includes("'skillEvade',8.4,'agi'") && christmasMigration.includes("'spd',7,'str'"), true)
 
