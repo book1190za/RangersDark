@@ -240,9 +240,15 @@ export function applyServerGear(
   const nextServerUids = new Set(serverGear.map(item => item.uid))
   // Keep old local gear visible as read-only legacy inventory; never silently discard it.
   const legacyGear = state.gear.filter(item => !previousServerUids.has(item.uid) && !nextServerUids.has(item.uid))
-  const characterToClass = new Map(Object.entries(classToCharacter).map(([classId, characterId]) => [characterId, classId]))
+  const characterToClasses = new Map<string, string[]>()
+  for (const [classId, characterId] of Object.entries(classToCharacter)) {
+    const classes = characterToClasses.get(characterId) ?? []
+    classes.push(classId)
+    characterToClasses.set(characterId, classes)
+  }
   const nextEquip: Collection['equip'] = {}
-  // Preserve local-only legacy equipment mappings, then overlay the authoritative server mapping.
+  // Preserve local-only legacy equipment mappings, then mirror authoritative gear
+  // to every playable class variant backed by the same canonical character.
   for (const [classId, slots] of Object.entries(state.equip)) {
     const kept: Partial<Record<GearSlot, string>> = {}
     for (const slot of ['weapon', 'armor', 'acc'] as GearSlot[]) {
@@ -252,9 +258,9 @@ export function applyServerGear(
     if (Object.keys(kept).length) nextEquip[classId] = kept
   }
   for (const item of equipment) {
-    const classId = characterToClass.get(item.character_id)
-    if (!classId) continue
-    nextEquip[classId] = { ...(nextEquip[classId] ?? {}), [item.slot]: item.gear_uid }
+    for (const classId of characterToClasses.get(item.character_id) ?? []) {
+      nextEquip[classId] = { ...(nextEquip[classId] ?? {}), [item.slot]: item.gear_uid }
+    }
   }
   const quantity = (id: string) => Math.max(0, Math.floor(Number(inventory.find(item => item.item_id === id)?.quantity) || 0))
   commit({

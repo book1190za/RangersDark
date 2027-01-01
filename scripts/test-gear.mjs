@@ -4,6 +4,7 @@
 // ====================================================
 
 import { build } from 'esbuild'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -158,6 +159,29 @@ C.deleteTeam(t1)
 check('ลบทีม', [C.getCollection().teams.length, C.getCollection().teams.some(t => t.id === t1)], [9, false])
 C.resetCollection()
 check('รีเซ็ต → ไม่มีเซ็ตทีม', C.getCollection().teams.length, 0)
+
+// ── Server gear hydration: every template slot + every playable class variant ──
+C.resetCollection()
+const serverGear = G.GEAR.map((tpl, i) => ({
+  uid: 'server-gear-' + i, tpl: tpl.id, level: 0,
+  subs: [{ stat: 'hp', value: 1 }, { stat: 'def', value: 1 }, { stat: 'spd', value: 1 }],
+  elem: { stat: 'hit', value: 1 },
+}))
+const serverEquipment = G.GEAR.map((tpl, i) => ({
+  character_id: 'character-' + i, slot: tpl.slot, gear_uid: 'server-gear-' + i,
+}))
+const classMap = Object.fromEntries(G.GEAR.map((tpl, i) => ['class-' + i, 'character-' + i]))
+classMap['class-0-alt'] = 'character-0'
+C.applyServerGear(serverGear, serverEquipment, [], classMap)
+check('Server sync retains all 15 supported gear items', C.getCollection().gear.length, 15)
+check('Every weapon/armor/accessory template hydrates into its declared slot', G.GEAR.every((tpl, i) => C.getCollection().equip['class-' + i]?.[tpl.slot] === 'server-gear-' + i), true)
+check('Same canonical Ranger shares equipped gear across every playable class variant', [C.getCollection().equip['class-0']?.weapon, C.getCollection().equip['class-0-alt']?.weapon], ['server-gear-0', 'server-gear-0'])
+const gearPageSource = await readFile('src/play/GearPage.tsx', 'utf8')
+check('Equipped item labels resolve the localized template name, not the UID', gearPageSource.includes('GEAR_BY_ID[it.tpl]?.name[lang]'), true)
+check('Gear equipped by another Ranger can be moved through the server equip action', gearPageSource.includes('owner&&owner!==hero.playId?w.moveEquip:w.equip') && !gearPageSource.includes('Equipped by another Ranger'), true)
+check('Unknown gear templates remain visible instead of disappearing from inventory', gearPageSource.includes('unknownGear.length>0') && gearPageSource.includes('w.unrecognizedGear'), true)
+check('All legacy local gear is clearly marked as server-unverified and read-only', gearPageSource.includes('w.legacyReadOnly'), true)
+C.resetCollection()
 
 // ── ใช้ได้จริงในจอดวล ──
 const U = (id, stats, passives) => ({ rangerId: id, row: 'front', lane: 0, stats, role: 'fighter', passives })
