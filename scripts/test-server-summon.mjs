@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const migration = readFileSync('supabase/migrations/20270101010100_server_authoritative_normal_summon.sql', 'utf8')
+const migration = readFileSync('supabase/migrations/20270101002631_server_authoritative_normal_summon.sql', 'utf8')
 const page = readFileSync('src/play/GachaPage.tsx', 'utf8')
 const account = readFileSync('src/play/account.ts', 'utf8')
 
