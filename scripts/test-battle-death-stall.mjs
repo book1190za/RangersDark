@@ -41,7 +41,7 @@ const paintStart = source.indexOf('private paintUnit(ctx: CanvasRenderingContext
 const paintEnd = source.indexOf('\n  private ', paintStart + 1)
 assert.ok(paintStart >= 0 && paintEnd > paintStart, 'paintUnit implementation must exist')
 const paintBlock = source.slice(paintStart, paintEnd)
-assert.match(playMode, /new BattleScene\\(battle, kits, thumbs, rerender, \\{ keepKoVisible: isGuildRaid \\}\\)/,
+assert.match(playMode, /new BattleScene\(battle, kits, thumbs, rerender, \{ keepKoVisible: isGuildRaid \}\)/,
   'Guild Raid scenes must enable persistent KO sprite rendering')
 assert.match(source, /v\.dying !== null && v\.dying > DEATH_KNOCK_SEC \+ SOUL_SEC && !this\.keepKoVisible/,
   'KO sprites must not be marked gone during Guild Raid')
