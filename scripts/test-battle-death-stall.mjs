@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const source = await readFile(new URL('../src/play/battleScene.ts', import.meta.url), 'utf8')
+const playMode = await readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 const deathStart = source.indexOf('private startDeath(v: UnitView): void')
 const deathEnd = source.indexOf('private syncDeaths(): void', deathStart)
 assert.ok(deathStart >= 0 && deathEnd > deathStart, 'startDeath implementation must exist')
@@ -23,6 +24,17 @@ assert.ok(waveBlock.indexOf('state.t += dt') < waveBlock.indexOf('pendingDeaths.
   'wave-exit watchdog clock must advance before the pending-death gate')
 assert.match(waveBlock, /v\.gone = true[\s\S]*v\.dying = null[\s\S]*deferredDeathUntil\.delete/,
   'expired KO visuals must be cleaned up so wave progression can continue')
+
+const paintStart = source.indexOf('private paintUnit(ctx: CanvasRenderingContext2D, v: UnitView): void')
+const paintEnd = source.indexOf('\n  private ', paintStart + 1)
+assert.ok(paintStart >= 0 && paintEnd > paintStart, 'paintUnit implementation must exist')
+const paintBlock = source.slice(paintStart, paintEnd)
+assert.match(playMode, /new BattleScene\(battle, kits, thumbs, rerender, \{ keepKoVisible: isGuildRaid \}\)/,
+  'Guild Raid scenes must enable persistent KO sprite rendering')
+assert.match(source, /v\.dying !== null && v\.dying > DEATH_KNOCK_SEC \+ SOUL_SEC && !this\.keepKoVisible/,
+  'KO sprites must not be marked gone during Guild Raid')
+assert.match(paintBlock, /v\.dying !== null && v\.dying > DEATH_KNOCK_SEC && !this\.keepKoVisible/,
+  'Guild Raid KO sprites must remain drawable after the death animation')
 
 console.log('✓ battle actor KO cannot strand an action in act')
 console.log('✓ wave exit has a bounded KO-animation fallback')

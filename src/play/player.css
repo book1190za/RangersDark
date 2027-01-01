@@ -919,7 +919,8 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
    leaving it in normal flow where the full-screen canvas can cover it. */
 .ep-raid-timer {
   position: fixed;
-  z-index: 32;
+  /* The sticky game header is z-index: 1000; keep the raid clock above it. */
+  z-index: 1201;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
   left: 50%;
   transform: translateX(-50%);
