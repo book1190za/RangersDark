@@ -26,7 +26,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const collection=useCollection()
  const [tab,setTab]=useState<GachaTab>('ranger')
  const [results,setResults]=useState<PullResult[]>([])
- const [profile,setProfile]=useState(loadProfile)
+ const [profile,setProfile]=useState(()=>({...loadProfile(),gem:0,gold:0}))
  const [revealed,setRevealed]=useState(0)
  const [revealing,setRevealing]=useState(false)
  const [notice,setNotice]=useState('')
