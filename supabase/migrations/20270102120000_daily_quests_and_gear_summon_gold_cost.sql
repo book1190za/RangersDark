@@ -49,6 +49,10 @@ declare
   v_quest_id text;
 begin
   if old.result is not null or new.result is null then return new; end if;
+  if tg_table_name = 'player_gear_enhance_requests'
+     and coalesce((new.result->>'success')::boolean, false) is not true then
+    return new;
+  end if;
   v_quest_id := case tg_table_name
     when 'player_stage_battles' then 'stage_clear'
     when 'player_summon_requests' then 'character_summon'
