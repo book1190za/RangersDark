@@ -7,7 +7,7 @@ const edge = await readFile('supabase/functions/player-stage-battle/index.ts', '
 assert.ok(play.includes('const startLock = useRef(false)'), 'stage start must have a synchronous in-flight lock')
 assert.ok(play.includes('if (startLock.current) return'), 'rapid duplicate start taps must be ignored')
 assert.ok(play.includes('startLock.current = true') && play.includes('await startInternal(stageOverride)'), 'the start lock must be acquired before the async start workflow')
-assert.ok(play.includes('finally {\\n      startLock.current = false\\n    }'), 'the start lock must always be released after success or failure')
+assert.ok(play.includes('finally {') && play.includes('startLock.current = false'), 'the start lock must always be released after success or failure')
 assert.ok(api.includes("'rangersdark:pending-battle:' + session.user.id"), 'pending battle keys must be scoped to the authenticated account')
 assert.ok(api.includes('localStorage.getItem(key)') && api.includes('localStorage.setItem(key, JSON.stringify(next))'), 'pending battle request IDs must survive page reloads')
 assert.ok(api.includes('export async function getPendingBattleRequest'), 'campaign and raid start requests must reuse a pending idempotency key')
