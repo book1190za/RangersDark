@@ -80,7 +80,6 @@ export default function PWAInstall() {
     </button>
     {showHelp && <div className="pwa-install-overlay" role="presentation" onClick={closeHelp}>
       <section className="pwa-install-help" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title" onClick={event => event.stopPropagation()}>
-        <button ref={closeButtonRef} type="button" className="pwa-help-close" onClick={closeHelp} aria-label={thai ? 'ปิดหน้าต่าง' : 'Close dialog'} title={thai ? 'ปิด' : 'Close'}>×</button>
         <strong id="pwa-install-title">{ios ? (thai ? 'เพิ่ม RANGERS DARK บน iPhone / iPad' : 'Add RANGERS DARK to iPhone / iPad') : (thai ? 'ติดตั้ง RANGERS DARK' : 'Install RANGERS DARK')}</strong>
         {ios ? <ol>
           <li>{thai ? 'เปิดลิงก์นี้ด้วย Safari (ไม่ใช่ LINE หรือเบราว์เซอร์ในแอป)' : 'Open this game in Safari, not an in-app browser.'}</li>
@@ -92,7 +91,7 @@ export default function PWAInstall() {
           <li>{thai ? 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”' : 'Choose “Install app” or “Add to Home screen”.'}</li>
         </ol>}
         <p>{thai ? 'เมื่อติดตั้งแล้ว ให้เปิดจากไอคอน RANGERS DARK บนหน้าจอเพื่อเล่นแบบแอป' : 'After adding it, launch the game from the RANGERS DARK icon on your Home Screen.'}</p>
-        <button type="button" className="pwa-help-dismiss" onClick={closeHelp}>{thai ? 'ปิดหน้าต่าง' : 'Close'}</button>
+        <button ref={closeButtonRef} type="button" className="pwa-help-dismiss rd-modal-dismiss" onClick={closeHelp}>{thai ? 'ปิดหน้าต่าง' : 'Close'}</button>
       </section>
     </div>}
   </div>

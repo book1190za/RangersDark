@@ -65,7 +65,6 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
     </>}
     {detailStage && detailDrop && detailRewards && <div className="ep-drop-modal-backdrop" role="presentation" onClick={() => setDetailStage(null)}>
       <section className="ep-drop-modal" role="dialog" aria-modal="true" aria-labelledby="ep-drop-modal-title" onClick={event => event.stopPropagation()}>
-        <button type="button" className="ep-drop-modal-close" aria-label={lang === 'th' ? 'ปิด' : 'Close'} onClick={() => setDetailStage(null)}>×</button>
         <span className="ep-eyebrow">STAGE REWARDS</span>
         <h2 id="ep-drop-modal-title">{stageName(detailStage)}</h2>
         <p className="ep-drop-modal-subtitle">{lang === 'th' ? 'รายละเอียดรางวัลเมื่อชนะด่านนี้' : 'Rewards granted when this stage is cleared.'}</p>
@@ -77,7 +76,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
         <div className="ep-drop-modal-section"><h3>{lang === 'th' ? 'ไอเทมโบนัสสุ่ม' : 'RANDOM BONUS DROPS'} · {Math.round(detailDrop.chance*100)}%</h3>{detailDrop.pool.map(id => <div className="ep-drop-modal-item" key={id}><img src={STAGE_DROP_ITEMS[id].icon} alt=""/><span><b>{STAGE_DROP_ITEMS[id].name[lang]}</b><small>×{STAGE_DROP_ITEMS[id].amount} · {STAGE_DROP_ITEMS[id].description[lang]}</small></span></div>)}
           <p className="ep-drop-modal-note">{lang === 'th' ? 'ชนะครั้งแรกจะได้รับไอเทมรับประกันและโบนัส 1 รายการ หลังจากนั้นจะไม่ได้รับไอเทมรับประกันซ้ำ แต่ยังมีโอกาสสุ่มโบนัสตามเปอร์เซ็นต์' : 'First clear guarantees one bonus item. Replay drops use the displayed chance.'}</p>
         </div>
-        <button type="button" className="ep-primary ep-drop-modal-action" onClick={() => setDetailStage(null)}>{lang === 'th' ? 'เข้าใจแล้ว' : 'GOT IT'}</button>
+        <button type="button" className="ep-primary ep-drop-modal-action rd-modal-dismiss" onClick={() => setDetailStage(null)}>{lang === 'th' ? 'ปิดหน้าต่าง' : 'CLOSE'}</button>
       </section>
     </div>}
   </main>

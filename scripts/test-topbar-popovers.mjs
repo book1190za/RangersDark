@@ -10,8 +10,8 @@ const [sound, install, styles, coordinator] = await Promise.all([
 
 assert.match(sound, /announceTopbarPopoverOpen\('sound'\)/, 'sound panel must announce when opened')
 assert.match(sound, /id !== 'sound'.*removeAttribute\('open'\)/, 'sound panel must close when a sibling panel opens')
-assert.match(sound, /className="rd-sound-close"[\s\S]*removeAttribute\('open'\)/, 'sound panel must provide a visible close button')
-assert.match(install, /className="pwa-help-close"[\s\S]*onClick=\{closeHelp\}/, 'install panel must provide a visible close button')
+assert.match(sound, /className="rd-modal-dismiss" type="button" onClick=\{\(\)=>detailsRef\.current\?\.removeAttribute\('open'\)\}/, 'sound panel must use the shared yellow bottom close button')
+assert.match(install, /className="pwa-help-dismiss rd-modal-dismiss" onClick=\{closeHelp\}/, 'install dialog must use the shared yellow bottom close button')
 assert.match(install, /announceTopbarPopoverOpen\('install'\)/, 'install help must announce when opened')
 assert.match(install, /id !== 'install'.*setShowHelp\(false\)/, 'install help must close when a sibling panel opens')
 assert.match(coordinator, /rd:topbar-popover-open/, 'header popovers must share one coordinator')

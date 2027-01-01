@@ -35,7 +35,6 @@ export default function RedeemCode({ onRedeemed }: { onRedeemed?: () => void }) 
     </button>
     {open && <div className="rd-code-backdrop" onClick={() => !busy && setOpen(false)}>
       <section className="rd-code-modal" role="dialog" aria-modal="true" aria-labelledby="rd-code-title" onClick={event => event.stopPropagation()}>
-        <button className="rd-code-close" type="button" onClick={() => setOpen(false)} disabled={busy} aria-label="ปิด">×</button>
         <span className="rd-code-kicker">COMMANDER REWARDS</span>
         <h2 id="rd-code-title">แลกรหัสของขวัญ</h2>
         <p className="rd-code-intro">กรอกรหัสเพื่อรับของรางวัลเข้าบัญชีทันที ใช้รหัสแต่ละรายการได้ 1 ครั้งต่อบัญชี</p>
@@ -57,6 +56,7 @@ export default function RedeemCode({ onRedeemed }: { onRedeemed?: () => void }) 
           <button className="rd-code-submit" type="button" disabled={!code.trim() || busy} onClick={() => void submit()}>{busy ? 'กำลังตรวจสอบ...' : 'ยืนยันแลกรางวัล'}</button>
         </>}
         <small className="rd-code-footnote">ระบบตรวจสอบและบันทึกรางวัลบนเซิร์ฟเวอร์ ป้องกันการกดรับซ้ำ</small>
+        <button className="rd-modal-dismiss" type="button" onClick={() => setOpen(false)} disabled={busy}>ปิดหน้าต่าง</button>
       </section>
     </div>}
   </>
