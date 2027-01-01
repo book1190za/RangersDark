@@ -670,8 +670,11 @@ export class BattleScene {
       const plan = this.battle.planAuto(actor)
       // แผนอาจเป็นการอัญเชิญ (เป้าเป็นของสกิลตัวแถวพิเศษ) — ต้องเรียกผ่าน startSummon
       // (เดิมใช้ startAction ตลอด → ตัวที่ถึงตาเอาท่าตัวเองไปใส่เป้าของสกิลอัญเชิญ เช่น ตีเพื่อนที่ควรได้ฮีล)
-      if (!plan) { this.phase = 'ended'; this.onChange?.() }
-      else if (plan.caster) this.startSummon(actor, plan.caster, plan.action, plan.target)
+      if (!plan) {
+        this.battle.endTurn(actor)
+        this.phase = this.battle.over ? 'ended' : 'thinking'
+        this.onChange?.()
+      } else if (plan.caster) this.startSummon(actor, plan.caster, plan.action, plan.target)
       else this.startAction(actor, plan.action, plan.target, false, true)
     }
   }
@@ -1021,7 +1024,12 @@ export class BattleScene {
     // nextActor() may close a side phase, which can deal poison/DoT damage and kill
     // units without producing an ActionResult. Reflect those deaths immediately.
     this.syncDeaths()
-    if (!actor) { this.phase = 'ended'; this.onChange?.(); return }
+    if (!actor) {
+      if (!this.battle.over) this.battle.timeUp()
+      this.phase = 'ended'
+      this.onChange?.()
+      return
+    }
 
     const start = this.battle.beginTurn(actor)
     const view = this.view(actor.uid)
