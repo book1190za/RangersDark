@@ -3,9 +3,19 @@ export type GameSfx = 'ui' | 'attack' | 'skill' | 'hit' | 'critical' | 'ko' | 's
 export type AudioSettings = { musicEnabled: boolean; sfxEnabled: boolean; musicVolume: number; sfxVolume: number }
 const STORAGE_KEY = 'rangersdark:audio-settings:v1'
 const DEFAULTS: AudioSettings = { musicEnabled: true, sfxEnabled: true, musicVolume: 0.24, sfxVolume: 0.58 }
-const MELODY: Record<AudioScene, number[]> = { lobby: [72,75,79,82,79,75,74,77,81,84,81,77,75,79,82,79], battle: [72,72,79,84,82,79,75,79,74,74,81,86,84,81,77,81] }
-const BASS: Record<AudioScene, number[]> = { lobby: [36,36,39,39,34,34,41,41], battle: [36,36,43,43,34,34,41,41] }
-const CHORDS: Record<AudioScene, number[][]> = { lobby: [[48,55,60],[51,58,63],[46,53,58],[53,60,65]], battle: [[48,55,60],[43,50,55],[46,53,58],[41,48,53]] }
+// Original upbeat chiptune motifs composed for RangersDark (not copied from LINE Rangers).
+const MELODY: Record<AudioScene, number[]> = {
+  lobby: [76,79,83,88,86,83,79,83,74,78,81,86,84,81,78,81],
+  battle: [79,79,86,90,88,86,83,86,78,78,85,90,88,85,81,85],
+}
+const BASS: Record<AudioScene, number[]> = {
+  lobby: [40,40,47,47,36,36,43,43],
+  battle: [38,38,45,45,34,34,41,41],
+}
+const CHORDS: Record<AudioScene, number[][]> = {
+  lobby: [[52,59,64],[55,62,67],[48,55,60],[50,57,62]],
+  battle: [[50,57,62],[45,52,57],[46,53,58],[41,48,53]],
+}
 let settings: AudioSettings = readSettings()
 let context: AudioContext | null = null
 let musicBus: GainNode | null = null
@@ -59,10 +69,21 @@ function startMusicScheduler(ctx: AudioContext): void {
     const interval=60/(musicScene==='battle'?126:98)/2
     while(nextMusicTime<ctx.currentTime+0.18){
       const step=musicStep%16, melody=MELODY[musicScene][step], bass=BASS[musicScene][Math.floor(step/2)%8], chord=CHORDS[musicScene][Math.floor(step/4)%4]
-      tone(ctx,440*Math.pow(2,(melody-69)/12),nextMusicTime,interval*.82,.10,'triangle',musicBus)
-      if(step%2===0) tone(ctx,440*Math.pow(2,(bass-69)/12),nextMusicTime,interval*1.7,.12,'sine',musicBus)
-      if(step%4===0) chord.forEach(note=>tone(ctx,440*Math.pow(2,(note-69)/12),nextMusicTime,interval*3.5,.022,'sine',musicBus!))
-      if(musicScene==='battle'&&step%4===2) noise(ctx,nextMusicTime,.045,.025,musicBus)
+      const leadHz=440*Math.pow(2,(melody-69)/12)
+      tone(ctx,leadHz,nextMusicTime,interval*.78,.105,'triangle',musicBus)
+      if(step%4===1) tone(ctx,leadHz*2,nextMusicTime,interval*.34,.026,'sine',musicBus)
+      if(step%2===0) {
+        const bassHz=440*Math.pow(2,(bass-69)/12)
+        tone(ctx,bassHz,nextMusicTime,interval*1.75,.15,'sine',musicBus)
+        // Soft kick pulse gives the original loop a lively LINE-Rangers-like arcade bounce.
+        tone(ctx,Math.max(42,bassHz*.72),nextMusicTime,.115,musicScene==='battle'?.16:.10,'sine',musicBus,48)
+      }
+      if(step%4===0) chord.forEach(note=>tone(ctx,440*Math.pow(2,(note-69)/12),nextMusicTime,interval*3.5,.027,'sine',musicBus!))
+      if(step%4===2) noise(ctx,nextMusicTime,.052,musicScene==='battle'?.052:.026,musicBus)
+      if(musicScene==='battle'&&step%8===6) {
+        noise(ctx,nextMusicTime,.085,.055,musicBus)
+        tone(ctx,185,nextMusicTime,.07,.045,'square',musicBus,92)
+      }
       nextMusicTime+=interval; musicStep++
     }
   }
