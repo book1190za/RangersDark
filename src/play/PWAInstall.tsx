@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isIOS } from './screen'
 import { useLang } from './uiText'
+import { announceTopbarPopoverOpen, onTopbarPopoverOpen } from './topbarPopover'
 import './pwa-install.css'
 
 type InstallPromptEvent = Event & {
@@ -19,6 +20,7 @@ export default function PWAInstall() {
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null)
   const [standalone, setStandalone] = useState(isStandalone)
   const [showHelp, setShowHelp] = useState(false)
+  useEffect(() => onTopbarPopoverOpen(id => { if (id !== 'install') setShowHelp(false) }), [])
   const ios = isIOS()
   const thai = lang === 'th'
   const english = lang === 'en'
@@ -55,6 +57,7 @@ export default function PWAInstall() {
       setPromptEvent(null)
       return
     }
+    announceTopbarPopoverOpen('install')
     setShowHelp(value => !value)
   }
 
