@@ -1,0 +1,99 @@
+import { useMemo, useState } from 'react'
+import './patch-notes.css'
+
+type Category = 'all' | 'gameplay' | 'characters' | 'security' | 'system'
+type Note = { date: string; version: string; title: string; category: Exclude<Category, 'all'>; tag: string; summary: string; items: string[] }
+
+const notes: Note[] = [
+  {
+    date: '01 JAN 2027', version: 'DEVELOPMENT UPDATE', title: 'วางรากฐานบัญชีและความปลอดภัย', category: 'security', tag: 'SYSTEM',
+    summary: 'ปรับปรุงระบบบัญชีและการป้องกันข้อมูลผู้เล่น เพื่อเตรียมย้ายความคืบหน้าไปจัดเก็บบนเซิร์ฟเวอร์อย่างปลอดภัย',
+    items: [
+      'เพิ่มฐานข้อมูลโปรไฟล์ผู้เล่นฝั่งเซิร์ฟเวอร์และตัวละครเริ่มต้น 3 ตัว: Brown, Cony และ James',
+      'เมื่อเข้าสู่ระบบหรือกู้คืนเซสชัน เกมจะตรวจสอบและเริ่มต้นโปรไฟล์เซิร์ฟเวอร์ของบัญชีนั้น',
+      'จำกัดการเขียนข้อมูลเซฟบนคลาวด์จากเบราว์เซอร์ เพื่อป้องกันการแก้ไขข้อมูลโดยตรง',
+      'ข้อมูลความคืบหน้าเดิมยังอยู่ในอุปกรณ์เดิม ไม่ถูกลบหรือเขียนทับระหว่างการเตรียมระบบใหม่',
+    ],
+  },
+  {
+    date: '01 JAN 2027', version: 'GAMEPLAY UPDATE', title: 'ปรับปรุงเรนเจอร์และศัตรูในด่าน', category: 'characters', tag: 'ROSTER',
+    summary: 'แยกบทบาทตัวละครที่ผู้เล่นสะสมออกจากศัตรูแคมเปญให้ชัดเจนขึ้น',
+    items: [
+      'เพิ่มชุดภาพศัตรูแคมเปญแบบเฉพาะศัตรู 80 ชุด แบ่งเป็นศัตรูทั่วไป มินิบอส และบอส',
+      'เพิ่มการตรวจสอบไม่ให้ตัวละครในคลังเรนเจอร์ถูกนำไปใช้เป็นมอนสเตอร์ของด่าน',
+      'คงตัวละครเรนเจอร์ที่เล่นได้ไว้ในระบบสะสมและจัดทีมตามปกติ',
+    ],
+  },
+  {
+    date: '31 DEC 2026', version: 'BATTLE UPDATE', title: 'ทบทวนระบบสกิลตามข้อมูลต้นฉบับ', category: 'gameplay', tag: 'BATTLE',
+    summary: 'ปรับการทำงานของสกิลให้ยึดตามเอฟเฟกต์ที่ตรวจสอบแหล่งข้อมูลได้ ลดการแสดงผลที่ไม่มีหลักฐานรองรับ',
+    items: [
+      'คืนค่าการทำงานของสกิลเรนเจอร์ที่ตรวจสอบเอฟเฟกต์ได้จากข้อมูลต้นฉบับ',
+      'เพิ่มการทดสอบการทำงานของสกิลในระบบต่อสู้และการต้านทานสถานะ',
+      'ปิดเอฟเฟกต์หรือความสามารถที่ยังไม่มีข้อมูลยืนยัน แทนการสร้างผลลัพธ์ขึ้นเอง',
+    ],
+  },
+  {
+    date: '31 DEC 2026', version: 'PROGRESSION UPDATE', title: 'ปรับปรุงการพัฒนาตัวละครและอุปกรณ์', category: 'gameplay', tag: 'PROGRESSION',
+    summary: 'ปรับเส้นทางการเติบโตให้ตรวจสอบได้ และลดช่องทางแก้ไขค่าตัวละครโดยตรง',
+    items: [
+      'คงการเพิ่มเลเวลตัวละครผ่าน EXP ตามระบบ แทนการแก้ระดับตัวละครโดยตรง',
+      'ปรับการคำนวณและการทดสอบการอัปเกรดอุปกรณ์กับวัตถุดิบ',
+      'แก้ปัญหา ID ทีมซ้ำเมื่อสร้างทีมต่อเนื่องอย่างรวดเร็ว',
+    ],
+  },
+]
+
+const filters: { id: Category; label: string }[] = [
+  { id: 'all', label: 'ทั้งหมด' },
+  { id: 'gameplay', label: 'ระบบเกม' },
+  { id: 'characters', label: 'ตัวละคร' },
+  { id: 'security', label: 'บัญชีและความปลอดภัย' },
+  { id: 'system', label: 'ระบบ' },
+]
+
+export default function PatchNotes({ onBack }: { onBack: () => void }) {
+  const [filter, setFilter] = useState<Category>('all')
+  const visible = useMemo(() => filter === 'all' ? notes : notes.filter(note => note.category === filter), [filter])
+  return <main className="rd-patch-page">
+    <section className="rd-patch-hero">
+      <div className="rd-patch-orbit rd-patch-orbit-one" />
+      <div className="rd-patch-orbit rd-patch-orbit-two" />
+      <div className="rd-patch-hero-copy">
+        <span className="rd-patch-kicker"><i /> RANGERS DARK · COMMAND CENTER</span>
+        <h1>PATCH <em>NOTES</em></h1>
+        <p>ข่าวสารการอัปเดต การปรับสมดุล และการแก้ไขล่าสุดของสนามรบ</p>
+        <div className="rd-patch-hero-meta"><span>◈ LIVE DEVELOPMENT LOG</span><b>UPDATED · 01 JAN 2027</b></div>
+      </div>
+      <div className="rd-patch-emblem" aria-hidden="true"><span>RD</span><i>✦</i></div>
+    </section>
+
+    <div className="rd-patch-toolbar">
+      <div><small>UPDATE ARCHIVE</small><h2>บันทึกการอัปเดต</h2></div>
+      <button type="button" className="rd-patch-back" onClick={onBack}>← กลับหน้าหลัก</button>
+    </div>
+
+    <div className="rd-patch-filters" role="group" aria-label="กรองหมวดหมู่แพทโน๊ต">
+      {filters.map(item => <button key={item.id} type="button" className={filter === item.id ? 'active' : ''} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>)}
+    </div>
+
+    <section className="rd-patch-list" aria-live="polite">
+      {visible.map((note, index) => <article className="rd-patch-card" key={note.title}>
+        <div className="rd-patch-card-rail"><span>{String(visible.length - index).padStart(2, '0')}</span><i /></div>
+        <div className="rd-patch-card-main">
+          <div className="rd-patch-card-top"><span className={'rd-patch-tag tag-' + note.category}>{note.tag}</span><time>{note.date}</time></div>
+          <div className="rd-patch-title-row"><h3>{note.title}</h3><span className="rd-patch-version">{note.version}</span></div>
+          <p className="rd-patch-summary">{note.summary}</p>
+          <ul>{note.items.map(item => <li key={item}><i>✦</i><span>{item}</span></li>)}</ul>
+        </div>
+      </article>)}
+      {visible.length === 0 && <div className="rd-patch-empty">ยังไม่มีบันทึกในหมวดหมู่นี้</div>}
+    </section>
+
+    <aside className="rd-patch-status">
+      <span className="rd-patch-status-icon">!</span>
+      <div><b>หมายเหตุเกี่ยวกับสถานะระบบ</b><p>ระบบโปรไฟล์เซิร์ฟเวอร์เริ่มทำงานแล้ว แต่ความคืบหน้าการเล่นเดิมยังจัดเก็บในอุปกรณ์นี้ และยังไม่ได้ย้ายขึ้นเซิร์ฟเวอร์ ส่วนกิลเรดยังคงปิดไว้ชั่วคราวระหว่างพัฒนาระบบต่อสู้ที่เซิร์ฟเวอร์เป็นผู้คำนวณผล</p></div>
+    </aside>
+    <footer className="rd-patch-footer"><span>RANGERS DARK</span><small>ทุกการเปลี่ยนแปลงจะถูกบันทึกไว้ที่นี่</small><button type="button" onClick={onBack}>BACK TO LOBBY ↗</button></footer>
+  </main>
+}
