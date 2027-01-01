@@ -650,3 +650,40 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .ep-new-year .rd-gacha-actions button,.ep-new-year .rd-gacha-close{border-color:#e9c477;background:linear-gradient(130deg,#ffe5a0,#c9903d);color:#27170f}
 .ep-new-year .rd-gacha-pool-grid article{border-color:rgba(255,213,130,.2);background:linear-gradient(155deg,rgba(48,35,31,.96),rgba(15,37,31,.96))}
 @media(max-width:760px){.ep-new-year .ep-game-nav{background:linear-gradient(90deg,#321d25,#12342b)}.ep-new-year .rd-gacha-tabs button{font-size:11px;padding:13px 5px}}
+
+
+/* Final team setup polish: ownership-first, focused single-board layout. */
+.ep-team-page { max-width: 1180px; }
+.ep-team-heading { position: relative; padding: clamp(22px,4vw,38px); margin: 0 0 26px; border: 1px solid #536b5d; border-radius: 18px; background: radial-gradient(ellipse at 88% 0%, #c5a45a20, transparent 42%), linear-gradient(135deg,#1d3537,#14252d 72%); box-shadow: 0 18px 48px #0003; overflow: hidden; }
+.ep-team-heading h1 { letter-spacing: -.035em; font-size: clamp(28px,4vw,42px); }
+.ep-team-heading > p { max-width: 680px; color: #b8c9c5; line-height: 1.7; }
+.ep-team-proof { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding: 9px 13px; border: 1px solid #78917c66; border-radius: 999px; background: #0c1c20a8; color: #c9d8cb; font-size: 12px; }
+.ep-team-proof-dot { width: 8px; height: 8px; border-radius: 50%; background: #8fd3a0; box-shadow: 0 0 12px #8fd3a0a0; }
+.ep-team-proof strong { padding-left: 10px; border-left: 1px solid #71877a88; color: #f0d59c; font-weight: 700; }
+.ep-team-boards { grid-template-columns: minmax(0,1fr); max-width: 1040px; margin: 0 auto; }
+.ep-team-board { padding: clamp(16px,3vw,28px); border-radius: 18px; background: linear-gradient(150deg,#1b3037,#101e27); box-shadow: 0 14px 36px #0003; }
+.ep-team-board header { padding-bottom: 16px; border-bottom: 1px solid #ffffff12; }
+.ep-team-board h2 { display: flex; align-items: center; gap: 12px; }
+.ep-team-board h2 small { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; padding: 5px 9px; border: 1px solid #b99b6266; border-radius: 999px; color: #f0d59c; background: #b99b6214; }
+.ep-slots { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+.ep-app .ep-slot-select { position: relative; min-height: 218px; justify-content: center; border-radius: 13px; background: linear-gradient(155deg,#13252e,#0d1921); transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.ep-app .ep-slot-select:not(:disabled):hover { transform: translateY(-3px); border-color: #d7b978; background: linear-gradient(155deg,#233a39,#13242a); box-shadow: 0 10px 24px #0004; }
+.ep-app .filled .ep-slot-select { background: radial-gradient(ellipse at 50% 28%,#d8b96b22,transparent 58%),linear-gradient(155deg,#263a32,#14252c); border-color: #bfa36d; }
+.ep-slot-select img { height: 86px; filter: drop-shadow(0 8px 10px #0007); }
+.ep-slot-select strong { color: #f3e8d0; font-size: 13px; }
+.ep-slot-select .ep-element-tag { padding: 4px 8px; border: 1px solid #ffffff1c; border-radius: 999px; background: #07131a88; font-size: 10px; }
+.ep-app .ep-slot-remove { top: 7px; right: 7px; width: 28px; height: 28px; border: 1px solid #ffffff24; border-radius: 50%; background: #07131ac9; color: #f1c6b5; line-height: 1; }
+.ep-team-footer { max-width: 1040px; margin: 22px auto 0; padding: 16px 20px; border: 1px solid #52685c66; border-radius: 14px; background: #172a2e; }
+.ep-team-footer p { margin: 0; line-height: 1.6; }
+.ep-team-footer .ep-primary { min-width: 190px; min-height: 48px; border-radius: 10px; box-shadow: 0 8px 24px #c39a4b22; }
+@media(max-width: 760px) {
+  .ep-team-page { padding: 18px 14px 32px; }
+  .ep-team-heading { padding: 22px 18px; border-radius: 14px; }
+  .ep-slots { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ep-app .ep-slot-select { min-height: 190px; }
+}
+@media(max-width: 420px) {
+  .ep-slots { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ep-team-proof { border-radius: 12px; }
+  .ep-team-footer { padding: 14px; }
+}
