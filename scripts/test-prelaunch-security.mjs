@@ -147,9 +147,10 @@ for (const fragment of [
 ]) assert.ok(campaignMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing authoritative campaign rule: ' + fragment)
 
 const campaignEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
-assert.ok(campaignEdge.includes('simulateStageBattle('), 'campaign Edge Function must replay battles on the server')
-assert.ok(campaignEdge.includes("from './stageBattleSimulation.ts'"), 'campaign Edge Function must import its local deterministic replay engine')
-assert.ok(!campaignEdge.includes('await import(moduleUrl)'), 'campaign Edge Function must not dynamically import untrusted remote code')
+assert.ok(campaignEdge.includes('engine.simulateStageBattle(replayInput)'), 'campaign Edge Function must replay battles on the server')
+assert.ok(campaignEdge.includes('await import(moduleUrl)'), 'campaign Edge Function must load the published standalone replay bundle')
+assert.ok(campaignEdge.includes('/engine/server-stage-battle.js'), 'campaign Edge Function must load the versioned public replay bundle')
+assert.ok(!campaignEdge.includes("from './stageBattleSimulation.ts'"), 'Edge Function must not statically import extensionless local engine modules')
 const campaignDeno = JSON.parse(await fs.readFile(new URL('../supabase/functions/player-stage-battle/deno.json', import.meta.url), 'utf8'))
 assert.deepEqual(campaignDeno, {}, 'Edge Function must not require an external import map')
 assert.ok(campaignEdge.includes('/auth/v1/user'), 'campaign Edge Function must verify the caller access token')
