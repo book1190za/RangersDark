@@ -68,7 +68,7 @@ await mkdir(path.dirname(publicBundlePath), { recursive: true })
 await build({ entryPoints: ['src/play/stageBattleSimulation.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2022', minify: true, alias: { '@': path.join(ROOT, 'src') }, outfile: publicBundlePath, logLevel: 'silent' })
 const deployedEngine = await import(pathToFileURL(publicBundlePath).href + '?test=' + Date.now())
 assert.equal(typeof deployedEngine.simulateStageBattle, 'function', 'public server replay bundle must export the authoritative simulator')
-const { Battle } = battleBundle.module
+const { Battle, TURN_LIMIT } = battleBundle.module
 const rules = {
   schemaVersion: 1, skillGaugeMax: 100, defaultNormalAttackGaugeGain: 5, defaultCritDamageMultiplier: 3,
   critRateMin: 0, critRateMax: 100, hitRateMin: 0, hitRateMax: 100, statFloor: 0,
@@ -176,17 +176,17 @@ const overtimeBattle = new Battle([[
 overtimeBattle.units[0].hp = 900
 overtimeBattle.units[1].hp = 600
 let overtimeActions = 0
-while (!overtimeBattle.over && overtimeActions < B.TURN_LIMIT + 5) {
+while (!overtimeBattle.over && overtimeActions < TURN_LIMIT + 5) {
   const next = overtimeBattle.nextActor()
   assert.ok(next, 'Gameplay V1 must continue selecting actors until its turn cap')
   overtimeBattle.beginTurn(next)
   overtimeBattle.endTurn(next)
   overtimeActions++
 }
-assert.equal(overtimeBattle.turn, B.TURN_LIMIT, 'Gameplay V1 must stop at the shared 80-turn cap')
+assert.equal(overtimeBattle.turn, TURN_LIMIT, 'Gameplay V1 must stop at the shared 80-turn cap')
 assert.equal(overtimeBattle.over, true, 'Gameplay V1 must finish at the turn cap')
 assert.equal(overtimeBattle.winner, 0, 'timeout must resolve from remaining team HP percentages')
-assert.equal(overtimeBattle.overtimeMult, 1 + (B.TURN_LIMIT - 48) * 0.06, 'overtime multiplier must be bounded at x2.92, never grow to x6.82')
+assert.equal(overtimeBattle.overtimeMult, 1 + (TURN_LIMIT - 48) * 0.06, 'overtime multiplier must be bounded at x2.92, never grow to x6.82')
 
 
 // Incomplete tails can occur after a manual or AUTO action has already been
