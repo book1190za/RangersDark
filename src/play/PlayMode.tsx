@@ -24,7 +24,7 @@ import { ENERGY_STONE_FULL } from './energyStone'
 import StageSelection from './StageSelection'
 import { syncStageClears } from './stageProgress'
 import { STAGE_DROP_ITEMS, type StageDropId } from './stageDrops'
-import { loadProfile, saveProfile } from './profile'
+import { applyServerProfile } from './profile'
 import './player.css'
 import PWAInstall from './PWAInstall'
 import AppUpdate from './AppUpdate'
@@ -146,18 +146,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       applyServerCollection(snapshot.characters, snapshot.inventory, classToCharacter)
       syncStageClears(snapshot.stage_clears.map(item => item.stage_id))
       const profile = snapshot.profile
-      saveProfile({
-        ...loadProfile(),
-        name: profile.display_name || loadProfile().name,
-        level: profile.level,
-        accountTier: profile.account_tier,
-        exp: profile.exp,
-        gold: profile.gold,
-        gem: profile.gems,
-        energy: profile.energy,
-        energyMax: profile.energy_max,
-        energyUpdatedAt: Date.parse(profile.energy_updated_at) || Date.now(),
-      })
+      applyServerProfile(profile)
     }).catch(() => {})
     return () => { cancelled = true }
   }, [ready, data])
@@ -213,19 +202,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
         applyServerCollection(challenge.characters, challenge.inventory, classToCharacter)
         syncStageClears(challenge.stage_clears.map(item => item.stage_id))
-        const serverProfile = challenge.profile
-        saveProfile({
-          ...loadProfile(),
-          name: serverProfile.display_name || loadProfile().name,
-          level: serverProfile.level,
-          accountTier: serverProfile.account_tier,
-          exp: serverProfile.exp,
-          gold: serverProfile.gold,
-          gem: serverProfile.gems,
-          energy: serverProfile.energy,
-          energyMax: serverProfile.energy_max,
-          energyUpdatedAt: Date.parse(serverProfile.energy_updated_at) || Date.now(),
-        })
+        applyServerProfile(challenge.profile)
       }
       setKits(map)
       setSeed(challenge?.seed ?? (Date.now() % 100000))
@@ -268,18 +245,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       applyServerCollection(result.characters, result.inventory, classToCharacter)
       syncStageClears(result.stage_clears.map(item => item.stage_id))
       const profile = result.profile
-      saveProfile({
-        ...loadProfile(),
-        name: profile.display_name || loadProfile().name,
-        level: profile.level,
-        accountTier: profile.account_tier,
-        exp: profile.exp,
-        gold: profile.gold,
-        gem: profile.gems,
-        energy: profile.energy,
-        energyMax: profile.energy_max,
-        energyUpdatedAt: Date.parse(profile.energy_updated_at) || Date.now(),
-      })
+      applyServerProfile(profile)
     }
     return result
   }} onStageFail={async battleId => { await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async damage => (await attackGuildBoss(damage)).damage} onBack={backToSetup} onRestart={() => {

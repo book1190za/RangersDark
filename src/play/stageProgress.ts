@@ -42,6 +42,12 @@ export function recordStageClear(stageId: string): void {
 
 /** Replace the local cache with the authenticated server-owned campaign clear list. */
 export function syncStageClears(stageIds: string[]): void {
+  try {
+    const backupKey = 'rangerepic:legacy-stage-clears-before-server'
+    const existing = localStorage.getItem(KEY)
+    const legacy = localStorage.getItem(LEGACY_KEY)
+    if ((existing || legacy) && !localStorage.getItem(backupKey)) localStorage.setItem(backupKey, JSON.stringify({ clears: existing, stars: legacy }))
+  } catch { /* preserve the ability to play if local backup storage is unavailable */ }
   const next = Object.fromEntries([...new Set(stageIds.filter(id => typeof id === 'string' && id.length > 0))].map(id => [id, true]))
   publish(next)
 }

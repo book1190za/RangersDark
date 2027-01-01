@@ -34,6 +34,9 @@ if (!html.includes('<html') && !html.includes('<!doctype html')) {
 const rangerIndex = await json('/rangers/index.json')
 const gameplay = await json('/gameplay/index.json')
 const adventure = await json('/gameplay/adventure.json')
+const replayResponse = await get('/engine/server-stage-battle.js?v=campaign-replay-v1')
+const replayBundle = await replayResponse.text()
+if (!replayBundle.includes('simulateStageBattle')) throw new Error('Published server battle replay bundle is missing or invalid')
 if (!Array.isArray(rangerIndex.rangers) || !Array.isArray(gameplay.classes) ||
     !Array.isArray(adventure.enemies) || !Array.isArray(adventure.stages)) {
   throw new Error('Published static catalog schema is invalid')

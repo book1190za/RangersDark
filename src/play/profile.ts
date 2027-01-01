@@ -91,6 +91,36 @@ export function loadProfile(): Profile {
   return { ...DEFAULT_PROFILE }
 }
 
+/** Keep a one-time copy of the pre-server local wallet before applying the account snapshot. */
+export function backupLegacyProfile(): void {
+  try {
+    const backupKey = 'lr:legacy-profile-before-server'
+    const raw = localStorage.getItem(KEY)
+    if (raw && !localStorage.getItem(backupKey)) localStorage.setItem(backupKey, raw)
+  } catch { /* backups are best-effort; server data remains authoritative */ }
+}
+
+/** Apply a verified server profile without discarding the player's previous local save. */
+export function applyServerProfile(profile: {
+  display_name?: string | null; level: number; account_tier: number; exp: number
+  gold: number; gems: number; energy: number; energy_max: number; energy_updated_at: string
+}): Profile {
+  backupLegacyProfile()
+  const current = loadProfile()
+  return saveProfile({
+    ...current,
+    name: profile.display_name || current.name,
+    level: profile.level,
+    accountTier: profile.account_tier,
+    exp: profile.exp,
+    gold: profile.gold,
+    gem: profile.gems,
+    energy: profile.energy,
+    energyMax: profile.energy_max,
+    energyUpdatedAt: Date.parse(profile.energy_updated_at) || Date.now(),
+  }) ? loadProfile() : current
+}
+
 export function saveProfile(profile: Profile): boolean {
   try { localStorage.setItem(KEY, JSON.stringify(profile)); return true } catch { return false }
 }
