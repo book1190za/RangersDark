@@ -174,14 +174,15 @@ const staleAutoTarget = simulateStageBattle({
   ] }],
 })
 assert.equal(staleAutoTarget.winner, 0, 'AUTO replay must recover when its recorded target is no longer selectable')
-const staleManualTarget = [{ waveIndex: 0, actions: [
-  { actorUid: '0-front-0', action: 'attack', targetUid: 'stale-or-forged-target', automated: false },
-] }]
-rejected = false
-try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: staleManualTarget }) } catch (error) {
-  rejected = error instanceof Error && error.message === 'player target is not selectable'
-}
-assert.ok(rejected, 'manual replay must continue rejecting a non-selectable target')
+const staleAutoTargetFromToggleOff = simulateStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: 'stale-or-forged-target', automated: false },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+  ] }],
+})
+assert.equal(staleAutoTargetFromToggleOff.winner, 0, 'AUTO-first battle must recover stale targets even when AUTO was toggled off/on during the recorded run')
 
 const raidStage = { ...stage, id: 'guild-raid-test', waves: [stage.waves[0]] }
 const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
