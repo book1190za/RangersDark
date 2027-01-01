@@ -29,7 +29,7 @@ assert.doesNotMatch(redeem, /rd-code-close|>×<|>×<\//, 'redeem dialog must not
 assert.match(stages, /ep-drop-modal-action rd-modal-dismiss" onClick=\{\(\) => setDetailStage\(null\)\}>\{lang === 'th' \? 'ปิดหน้าต่าง'/, 'stage rewards dialog must use bottom close button')
 assert.doesNotMatch(stages, /ep-drop-modal-close|>×<|>×<\//, 'stage rewards dialog must not render an X close icon')
 assert.match(play, /className="rd-modal-dismiss" onClick=\{onClose\}/, 'unit details dialog must close using the bottom button')
-assert.match(play, /className="inapp-notice-dismiss"[^>]*>\{ui\('close'\)\}/, 'in-app browser notice must use a text close button')
+assert.match(play, /className="inapp-notice-dismiss" type="button" title=\{ui\('close'\)\} onClick=\{\(\) => setHidden\(true\)\}>\{ui\('close'\)\}/, 'in-app browser notice must use a text close button')
 assert.doesNotMatch(play, /IconClose|aria-label=\{label\('關閉', 'Close', 'ปิด'\)\}>×/, 'game dialogs must not use X close icons')
 assert.match(pwa, /className="pwa-help-dismiss rd-modal-dismiss" onClick=\{closeHelp\}/, 'install dialog must use the shared bottom close button')
 assert.match(sound, /className="rd-modal-dismiss" type="button" onClick=\{\(\) => detailsRef\.current\?\.removeAttribute\('open'\)\}/, 'sound settings panel must use the shared yellow bottom close button')
