@@ -23,6 +23,8 @@ export const gameplayEffectToLegacy = (effect: GameplayEffect): SkillEffect | nu
     case 'skillEvadeDown': return tagged({ type: 'skillEvadeDown', pct: value, turns })
     case 'evadeDown': return tagged({ type: 'evadeDown', pct: value, turns })
     case 'skillHitDown': return tagged({ type: 'skillHitDown', pct: value, turns })
+    case 'speedDown': return tagged({ type: 'speedDown', pct: value, turns })
+    case 'speedUp': return tagged({ type: 'speedUp', pct: value, turns })
     case 'skillHitUp': return tagged({ type: 'skillHitUp', pct: value, turns })
     case 'skillEvadeUp': return tagged({ type: 'skillEvadeUp', pct: value, turns })
     case 'evadeUp': return tagged({ type: 'evadeUp', pct: value, turns })
