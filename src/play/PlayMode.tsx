@@ -8,6 +8,8 @@ import { BattleScene, VIEW_H, VIEW_W, type RangerKit } from './battleScene'
 import { toggleUnitCard, type HudHit } from './battleHud'
 import { LANGS, LANG_LABEL, cycleLang, setLang, statusLabel, type Lang } from './i18n'
 import { toggleCutins } from '@/lib/cutin'
+import SoundSettings from './SoundSettings'
+import { playGameSfx, setMusicScene, unlockGameAudio } from './audio'
 import TeamBuilder from './TeamBuilder'
 import { SLOT_KEYS, emptyTeam, cleanFormation, buildPlayerRoster, filterOwnedRoster, type Formation, type RangerData } from './playerRoster'
 import Lobby from './Lobby'
@@ -96,6 +98,24 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const startLock = useRef(false)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
+  useEffect(() => { setMusicScene(stage === 'battle' ? 'battle' : 'lobby') }, [stage])
+  useEffect(() => {
+    const unlock = () => unlockGameAudio()
+    const click = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element) || target.closest('.rd-sound-settings')) return
+      const button = target.closest('button')
+      if (button && !button.disabled) playGameSfx('ui')
+    }
+    window.addEventListener('pointerdown', unlock, { once: true, passive: true })
+    window.addEventListener('keydown', unlock, { once: true })
+    document.addEventListener('click', click, true)
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+      document.removeEventListener('click', click, true)
+    }
+  }, [])
   useEffect(() => {
     const back = () => setStage(current => current === 'battle' || current === 'loading' ? current : pageFromPath())
     window.addEventListener('popstate', back)
@@ -396,7 +416,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
         <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
-        <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><LangSwitch /></div>
+        <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><SoundSettings /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
         <nav className="ep-game-nav" aria-label={ui("lobby")}>
@@ -528,6 +548,16 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const [speed, setSpeed] = useState(1)
   const [auto, setAuto] = useState(false)
   const [paused, setPaused] = useState(false)
+
+  const resultSoundPlayed = useRef(false)
+  useEffect(() => {
+    if (!stageComplete) { resultSoundPlayed.current = false; return }
+    if (resultSoundPlayed.current) return
+    resultSoundPlayed.current = true
+    const won = !stageFailed && !raidFailed
+    playGameSfx(won ? 'victory' : 'defeat')
+    if (won) window.setTimeout(() => playGameSfx('reward'), 420)
+  }, [stageComplete, stageFailed, raidFailed])
 
   // When auto-next is enabled, each newly entered campaign stage starts in AUTO x2.
   // Do not affect guild raids or the completed result screen.
@@ -869,6 +899,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const onHud = (hit: HudHit) => {
     // กดซ้ำเร็วๆ (ดับเบิลคลิก) ที่ปุ่มสลับ → นับครั้งเดียว ไม่งั้นเปิดแล้วปิดทันที / เปิดแล้วปิด AUTO ดูเหมือนกดไม่ติด
     if (!scene.hud.press(hit)) return
+    if (hit.kind === 'action') playGameSfx(hit.action === 'attack' ? 'attack' : 'skill')
+    else if (hit.kind === 'summon') playGameSfx('summon')
     switch (hit.kind) {
       case 'action': scene.chooseAction(hit.action); break
       case 'summon': scene.chooseSummon(hit.index, hit.action); break
