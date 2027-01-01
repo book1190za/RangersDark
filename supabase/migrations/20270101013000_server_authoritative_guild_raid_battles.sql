@@ -39,7 +39,6 @@ set search_path = ''
 as $$
 declare
   v_member public.guild_members%rowtype;
-  v_guild public.guilds%rowtype;
   v_cycle public.guild_raid_cycles%rowtype;
   v_boss public.guild_boss_pool%rowtype;
   v_contribution public.guild_raid_contributions%rowtype;
@@ -48,7 +47,6 @@ declare
   v_battle public.player_guild_raid_battles%rowtype;
   v_cycle_id uuid;
   v_today date := (timezone('Asia/Bangkok', now()) - interval '22 hours')::date;
-  v_hp_total bigint;
 begin
   if coalesce(auth.jwt()->>'role', '') <> 'service_role' then
     raise exception 'server role required';
@@ -85,10 +83,6 @@ begin
   for update;
   if not found then raise exception 'เข้าร่วมกิลก่อนจึงจะลงกิลเรดได้'; end if;
 
-  select * into strict v_guild
-  from public.guilds
-  where id = v_member.guild_id
-  for update;
   select * into strict v_cycle
   from public.guild_raid_cycles
   where id = v_cycle_id
@@ -132,15 +126,12 @@ begin
     );
   end if;
 
-  v_hp_total := least(150000::bigint, greatest(3000::bigint, v_guild.member_count::bigint * 3000));
-  insert into public.guild_raid_scores(cycle_id, guild_id, damage, boss_hp_remaining, boss_hp_total)
-  values (v_cycle_id, v_member.guild_id, 0, v_hp_total, v_hp_total)
-  on conflict (cycle_id, guild_id) do nothing;
-  select * into strict v_score
+  -- Only completed attacks create a score row, so abandoned challenges cannot win the first-attack tie-break.
+  select * into v_score
   from public.guild_raid_scores
   where cycle_id = v_cycle_id and guild_id = v_member.guild_id
   for update;
-  if v_score.boss_hp_remaining <= 0 then
+  if found and v_score.boss_hp_remaining <= 0 then
     raise exception 'กิลของคุณปราบบอสประจำสัปดาห์ได้แล้ว';
   end if;
 
@@ -195,7 +186,9 @@ as $$
 declare
   v_battle public.player_guild_raid_battles%rowtype;
   v_member public.guild_members%rowtype;
+  v_guild public.guilds%rowtype;
   v_cycle public.guild_raid_cycles%rowtype;
+  v_hp_total bigint;
   v_score public.guild_raid_scores%rowtype;
   v_contribution public.guild_raid_contributions%rowtype;
   v_damage bigint;
@@ -232,6 +225,14 @@ begin
     raise exception 'กิลเรดรอบนี้สิ้นสุดหรือเปลี่ยนบอสแล้ว';
   end if;
 
+  select * into strict v_guild
+  from public.guilds
+  where id = v_battle.guild_id
+  for update;
+  v_hp_total := least(150000::bigint, greatest(3000::bigint, v_guild.member_count::bigint * 3000));
+  insert into public.guild_raid_scores(cycle_id, guild_id, damage, boss_hp_remaining, boss_hp_total)
+  values (v_battle.cycle_id, v_battle.guild_id, 0, v_hp_total, v_hp_total)
+  on conflict (cycle_id, guild_id) do nothing;
   select * into strict v_score
   from public.guild_raid_scores
   where cycle_id = v_battle.cycle_id and guild_id = v_battle.guild_id
