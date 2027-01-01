@@ -241,7 +241,8 @@ begin
   where cycle_id = v_battle.cycle_id and user_id = p_user_id
   for update;
 
-  v_damage := least(p_damage, v_score.boss_hp_remaining);
+  -- Preserve the existing raid balance cap: at most 20,000 server-calculated damage per attempt.
+  v_damage := least(p_damage, 20000::bigint, v_score.boss_hp_remaining);
   v_remaining := greatest(0, v_score.boss_hp_remaining - v_damage);
 
   update public.guild_raid_contributions
