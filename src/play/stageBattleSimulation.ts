@@ -36,6 +36,7 @@ export interface StageReplayInput {
   actionLogs: StageWaveActionLog[]
   seed: number
   skillResByAsset?: Record<string, number>
+  allowIncomplete?: boolean
 }
 
 export interface StageReplayResult {
