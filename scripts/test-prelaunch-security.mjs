@@ -62,8 +62,11 @@ assert.ok(raidEdge.includes('player_guild_raid_start') && raidEdge.includes('pla
 const battleUi = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 assert.ok(battleUi.includes('startPlayerGuildRaidBattle(bossId, team, requestId)'), 'guild raid must start through the server challenge')
 assert.ok(battleUi.includes('finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)'), 'guild raid results must be replayed and saved by the server')
-assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID FAILED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
+assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID ENDED' : 'GUILD RAID CLEAR'"), 'a defeated raid must be distinguished from a successful clear')
 assert.ok(battleUi.includes("ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล"), 'failed raid submission must explain that no score was recorded')
+assert.ok(battleUi.includes('ดาเมจที่ทำได้จริงในรอบนี้'), 'raid result must show partial damage saved after defeat')
+assert.ok(battleUi.includes('กำลังตรวจสอบผลการโจมตี'), 'raid must show a submission state instead of appearing frozen')
+assert.ok(raidEdge.includes('p_battle_won: replay.winner === 0'), 'raid RPC must persist the actual battle outcome separately from recorded contribution')
 
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPage.includes('const RAID_COMBAT_READY = true'), 'guild raid entry must be enabled only with the server replay path')
