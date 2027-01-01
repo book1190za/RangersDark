@@ -17,16 +17,16 @@ create table if not exists public.guild_raid_battles (
 );
 create index if not exists guild_raid_battles_user_active_idx
   on public.guild_raid_battles(user_id, expires_at) where result is null;
+create unique index if not exists guild_raid_one_open_battle_per_user
+  on public.guild_raid_battles(user_id) where result is null;
 alter table public.guild_raid_battles enable row level security;
 revoke all on table public.guild_raid_battles from public, anon, authenticated;
 grant all on table public.guild_raid_battles to service_role;
 grant usage on schema private to service_role;
 
 -- The old damage RPC is no longer callable from browser roles.
-revoke all on function public.guild_raid_attack(bigint) from public, anon, authenticated;
-revoke all on function private.guild_raid_attack(bigint) from public, anon, authenticated;
-grant execute on function public.guild_raid_attack(bigint) to service_role;
-grant execute on function private.guild_raid_attack(bigint) to service_role;
+revoke all on function public.guild_raid_attack(bigint) from public, anon, authenticated, service_role;
+revoke all on function private.guild_raid_attack(bigint) from public, anon, authenticated, service_role;
 grant execute on function private.ensure_guild_raid_cycle() to service_role;
 
 create or replace function private.guild_raid_start(
