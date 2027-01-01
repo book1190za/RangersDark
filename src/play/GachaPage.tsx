@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RangerData } from './playerRoster'
 import { getLang } from './i18n'
-import { applyServerGear, unlockCharacter, useCollection } from './collection'
+import { applyServerCollection, applyServerGear, unlockCharacter, useCollection } from './collection'
 import { fmtNum, loadProfile } from './profile'
 import { GEAR, GEAR_BY_ID, RARITIES, isPctStat } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
@@ -35,11 +35,12 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const gearRequestId=useRef<string|null>(null)
  const gearRequestCount=useRef<number|null>(null)
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
+ const classToCharacter=useMemo(()=>Object.fromEntries(data.map(item=>[item.playId,item.gameplayCharacter.id])),[data])
  const summonCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&isNormalGachaEligible(row.gameplayCharacter.id)),[characters])
  const collabCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
  const gearRarityRates=useMemo(()=>['common','rare','epic','legend','mythic'].map(r=>({rarity:r,count:GEAR.filter(x=>x.rarity===r).length,rate:pct((GEAR.filter(x=>x.rarity===r).length/GEAR.length)*(1-GACHA_GOLD_CHANCE),1)})),[])
  const totalGear=collection.gear.length
- useEffect(()=>{let active=true;initializeServerProgress().then(snapshot=>{if(!active)return;setProfile(current=>({...current, name:snapshot.profile.display_name, level:snapshot.profile.level, accountTier:snapshot.profile.account_tier, exp:snapshot.profile.exp, gold:snapshot.profile.gold, gem:snapshot.profile.gems, energy:snapshot.profile.energy, energyMax:snapshot.profile.energy_max, energyUpdatedAt:Date.parse(snapshot.profile.energy_updated_at)||Date.now()}));setServerReady(true)}).catch(error=>{if(active){setServerReady(false);setNotice(error instanceof Error?error.message:'ไม่สามารถโหลดกระเป๋าเซิร์ฟเวอร์ได้')}});return()=>{active=false}},[])
+ useEffect(()=>{let active=true;initializeServerProgress().then(snapshot=>{if(!active)return;applyServerCollection(snapshot.characters,snapshot.inventory,classToCharacter);setProfile(current=>({...current, name:snapshot.profile.display_name, level:snapshot.profile.level, accountTier:snapshot.profile.account_tier, exp:snapshot.profile.exp, gold:snapshot.profile.gold, gem:snapshot.profile.gems, energy:snapshot.profile.energy, energyMax:snapshot.profile.energy_max, energyUpdatedAt:Date.parse(snapshot.profile.energy_updated_at)||Date.now()}));setServerReady(true)}).catch(error=>{if(active){setServerReady(false);setNotice(error instanceof Error?error.message:'ไม่สามารถโหลดกระเป๋าเซิร์ฟเวอร์ได้')}});return()=>{active=false}},[classToCharacter])
  useEffect(()=>{if(!revealing)return;if(revealed>=results.length){setRevealing(false);return}const timer=window.setTimeout(()=>setRevealed(n=>Math.min(results.length,n+1)),430);return()=>window.clearTimeout(timer)},[revealing,revealed,results.length])
  const draw=async(count:1|10)=>{
   if(revealing||!serverReady)return
@@ -52,7 +53,6 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     gearRequestId.current=requestId
     gearRequestCount.current=count
     const response=await summonServerGear(count,requestId)
-    const classToCharacter=Object.fromEntries(data.map(item=>[item.playId,item.gameplayCharacter.id]))
     applyServerGear(response.gear,response.equipment,response.inventory,classToCharacter)
     setProfile(current=>({...current,gold:Number(response.profile.gold),gem:Number(response.profile.gems)}))
     const out:PullResult[]=response.results.map(result=>{
