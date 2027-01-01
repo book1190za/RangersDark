@@ -219,15 +219,14 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       if (actor.team === 0) {
         const entry = waveLog.actions[actionIndex]
         if (!entry) {
-          // AUTO may finish a player turn in the live scene without a matching
-          // recorded action when client/server turn resolution diverges. Only
-          // permit deterministic server-side AUTO completion when this wave has
-          // at least one recorded action and every recorded action is explicitly
-          // marked automated. Empty or manual/mixed logs remain rejected.
-          const autoOnlyReplay = waveLog.actions.length > 0 && waveLog.actions.every(row => row.automated === true)
-          assert(autoOnlyReplay, 'missing player action in replay: ' + replayDiagnostic(actor, { recordedActionCount: waveLog.actions.length }))
+          // A live battle can finish resolving an already-dispatched manual or
+          // AUTO action after its final log entry was captured. Once at least one
+          // real player action is present, complete only the missing tail with
+          // deterministic server-legal actions. Empty logs remain rejected, and
+          // this never grants unavailable skills or accepts a forged actor/target.
+          assert(waveLog.actions.length > 0, 'missing player action in replay: ' + replayDiagnostic(actor, { recordedActionCount: waveLog.actions.length }))
           const fallbackPlan = battle.planAuto(actor)
-          assert(fallbackPlan, 'auto battle produced no action')
+          assert(fallbackPlan, 'server replay produced no legal fallback action')
           battle.perform(actor, fallbackPlan)
           battle.endTurn(actor)
           continue
