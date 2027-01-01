@@ -25,9 +25,6 @@ async function loadReplayEngine() {
   return replayEngine!;
 }
 
-type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
-type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
-
 const SITE = "https://rangersdark.pages.dev";
 const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -41,7 +38,7 @@ type Catalog = {
   characters: Array<{ id: string }>;
   classes: Array<{ id: string; characterId: string; assetVariantId: string; stats: unknown }>;
   rules: unknown;
-  enemies: Array<{ id: string; assetVariantId: string }>;
+  enemies: Array<{ id: string; assetVariantId: string; stats: any; names: any; normalAttack: any; normalSupport?: any; skill?: any; skillActivationRate?: number; abilities: any[] }>;
   stages: Array<{ id: string; chapter: number; order: number; waves: Array<{ enemies: Array<{ enemyId: string }> }> }>;
 };
 let cachedCatalog: { until: number; value: Catalog } | null = null;
@@ -295,7 +292,8 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
     order: 1,
     waves: [{ id: "guild-boss", enemies: [{ enemyId: enemy.id, slot: "front-0" }] }],
   };
-  const replay = simulateStageBattle({
+  const engine = await loadReplayEngine();
+  const replay = engine.simulateStageBattle({
     stage: raidStage,
     enemies: catalog.enemies as any,
     classes: catalog.classes as any,

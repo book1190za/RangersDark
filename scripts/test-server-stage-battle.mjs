@@ -9,6 +9,9 @@ const edgeEntry = await readFile('supabase/functions/player-stage-battle/index.t
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
 assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
+assert.ok(edgeEntry.includes('engine.simulateStageBattle({'), 'Edge Function must replay Guild Raid battles through the shared engine')
+assert.equal((edgeEntry.match(/type StageTeamSlot =/g) ?? []).length, 1, 'Edge Function StageTeamSlot declaration must be unique')
+assert.equal((edgeEntry.match(/type StageWaveActionLog =/g) ?? []).length, 1, 'Edge Function StageWaveActionLog declaration must be unique')
 assert.deepEqual(edgeConfig, {}, 'Edge Function must not require a remote import map')
 const bundle = async (entry, name) => {
   const outfile = path.join(ROOT, 'node_modules', '.tmp-' + name + '.mjs')
