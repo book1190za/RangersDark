@@ -312,7 +312,7 @@ export function effectiveStats(base: Stats, level: number, items: GearItem[], he
   }
   for (const k of Object.keys(s) as StatKey[]) {
     const v = (s[k] ?? 0) * (1 + (pct[k] ?? 0) / 100) + (flat[k] ?? 0)
-    s[k] = Math.round(v)
+    s[k] = Math.round(v * 10) / 10
   }
   return s
 }

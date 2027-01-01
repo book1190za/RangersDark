@@ -14,6 +14,11 @@ const raidFinishMigration = await readFile('supabase/migrations/20270101162000_g
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
 assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
+assert.ok(edgeEntry.includes('equippedGearSnapshot(userId, team, serviceKey)'), 'campaign and raid challenges must snapshot server-owned equipped gear')
+assert.ok(edgeEntry.includes('gear_snapshot=is.null'), 'challenge retries must not overwrite the original gear snapshot')
+assert.ok(edgeEntry.includes('gearByCharacter'), 'authoritative replay must receive captured equipped gear')
+assert.ok(playModeSource.includes('const gearSnapshot = await syncPlayerGear()') && playModeSource.includes('applyServerGear(gearSnapshot.gear, gearSnapshot.equipment'), 'live battle must hydrate server-owned equipment before constructing units')
+assert.ok(playModeSource.includes('equippedItems(collection, d.playId)'), 'live campaign units must apply equipped gear stats')
 const replaySource = await readFile('src/play/stageBattleSimulation.ts', 'utf8')
 const edgeReplaySource = await readFile('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'utf8')
 const edgeBattleSource = await readFile('supabase/functions/player-stage-battle/battle.ts', 'utf8')
@@ -56,8 +61,8 @@ const bundle = async (entry, name) => {
 const simBundle = await bundle('src/play/stageBattleSimulation.ts', 'stage-replay')
 const edgeSimBundle = await bundle('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'edge-stage-replay')
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
-const { simulateStageBattle, enemyBattleStats } = simBundle.module
-const { enemyBattleStats: edgeEnemyBattleStats } = edgeSimBundle.module
+const { simulateStageBattle, enemyBattleStats, playerBattleStats } = simBundle.module
+const { enemyBattleStats: edgeEnemyBattleStats, playerBattleStats: edgePlayerBattleStats } = edgeSimBundle.module
 const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
 const { GEAR, GEAR_BY_ID, rollLines } = simBundle.module
 if (!Array.isArray(GEAR) || GEAR.length !== 18 || Object.keys(GEAR_BY_ID).length !== 18 || typeof rollLines !== 'function') {
@@ -90,6 +95,18 @@ const playerClass = {
   skill: { name: 'Skill', description: '', icon: '', target: { side: 'enemy', count: 1, selector: 'lowestHp' }, effects: [{ type: 'damage', value: 100 }] },
   abilities: [],
 }
+assert.equal(typeof playerBattleStats, 'function', 'client replay must expose the equipped-gear stat calculator')
+assert.equal(typeof edgePlayerBattleStats, 'function', 'Edge replay must expose the same equipped-gear stat calculator')
+const testGear = (tpl, uid) => ({ uid, tpl, level: 0, subs: [], elem: { stat: 'hit', value: 0 } })
+const hammerStats = playerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')])
+const bootsStats = playerBattleStats(playerClass, 1, 0, [testGear('christmas_tree_skate_boots', 'boots')])
+const keychainStats = playerBattleStats(playerClass, 1, 0, [testGear('christmas_blessing_keychain', 'keychain')])
+assert.equal(hammerStats.atk, 870, 'equipped Snowman Hammer must add 74% ATK')
+assert.equal(hammerStats.skillHit, 104, 'equipped Snowman Hammer must apply 4 Skill Surehit points')
+assert.equal(bootsStats.skillEvade, 8.4, 'equipped Tree Skate Boots must preserve 8.4 Skill Evade')
+assert.equal(keychainStats.spd, 107, 'equipped Blessing Keychain must apply +7 move speed')
+assert.equal(keychainStats.skillRes, 8.4, 'equipped Blessing Keychain must preserve 8.4 Skill Resistance')
+assert.deepEqual(edgePlayerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')]), hammerStats, 'Edge replay must calculate equipped gear exactly like client replay')
 const enemy = {
   schemaVersion: 1, id: 'weak-enemy', assetVariantId: 'enemy-asset',
   names: { th: 'Enemy', en: 'Enemy', zh: 'Enemy', jp: 'Enemy' }, description: '',

@@ -1,6 +1,6 @@
 type StageTeamSlot = { classId: string; characterId: string; row: "front" | "back"; lane: number };
 type StageWaveActionLog = { waveIndex: number; actions: Array<{ actorUid: string; action: "attack" | "skill1" | "skill2"; targetUid: string; automated: boolean }> };
-type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number>; allowIncomplete?: boolean };
+type StageReplayInput = { stage: any; enemies: any[]; classes: any[]; rules: any; team: StageTeamSlot[]; characters: any[]; actionLogs: StageWaveActionLog[]; seed: number; skillResByAsset?: Record<string, number>; gearByCharacter?: Record<string, any[]>; allowIncomplete?: boolean };
 
 let replayEngine: Promise<{ simulateStageBattle: (input: StageReplayInput) => { winner: number; damageDealt: number; waves: any[] }; GEAR: any[]; GEAR_BY_ID: Record<string, any>; rollLines: (template: any, seed: number) => { subs: any[]; elem: any } }> | null = null;
 async function loadReplayEngine() {
@@ -221,6 +221,8 @@ async function startBattle(userId: string, body: any, catalog: Catalog, serviceK
     p_seed: seed,
   }, serviceKey);
   const characters = await ownedCharacters(userId, serviceKey);
+  const gearByCharacter = await equippedGearSnapshot(userId, team, serviceKey);
+  await persistGearSnapshot("player_stage_battles", userId, result.battle_id, gearByCharacter, serviceKey);
   const [profile, inventory, clears] = await Promise.all([
     rest<any[]>("player_profiles?select=user_id,display_name,level,account_tier,exp,gold,gems,energy,energy_max,energy_updated_at&user_id=eq." + encodeURIComponent(userId) + "&limit=1", serviceKey),
     rest<any[]>("player_inventory?select=item_id,quantity&user_id=eq." + encodeURIComponent(userId), serviceKey),
@@ -243,7 +245,7 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
   if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้ไม่ถูกต้อง");
   if (!Array.isArray(body.action_logs) || body.action_logs.length > 50) throw new Error("ข้อมูลบันทึกการต่อสู้ไม่ถูกต้อง");
   const rows = await rest<any[]>(
-    "player_stage_battles?select=battle_id,user_id,stage_id,chapter,stage_order,team,seed,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    "player_stage_battles?select=battle_id,user_id,stage_id,chapter,stage_order,team,seed,gear_snapshot,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
     serviceKey,
   );
   const challenge = rows[0];
@@ -259,6 +261,9 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
   const enemies = stage.waves.flatMap(wave => wave.enemies.map(entry => catalog.enemies.find(enemy => enemy.id === entry.enemyId)).filter(Boolean));
   const assetIds = [...team.map(slot => catalog.classes.find(cls => cls.id === slot.classId)!.assetVariantId), ...enemies.map(enemy => enemy!.assetVariantId)];
   const skillResByAsset = await skillResistance(assetIds);
+  const gearByCharacter = challenge.gear_snapshot && typeof challenge.gear_snapshot === "object"
+    ? challenge.gear_snapshot as Record<string, any[]>
+    : await equippedGearSnapshot(userId, team, serviceKey);
   const actionLogs = body.action_logs as StageWaveActionLog[];
   const replayInput: StageReplayInput = {
     stage: stage as any,
@@ -270,6 +275,7 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
     actionLogs,
     seed: Number(challenge.seed),
     skillResByAsset,
+    gearByCharacter,
   };
   const engine = await loadReplayEngine();
   const replay = engine.simulateStageBattle(replayInput);
@@ -317,6 +323,8 @@ async function startGuildRaidBattle(userId: string, body: any, catalog: Catalog,
     p_team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
     p_seed: seed,
   }, serviceKey);
+  const gearByCharacter = await equippedGearSnapshot(userId, team, serviceKey);
+  await persistGearSnapshot("player_guild_raid_battles", userId, result.battle_id, gearByCharacter, serviceKey);
   return {
     battle_id: result.battle_id,
     seed: Number(result.seed),
@@ -331,7 +339,7 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
   if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้กิลเรดไม่ถูกต้อง");
   if (!Array.isArray(body.action_logs) || body.action_logs.length > MAX_GUILD_RAID_ACTIONS) throw new Error("ข้อมูลบันทึกการต่อสู้กิลเรดไม่ถูกต้อง");
   const rows = await rest<any[]>(
-    "player_guild_raid_battles?select=battle_id,user_id,cycle_id,guild_id,boss_id,team,seed,created_at,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    "player_guild_raid_battles?select=battle_id,user_id,cycle_id,guild_id,boss_id,team,seed,gear_snapshot,created_at,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
     serviceKey,
   );
   const challenge = rows[0];
@@ -357,6 +365,9 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
     ...team.map(slot => catalog.classes.find(cls => cls.id === slot.classId)!.assetVariantId),
     enemy.assetVariantId,
   ]);
+  const gearByCharacter = challenge.gear_snapshot && typeof challenge.gear_snapshot === "object"
+    ? challenge.gear_snapshot as Record<string, any[]>
+    : await equippedGearSnapshot(userId, team, serviceKey);
   const raidStage = {
     id: "guild-raid-" + boss.id,
     chapter: 1,
@@ -376,6 +387,7 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
     actionLogs: body.action_logs as StageWaveActionLog[],
     seed: Number(challenge.seed),
     skillResByAsset,
+    gearByCharacter,
   });
   // A party wipe still contributes the server-replayed damage dealt before defeat.
   // Only malformed/unverifiable replays are rejected; a legitimate loss consumes
@@ -392,6 +404,27 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
 
 async function gearSync(userId: string, serviceKey: string) {
   return await rpc<any>("player_gear_sync", { p_user_id: userId }, serviceKey);
+}
+
+async function equippedGearSnapshot(userId: string, team: StageTeamSlot[], serviceKey: string): Promise<Record<string, any[]>> {
+  const snapshot = await gearSync(userId, serviceKey);
+  const owned = new Set(team.map(slot => slot.characterId));
+  const byUid = new Map<string, any>((snapshot.gear ?? []).map((item: any) => [String(item.uid), item]));
+  const result: Record<string, any[]> = {};
+  for (const row of snapshot.equipment ?? []) {
+    if (!owned.has(row.character_id)) continue;
+    const item = byUid.get(String(row.gear_uid));
+    if (item) (result[row.character_id] ??= []).push(item);
+  }
+  return result;
+}
+
+async function persistGearSnapshot(table: "player_stage_battles" | "player_guild_raid_battles", userId: string, battleId: string, gearByCharacter: Record<string, any[]>, serviceKey: string): Promise<void> {
+  await rest<any>(table + "?battle_id=eq." + encodeURIComponent(battleId) + "&user_id=eq." + encodeURIComponent(userId) + "&gear_snapshot=is.null", serviceKey, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ gear_snapshot: gearByCharacter }),
+  });
 }
 
 async function gearSummon(userId: string, body: any, serviceKey: string) {

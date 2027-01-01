@@ -38,8 +38,9 @@ import DailyQuestsPage from './DailyQuestsPage'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
-import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
-import { heroLevelMul } from '@/lib/gear'
+import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
+import { syncPlayerGear } from './gearApi'
+import { effectiveStats } from '@/lib/gear'
 import { enemyBattleStats } from './stageBattleSimulation'
 
 type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
@@ -360,6 +361,10 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           applyServerProfile(challenge.profile)
         }
       }
+      // Load the server-owned loadout before constructing live battle units.
+      const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+      const gearSnapshot = await syncPlayerGear()
+      applyServerGear(gearSnapshot.gear, gearSnapshot.equipment, gearSnapshot.inventory, classToCharacter)
       setKits(map)
       setSeed(challenge?.seed ?? raidChallenge?.seed ?? (Date.now() % 100000))
       setStage('battle')
@@ -653,10 +658,9 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         role: d.config.role,
         skills: d.config.skills,
         stats: stageDef
-          ? {
-            ...d.config.stats,
-            hp: Math.round(d.gameplayClass.stats.hp * heroLevelMul(heroLevel(collection, d.playId))),
-            atk: Math.round(d.gameplayClass.stats.attack * heroLevelMul(heroLevel(collection, d.playId))),
+          ? effectiveStats({
+            hp: d.gameplayClass.stats.hp,
+            atk: d.gameplayClass.stats.attack,
             def: 0,
             spd: 100,
             crit: d.gameplayClass.stats.critRate,
@@ -667,9 +671,9 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
             skillHit: d.gameplayClass.stats.hitRate,
             skillRes: Math.max(0, Number(d.config.stats.skillRes) || 0),
             skillDmgRes: 0,
-          }
+          }, heroLevel(collection, d.playId), equippedItems(collection, d.playId), d.config.element)
           : heroStats(collection, d.playId, d.config),
-        passives: stageDef ? [] : heroPassives(collection, d.playId, d.config.passives),
+        passives: stageDef ? heroPassives(collection, d.playId, []) : heroPassives(collection, d.playId, d.config.passives),
         level: heroLevel(collection, d.playId),
       }]
     }
