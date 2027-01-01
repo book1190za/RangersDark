@@ -1,0 +1,240 @@
+import type { ActionName, Row, Stats } from '@/lib/rangerConfig'
+import { enemyAsCombatClass, type GameplayEnemy, type GameplayStage } from '@/lib/adventureSchema'
+import type { BattleRulesV1, GameplayClass } from '@/lib/gameplaySchema'
+import { Battle, type UnitSetup } from './battle'
+
+export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
+export type PlayerBattleAction = { actorUid: string; action: ActionName; targetUid: string; automated: boolean }
+export type StageWaveActionLog = { waveIndex: number; actions: PlayerBattleAction[] }
+export type PlayerCharacterLevel = { character_id: string; level: number }
+
+export interface StageReplayInput {
+  stage: GameplayStage
+  enemies: GameplayEnemy[]
+  classes: GameplayClass[]
+  rules: BattleRulesV1
+  team: StageTeamSlot[]
+  characters: PlayerCharacterLevel[]
+  actionLogs: StageWaveActionLog[]
+  seed: number
+  skillResByAsset?: Record<string, number>
+}
+
+export interface StageReplayResult {
+  winner: 0 | 1
+  damageDealt: number
+  waves: Array<{ waveIndex: number; turns: number; playerHp: number; playerMaxHp: number; enemyHp: number; enemyMaxHp: number; actionsUsed: number }>
+}
+
+type ChargeState = { action: ActionName; targetUid: string; required: number; progress: number }
+const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
+const HERO_GROWTH = 2 / 59
+const heroLevelMul = (level: number) => 1 + HERO_GROWTH * (Math.max(1, Math.min(60, Math.round(level || 1))) - 1)
+
+function slotKey(slot: StageTeamSlot): string { return slot.row + '-' + slot.lane }
+
+function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rules: BattleRulesV1, skillRes: number): UnitSetup {
+  const mul = heroLevelMul(level)
+  const stats: Stats = {
+    hp: Math.round(cls.stats.hp * mul),
+    atk: Math.round(cls.stats.attack * mul),
+    def: 0,
+    spd: 100,
+    crit: cls.stats.critRate,
+    critDmg: cls.stats.critDamage * 100,
+    evade: 0,
+    hit: cls.stats.hitRate,
+    skillEvade: 0,
+    skillHit: cls.stats.hitRate,
+    skillRes: Math.max(0, skillRes),
+    skillDmgRes: 0,
+  }
+  return {
+    rangerId: cls.assetVariantId,
+    characterId: cls.characterId,
+    classId: cls.id,
+    assetVariantId: cls.assetVariantId,
+    gameplayClass: cls,
+    gameplayRules: rules,
+    row: slot.row,
+    lane: slot.lane,
+    stats,
+    passives: [],
+    level,
+  }
+}
+
+function enemySetup(enemy: GameplayEnemy, slot: string, rules: BattleRulesV1): UnitSetup {
+  const [row, laneText] = slot.split('-') as [Row, string]
+  const cls = enemyAsCombatClass(enemy)
+  const stats: Stats = {
+    hp: Math.max(1, cls.stats.hp),
+    atk: Math.max(0, cls.stats.attack),
+    def: 0,
+    spd: 100,
+    crit: cls.stats.critRate,
+    critDmg: cls.stats.critDamage * 100,
+    evade: 0,
+    hit: cls.stats.hitRate,
+    skillEvade: 0,
+    skillHit: cls.stats.hitRate,
+    skillRes: 0,
+    skillDmgRes: 0,
+  }
+  return {
+    rangerId: enemy.assetVariantId,
+    characterId: cls.characterId,
+    classId: cls.id,
+    assetVariantId: enemy.assetVariantId,
+    gameplayClass: cls,
+    gameplayRules: rules,
+    row,
+    lane: Number(laneText),
+    stats,
+    passives: [],
+    level: 1,
+  }
+}
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message)
+}
+
+export function simulateStageBattle(input: StageReplayInput): StageReplayResult {
+  const { stage, enemies, classes, rules, team, characters, actionLogs, seed } = input
+  assert(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff, 'invalid battle seed')
+  assert(Array.isArray(stage.waves) && stage.waves.length > 0, 'stage has no waves')
+  assert(team.length >= 1 && team.length <= 3, 'team size must be 1..3')
+  assert(actionLogs.length === stage.waves.length, 'one action log is required for each wave')
+  const owned = new Map(characters.map(row => [row.character_id, Math.max(1, Math.min(60, Math.floor(row.level || 1)))]))
+  const seenCharacters = new Set<string>()
+  const seenSlots = new Set<string>()
+  const playerSetups = team.map(slot => {
+    assert(SLOT_ORDER.includes(slotKey(slot) as typeof SLOT_ORDER[number]), 'invalid team slot')
+    assert(!seenSlots.has(slotKey(slot)), 'duplicate team slot')
+    assert(!seenCharacters.has(slot.characterId), 'duplicate character in team')
+    seenSlots.add(slotKey(slot))
+    seenCharacters.add(slot.characterId)
+    const level = owned.get(slot.characterId)
+    assert(level !== undefined, 'character is not owned')
+    const cls = classes.find(row => row.id === slot.classId)
+    assert(cls && cls.characterId === slot.characterId, 'class does not belong to selected character')
+    const skillRes = Number(input.skillResByAsset?.[cls.assetVariantId] ?? 0)
+    return playerSetup(slot, cls, level, rules, skillRes)
+  }).sort((a, b) => SLOT_ORDER.indexOf((a.row + '-' + a.lane) as typeof SLOT_ORDER[number]) - SLOT_ORDER.indexOf((b.row + '-' + b.lane) as typeof SLOT_ORDER[number]))
+
+  const enemyById = new Map(enemies.map(enemy => [enemy.id, enemy]))
+  const waveResults: StageReplayResult['waves'] = []
+  let carryHp: Map<string, number> | null = null
+  let carryGauge = 0
+  let finalDamage = 0
+
+  for (let waveIndex = 0; waveIndex < stage.waves.length; waveIndex++) {
+    const wave = stage.waves[waveIndex]
+    const waveLog = actionLogs[waveIndex]
+    assert(waveLog.waveIndex === waveIndex && Array.isArray(waveLog.actions), 'wave action log order is invalid')
+    assert(waveLog.actions.length <= 1000, 'too many player actions')
+    const enemySetups = wave.enemies.map(entry => {
+      const enemy = enemyById.get(entry.enemyId)
+      assert(enemy, 'unknown stage enemy: ' + entry.enemyId)
+      assert(SLOT_ORDER.includes(entry.slot as typeof SLOT_ORDER[number]), 'invalid enemy slot')
+      return enemySetup(enemy, entry.slot, rules)
+    })
+    assert(enemySetups.length > 0 && enemySetups.length <= 5, 'invalid enemy wave size')
+    const battle = new Battle([playerSetups, enemySetups], (seed + waveIndex) >>> 0)
+    if (carryHp) {
+      for (const unit of battle.units.filter(row => row.team === 0)) {
+        const hp = carryHp.get(unit.uid)
+        if (hp !== undefined) {
+          unit.hp = Math.max(0, Math.min(unit.maxHp, hp))
+          unit.alive = unit.hp > 0
+        }
+      }
+      battle.gameplayGauge[0] = carryGauge
+    }
+
+    const charges = new Map<string, ChargeState>()
+    let actionIndex = 0
+    let guard = 0
+    while (!battle.over && guard++ < 2000) {
+      const actor = battle.nextActor()
+      if (!actor) break
+      const start = battle.beginTurn(actor)
+      if (battle.over) break
+      if (start.killed || start.stunned || !actor.alive) {
+        battle.endTurn(actor)
+        continue
+      }
+
+      if (actor.team === 0) {
+        const entry = waveLog.actions[actionIndex++]
+        assert(entry, 'missing player action in replay')
+        assert(entry.actorUid === actor.uid, 'player actor order mismatch')
+        const action = entry.action
+        assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')
+        assert(battle.canUse(actor, action), 'player action is not available')
+        if (entry.automated) {
+          const plan = battle.planAuto(actor)
+          assert(plan, 'auto battle produced no action')
+          assert(plan.action === action && plan.target.uid === entry.targetUid, 'auto battle replay diverged')
+          battle.perform(actor, plan)
+        } else {
+          const target = battle.unit(entry.targetUid)
+          assert(target && battle.selectableTargets(actor, action).includes(target), 'player target is not selectable')
+          battle.perform(actor, { action, target })
+        }
+        battle.endTurn(actor)
+        continue
+      }
+
+      const charge = charges.get(actor.uid)
+      if (charge) {
+        const targets = battle.selectableTargets(actor, charge.action)
+        const locked = battle.unit(charge.targetUid)
+        const target = locked?.alive && targets.includes(locked) ? locked : battle.autoPlanTarget(actor, charge.action)
+        if (!target) {
+          charges.delete(actor.uid)
+          battle.endTurn(actor)
+          continue
+        }
+        charge.progress += 1
+        if (charge.progress >= charge.required) {
+          charges.delete(actor.uid)
+          battle.perform(actor, { action: charge.action, target })
+        }
+        battle.endTurn(actor)
+        continue
+      }
+
+      const plan = battle.planAuto(actor)
+      if (!plan) {
+        battle.endTurn(actor)
+        continue
+      }
+      const chargeTurns = plan.caster ? 0 : battle.enemyChargeTurns(actor, plan.action)
+      if (chargeTurns > 0) {
+        charges.set(actor.uid, { action: plan.action, targetUid: plan.target.uid, required: chargeTurns, progress: 1 })
+        battle.endTurn(actor)
+        continue
+      }
+      battle.perform(actor, plan)
+      battle.endTurn(actor)
+    }
+
+    assert(guard < 2000 && battle.over, 'battle replay did not finish')
+    assert(actionIndex === waveLog.actions.length, 'unused player actions remain in replay')
+    const playerUnits = battle.units.filter(row => row.team === 0)
+    const enemyUnits = battle.units.filter(row => row.team === 1)
+    const playerHp = playerUnits.reduce((sum, row) => sum + (row.alive ? row.hp : 0), 0)
+    const playerMaxHp = playerUnits.reduce((sum, row) => sum + row.maxHp, 0)
+    const enemyHp = enemyUnits.reduce((sum, row) => sum + (row.alive ? row.hp : 0), 0)
+    const enemyMaxHp = enemyUnits.reduce((sum, row) => sum + row.maxHp, 0)
+    finalDamage += battle.damageDealt[0]
+    waveResults.push({ waveIndex, turns: battle.turn, playerHp, playerMaxHp, enemyHp, enemyMaxHp, actionsUsed: actionIndex })
+    if (battle.winner !== 0) return { winner: battle.winner ?? 1, damageDealt: finalDamage, waves: waveResults }
+    carryHp = new Map(playerUnits.map(row => [row.uid, row.hp]))
+    carryGauge = battle.gameplayGauge[0]
+  }
+
+  return { winner: 0, damageDealt: finalDamage, waves: waveResults }
+}
