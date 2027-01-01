@@ -53,14 +53,19 @@ for (const assetId of dedicatedBossAssets) {
 }
 
 const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.meta.url), 'utf8')
-assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
-assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
+assert.ok(guildApi.includes('startGuildRaidBattle') && guildApi.includes('finishGuildRaidBattle'), 'Guild Raid must use server battle start and finish APIs')
+assert.ok(!guildApi.includes('attackGuildBoss('), 'client must not submit browser-calculated raid damage')
 const battleUi = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
-assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
-assert.ok(battleUi.includes("ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล"), 'failed raid submission must explain that no score was recorded')
-
+assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED'"), 'failed raid submission must never display a success heading')
+assert.ok(battleUi.includes('onRaidComplete={async (battleId, actionLogs)'), 'Guild Raid must submit the action log, not client damage')
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
-assert.ok(guildPage.includes('กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'), 'Guild UI must explain why raid combat is temporarily unavailable')
+assert.ok(guildPage.includes('const RAID_COMBAT_READY = true'), 'Guild Raid must only be enabled with server replay implementation')
+const raidEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
+assert.ok(raidEdge.includes('guild_raid_start') && raidEdge.includes('guild_raid_finish'), 'Edge Function must start and finish server raid challenges')
+assert.ok(raidEdge.includes('engine.simulateStageBattle({'), 'Guild Raid damage must come from deterministic server replay')
+const raidMigration = await fs.readFile(new URL('../supabase/migrations/20270101020000_server_authoritative_guild_raid.sql', import.meta.url), 'utf8')
+assert.ok(raidMigration.includes('revoke all on function public.guild_raid_attack(bigint) from public, anon, authenticated, service_role'), 'old client damage RPC must remain fully revoked')
+assert.ok(raidMigration.includes('guild_raid_one_open_battle_per_user'), 'a user must not hold multiple active raid challenges')
 console.log('Pre-launch security guard tests passed')
 
 const cloudSaveLockdown = await fs.readFile(new URL('../supabase/migrations/20270101000019_disable_client_authored_cloud_save.sql', import.meta.url), 'utf8')
