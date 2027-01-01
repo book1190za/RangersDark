@@ -29,7 +29,6 @@ import { STAGE_DROP_ITEMS, stageGuaranteedItemsFor, type StageDropId } from './s
 import { applyServerProfile } from './profile'
 import './player.css'
 import PWAInstall from './PWAInstall'
-import AppUpdate from './AppUpdate'
 import AccountPanel from './AccountPanel'
 import GachaPage from './GachaPage'
 import GearPage from './GearPage'
@@ -417,7 +416,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
         <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
-        <div className="ep-topbar-right"><AppUpdate /><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><RedeemCode onRedeemed={() => setNotice('แลกรหัสสำเร็จ! ของรางวัลถูกเพิ่มเข้าบัญชีแล้ว')} /><SoundSettings /><LangSwitch /></div>
+        <div className="ep-topbar-right"><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><RedeemCode onRedeemed={() => setNotice('แลกรหัสสำเร็จ! ของรางวัลถูกเพิ่มเข้าบัญชีแล้ว')} /><SoundSettings /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
         <nav className="ep-game-nav" aria-label={ui("lobby")}>
