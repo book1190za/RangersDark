@@ -20,6 +20,7 @@ for (const table of ['player_stage_battles','player_summon_requests','player_col
   assert.ok(migration.includes('player_daily_quest_' + (table === 'player_stage_battles' ? 'stage_clear' : table === 'player_summon_requests' ? 'character_summon' : table === 'player_collab_summon_requests' ? 'collab_summon' : table === 'player_gear_summon_requests' ? 'gear_summon' : 'gear_enhance')), 'completed server transaction must update progress for ' + table)
 }
 assert.match(migration, /old\.result is not null or new\.result is null/, 'retrying a cached result must not increment progress twice')
+assert.match(migration, /new\.result->>'success'.*false/, 'failed gear enhancement must not complete the successful-enhancement daily quest')
 assert.match(migration, /claimed_at is not null/, 'server must prevent duplicate daily reward claims')
 assert.match(migration, /if v_progress\.progress < v_target then raise exception/, 'server must reject claims before a quest is complete')
 assert.match(migration, /gold=gold\+v_gold,gems=gems\+v_gems/, 'claim must credit Gold and Gems atomically')
