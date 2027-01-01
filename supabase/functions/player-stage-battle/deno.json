@@ -1,5 +1,3 @@
 {
-  "imports": {
-    "@rangersdark/stage-sim": "https://rangersdark.pages.dev/engine/server-stage-battle.js?v=campaign-replay-v1"
-  }
+  "imports": {}
 }
