@@ -34,5 +34,7 @@ assert.ok(play.includes('onToggleAutoNextStage={() => setAutoNextStage(enabled =
 assert.ok(play.includes('AUTO NEXT STAGE:'), 'the stage result button must clearly show the auto-next-stage state')
 assert.ok(play.includes('window.setInterval(() => {') && play.includes('onNextRef.current()'), 'enabled auto-next-stage must start the next campaign stage after its countdown')
 assert.ok(play.includes('!autoNextStage || !stageComplete || isGuildRaid || stageFailed || stageSubmitError'), 'auto-next-stage must not run for raids, losses, or unsubmitted results')
+assert.ok(play.includes('if (!autoNextStage || !stageDef || isGuildRaid || stageComplete) return'), 'auto-next mode must only initialize a live campaign stage')
+assert.ok(play.includes('setAuto(true)') && play.includes('setSpeed(2)'), 'enabling auto-next must automatically enable battle AUTO and x2 speed on the next campaign stage')
 console.log('✓ Campaign and Guild Raid starts resume the original team with the same idempotency key')
 console.log('✓ Auto-next-stage is opt-in, countdown-driven, and blocked for unsafe results')
