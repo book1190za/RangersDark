@@ -1,9 +1,9 @@
 // ====================================================
 // collection.ts — ของที่ผู้เล่นมี: เลเวลฮีโร่ · ฮีโร่ที่ชอบ (กดดาว) · เซ็ตทีม · ด่านเนื้อเรื่อง · ซีซั่นพาส · กระเป๋าอุปกรณ์ · อุปกรณ์ที่ฮีโร่ใส่อยู่
 //
-// เก็บในเครื่อง (localStorage 'lr:collection') เหมือน profile.ts — ยังไม่มีเซิร์ฟเวอร์
-// ตอนทดสอบ: ปรับเลเวลฮีโร่ / ตีบวกอุปกรณ์ได้ฟรี ไม่เสียทรัพยากร
-// ของเริ่มต้น: อุปกรณ์ทุกแบบ แบบละ 5 ชิ้น (ค่าสุ่มของแต่ละชิ้นต่างกัน)
+// localStorage 'lr:collection' is a UI cache and legacy backup, not the authority for account-owned items.
+// Server RPCs verify hero ownership, progression, inventory, gear ownership, equipment and enhancement.
+// Legacy local-only gear is retained for display but cannot be equipped or enhanced until verified by the server.
 // ทุกหน้าที่ใช้ข้อมูลนี้ (หน้าฮีโร่ · กระเป๋า · จอดวล) อ่านจาก store เดียวกัน แก้ที่ไหนเห็นทุกที่
 // ====================================================
 
