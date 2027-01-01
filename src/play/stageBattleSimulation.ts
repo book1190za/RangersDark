@@ -71,20 +71,6 @@ export function playerBattleStats(cls: GameplayClass, level: number, skillRes: n
 }
 
 function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rules: BattleRulesV1, skillRes: number, gearItems: GearItem[] = []): UnitSetup {
-  const stats: Stats = {
-    hp: Math.max(1, cls.stats.hp),
-    atk: Math.max(0, cls.stats.attack),
-    def: 0,
-    spd: 100,
-    crit: cls.stats.critRate,
-    critDmg: cls.stats.critDamage * 100,
-    evade: 0,
-    hit: cls.stats.hitRate,
-    skillEvade: 0,
-    skillHit: cls.stats.hitRate,
-    skillRes: Math.max(0, skillRes),
-    skillDmgRes: 0,
-  }
   const combatStats = playerBattleStats(cls, level, skillRes, gearItems)
   return {
     rangerId: cls.assetVariantId,
