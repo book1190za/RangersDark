@@ -1088,6 +1088,10 @@ export class Battle {
   endTurn(u: Unit): void {
     if (this.usesGameplayPhases) {
       this.gameplayActed.add(u.uid)
+      // Gameplay V1 returns early here, so the legacy turn-cap check below never ran.
+      // Without this guard overtime damage kept growing without bound (e.g. x6.82),
+      // allowing long support/heal loops to stall the fight indefinitely.
+      if (this.turn >= TURN_LIMIT && this.winner === null) this.timeUp()
       return
     }
     for (const r of this.reserves[u.team]) if ((this.reserveCd[r.uid] ?? 0) > 0) this.reserveCd[r.uid]--
