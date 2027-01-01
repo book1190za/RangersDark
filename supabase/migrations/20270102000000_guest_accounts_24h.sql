@@ -39,6 +39,11 @@ create trigger create_guest_expiry_after_auth_signup
 after insert on auth.users
 for each row execute function private.create_guest_expiry_for_anonymous_user();
 
+-- Backfill any anonymous users that existed before this migration.
+insert into private.guest_accounts(user_id)
+select u.id from auth.users u where u.is_anonymous is true
+on conflict (user_id) do nothing;
+
 create or replace function private.guest_account_register()
 returns jsonb
 language plpgsql
@@ -211,7 +216,7 @@ declare
   v_is_anonymous boolean;
   v_expiry timestamptz;
 begin
-  if v_uid is null then
+  if v_uid is null or coalesce(auth.jwt() ->> 'is_anonymous', 'false') <> 'true' then
     return;
   end if;
 
@@ -221,6 +226,10 @@ begin
 
   if not found then
     raise exception 'บัญชีนี้หมดอายุหรือถูกปิดใช้งานแล้ว';
+  end if;
+
+  if v_is_anonymous is not true then
+    return;
   end if;
 
   if v_is_anonymous is true then
