@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+const migration = await readFile('supabase/migrations/20270102120000_daily_quests_and_gear_summon_gold_cost.sql', 'utf8')
+const edge = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
+const api = await readFile('src/play/dailyQuestApi.ts', 'utf8')
+const page = await readFile('src/play/DailyQuestsPage.tsx', 'utf8')
+const lobby = await readFile('src/play/Lobby.tsx', 'utf8')
+const playMode = await readFile('src/play/PlayMode.tsx', 'utf8')
+const gacha = await readFile('src/play/GachaPage.tsx', 'utf8')
+const patchNotes = await readFile('src/play/PatchNotes.tsx', 'utf8')
+
+assert.match(migration, /v_cost := case when p_count=1 then 10000 else 100000 end/, 'server must charge 10,000 Gold for one gear pull and 100,000 for ten')
+assert.match(gacha, /10,000 \/ 100,000 Gold/, 'gear banner must display the exact server costs')
+assert.match(migration, /Asia\/Bangkok/, 'daily reset must use the Bangkok timezone, not a client clock')
+assert.match(migration, /player_daily_quest_progress/, 'daily quest progress must be persisted in the database')
+assert.match(migration, /enable row level security/, 'daily quest progress table must have RLS enabled')
+assert.match(migration, /revoke all on table public\.player_daily_quest_progress from public, anon, authenticated/, 'clients must not directly edit daily quest progress')
+for (const table of ['player_stage_battles','player_summon_requests','player_collab_summon_requests','player_gear_summon_requests','player_gear_enhance_requests']) {
+  assert.ok(migration.includes('player_daily_quest_' + (table === 'player_stage_battles' ? 'stage_clear' : table === 'player_summon_requests' ? 'character_summon' : table === 'player_collab_summon_requests' ? 'collab_summon' : table === 'player_gear_summon_requests' ? 'gear_summon' : 'gear_enhance')), 'completed server transaction must update progress for ' + table)
+}
+assert.match(migration, /old\.result is not null or new\.result is null/, 'retrying a cached result must not increment progress twice')
+assert.match(migration, /claimed_at is not null/, 'server must prevent duplicate daily reward claims')
+assert.match(migration, /if v_progress\.progress < v_target then raise exception/, 'server must reject claims before a quest is complete')
+assert.match(migration, /gold=gold\+v_gold,gems=gems\+v_gems/, 'claim must credit Gold and Gems atomically')
+assert.match(edge, /body\.action === "daily_quests"/, 'Edge Function must expose authenticated daily quest reads')
+assert.match(edge, /body\.action === "daily_quest_claim"/, 'Edge Function must expose authenticated daily quest claims')
+assert.match(api, /validSession\(\)/, 'daily quest API must require a valid member session')
+assert.match(page, /claimDailyQuest\(quest\.id\)/, 'claim button must call the server claim endpoint')
+assert.match(page, /quest\.progress < quest\.target/, 'incomplete quests must not be claimable in the UI')
+assert.match(page, /quest\.claimed/, 'claimed state must be rendered')
+assert.match(page, /countdown\(snapshot\.resets_at, now\)/, 'UI must show server-provided reset countdown')
+assert.match(playMode, /path\.endsWith\('\/daily-quests'\)/, 'daily quests route must survive direct navigation and reload')
+assert.match(playMode, /<DailyQuestsPage/, 'daily quest route must render the quest page')
+assert.match(lobby, /onDailyQuests/, 'lobby must provide a daily quest entry point')
+assert.match(patchNotes, /DAILY QUESTS & GEAR GOLD SUMMON/, 'feature must be documented in in-game patch notes')
+console.log('Daily quests, Bangkok reset, server-side idempotent claims, authenticated API, lobby route and gear Gold price checks passed')
