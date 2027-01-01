@@ -220,6 +220,10 @@ for (const fragment of [
   'random() < v_rate',
   'v_cost := case when p_count=1 then 40 else 200 end',
   'v_bonus := v_bonus + 20',
+  'on conflict(user_id,request_id) do nothing',
+  'v_existing.count<>p_count',
+  'v_existing.gear_uid<>p_gear_uid',
+  'v_existing.character_id<>p_character_id',
   'request id already used',
 ]) assert.ok(gearMigrationSql.toLowerCase().includes(fragment.toLowerCase()), 'missing server gear rule: ' + fragment)
 const gearEdgeSource = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
@@ -228,6 +232,9 @@ for (const action of ['gear_sync','gear_summon','gear_equip','gear_unequip','gea
 }
 assert.ok(gearEdgeSource.includes('engine.GEAR.length !== 15') && gearEdgeSource.includes('engine.rollLines'), 'gear summons must be rolled from the server gear catalog')
 assert.ok(gearEdgeSource.includes('player_gear_summon'), 'gear summon must be stored by the server RPC')
+for (const templateId of ['katana_blaze','blade_frost','katana_breeze','sword_dawn','katana_shade','coat_crimson','haori_tide','boots_gale','plate_dawn','tux_masque','brush_flame','chime_frost','bouquet_spring','cookie_brown','bandana_star']) {
+  assert.ok(gearMigrationSql.includes("('" + templateId + "'"), 'missing server gear template: ' + templateId)
+}
 const gearClientApi = await fs.readFile(new URL('../src/play/gearApi.ts', import.meta.url), 'utf8')
 assert.ok(gearClientApi.includes("action: 'gear_summon'") && gearClientApi.includes("action: 'gear_enhance'"), 'client gear API must call the server')
 const gearPageSource = await fs.readFile(new URL('../src/play/GearPage.tsx', import.meta.url), 'utf8')
