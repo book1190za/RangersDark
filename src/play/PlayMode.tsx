@@ -805,7 +805,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       setRaidSecondsLeft(left)
       if (left === 0 && !advanceLock.current) {
         advanceLock.current = true
-        scene.paused = true
+        setPaused(true)
         if (!raidBattleId) {
           setRaidError('ไม่พบรหัสคำขอกิลเรดจากเซิร์ฟเวอร์')
           setStageComplete(true)
