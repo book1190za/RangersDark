@@ -243,10 +243,11 @@ export interface GearItem {
 }
 
 /** ค่าพลังทุกบรรทัดของชิ้นนี้ ณ ขั้นตีบวกปัจจุบัน (ค่าธาตุนับเฉพาะเมื่อธาตุตรง) */
-export function itemLines(item: GearItem, heroElement?: Element): { main: StatLine; subs: StatLine[]; elem: StatLine; elemOn: boolean } {
+export function itemLines(item: GearItem, heroElement?: Element): { main: StatLine; fixed: StatLine[]; subs: StatLine[]; elem: StatLine; elemOn: boolean } {
   const tpl = GEAR_BY_ID[item.tpl]
   return {
     main: mainAt(tpl.main, item.level),
+    fixed: (tpl.fixed ?? []).map(s => subAt(s, item.level)),
     subs: item.subs.map(s => subAt(s, item.level)),
     elem: subAt(item.elem, item.level),
     elemOn: !!heroElement && heroElement === tpl.element,
@@ -278,8 +279,10 @@ export function gearStatLines(items: GearItem[], heroElement?: Element): StatLin
   const lines: StatLine[] = []
   for (const it of items) {
     if (!GEAR_BY_ID[it.tpl]) continue
+    const tpl = GEAR_BY_ID[it.tpl]
+    if (!tpl) continue
     const l = itemLines(it, heroElement)
-    lines.push(l.main, ...(tpl.fixed ?? []), ...l.subs)
+    lines.push(l.main, ...l.fixed, ...l.subs)
     if (l.elemOn) lines.push(l.elem)
   }
   for (const b of activeSetBonuses(items)) lines.push(...(b.stats ?? []))
