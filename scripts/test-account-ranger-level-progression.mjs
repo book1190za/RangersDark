@@ -76,4 +76,5 @@ assert.match(serverBattle, /playerSetup\(slot, cls, level, rules, skillRes\)/, '
 
 console.log('Account progression parity passed: Lv.1→2, Lv.100 tier-up threshold and server profile sync.')
 console.log('Ranger progression parity passed: Lv.1→2 stat growth, Lv.60 cap, stage EXP and EXP tome RPC.')
-console.log('Battle parity passed: client and server both apply the same level multiplier to HP/ATK and retain the V1 DEF mapping.')\nconsole.log('Character detail UI passed: owned Ranger level, EXP and level-scaled HP/ATK are visible in the selection details.')
+console.log('Battle parity passed: client and server both apply the same level multiplier to HP/ATK and retain the V1 DEF mapping.')
+console.log('Character detail UI passed: owned Ranger level, EXP and level-scaled HP/ATK are visible in the selection details.')
