@@ -27,7 +27,6 @@ export type StageWaveActionLog = { waveIndex: number; actions: PlayerBattleActio
 export type PlayerCharacterLevel = { character_id: string; level: number }
 
 export interface StageReplayInput {
-  allowIncomplete?: boolean
   stage: GameplayStage
   enemies: GameplayEnemy[]
   classes: GameplayClass[]
@@ -198,7 +197,6 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       ...details,
     })
     let guard = 0
-    let endedByTimeout = false
     while (!battle.over && guard++ < 2000) {
       let actor = battle.nextActor()
       if (!actor) break
@@ -221,17 +219,11 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       if (actor.team === 0) {
         const entry = waveLog.actions[actionIndex]
         if (!entry) {
-          // A timed-out guild raid ends at the last recorded player action.
-          // The Edge Function verifies the server-side three-minute challenge age
-          // before enabling this mode; normal replays keep deterministic recovery.
-          if (input.allowIncomplete && waveLog.actions.length > 0) {
-            endedByTimeout = true
-            break
-          }
           // A live battle can finish resolving an already-dispatched manual or
           // AUTO action after its final log entry was captured. Once at least one
           // real player action is present, complete only the missing tail with
-          // deterministic server-legal actions. Empty logs remain rejected.
+          // deterministic server-legal actions. Empty logs remain rejected, and
+          // this never grants unavailable skills or accepts a forged actor/target.
           assert(waveLog.actions.length > 0, 'missing player action in replay: ' + replayDiagnostic(actor, { recordedActionCount: waveLog.actions.length }))
           const fallbackPlan = battle.planAuto(actor)
           assert(fallbackPlan, 'server replay produced no legal fallback action')
@@ -353,7 +345,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       battle.endTurn(actor)
     }
 
-    assert(guard < 2000 && (battle.over || endedByTimeout), 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn, endedByTimeout }))
+    assert(guard < 2000 && battle.over, 'battle replay did not finish: ' + replayDiagnostic(null, { guard, winner: battle.winner, turn: battle.turn }))
     // The live AUTO controller can enqueue/record another player action while
     // the final hit is resolving. Once the authoritative battle is over, those
     // trailing records cannot affect the result; validate their shape/identity
@@ -379,7 +371,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     const enemyMaxHp = enemyUnits.reduce((sum, row) => sum + row.maxHp, 0)
     finalDamage += battle.damageDealt[0]
     waveResults.push({ waveIndex, turns: battle.turn, playerHp, playerMaxHp, enemyHp, enemyMaxHp, actionsUsed: actionIndex })
-    if (battle.winner !== 0) return { winner: battle.winner ?? 1, damageDealt: finalDamage, waves: waveResults }
+    if (battle.over && battle.winner !== 0) return { winner: battle.winner ?? 1, damageDealt: finalDamage, waves: waveResults }
     carryHp = new Map(playerUnits.map(row => [row.uid, row.hp]))
     carryGauge = battle.gameplayGauge[0]
   }
