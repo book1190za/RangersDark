@@ -70,7 +70,7 @@ assert.ok(!accountClient.includes('/rest/v1/player_saves'), 'browser must not wr
 assert.ok(!accountClient.includes('restoreLocalSave'), 'legacy remote payload must not overwrite local player progression')
 
 const accountUi = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
-assert.ok(accountUi.includes('บันทึกไว้ในอุปกรณ์นี้ชั่วคราว'), 'account UI must not claim cloud progression sync is active')
+assert.ok(accountUi.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must not claim cloud progression sync is active')
 assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cloud-save write loop')
 
 const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
@@ -102,3 +102,11 @@ const progressRpcSecurity = await fs.readFile(new URL('../supabase/migrations/20
 assert.ok(progressRpcSecurity.includes('security invoker'), 'exposed profile RPC must not be SECURITY DEFINER')
 assert.ok(progressRpcSecurity.includes('grant execute on function private.player_progress_sync() to authenticated'), 'only signed-in users may invoke the private profile routine')
 assert.ok(progressRpcSecurity.includes('revoke all on function public.player_progress_sync() from public, anon'), 'profile RPC must not be callable by public or anonymous users')
+
+assert.ok(accountClient.includes('export async function initializeServerProgress()'), 'account client must initialize the server-owned player profile')
+assert.ok(accountClient.includes('/rest/v1/rpc/player_progress_sync'), 'account client must call the server-owned progress RPC')
+assert.ok(accountClient.includes("result.profile.user_id !== session.user.id"), 'server profile must be bound to the authenticated account')
+assert.ok(accountClient.includes("['brown', 'cony', 'james']"), 'server profile must verify the three original starter Rangers')
+const accountPanel = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
+assert.ok(accountPanel.includes('await initializeServerProgress()'), 'restored sessions and login must initialize server profile')
+assert.ok(accountPanel.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must clearly state local progression is not migrated yet')
