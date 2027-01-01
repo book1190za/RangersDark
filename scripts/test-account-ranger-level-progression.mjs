@@ -20,7 +20,7 @@ const accountThreshold = level => 100 + Math.max(0, level - 1) * 80
 for (let level = 1; level <= 100; level++) {
   assert.equal(accountThreshold(level), 100 + (level - 1) * 80)
 }
-assert.match(profile, /expToNext\s*=\s*\(level: number\) => 100 \+ Math\.max\(0, level - 1\) \* 80/)
+assert.match(profile, /expToNext\s*=\s*\(level: number\): number => 100 \+ Math\.max\(0, level - 1\) \* 80/)
 assert.match(campaignSql, /while v_exp >= 100 \+ greatest\(0, v_level - 1\) \* 80 loop/)
 assert.match(campaignSql, /set gold = gold \+ v_gold,[\s\S]*?exp = v_exp,[\s\S]*?level = v_level,[\s\S]*?account_tier = v_tier/)
 assert.match(play, /applyServerProfile\(profile\)/, 'winning stage must apply the server-owned account level and EXP')
