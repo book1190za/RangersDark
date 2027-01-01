@@ -441,7 +441,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
             : stage === 'patchnotes' ? <PatchNotes onBack={() => { history.pushState({}, '', '/'); setStage('lobby') }} />
             : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
               setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
-              setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
+              setNotice(`เลือก ${nameOf(row)} แล้ว สามารถเพิ่มตัวละครนี้เข้าทีมได้`)
               setStage('setup')
             }} />
             : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading' || !ownershipReady} message={ownershipError || (!ownershipReady ? 'กำลังตรวจสอบสิทธิ์ตัวละครจากเซิร์ฟเวอร์…' : message)} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
