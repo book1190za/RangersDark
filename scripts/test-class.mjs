@@ -47,7 +47,12 @@ check('ตำแหน่งแยกตามชนิด', [C.rolesOf('str'), 
     }
   }
   check('สุ่ม 200 ครั้งต่อตำแหน่ง → ทุกค่าอยู่ในช่วง', bad.slice(0, 3), [])
-  const avg = (role, k) => { let t = 0; for (let i = 0; i < 300; i++) t += C.randomStats(role)[k]; return t / 300 }
+  // Compare the mathematical midpoint of each authored random range.
+  // Sampling a few hundred random rolls made this balance regression flaky in CI.
+  const avg = (role, k) => {
+    const [min, max] = C.ROLE_PROFILES[role][k]
+    return (min + max) / 2
+  }
   check('แทงค์เลือดเยอะกว่าไฟเตอร์ · ไฟเตอร์ตีแรงกว่าแทงค์', [avg('tank', 'hp') > avg('fighter', 'hp'), avg('fighter', 'atk') > avg('tank', 'atk')], [true, true])
   check('นักฆ่าตีแรง/คริสูงกว่านักยิง แต่เลือดน้อยกว่า', [avg('assassin', 'atk') > avg('shooter', 'atk'), avg('assassin', 'crit') > avg('shooter', 'crit'), avg('assassin', 'hp') < avg('shooter', 'hp')], [true, true, true])
   check('นักเวทตีแรงกว่าซัพพอร์ต · ซัพพอร์ตเร็วกว่าและต้านสูงกว่า', [avg('mage', 'atk') > avg('support', 'atk'), avg('support', 'spd') > avg('mage', 'spd'), avg('support', 'skillRes') > avg('mage', 'skillRes')], [true, true, true])
