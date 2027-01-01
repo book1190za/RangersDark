@@ -44,18 +44,18 @@
 //   • สุ่มด้วย seed — ค่าเริ่มเดียวกันได้ผลเหมือนเดิมทุกครั้ง
 // ====================================================
 
-import type { ActionName, Category, Element, Role, Row, Stats } from '@/lib/rangerConfig'
-import { elementMultiplier } from '@/lib/rangerClass'
-import { traitOf } from '@/lib/roleTraits'
-import { defaultSkills, type EffectType, type LifestealScope, type SkillArea, type SkillDef, type SkillEffect, type SkillSlot } from '@/lib/skills'
-import { statsWithPosition } from '@/lib/formation'
-import { passiveSum, type PassiveDef } from '@/lib/passives'
+import type { ActionName, Category, Element, Role, Row, Stats } from './lib/rangerConfig.ts'
+import { elementMultiplier } from './lib/rangerClass.ts'
+import { traitOf } from './lib/roleTraits.ts'
+import { defaultSkills, type EffectType, type LifestealScope, type SkillArea, type SkillDef, type SkillEffect, type SkillSlot } from './lib/skills.ts'
+import { statsWithPosition } from './lib/formation.ts'
+import { passiveSum, type PassiveDef } from './lib/passives.ts'
 import { BattleAI } from './ai.ts'
-import { playableIdentityOfRanger, type AssetVariantId, type CharacterId, type ClassId } from '@/lib/characterModel'
+import { playableIdentityOfRanger, type AssetVariantId, type CharacterId, type ClassId } from './lib/characterModel'
 import type {
   AbilityCondition, AbilityTrigger, BattleRulesV1, GameplayClass, GameplayEffect, GameplayEffectType,
-} from '@/lib/gameplaySchema'
-import { gameplayEffectToLegacy, gameplayEffectsSupported, gameplayNormalAttackSkill } from '@/lib/gameplayAdapter'
+} from './lib/gameplaySchema'
+import { gameplayEffectToLegacy, gameplayEffectsSupported, gameplayNormalAttackSkill } from './lib/gameplayAdapter.ts'
 
 /** smart = ให้คะแนนทุกทางเลือก · basic = แบบเดิม (สุ่มท่า ตีตัวเลือดน้อยสุด) · random = สุ่มล้วน */
 export type AiLevel = 'smart' | 'basic' | 'random'
