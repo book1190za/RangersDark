@@ -35,7 +35,7 @@ import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
 import { type RaidBoss } from './guildApi'
 import { initializeServerProgress } from './account'
-import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequestId, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
 import { heroLevelMul } from '@/lib/gear'
 
@@ -169,10 +169,66 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       return
     }
     const targetStage = stageOverride
-    const cleaned = cleanFormation(formation, ownedData)
+    let cleaned = cleanFormation(formation, ownedData)
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
     const practiceReady = cleaned.every(team => SLOT_KEYS.some(key => team[key]))
     if (targetStage ? !playerReady : !practiceReady) return
+
+    // Recover the exact team payload bound to an outstanding idempotency key.
+    // This safely resumes a server-created challenge without charging energy twice.
+    let pendingStart: { requestId: string; team: StageTeamSlot[] } | null = null
+    if (targetStage) {
+      try {
+        const currentTeam: StageTeamSlot[] = SLOT_KEYS.flatMap(key => {
+          const playId = cleaned[0][key]
+          if (!playId) return []
+          const row = ownedData.find(item => item.playId === playId)
+          if (!row) return []
+          const [position, lane] = key.split('-') as [Row, string]
+          return [{ classId: row.playId, characterId: row.gameplayCharacter.id, row: position, lane: Number(lane) }]
+        })
+        const identity = raidMode ? targetStage.id.replace(/^guild-raid-/, '') : targetStage.id
+        const requestContext = raidMode
+          ? JSON.stringify({ bossId: identity, team: currentTeam })
+          : JSON.stringify({ stageId: targetStage.id, team: currentTeam })
+        const pending = await getPendingBattleRequest(raidMode ? 'guild-raid' : 'campaign', identity, requestContext)
+        let resumeTeam = currentTeam
+        if (!pending.contextMatches) {
+          const saved = JSON.parse(pending.context) as { stageId?: string; bossId?: string; team?: StageTeamSlot[] }
+          const identityMatches = raidMode ? saved.bossId === identity : saved.stageId === targetStage.id
+          if (!identityMatches || !Array.isArray(saved.team) || saved.team.length < 1 || saved.team.length > 3) {
+            throw new Error('พบรายการต่อสู้ค้าง แต่ข้อมูลทีมเดิมไม่ถูกต้อง กรุณาติดต่อผู้ดูแล')
+          }
+          const seenCharacters = new Set<string>()
+          const seenSlots = new Set<string>()
+          resumeTeam = saved.team.map(slot => {
+            const roster = ownedData.find(item => item.playId === slot.classId && item.gameplayCharacter.id === slot.characterId)
+            const slotKey = `${slot.row}-${slot.lane}` as typeof SLOT_KEYS[number]
+            if (!roster || !SLOT_KEYS.includes(slotKey) || seenCharacters.has(slot.characterId) || seenSlots.has(slotKey)) {
+              throw new Error('ไม่สามารถกู้คืนทีมเดิมได้ เพราะตัวละครเดิมไม่อยู่ในบัญชีหรือช่องทีมไม่ถูกต้อง')
+            }
+            seenCharacters.add(slot.characterId)
+            seenSlots.add(slotKey)
+            return { ...slot }
+          })
+          const restored = [emptyTeam(), cleaned[1]] as Formation
+          for (const slot of resumeTeam) {
+            const key = `${slot.row}-${slot.lane}` as typeof SLOT_KEYS[number]
+            restored[0][key] = ownedData.find(item => item.playId === slot.classId)!.playId
+          }
+          cleaned = restored
+          setFormation(restored)
+          setMessage('กู้คืนทีมเดิมสำหรับรายการต่อสู้ที่ค้างอยู่แล้ว')
+        }
+        pendingStart = { requestId: pending.requestId, team: resumeTeam }
+        if (raidMode) raidRequestIdentity.current = identity
+        else stageRequestIdentity.current = targetStage.id
+      } catch (error) {
+        setMessage('戰鬥載入失敗：' + (error instanceof Error ? error.message : String(error)))
+        return
+      }
+    }
+
     setFormation(cleaned)
     setMessage('')
     setStage('loading')
@@ -203,7 +259,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       let challenge: Awaited<ReturnType<typeof startPlayerStageBattle>> | null = null
       let raidChallenge: Awaited<ReturnType<typeof startPlayerGuildRaidBattle>> | null = null
       if (targetStage) {
-        const team: StageTeamSlot[] = SLOT_KEYS.flatMap(key => {
+        const team: StageTeamSlot[] = pendingStart?.team ?? SLOT_KEYS.flatMap(key => {
           const playId = cleaned[0][key]
           if (!playId) return []
           const row = ownedData.find(item => item.playId === playId)
@@ -213,15 +269,13 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         })
         if (raidMode) {
           const bossId = targetStage.id.replace(/^guild-raid-/, '')
-          const requestContext = JSON.stringify({ bossId, team })
-          raidRequestIdentity.current = bossId
-          const requestId = await getPendingBattleRequestId('guild-raid', bossId, requestContext)
+          const requestId = pendingStart?.requestId
+          if (!requestId) throw new Error('ไม่พบรหัสคำขอกิลเรดที่ต้องกู้คืน')
           raidChallenge = await startPlayerGuildRaidBattle(bossId, team, requestId)
           setRaidBattleId(raidChallenge.battle_id)
         } else {
-          const requestContext = JSON.stringify({ stageId: targetStage.id, team })
-          stageRequestIdentity.current = targetStage.id
-          const requestId = await getPendingBattleRequestId('campaign', targetStage.id, requestContext)
+          const requestId = pendingStart?.requestId
+          if (!requestId) throw new Error('ไม่พบรหัสคำขอเริ่มด่านที่ต้องกู้คืน')
           challenge = await startPlayerStageBattle(targetStage, team, requestId)
           setStageBattleId(challenge.battle_id)
           const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
