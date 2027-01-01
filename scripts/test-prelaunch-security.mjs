@@ -132,7 +132,8 @@ assert.ok(accountClient.includes("result.profile.user_id !== session.user.id"), 
 assert.ok(accountClient.includes("['brown', 'cony', 'james']"), 'server profile must verify the three original starter Rangers')
 const accountPanel = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
 assert.ok(accountPanel.includes('await initializeServerProgress()'), 'restored sessions and login must initialize server profile')
-assert.ok(accountPanel.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must clearly state local progression is not migrated yet')
+assert.ok(accountPanel.includes('ความคืบหน้าหลังจากนี้บันทึกผ่านระบบเกมบนเซิร์ฟเวอร์'), 'account UI must explain server-owned progression')
+assert.ok(accountPanel.includes('เซฟเก่าในเครื่องไม่ถูกนำเข้าอัตโนมัติ'), 'account UI must clearly state local progression is not migrated yet')
 
 
 
