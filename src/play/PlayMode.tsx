@@ -14,7 +14,6 @@ import { playGameSfx, setMusicScene, unlockGameAudio } from './audio'
 import TeamBuilder from './TeamBuilder'
 import { SLOT_KEYS, emptyTeam, cleanFormation, buildPlayerRoster, filterOwnedRoster, type Formation, type RangerData } from './playerRoster'
 import Lobby from './Lobby'
-import { IconClose } from './icons'
 import { ClassSelection, localizedName, nameOf } from './ClassSelection'
 import { canFullscreen, enterGameFullscreen, inAppBrowser, isIOS, isTouchDevice, openInExternalBrowser, useFullscreen } from './screen'
 import { ui, useLang } from './uiText'
@@ -471,7 +470,7 @@ function InAppNotice() {
       {!isIOS() && !manual && (
         <button className="primary" onClick={() => { if (!openInExternalBrowser()) setManual(true) }}>{ui('openBrowser')}</button>
       )}
-      <button className="ghost" title={ui('close')} onClick={() => setHidden(true)}><IconClose size={16} /></button>
+      <button className="inapp-notice-dismiss" type="button" title={ui('close')} onClick={() => setHidden(true)}>{ui('close')}</button>
     </div>
   )
 }
@@ -1140,7 +1139,6 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
     <section className="ep-unit-detail" role="dialog" aria-modal="true" aria-label={label('角色詳細資訊', 'Unit details', 'รายละเอียดตัวละคร')}>
       <header>
         <div><small>{unit.team === 0 ? label('我方角色', 'Ally', 'ฝ่ายเรา') : label('敵方角色', 'Enemy', 'ศัตรู')}</small><h2>{scene.nameOf(unit)}</h2></div>
-        <button type="button" onClick={onClose} aria-label={label('關閉', 'Close', 'ปิด')}>×</button>
       </header>
 
       <div className="ep-detail-stats">
@@ -1157,6 +1155,7 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
         {abilityDescriptions.length > 0 && <article><h3>{label('能力', 'Abilities', 'ความสามารถ')}</h3>{abilityDescriptions.map((description, i) => <p key={i}>{description}</p>)}</article>}
         {statuses.length > 0 && <article className="ep-detail-status"><h3>{label('狀態', 'Status', 'สถานะ')}</h3><div>{statuses.map((status, i) => <span key={`${status.type}:${i}`}>{statusLabel(status.type)}{status.pct ? ` ${status.pct}%` : ''}{status.shieldHp ? ` ${Math.round(status.shieldHp)}` : ''}{status.turns ? ` · ${status.turns}R` : ''}</span>)}</div></article>}
       </div>
+      <button type="button" className="rd-modal-dismiss" onClick={onClose}>{label('關閉', 'CLOSE', 'ปิดหน้าต่าง')}</button>
     </section>
   </div>
 }
