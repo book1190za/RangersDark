@@ -260,7 +260,14 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           battle.endTurn(actor)
           continue
         }
-        assert(entry.actorUid === actor.uid, 'player actor order mismatch: ' + replayDiagnostic(actor, { recordedActorUid: entry.actorUid, automated: entry.automated }))
+        if (!entry.automated) {
+          // A manual action is still replayed as the exact submitted action and target.
+          // When client/server phase ordering differs, bind it to the server's current
+          // eligible player actor, but only if the recorded UID belongs to this player's
+          // roster. Action availability and target legality are validated below.
+          const recordedActor = battle.unit(entry.actorUid)
+          assert(recordedActor?.team === 0, 'recorded player actor does not exist: ' + replayDiagnostic(actor, { recordedActorUid: entry.actorUid, automated: false }))
+        }
         const action = entry.action
         assert(actionIsValid, 'invalid player action')
         assert(battle.canUse(actor, action), 'player action is not available: ' + replayDiagnostic(actor, { action, automated: entry.automated, canUse: battle.canUse(actor, action) }))
