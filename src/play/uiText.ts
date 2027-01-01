@@ -340,7 +340,7 @@ const T = {
   stageNone: ['No stages have been created yet.', 'ยังไม่มีด่านที่สร้างไว้', '目前尚未建立任何關卡。', 'ステージはまだ作成されていません。'],
   stageChapterLabel: ['Chapter {n}', 'บทที่ {n}', '第 {n} 章', '第{n}章'],
   stageChallenge: ['Challenge Stage →', 'ท้าทายด่านนี้ →', '挑戰關卡 →', 'ステージに挑戦 →'],
-  stageWaveLabel: ['Wave {n}', 'เวฟ {n}', 'Wave {n}', 'ウェーブ {n}'],
+  stageWaveLabel: ['Wave {n}', 'เวฟ {n}', 'เวฟ {n}', 'ウェーブ {n}'],
   teamStageTitle: ['Prepare Your Team', 'จัดทีมออกต่อสู้', '編組出戰隊伍', '出撃チームを編成'],
   teamPracticeTitle: ['Build Your Teams', 'จัดทีม', '編組隊伍', 'チーム編成'],
   teamStageIntro: ['Prepare for “{stage}”. Choose up to {max} heroes. Each hero can appear once.', 'เตรียมสู้กับ “{stage}” เลือกตัวละครได้สูงสุด {max} ตัว และใช้ตัวละครซ้ำไม่ได้', '準備挑戰「{stage}」。選擇我方最多 {max} 位角色，同一角色限出場一次。', '「{stage}」に挑戦します。最大{max}人まで編成でき、同じキャラクターは重複できません。'],
