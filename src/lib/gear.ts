@@ -61,24 +61,30 @@ export const subAt = (line: StatLine, lv: number): StatLine => ({ stat: line.sta
 
 // ─────────────────────────────── แบบอุปกรณ์ ───────────────────────────────
 
+export type GearElement = Element | 'neutral'
+
 export interface GearTemplate {
   id: string
   slot: GearSlot
   rarity: Rarity
-  element: Element
+  element: GearElement
   set: SetId
   /** ค่าหลักที่ +0 */
   main: StatLine
   name: Named
   /** รูปไอคอน (public/gear/) */
   icon: string
+  /** Fixed source effects that are always active in addition to the rolled options. */
+  fixed?: StatLine[]
+  /** Original LINE Rangers role type for featured gear; informational in this battle system. */
+  category?: 'str' | 'agi' | 'int'
 }
 
-export type SetId = 'blaze' | 'tide' | 'gale' | 'dawn' | 'masque'
+export type SetId = 'blaze' | 'tide' | 'gale' | 'dawn' | 'masque' | 'christmas'
 
 export interface SetDef {
   id: SetId
-  element: Element
+  element: GearElement
   name: Named
   /** ครบ 2 ชิ้น */
   two: SetBonus
@@ -117,11 +123,17 @@ export const SETS: Record<SetId, SetDef> = {
     two: { stats: [L('crit', 8)] },
     three: { stats: [L('critDmg', 30), L('skillHit', 10)] },
   },
+  christmas: {
+    id: 'christmas', element: 'neutral', name: N('Christmas Collection', 'คอลเลกชันคริสต์มาส', '聖誕系列', 'クリスマスコレクション'),
+    // The source 9★ pieces are individually tuned; do not add an invented set bonus.
+    two: {},
+    three: {},
+  },
 }
 export const SET_IDS = Object.keys(SETS) as SetId[]
 
-const G = (id: string, slot: GearSlot, rarity: Rarity, element: Element, set: SetId, main: StatLine, name: Named): GearTemplate =>
-  ({ id, slot, rarity, element, set, main, name, icon: `/gear/${id}.png` })
+const G = (id: string, slot: GearSlot, rarity: Rarity, element: GearElement, set: SetId, main: StatLine, name: Named): GearTemplate =>
+  ({ id, slot, rarity, element, set, main, name, icon: `/gear/${id}.${id.startsWith('christmas_') ? 'svg' : 'png'}` })
 
 /** อุปกรณ์ทดสอบ 15 แบบ (อาวุธ 5 · เกราะ 5 · เครื่องประดับ 5) — เซ็ตละ 3 ชิ้น */
 export const GEAR: GearTemplate[] = [
@@ -160,6 +172,23 @@ export const GEAR: GearTemplate[] = [
     N('Brown’s Sunny Cookie', 'คุกกี้ตะวันของบราวน์', '熊大陽光餅乾', 'ブラウンのお日さまクッキー')),
   G('bandana_star', 'acc', 'common', 'dark', 'masque', L('critDmg', 15),
     N('Night Star Bandana', 'ผ้าโพกหัวดาวรัตติกาล', '暗夜之星頭巾', '夜星のバンダナ')),
+
+  // ── LINE Rangers Christmas 9★ featured gear (2026) ──
+  {
+    ...G('christmas_snowman_hammer', 'weapon', 'mythic', 'neutral', 'christmas', L('atk', 74),
+      N('Christmas Snowman Hammer', 'ค้อนตุ๊กตาหิมะคริสต์มาส', '聖誕雪人槌', 'クリスマススノーマンハンマー')),
+    category: 'int', fixed: [L('skillHit', 4)],
+  },
+  {
+    ...G('christmas_tree_skate_boots', 'armor', 'mythic', 'neutral', 'christmas', L('skillEvade', 8.4),
+      N('Christmas Tree Skate Boots', 'รองเท้าสเก็ตต้นคริสต์มาส', '聖誕樹溜冰靴', 'クリスマスツリースケートブーツ')),
+    category: 'agi',
+  },
+  {
+    ...G('christmas_blessing_keychain', 'acc', 'mythic', 'neutral', 'christmas', L('spd', 7),
+      N('Christmas Blessing Keychain', 'พวงกุญแจพรคริสต์มาส', '聖誕祝福鑰匙圈', 'クリスマス祝福キーホルダー')),
+    category: 'str', fixed: [L('skillRes', 8.4)],
+  },
 ]
 export const GEAR_BY_ID: Record<string, GearTemplate> = Object.fromEntries(GEAR.map(g => [g.id, g]))
 
@@ -216,10 +245,11 @@ export interface GearItem {
 }
 
 /** ค่าพลังทุกบรรทัดของชิ้นนี้ ณ ขั้นตีบวกปัจจุบัน (ค่าธาตุนับเฉพาะเมื่อธาตุตรง) */
-export function itemLines(item: GearItem, heroElement?: Element): { main: StatLine; subs: StatLine[]; elem: StatLine; elemOn: boolean } {
+export function itemLines(item: GearItem, heroElement?: Element): { main: StatLine; fixed: StatLine[]; subs: StatLine[]; elem: StatLine; elemOn: boolean } {
   const tpl = GEAR_BY_ID[item.tpl]
   return {
     main: mainAt(tpl.main, item.level),
+    fixed: (tpl.fixed ?? []).map(s => subAt(s, item.level)),
     subs: item.subs.map(s => subAt(s, item.level)),
     elem: subAt(item.elem, item.level),
     elemOn: !!heroElement && heroElement === tpl.element,
@@ -250,9 +280,10 @@ export function activeSetBonuses(items: GearItem[]): SetBonus[] {
 export function gearStatLines(items: GearItem[], heroElement?: Element): StatLine[] {
   const lines: StatLine[] = []
   for (const it of items) {
-    if (!GEAR_BY_ID[it.tpl]) continue
+    const tpl = GEAR_BY_ID[it.tpl]
+    if (!tpl) continue
     const l = itemLines(it, heroElement)
-    lines.push(l.main, ...l.subs)
+    lines.push(l.main, ...l.fixed, ...l.subs)
     if (l.elemOn) lines.push(l.elem)
   }
   for (const b of activeSetBonuses(items)) lines.push(...(b.stats ?? []))
