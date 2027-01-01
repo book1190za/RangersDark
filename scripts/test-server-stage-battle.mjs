@@ -184,6 +184,29 @@ const staleAutoTargetFromToggleOff = simulateStageBattle({
 })
 assert.equal(staleAutoTargetFromToggleOff.winner, 0, 'AUTO-first battle must recover stale targets even when AUTO was toggled off/on during the recorded run')
 
+const trailingAutoActions = simulateStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: true },
+    // A final animation-frame AUTO tick may be recorded after the battle's
+    // winning hit. This action is validated but must not invalidate the clear.
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: true },
+  ] }],
+})
+const edgeTrailingAutoActions = simulateEdgeStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: true },
+  ] }],
+})
+assert.deepEqual(edgeTrailingAutoActions, trailingAutoActions, 'Edge replay must safely ignore validated trailing AUTO records after battle end')
+assert.equal(trailingAutoActions.winner, 0, 'valid trailing AUTO records after the winning hit must not reject a stage clear')
+
 const raidStage = { ...stage, id: 'guild-raid-test', waves: [stage.waves[0]] }
 const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
 const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
