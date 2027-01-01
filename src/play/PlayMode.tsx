@@ -35,7 +35,7 @@ import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
 import { type RaidBoss } from './guildApi'
-import { initializeServerProgress } from './account'
+import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, applyServerCollection } from './collection'
 import { heroLevelMul } from '@/lib/gear'
@@ -81,6 +81,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
   const [ready, setReady] = useState(false)
+  const [onlinePlayers, setOnlinePlayers] = useState<number | null>(null)
   const [ownershipReady, setOwnershipReady] = useState(false)
   const [ownershipError, setOwnershipError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -96,6 +97,38 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const stageRequestIdentity = useRef<string | null>(null)
   const raidRequestIdentity = useRef<string | null>(null)
   const startLock = useRef(false)
+
+
+  useEffect(() => {
+    let active = true
+    let busy = false
+    const refreshPresence = async () => {
+      if (busy || document.visibilityState === 'hidden') return
+      busy = true
+      try {
+        const count = await heartbeatPlayerPresence()
+        if (active) setOnlinePlayers(count)
+      } catch {
+        try {
+          const count = await getOnlinePlayerCount()
+          if (active) setOnlinePlayers(count)
+        } catch {
+          if (active) setOnlinePlayers(null)
+        }
+      } finally {
+        busy = false
+      }
+    }
+    void refreshPresence()
+    const timer = window.setInterval(() => { void refreshPresence() }, 30_000)
+    const onVisible = () => { if (document.visibilityState === 'visible') void refreshPresence() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
   useEffect(() => {
@@ -415,7 +448,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     <div className="ep-game-shell">
       <header className="ep-game-topbar">
         <button className="ep-brand" onClick={() => { if (stage !== 'loading') setStage('lobby') }}>RANGERS<span>DARK</span><small>NEW YEAR FESTIVAL · 2027</small></button>
-        <div className="ep-topbar-right"><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><RedeemCode onRedeemed={() => setNotice('แลกรหัสสำเร็จ! ของรางวัลถูกเพิ่มเข้าบัญชีแล้ว')} /><SoundSettings /><LangSwitch /></div>
+        <div className="ep-topbar-right"><div className="ep-online-count" role="status" aria-live="polite"><i /> <span>ผู้เล่นออนไลน์</span><b>{onlinePlayers === null ? '—' : onlinePlayers.toLocaleString('th-TH')}</b></div><PWAInstall /><AccountPanel onSessionChange={onSessionChange} /><RedeemCode onRedeemed={() => setNotice('แลกรหัสสำเร็จ! ของรางวัลถูกเพิ่มเข้าบัญชีแล้ว')} /><SoundSettings /><LangSwitch /></div>
       </header>
       <div className="ep-game-body">
         <nav className="ep-game-nav" aria-label={ui("lobby")}>
