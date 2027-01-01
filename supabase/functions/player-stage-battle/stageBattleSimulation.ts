@@ -190,7 +190,20 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
 
       if (actor.team === 0) {
         const entry = waveLog.actions[actionIndex++]
-        assert(entry, 'missing player action in replay')
+        if (!entry) {
+          // AUTO may finish a player turn in the live scene without a matching
+          // recorded action when client/server turn resolution diverges. Only
+          // permit deterministic server-side AUTO completion when this wave has
+          // at least one recorded action and every recorded action is explicitly
+          // marked automated. Empty or manual/mixed logs remain rejected.
+          const autoOnlyReplay = waveLog.actions.length > 0 && waveLog.actions.every(row => row.automated === true)
+          assert(autoOnlyReplay, 'missing player action in replay')
+          const fallbackPlan = battle.planAuto(actor)
+          assert(fallbackPlan, 'auto battle produced no action')
+          battle.perform(actor, fallbackPlan)
+          battle.endTurn(actor)
+          continue
+        }
         assert(entry.actorUid === actor.uid, 'player actor order mismatch')
         const action = entry.action
         assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')

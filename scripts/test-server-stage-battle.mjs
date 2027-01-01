@@ -127,6 +127,21 @@ const autoLogs = [
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
 
+// If AUTO turn logs are incomplete, the server may finish the remaining turns
+// itself, but only when the wave contains at least one explicitly automated action.
+const fallbackEnemy = { ...enemy, stats: { ...enemy.stats, hp: 1200 } }
+const fallbackStage = { ...stage, waves: [stage.waves[0]] }
+const fallbackLogs = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0] }] }]
+const autoFallback = simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
+const edgeAutoFallback = simulateEdgeStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
+assert.deepEqual(edgeAutoFallback, autoFallback, 'Edge AUTO fallback must match client replay')
+assert.equal(autoFallback.winner, 0, 'server must complete a truncated but explicitly AUTO replay deterministically')
+assert.ok(autoFallback.waves[0].actionsUsed > fallbackLogs[0].actions.length, 'AUTO fallback test must exercise missing recorded turns')
+const truncatedManual = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0], automated: false }] }]
+rejected = false
+try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: truncatedManual }) } catch { rejected = true }
+assert.ok(rejected, 'server must continue rejecting incomplete manual action logs')
+
 // Auto replay must honor the exact legal action/target captured by the live battle,
 // rather than re-running AI and rejecting a different tie-break/RNG outcome.
 const twoTargetStage = {
