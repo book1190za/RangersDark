@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
-import { useCollection } from './collection'
+import { useCollection, heroLevel, heroExp, heroExpToNext } from './collection'
+import { heroLevelMul } from '../lib/gear'
 import { EFFECT_LABEL_ZH, type GameplayEffect, type LocalizedNames } from '../lib/gameplaySchema'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import HeroArt from './HeroArt'
@@ -159,10 +160,19 @@ function Effects({ effects, ability = false }: { effects: GameplayEffect[]; abil
 }
 export function ClassDetails({ row }: { row: RangerData }) {
   const c = row.gameplayClass
-  const stats = [[ui('classHp'), c.stats.hp.toLocaleString()], [ui('classAttack'), c.stats.attack.toLocaleString()], [ui('classCritRate'), `${c.stats.critRate}%`], [ui('classCritDamage'), `${c.stats.critDamage}x`], [ui('classHitRate'), `${c.stats.hitRate}%`]]
+  const collection = useCollection()
+  const level = heroLevel(collection, row.playId)
+  const exp = heroExp(collection, row.playId)
+  const expNeed = heroExpToNext(level)
+  const battleMultiplier = heroLevelMul(level)
+  const levelHp = Math.round(c.stats.hp * battleMultiplier)
+  const levelAttack = Math.round(c.stats.attack * battleMultiplier)
+  const levelText = getLang() === 'th' ? 'เลเวลเรนเจอร์' : getLang() === 'jp' ? 'レンジャーレベル' : getLang() === 'zh' ? '遊俠等級' : 'Ranger Level'
+  const expText = getLang() === 'th' ? 'ประสบการณ์' : getLang() === 'jp' ? '経験値' : getLang() === 'zh' ? '經驗值' : 'EXP'
+  const stats = [[ui('classHp'), levelHp.toLocaleString()], [ui('classAttack'), levelAttack.toLocaleString()], [ui('classCritRate'), `${c.stats.critRate}%`], [ui('classCritDamage'), `${c.stats.critDamage}x`], [ui('classHitRate'), `${c.stats.hitRate}%`]]
   return <div className="ep-details">
-    <section><h3>{ui('classStats')}</h3><ElementTag element={row.config.element} /><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
-    <section><h3>{ui('classNormalAttack')}</h3><p>{targetLabel(c.normalAttack.target)} · {c.normalAttack.hits} {getLang() === 'th' ? 'ครั้ง' : getLang() === 'jp' ? '回' : 'Hit'}</p><p>{getLang() === 'th' ? 'โจมตีแต่ละครั้งสร้างความเสียหายพื้นฐาน ' + c.stats.attack.toLocaleString() + ' หน่วย และสะสมเกจสกิล +' + c.normalAttack.skillGaugeGain + '% ต่อการกระทำ 1 ครั้ง' : getLang() === 'jp' ? '1回ごとに基礎ダメージ ' + c.stats.attack.toLocaleString() + '。行動1回につきスキルゲージ+' + c.normalAttack.skillGaugeGain + '%。' : getLang() === 'zh' ? '每 Hit 造成 ' + c.stats.attack.toLocaleString() + ' 基礎傷害，每次行動技能條 +' + c.normalAttack.skillGaugeGain + '%。' : 'Each hit deals ' + c.stats.attack.toLocaleString() + ' base damage. Each action adds ' + c.normalAttack.skillGaugeGain + '% skill gauge.'}</p><Effects effects={c.normalAttack.effects ?? []} /></section>
+    <section><h3>{ui('classStats')}</h3><ElementTag element={row.config.element} /><p><strong>{levelText} Lv.{level}</strong> · {level >= 60 ? (getLang() === 'th' ? 'เลเวลสูงสุด' : getLang() === 'jp' ? '最大レベル' : getLang() === 'zh' ? '最高等級' : 'MAX LEVEL') : `${expText} ${exp.toLocaleString()} / ${expNeed.toLocaleString()}`}</p><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><small>{getLang() === 'th' ? 'HP และ ATK แสดงตามเลเวลปัจจุบันที่ใช้จริงในด่าน' : getLang() === 'jp' ? 'HPと攻撃力はステージで適用される現在レベルを反映' : getLang() === 'zh' ? 'HP 與攻擊力已反映關卡中的目前等級' : 'HP and ATK reflect the current level used in campaign stages.'}</small></section>
+    <section><h3>{ui('classNormalAttack')}</h3><p>{targetLabel(c.normalAttack.target)} · {c.normalAttack.hits} {getLang() === 'th' ? 'ครั้ง' : getLang() === 'jp' ? '回' : 'Hit'}</p><p>{getLang() === 'th' ? 'โจมตีแต่ละครั้งสร้างความเสียหายพื้นฐาน ' + levelAttack.toLocaleString() + ' หน่วย และสะสมเกจสกิล +' + c.normalAttack.skillGaugeGain + '% ต่อการกระทำ 1 ครั้ง' : getLang() === 'jp' ? '1回ごとに基礎ダメージ ' + levelAttack.toLocaleString() + '。行動1回につきスキルゲージ+' + c.normalAttack.skillGaugeGain + '%。' : getLang() === 'zh' ? '每 Hit 造成 ' + levelAttack.toLocaleString() + ' 基礎傷害，每次行動技能條 +' + c.normalAttack.skillGaugeGain + '%。' : 'Each hit deals ' + levelAttack.toLocaleString() + ' base damage at the current Ranger level. Each action adds ' + c.normalAttack.skillGaugeGain + '% skill gauge.'}</p><Effects effects={c.normalAttack.effects ?? []} /></section>
     <section><h3>{ui('classNormalSupport')}</h3><p>{targetLabel(c.normalSupport.target)}</p>{thaiDescription(c.normalSupport.description) && <p className="ep-authored-description">{c.normalSupport.description}</p>}<Effects effects={c.normalSupport.effects} /></section>
     <section><h3>{c.skill.icon && <img className="ep-effect-icon" src={c.skill.icon} alt="" />}{localizedSkillName(c.skill.name) ?? (authored(c.skill.name) ? c.skill.name : getLang() === 'th' ? 'สกิลพิเศษ' : getLang() === 'jp' ? '特殊スキル' : getLang() === 'zh' ? '技能' : 'Special Skill')}</h3>
       {c.skillEnabled === false && <p className="ep-muted">{getLang() === 'th' ? 'สกิลต้นฉบับนี้ยังไม่รองรับในระบบต่อสู้ชั่วคราว ตัวละครยังใช้การโจมตีปกติได้' : getLang() === 'jp' ? 'このスキルは現在の戦闘エンジンで未対応です。通常攻撃は使用できます。' : getLang() === 'zh' ? '此原始技能尚未受到戰鬥系統支援；角色仍可使用普通攻擊。' : 'This original skill is not supported by the battle engine yet. Normal attacks remain available.'}</p>}
