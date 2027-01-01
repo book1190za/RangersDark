@@ -381,6 +381,8 @@ export class Battle {
   private abilityEventStack = new Set<string>()
   private abilityEventDepth = 0
   turn = 0
+  /** Player-side actions captured for server-authoritative replay. */
+  playerActionLog: Array<{ actorUid: string; action: ActionName; targetUid: string; automated: boolean }> = []
   /** Total damage dealt to opposing units, including damage absorbed by shields. */
   damageDealt: [number, number] = [0, 0]
   private rand: () => number
@@ -1334,6 +1336,7 @@ export class Battle {
     c.reserveCd = { ...this.reserveCd }
     c.energy = [this.energy[0], this.energy[1]]
     c.gameplayGauge = [this.gameplayGauge[0], this.gameplayGauge[1]]
+    c.playerActionLog = [...this.playerActionLog]
     c.gameplayActed = new Set(this.gameplayActed)
     c.abilityEventStack = new Set()
     c.abilityEventDepth = 0

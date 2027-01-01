@@ -7,8 +7,6 @@ export interface Profile {
   exp: number
   gold: number
   gem: number
-  /** One-time test-currency grant marker; browser-local until accounts are server-backed. */
-  testGemGrantVersion: string
   energy: number
   energyMax: number
   energyUpdatedAt: number
@@ -17,8 +15,6 @@ export interface Profile {
 }
 
 const KEY = 'lr:profile'
-export const TEST_GEM_GRANT = 10_000
-export const TEST_GEM_GRANT_VERSION = '2026-12-31-test-gems-v1'
 export const BASE_ENERGY_MAX = 64
 export const ENERGY_PER_LEVEL = 2
 export const LEVELS_PER_TIER = 100
@@ -40,8 +36,7 @@ export const DEFAULT_PROFILE: Profile = {
   accountTier: 0,
   exp: 0,
   gold: 5000,
-  gem: TEST_GEM_GRANT,
-  testGemGrantVersion: TEST_GEM_GRANT_VERSION,
+  gem: 0,
   energy: BASE_ENERGY_MAX,
   energyMax: BASE_ENERGY_MAX,
   energyUpdatedAt: Date.now(),
@@ -74,7 +69,6 @@ export function loadProfile(): Profile {
       const level = Math.max(1, Math.floor(Number(raw.level) || 1))
       const accountTier = Math.max(0, Math.floor(Number(raw.accountTier) || 0))
       const max = energyMaxForLevel(level, accountTier)
-      const grantDue = raw.testGemGrantVersion !== TEST_GEM_GRANT_VERSION
       const migrated: Profile = {
         ...DEFAULT_PROFILE,
         ...raw,
@@ -82,8 +76,7 @@ export function loadProfile(): Profile {
         accountTier,
         exp: Math.max(0, Math.floor(Number(raw.exp) || 0)),
         gold: Math.max(0, Math.floor(Number(raw.gold) || 0)),
-        gem: Math.max(0, Math.floor(Number(raw.gem) || 0)) + (grantDue ? TEST_GEM_GRANT : 0),
-        testGemGrantVersion: TEST_GEM_GRANT_VERSION,
+        gem: Math.max(0, Math.floor(Number(raw.gem) || 0)),
         energy: Math.max(0, Math.min(max, Math.floor(Number(raw.energy ?? max)))),
         energyMax: max,
         energyUpdatedAt: Number(raw.energyUpdatedAt) || Date.now(),
@@ -92,8 +85,6 @@ export function loadProfile(): Profile {
           : [],
       }
       const recovered = recoverEnergy(migrated)
-      // Persist the marker with the grant so reloads never duplicate the bonus.
-      if (grantDue) saveProfile(recovered)
       return recovered
     }
   } catch { /* invalid local save: use a fresh profile */ }

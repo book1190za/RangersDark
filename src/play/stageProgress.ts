@@ -39,3 +39,9 @@ export function recordStageClear(stageId: string): void {
   if (state[stageId]) return
   publish({ ...state, [stageId]: true })
 }
+
+/** Replace the local cache with the authenticated server-owned campaign clear list. */
+export function syncStageClears(stageIds: string[]): void {
+  const next = Object.fromEntries([...new Set(stageIds.filter(id => typeof id === 'string' && id.length > 0))].map(id => [id, true]))
+  publish(next)
+}

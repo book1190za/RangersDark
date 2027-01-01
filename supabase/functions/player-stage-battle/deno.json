@@ -1,0 +1,13 @@
+{
+  "imports": {
+    "@/lib/rangerConfig": "./lib/rangerConfig.ts",
+    "@/lib/rangerClass": "./lib/rangerClass.ts",
+    "@/lib/roleTraits": "./lib/roleTraits.ts",
+    "@/lib/skills": "./lib/skills.ts",
+    "@/lib/formation": "./lib/formation.ts",
+    "@/lib/passives": "./lib/passives.ts",
+    "@/lib/characterModel": "./lib/characterModel.ts",
+    "@/lib/gameplaySchema": "./lib/gameplaySchema.ts",
+    "@/lib/gameplayAdapter": "./lib/gameplayAdapter.ts"
+  }
+}

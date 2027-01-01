@@ -311,6 +311,7 @@ interface ActionRun {
   waitLeft: number
   /** ผลของท่าลงไปแล้วหรือยัง (ลงครั้งเดียวต่อเทิร์น) */
   resolved: boolean
+  automated: boolean
 }
 
 interface EnemyChargeState {
@@ -654,7 +655,7 @@ export class BattleScene {
       // (เดิมใช้ startAction ตลอด → ตัวที่ถึงตาเอาท่าตัวเองไปใส่เป้าของสกิลอัญเชิญ เช่น ตีเพื่อนที่ควรได้ฮีล)
       if (!plan) { this.phase = 'ended'; this.onChange?.() }
       else if (plan.caster) this.startSummon(actor, plan.caster, plan.action, plan.target)
-      else this.startAction(actor, plan.action, plan.target)
+      else this.startAction(actor, plan.action, plan.target, false, true)
     }
   }
 
@@ -1078,10 +1079,10 @@ export class BattleScene {
       return
     }
     if (plan.caster) this.startSummon(actor, plan.caster, plan.action, plan.target)
-    else this.startAction(actor, plan.action, plan.target)
+    else this.startAction(actor, plan.action, plan.target, false, true)
   }
 
-  private startAction(actorUnit: Unit, action: ActionName, targetUnit: Unit, skipApproach = false): void {
+  private startAction(actorUnit: Unit, action: ActionName, targetUnit: Unit, skipApproach = false, automated = false): void {
     // กันพลาด: สกิลโจมตีห้ามวิ่งไปหาเพื่อน / บัฟห้ามไปหาศัตรู → เปลี่ยนเป็นเป้าที่ดีที่สุดของท่านี้
     if ((this.battle.skillOf(actorUnit, action).kind === 'attack') === (targetUnit.team === actorUnit.team)) {
       targetUnit = this.battle.autoTarget(actorUnit, action) ?? targetUnit
@@ -1098,11 +1099,11 @@ export class BattleScene {
     // สกิลที่ตั้งคัตซีนไว้: เล่นคัตซีนให้จบก่อน แล้วค่อยออกท่าจริง
     const play = this.cutinFor(actor, action)
     if (play) {
-      this.cutin = { play, t: 0, then: () => this.beginRun(actor, target, action, skipApproach) }
+      this.cutin = { play, t: 0, then: () => this.beginRun(actor, target, action, skipApproach, automated) }
       this.onChange?.()
       return
     }
-    this.beginRun(actor, target, action, skipApproach)
+    this.beginRun(actor, target, action, skipApproach, automated)
   }
 
   /** อัญเชิญ: จ่าย Cost + ผู้อัญเชิญเริ่มถอยหลัง (ขั้นต่อไปอยู่ใน stepSummon) */
@@ -1182,8 +1183,8 @@ export class BattleScene {
   }
 
   /** ออกท่าจริง (หลังคัตซีน ถ้ามี) */
-  private beginRun(actor: UnitView, target: UnitView, action: ActionName, skipApproach = false): void {
-    this.run = { actor, target, action, step: 'act', prevFrame: -1, spawned: false, waitLeft: 0, resolved: false }
+  private beginRun(actor: UnitView, target: UnitView, action: ActionName, skipApproach = false, automated = false): void {
+    this.run = { actor, target, action, step: 'act', prevFrame: -1, spawned: false, waitLeft: 0, resolved: false, automated }
 
     // บัฟไม่ต้องเดินเข้าไปหาใคร
     if (!skipApproach && actor.kit.config.actions[action].approach?.enabled && !this.battle.targetsAllies(actor.unit, action)) this.beginApproach()
@@ -1474,6 +1475,7 @@ export class BattleScene {
   private resolveRun(r: ActionRun): void {
     if (r.resolved) return
     r.resolved = true
+    if (r.actor.unit.team === 0) this.battle.playerActionLog.push({ actorUid: r.actor.unit.uid, action: r.action, targetUid: r.target.unit.uid, automated: r.automated })
     const res = this.battle.resolveAction(r.actor.unit, r.action, r.target.unit)
     this.presentResult(r, res)
   }

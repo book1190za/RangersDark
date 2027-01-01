@@ -113,3 +113,45 @@ assert.ok(accountClient.includes("['brown', 'cony', 'james']"), 'server profile 
 const accountPanel = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
 assert.ok(accountPanel.includes('await initializeServerProgress()'), 'restored sessions and login must initialize server profile')
 assert.ok(accountPanel.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must clearly state local progression is not migrated yet')
+
+
+const campaignMigration = await fs.readFile(new URL('../supabase/migrations/20270101012000_server_authoritative_campaign_battles.sql', import.meta.url), 'utf8')
+for (const fragment of [
+  'create table if not exists public.player_stage_battles',
+  'create table if not exists public.player_stage_clears',
+  'create table if not exists public.player_inventory',
+  'alter table public.player_stage_battles enable row level security',
+  'revoke all on table public.player_stage_battles from public, anon, authenticated',
+  'revoke all on table public.player_stage_clears from public, anon, authenticated',
+  'revoke all on table public.player_inventory from public, anon, authenticated',
+  "coalesce(auth.jwt()->>'role', '') <> 'service_role'",
+  'create or replace function private.player_stage_start',
+  'create or replace function private.player_stage_finish',
+  'create or replace function private.player_stage_fail',
+  'grant execute on function public.player_stage_start',
+  'grant execute on function public.player_stage_finish',
+  'grant execute on function public.player_stage_fail',
+  "'exp_tome', 1), (p_user_id, 'basic_stone', 1)",
+]) assert.ok(campaignMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing authoritative campaign rule: ' + fragment)
+
+const campaignEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
+assert.ok(campaignEdge.includes('simulateStageBattle('), 'campaign Edge Function must replay battles on the server')
+assert.ok(campaignEdge.includes('/auth/v1/user'), 'campaign Edge Function must verify the caller access token')
+assert.ok(campaignEdge.includes('player_stage_start'), 'campaign Edge Function must issue server-owned battle challenges')
+assert.ok(campaignEdge.includes('player_stage_finish'), 'campaign Edge Function must award server-owned stage rewards')
+assert.ok(campaignEdge.includes('player_stage_fail'), 'failed battles must consume the one-use challenge')
+assert.ok(!campaignEdge.includes('body.damage'), 'campaign Edge Function must not accept client-submitted damage')
+
+const campaignClient = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
+assert.ok(campaignClient.includes('startPlayerStageBattle(targetStage, team, requestId)'), 'campaign starts must request a server challenge')
+assert.ok(campaignClient.includes('finishPlayerStageBattle(battleId, actionLogs)'), 'campaign rewards must require a server replay')
+assert.ok(!campaignClient.includes('grantHeroExp(id, 120)'), 'client must not directly grant stage hero EXP')
+assert.ok(!campaignClient.includes('rollStageDrop(stageDef'), 'client must not roll authoritative stage drops')
+assert.ok(!campaignClient.includes('wallet.gold += rewards.gold'), 'client must not mint stage currency')
+assert.ok(campaignClient.includes('STAGE RESULT NOT SUBMITTED'), 'unverified stage results must not appear as victories')
+
+const battleReplay = await fs.readFile(new URL('../src/play/stageBattleSimulation.ts', import.meta.url), 'utf8')
+assert.ok(battleReplay.includes('player actor order mismatch'), 'server replay must validate player action order')
+assert.ok(battleReplay.includes('player target is not selectable'), 'server replay must validate player targets')
+assert.ok(battleReplay.includes('character is not owned'), 'server replay must validate character ownership')
+assert.ok(battleReplay.includes('auto battle replay diverged'), 'server replay must verify automatic battle decisions')

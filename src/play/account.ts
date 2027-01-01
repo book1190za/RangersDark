@@ -158,6 +158,8 @@ export type ServerProgressSnapshot = {
     energy_updated_at: string
   }
   characters: Array<{ character_id: string; level: number; exp: number; acquired_at: string; acquisition_source: string }>
+  inventory: Array<{ item_id: string; quantity: number }>
+  stage_clears: Array<{ stage_id: string; chapter: number; stage_order: number; cleared_at: string }>
 }
 
 /**
@@ -171,7 +173,7 @@ export async function initializeServerProgress(): Promise<ServerProgressSnapshot
     method: 'POST',
     body: '{}',
   }, session.access_token) as ServerProgressSnapshot
-  if (!result?.profile || result.profile.user_id !== session.user.id || !Array.isArray(result.characters)) {
+  if (!result?.profile || result.profile.user_id !== session.user.id || !Array.isArray(result.characters) || !Array.isArray(result.inventory) || !Array.isArray(result.stage_clears)) {
     throw new Error('ข้อมูลโปรไฟล์เซิร์ฟเวอร์ไม่ถูกต้อง')
   }
   const owned = new Set(result.characters.map(character => character.character_id))

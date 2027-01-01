@@ -1,0 +1,230 @@
+import { simulateStageBattle, type StageReplayInput, type StageTeamSlot, type StageWaveActionLog } from "./stageBattleSimulation.ts";
+
+const SITE = "https://rangersdark.pages.dev";
+const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+};
+type Catalog = {
+  characters: Array<{ id: string }>;
+  classes: Array<{ id: string; characterId: string; assetVariantId: string; stats: unknown }>;
+  rules: unknown;
+  enemies: Array<{ id: string; assetVariantId: string }>;
+  stages: Array<{ id: string; chapter: number; order: number; waves: Array<{ enemies: Array<{ enemyId: string }> }> }>;
+};
+let cachedCatalog: { until: number; value: Catalog } | null = null;
+
+function json(status: number, value: unknown): Response {
+  return new Response(JSON.stringify(value), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+function fail(status: number, message: string, code?: string): Response {
+  return json(status, { error: message, ...(code ? { code } : {}) });
+}
+function uuid(value: unknown): value is string { return typeof value === "string" && UUID_RE.test(value); }
+
+async function getCatalog(): Promise<Catalog> {
+  if (cachedCatalog && cachedCatalog.until > Date.now()) return cachedCatalog.value;
+  const [gameRes, adventureRes] = await Promise.all([
+    fetch(SITE + "/gameplay/index.json", { headers: { "Cache-Control": "no-cache" } }),
+    fetch(SITE + "/gameplay/adventure.json", { headers: { "Cache-Control": "no-cache" } }),
+  ]);
+  if (!gameRes.ok || !adventureRes.ok) throw new Error("ไม่สามารถโหลดข้อมูลเกมจากเว็บหลักได้");
+  const game = await gameRes.json();
+  const adventure = await adventureRes.json();
+  if (!Array.isArray(game.classes) || !Array.isArray(game.characters) || !Array.isArray(adventure.enemies) || !Array.isArray(adventure.stages) || game.rules?.schemaVersion !== 1) {
+    throw new Error("ข้อมูลเกมบนเว็บหลักไม่ถูกต้อง");
+  }
+  const value: Catalog = { characters: game.characters, classes: game.classes, rules: game.rules, enemies: adventure.enemies, stages: adventure.stages };
+  cachedCatalog = { until: Date.now() + 5 * 60_000, value };
+  return value;
+}
+
+function env(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error("Edge Function environment is missing " + name);
+  return value;
+}
+function headers(key: string): HeadersInit {
+  return { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" };
+}
+async function rest<T>(path: string, key: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(env("SUPABASE_URL") + "/rest/v1/" + path, {
+    ...init,
+    headers: { ...headers(key), ...(init.headers ?? {}) },
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.message || body?.details || body?.hint || body?.error || ("Database HTTP " + response.status));
+  return body as T;
+}
+async function rpc<T>(name: string, args: Record<string, unknown>, serviceKey: string): Promise<T> {
+  return rest<T>("rpc/" + name, serviceKey, { method: "POST", body: JSON.stringify(args) });
+}
+async function authenticate(req: Request): Promise<{ id: string; email?: string }> {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) throw new Error("กรุณาเข้าสู่ระบบก่อนเล่นด่าน");
+  const response = await fetch(env("SUPABASE_URL") + "/auth/v1/user", {
+    headers: { apikey: env("SUPABASE_ANON_KEY"), Authorization: "Bearer " + token },
+  });
+  const user = await response.json().catch(() => null);
+  if (!response.ok || !user?.id) throw new Error("เซสชันสมาชิกหมดอายุ กรุณาเข้าสู่ระบบใหม่");
+  return { id: user.id, email: user.email };
+}
+async function ownedCharacters(userId: string, serviceKey: string) {
+  return await rest<Array<{ character_id: string; level: number; exp: number }>>(
+    "player_characters?select=character_id,level,exp&user_id=eq." + encodeURIComponent(userId),
+    serviceKey,
+  );
+}
+async function skillResistance(assetIds: string[]): Promise<Record<string, number>> {
+  const unique = [...new Set(assetIds)];
+  const rows = await Promise.all(unique.map(async id => {
+    const response = await fetch(SITE + "/rangers/" + encodeURIComponent(id) + "/ranger.json", { headers: { "Cache-Control": "no-cache" } });
+    if (!response.ok) throw new Error("ไม่พบข้อมูลค่าสถานะเรนเจอร์ " + id);
+    const data = await response.json();
+    const value = Number(data?.stats?.skillRes ?? 0);
+    if (!Number.isFinite(value) || value < 0) throw new Error("ข้อมูลต้านทานสกิลไม่ถูกต้อง: " + id);
+    return [id, value] as const;
+  }));
+  return Object.fromEntries(rows);
+}
+function orderedTeam(value: unknown, catalog: Catalog): StageTeamSlot[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 3) throw new Error("ทีมต้องมีเรนเจอร์ 1–3 ตัว");
+  const characters = new Set<string>();
+  const slots = new Set<string>();
+  const classes = new Map(catalog.classes.map(cls => [cls.id, cls]));
+  const result = value.map((raw: any) => {
+    const row = raw?.row;
+    const lane = Number(raw?.lane);
+    const classId = String(raw?.class_id ?? raw?.classId ?? "");
+    const characterId = String(raw?.character_id ?? raw?.characterId ?? "");
+    const key = row + "-" + lane;
+    if (!SLOT_ORDER.includes(key as typeof SLOT_ORDER[number])) throw new Error("ตำแหน่งทีมไม่ถูกต้อง");
+    if (!classId || !characterId || characters.has(characterId) || slots.has(key)) throw new Error("ทีมมีตัวละครหรือตำแหน่งซ้ำ");
+    const cls = classes.get(classId);
+    if (!cls || cls.characterId !== characterId) throw new Error("อาชีพไม่ตรงกับตัวละครที่เลือก");
+    if (!catalog.characters.some(character => character.id === characterId)) throw new Error("ไม่พบข้อมูลตัวละคร");
+    characters.add(characterId);
+    slots.add(key);
+    return { classId, characterId, row, lane } as StageTeamSlot;
+  });
+  return result.sort((a, b) => SLOT_ORDER.indexOf((a.row + "-" + a.lane) as typeof SLOT_ORDER[number]) - SLOT_ORDER.indexOf((b.row + "-" + b.lane) as typeof SLOT_ORDER[number]));
+}
+function previousStageId(catalog: Catalog, stageId: string): string | null {
+  const ordered = [...catalog.stages].sort((a, b) => a.chapter - b.chapter || a.order - b.order);
+  const index = ordered.findIndex(stage => stage.id === stageId);
+  if (index < 0) throw new Error("ไม่พบด่านที่เลือก");
+  return index > 0 ? ordered[index - 1].id : null;
+}
+async function startBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.request_id)) throw new Error("รหัสคำขอเริ่มด่านไม่ถูกต้อง");
+  const stage = catalog.stages.find(row => row.id === body.stage_id);
+  if (!stage || !stage.waves?.length) throw new Error("ไม่พบข้อมูลด่าน");
+  for (const wave of stage.waves) {
+    if (!Array.isArray(wave.enemies) || wave.enemies.length < 1 || wave.enemies.length > 5) throw new Error("ข้อมูลศัตรูในด่านไม่ถูกต้อง");
+    for (const entry of wave.enemies) if (!catalog.enemies.some(enemy => enemy.id === entry.enemyId)) throw new Error("ด่านอ้างอิงศัตรูที่ไม่มีอยู่");
+  }
+  const team = orderedTeam(body.team, catalog);
+  const characters = await ownedCharacters(userId, serviceKey);
+  const owned = new Map(characters.map(row => [row.character_id, row]));
+  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("คุณยังไม่มีเรนเจอร์ตัวนี้");
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  const result = await rpc<any>("player_stage_start", {
+    p_user_id: userId,
+    p_request_id: body.request_id,
+    p_stage_id: stage.id,
+    p_chapter: stage.chapter,
+    p_stage_order: stage.order,
+    p_previous_stage_id: previousStageId(catalog, stage.id),
+    p_team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
+    p_seed: seed,
+  }, serviceKey);
+  const [profile, inventory, clears] = await Promise.all([
+    rest<any[]>("player_profiles?select=user_id,display_name,level,account_tier,exp,gold,gems,energy,energy_max,energy_updated_at&user_id=eq." + encodeURIComponent(userId) + "&limit=1", serviceKey),
+    rest<any[]>("player_inventory?select=item_id,quantity&user_id=eq." + encodeURIComponent(userId), serviceKey),
+    rest<any[]>("player_stage_clears?select=stage_id,chapter,stage_order,cleared_at&user_id=eq." + encodeURIComponent(userId), serviceKey),
+  ]);
+  return {
+    battle_id: result.battle_id,
+    seed: Number(result.seed),
+    stage_id: stage.id,
+    energy: profile[0]?.energy ?? result.energy,
+    energy_max: profile[0]?.energy_max ?? result.energy_max,
+    energy_updated_at: profile[0]?.energy_updated_at ?? result.energy_updated_at,
+    profile: profile[0] ?? null,
+    characters,
+    inventory,
+    stage_clears: clears,
+  };
+}
+async function finishBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้ไม่ถูกต้อง");
+  if (!Array.isArray(body.action_logs) || body.action_logs.length > 50) throw new Error("ข้อมูลบันทึกการต่อสู้ไม่ถูกต้อง");
+  const rows = await rest<any[]>(
+    "player_stage_battles?select=battle_id,user_id,stage_id,chapter,stage_order,team,seed,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    serviceKey,
+  );
+  const challenge = rows[0];
+  if (!challenge) throw new Error("ไม่พบคำขอการต่อสู้");
+  if (challenge.result) return { ...challenge.result, won: Boolean(challenge.result.rewards) };
+  if (challenge.finished_at || Date.parse(challenge.expires_at) <= Date.now()) throw new Error("คำขอการต่อสู้หมดอายุหรือถูกใช้แล้ว");
+  const stage = catalog.stages.find(row => row.id === challenge.stage_id);
+  if (!stage) throw new Error("ไม่พบข้อมูลด่านของคำขอนี้");
+  const team = orderedTeam(challenge.team, catalog);
+  const characters = await ownedCharacters(userId, serviceKey);
+  const owned = new Map(characters.map(row => [row.character_id, row]));
+  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("ข้อมูลการครอบครองเรนเจอร์เปลี่ยนแปลง");
+  const enemies = stage.waves.flatMap(wave => wave.enemies.map(entry => catalog.enemies.find(enemy => enemy.id === entry.enemyId)).filter(Boolean));
+  const assetIds = [...team.map(slot => catalog.classes.find(cls => cls.id === slot.classId)!.assetVariantId), ...enemies.map(enemy => enemy!.assetVariantId)];
+  const skillResByAsset = await skillResistance(assetIds);
+  const actionLogs = body.action_logs as StageWaveActionLog[];
+  const replayInput: StageReplayInput = {
+    stage: stage as any,
+    enemies: catalog.enemies as any,
+    classes: catalog.classes as any,
+    rules: catalog.rules as any,
+    team,
+    characters,
+    actionLogs,
+    seed: Number(challenge.seed),
+    skillResByAsset,
+  };
+  const replay = simulateStageBattle(replayInput);
+  if (replay.winner !== 0) {
+    return await rpc<any>("player_stage_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
+  }
+  const result = await rpc<any>("player_stage_finish", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
+  return { ...result, won: true, battle: replay };
+}
+
+async function handle(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (req.method !== "POST") return fail(405, "method not allowed");
+  try {
+    const textBody = await req.text();
+    if (textBody.length > 512_000) return fail(413, "คำขอใหญ่เกินไป");
+    const body = JSON.parse(textBody);
+    const user = await authenticate(req);
+    const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+    const catalog = await getCatalog();
+    if (body.action === "start") return json(200, await startBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "finish") return json(200, await finishBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "cancel" || body.action === "fail") {
+      if (!uuid(body.battle_id)) return fail(400, "รหัสการต่อสู้ไม่ถูกต้อง");
+      const result = await rpc<any>("player_stage_fail", { p_user_id: user.id, p_battle_id: body.battle_id }, serviceKey);
+      return json(200, result);
+    }
+    return fail(400, "ไม่รู้จักคำสั่ง");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return fail(400, message);
+  }
+}
+
+Deno.serve(handle);
