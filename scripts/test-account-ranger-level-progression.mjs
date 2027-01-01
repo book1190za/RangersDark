@@ -72,7 +72,7 @@ assert.doesNotMatch(gearPage, /useHeroExpItem\(/)
 assert.match(account, /player_progress_sync/)
 assert.match(campaignSql, /select distinct x->>'character_id' from jsonb_array_elements\(v_battle\.team\)/, 'only deployed Rangers should receive battle EXP')
 assert.match(serverBattle, /const level = owned\.get\(slot\.characterId\)/, 'server replay must load the owned Ranger level')
-assert.match(serverBattle, /playerSetup\(slot, cls, level, rules, skillRes\)/, 'server replay must apply that level to battle stats')
+assert.match(serverBattle, /playerBattleStats\(cls, level, skillRes, gearItems\)/, 'server replay must apply Ranger level and equipped gear to battle stats')
 
 console.log('Account progression parity passed: Lv.1→2, Lv.100 tier-up threshold and server profile sync.')
 console.log('Ranger progression parity passed: Lv.1→2 stat growth, Lv.60 cap, stage EXP and EXP tome RPC.')
