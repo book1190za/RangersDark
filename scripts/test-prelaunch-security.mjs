@@ -287,6 +287,6 @@ assert.ok(stageProgressSource.includes('rangerepic:legacy-stage-clears-before-se
 
 const battleReplay = await fs.readFile(new URL('../src/play/stageBattleSimulation.ts', import.meta.url), 'utf8')
 assert.ok(battleReplay.includes('player actor order mismatch'), 'server replay must validate player action order')
-assert.ok(battleReplay.includes('player target is not selectable'), 'server replay must validate player targets')
+assert.ok(battleReplay.includes('automated player action has no selectable target') && battleReplay.includes('const selectable = battle.selectableTargets(actor, action)'), 'AUTO replay must always resolve a selectable player target')
 assert.ok(battleReplay.includes('character is not owned'), 'server replay must validate character ownership')
-assert.ok(battleReplay.includes('Replay the recorded decision') || battleReplay.includes('players only select whether AUTO is enabled') && battleReplay.includes('player action is not available') && battleReplay.includes('player target is not selectable'), 'server replay must validate recorded auto decisions without re-running random AI')
+assert.ok(battleReplay.includes('players only select whether AUTO is enabled') && battleReplay.includes('player action is not available') && battleReplay.includes('autoPlan?.action === action'), 'server replay must validate recorded AUTO decisions and recover stale targets')
