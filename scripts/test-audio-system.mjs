@@ -23,4 +23,11 @@ assert.ok(css.includes('.rd-sound-panel')&&css.includes('@media(max-width:760px)
 assert.ok(notes.includes('LINE RANGERS ORIGINAL AUDIO'),'original audio patch note required')
 assert.ok(gacha.includes("playGameSfx('gacha')"),'successful gacha pulls must play their reveal sound')
 assert.ok(gear.includes("playGameSfx('equip')")&&gear.includes("playGameSfx('reward')"),'gear actions and hero EXP items must play feedback sounds')
+
+// Result audio must follow the server-confirmed result, never the client-side animation alone.
+assert.ok(playMode.includes("const won = !stageFailed && !raidFailed && !stageSubmitError && !raidError"),'result audio must classify failed or unsubmitted battles as defeat')
+assert.ok(playMode.includes("playGameSfx(won ? 'victory' : 'defeat')"),'result screen must play the matching win/loss sound')
+assert.ok(playMode.includes("if (won) window.setTimeout(() => playGameSfx('reward'), 420)"),'reward sound must only follow a confirmed win')
+assert.ok(audio.includes("lobby: 'bgm_lobby.ogg'") && audio.includes("battle: 'bgm_battle.ogg'"),'lobby and battle must use distinct verified LINE Rangers tracks')
+
 console.log('LINE Rangers original audio regression checks passed.')

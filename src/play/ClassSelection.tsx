@@ -133,8 +133,11 @@ function Effects({ effects, ability = false }: { effects: GameplayEffect[]; abil
   return effects.length ? <ul className="ep-effects">{effects.map((effect, i) => {
     const template = words.effects[effect.type as keyof typeof words.effects]
     const zh = EFFECT_LABEL_ZH[effect.type] ?? ''
-    const label = template ? pick(template).replace('N%', String(effect.value ?? 0) + '%') : (getLang() === 'zh' ? zh : getLang() === 'th' ? 'เอฟเฟกต์พิเศษ' : getLang() === 'jp' ? '特殊効果' : 'Special effect')
-    const value = effect.value !== undefined && !zh.includes('N%') ? ' ' + effect.value + (effect.type === 'fixedDamage' ? '' : '%') : ''
+    const hasValueToken = !!template?.some(text => text.includes('N%')) || zh.includes('N%')
+    const label = template
+      ? pick(template).replace('N%', String(effect.value ?? 0) + '%')
+      : (getLang() === 'zh' ? zh : getLang() === 'th' ? 'เอฟเฟกต์ ' + effect.type : getLang() === 'jp' ? '効果 ' + effect.type : 'Effect: ' + effect.type)
+    const value = effect.value !== undefined && !hasValueToken ? ' ' + effect.value + (effect.type === 'fixedDamage' ? '' : '%') : ''
     const hits = effect.hits !== undefined ? ' · ' + effect.hits + (getLang() === 'th' ? ' ครั้ง' : getLang() === 'jp' ? ' 回' : ' Hit') : ''
     const duration = effect.duration !== undefined ? ' · ' + effect.duration + (getLang() === 'th' ? ' เทิร์น' : getLang() === 'jp' ? ' ターン' : ' Round') : ''
     return <li key={i}>{ability ? scope(effect.abilityTarget ?? 'self') + ': ' : effect.targetSide ? (getLang() === 'th' ? effect.targetSide === 'enemy' ? 'ศัตรู: ' : 'ฝ่ายเรา: ' : pick(effect.targetSide === 'enemy' ? ['Enemy: ','ศัตรู: ','敵方：','敵：'] : ['Ally: ','ฝ่ายเรา: ','我方：','味方：'])) : ''}{label}{value}{hits}{duration}</li>
@@ -146,10 +149,15 @@ export function ClassDetails({ row }: { row: RangerData }) {
   return <div className="ep-details">
     <section><h3>{ui('classStats')}</h3><ElementTag element={row.config.element} /><dl className="ep-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
     <section><h3>{ui('classNormalAttack')}</h3><p>{targetLabel(c.normalAttack.target)} · {c.normalAttack.hits} {getLang() === 'th' ? 'ครั้ง' : getLang() === 'jp' ? '回' : 'Hit'}</p><p>{getLang() === 'th' ? 'โจมตีแต่ละครั้งสร้างความเสียหายพื้นฐาน ' + c.stats.attack.toLocaleString() + ' หน่วย และสะสมเกจสกิล +' + c.normalAttack.skillGaugeGain + '% ต่อการกระทำ 1 ครั้ง' : getLang() === 'jp' ? '1回ごとに基礎ダメージ ' + c.stats.attack.toLocaleString() + '。行動1回につきスキルゲージ+' + c.normalAttack.skillGaugeGain + '%。' : getLang() === 'zh' ? '每 Hit 造成 ' + c.stats.attack.toLocaleString() + ' 基礎傷害，每次行動技能條 +' + c.normalAttack.skillGaugeGain + '%。' : 'Each hit deals ' + c.stats.attack.toLocaleString() + ' base damage. Each action adds ' + c.normalAttack.skillGaugeGain + '% skill gauge.'}</p><Effects effects={c.normalAttack.effects ?? []} /></section>
-    <section><h3>{ui('classNormalSupport')}</h3><p>{targetLabel(c.normalSupport.target)}</p><Effects effects={c.normalSupport.effects} /></section>
+    <section><h3>{ui('classNormalSupport')}</h3><p>{targetLabel(c.normalSupport.target)}</p>{authored(c.normalSupport.description) && <p className="ep-authored-description">{c.normalSupport.description}</p>}<Effects effects={c.normalSupport.effects} /></section>
     <section><h3>{c.skill.icon && <img className="ep-effect-icon" src={c.skill.icon} alt="" />}{localizedSkillName(c.skill.name) ?? (authored(c.skill.name) ? c.skill.name : getLang() === 'th' ? 'สกิลพิเศษ' : getLang() === 'jp' ? '特殊スキル' : getLang() === 'zh' ? '技能' : 'Special Skill')}</h3>
       {c.skillEnabled === false && <p className="ep-muted">{getLang() === 'th' ? 'สกิลต้นฉบับนี้ยังไม่รองรับในระบบต่อสู้ชั่วคราว ตัวละครยังใช้การโจมตีปกติได้' : getLang() === 'jp' ? 'このスキルは現在の戦闘エンジンで未対応です。通常攻撃は使用できます。' : getLang() === 'zh' ? '此原始技能尚未受到戰鬥系統支援；角色仍可使用普通攻擊。' : 'This original skill is not supported by the battle engine yet. Normal attacks remain available.'}</p>}
-      {authored(c.skill.description) ? <p className="ep-authored-description">{c.skill.description}</p> : <><p>{getLang() === 'th' ? c.skill.target.side === 'enemy' ? 'ฝ่ายศัตรู' : 'ฝ่ายเรา' : c.skill.target.side === 'enemy' ? 'Enemy' : 'Ally'} {c.skill.target.count === 'all' ? (getLang() === 'th' ? 'ทั้งหมด' : 'All') : c.skill.target.count + (getLang() === 'th' ? ' ตัว' : ' targets')} · {selectorLabel(c.skill.target.selector)}</p><Effects effects={c.skill.effects} /></>}
+      {authored(c.skill.description) && <p className="ep-authored-description">{c.skill.description}</p>}
+      <p>{getLang() === 'th' ? (c.skill.target.side === 'enemy' ? 'เป้าหมาย: ฝ่ายศัตรู' : 'เป้าหมาย: ฝ่ายเรา') : c.skill.target.side === 'enemy' ? 'Target: Enemy' : 'Target: Ally'} · {c.skill.target.count === 'all' ? (getLang() === 'th' ? 'ทั้งหมด' : 'All') : c.skill.target.count + (getLang() === 'th' ? ' ตัว' : ' targets')} · {selectorLabel(c.skill.target.selector)}</p>
+      <p>{getLang() === 'th' ? 'การใช้สกิล: สะสมเกจจากการโจมตีปกติ +' + c.normalAttack.skillGaugeGain + '% ต่อการกระทำ สูงสุด 100% เมื่อเกจเต็มจึงใช้สกิลได้' : getLang() === 'jp' ? 'スキル使用: 通常攻撃1回ごとにゲージ+' + c.normalAttack.skillGaugeGain + '%。100%で使用可能。' : getLang() === 'zh' ? '技能使用：每次普通攻擊累積 +' + c.normalAttack.skillGaugeGain + '%，能量達 100% 時可使用。' : 'Skill use: each normal-attack action adds ' + c.normalAttack.skillGaugeGain + '% gauge. Available at 100%.'}</p>
+      {c.skill.chargeTurns ? <p>{getLang() === 'th' ? 'ใช้เวลาเตรียมท่า ' + c.skill.chargeTurns + ' เทิร์นก่อนปล่อยสกิล' : 'Charge time: ' + c.skill.chargeTurns + ' turns.'}</p> : null}
+      <h4>{getLang() === 'th' ? 'ผลของสกิลที่เกิดขึ้นจริง' : getLang() === 'jp' ? '実際のスキル効果' : getLang() === 'zh' ? '實際技能效果' : 'Actual skill effects'}</h4>
+      <Effects effects={c.skill.effects} />
     </section>
     <section><h3>{ui('classAbilities')}</h3>{c.abilities.length ? c.abilities.map((a, i) => <div className="ep-ability" key={a.id}>
       <h4>{a.icon && <img className="ep-effect-icon" src={a.icon} alt="" />}{authored(a.name) ? a.name : (getLang() === 'th' ? 'ความสามารถ ' : 'Ability ') + (i + 1)}</h4>

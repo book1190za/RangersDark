@@ -39,7 +39,9 @@
     "import:stage-enemies": "node scripts/import-stage-enemy-assets.mjs",
     "test:source-skill-mapping": "node scripts/test-source-skill-mapping.mjs",
     "test:starter-skill-gates": "node scripts/test-starter-skill-gates.mjs",
-    "test:source-skill-battle": "node scripts/test-source-skill-battle.mjs"
+    "test:source-skill-battle": "node scripts/test-source-skill-battle.mjs",
+    "test:character-skill-details": "node scripts/test-character-skill-details.mjs",
+    "test:campaign-audit": "node scripts/test-campaign-audit.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
