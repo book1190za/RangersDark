@@ -7,7 +7,7 @@ import { useLang } from './uiText'
 import './player.css'
 import './lobby-clean.css'
 
-export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void }) {
+export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, onPatchNotes }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void }) {
   useLang()
   const groups = groupPlayerCharacters(data)
   const hero = data[0]
