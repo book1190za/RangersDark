@@ -140,19 +140,43 @@ export class SamPlayer {
 
   /** เดินเวลาไปข้างหน้า — เรียกทุกเฟรมของ requestAnimationFrame */
   update(dtMs: number): void {
-    if (this.ended || this.frozen || !this.segments.length) return
-    let remaining = (dtMs / 1000) * this.effectiveFps(this.phase)
+    if (this.ended || this.frozen || !this.segments.length || !Number.isFinite(dtMs) || dtMs <= 0) return
 
-    while (remaining > 0) {
+    // Consume real time, not a frame count calculated once from the starting
+    // phase. Cast and release use different effective FPS; carrying leftover
+    // cast frames into release made high-speed actions skip most of release,
+    // which could strand projectile/turn state or make Rangers appear to vanish.
+    let remainingSec = dtMs / 1000
+    let transitions = 0
+    while (remainingSec > 0 && transitions < 10_000) {
       const seg = this.segments[this.segIndex]
-      const left = seg.frames.length - this.cursor
-      if (remaining < left) { this.cursor += remaining; return }
+      if (!seg || !seg.frames.length) {
+        this.ended = true
+        if (!this.holdAtEnd) this.opts.onEnd?.()
+        return
+      }
 
-      remaining -= left
+      const fps = this.effectiveFps(seg.phase)
+      if (!Number.isFinite(fps) || fps <= 0) return
+      const leftFrames = Math.max(0, seg.frames.length - this.cursor)
+      const segmentSec = leftFrames / fps
+
+      if (remainingSec < segmentSec - 1e-12) {
+        this.cursor += remainingSec * fps
+        return
+      }
+
+      remainingSec = Math.max(0, remainingSec - segmentSec)
       this.segIndex++
+      transitions++
 
       if (this.segIndex >= this.segments.length) {
-        if (this.opts.loop) { this.segIndex = 0; this.cursor = 0; this.releaseFired = false; continue }
+        if (this.opts.loop) {
+          this.segIndex = 0
+          this.cursor = 0
+          this.releaseFired = false
+          continue
+        }
         this.segIndex = this.segments.length - 1
         this.cursor = this.segments[this.segIndex].frames.length - 1
         if (!this.holdAtEnd) { this.ended = true; this.opts.onEnd?.() }
