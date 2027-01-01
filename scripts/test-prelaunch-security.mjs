@@ -78,7 +78,7 @@ assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cl
 
 const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
 const guildRewards = guildApi.slice(guildApi.indexOf('export async function reconcileGuildRewards'), guildApi.indexOf('export async function transferGuildLeadership'))
-const guildRewardMigration = await fs.readFile(new URL('../supabase/migrations/20270101050000_server_authoritative_guild_reward_claims.sql', import.meta.url), 'utf8')
+const guildRewardMigration = await fs.readFile(new URL('../supabase/migrations/20270101025118_server_authoritative_guild_reward_claims.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'add column if not exists claimed_at timestamptz',
   'create or replace function private.guild_claim_raid_rewards()',
