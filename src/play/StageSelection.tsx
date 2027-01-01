@@ -3,7 +3,7 @@ import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
 import { getLang } from './i18n'
 import { ui, useLang } from './uiText'
 import { useStageClears } from './stageProgress'
-import { stageDropFor, stageRewardsFor, STAGE_DROP_ITEMS } from './stageDrops'
+import { stageDropFor, stageRewardsFor, STAGE_DROP_ITEMS, type StageDropId } from './stageDrops'
 import { energyCostForStage, energyTimeToNext, loadProfile, type Profile } from './profile'
 
 const localized = (names: { en?: string | null; th?: string | null; zh?: string | null; jp?: string | null }, fallback: string) => {
@@ -73,7 +73,7 @@ export default function StageSelection({ stages, enemies, onSelect, onBack }: {
           <div><img src="/items/gold.svg" alt=""/><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><strong>+{detailRewards.gold.toLocaleString('en-US')}</strong><small>{lang === 'th' ? 'ได้รับทุกครั้งที่ชนะ' : 'Every successful clear'}</small></span></div>
           <div><img src="/items/gem.svg" alt=""/><span><b>{lang === 'th' ? 'เพชร' : 'Gems'}</b><strong>+{detailRewards.firstClearGems}</strong><small>{lang === 'th' ? 'รับเฉพาะครั้งแรก' : 'First clear only'}</small></span></div>
         </div>
-        <div className="ep-drop-modal-section"><h3>{lang === 'th' ? 'รางวัลรับประกันทุกครั้ง' : 'GUARANTEED EVERY CLEAR'}</h3>{(['exp_tome', 'basic_stone', ...(detailStage.order % 5 === 0 ? ['advanced_stone'] : [])] as const).map(id => <div className="ep-drop-modal-item" key={id}><img src={STAGE_DROP_ITEMS[id].icon} alt=""/><span><b>{STAGE_DROP_ITEMS[id].name[lang]}</b><small>×1 · {STAGE_DROP_ITEMS[id].description[lang]}</small></span></div>)}</div>
+        <div className="ep-drop-modal-section"><h3>{lang === 'th' ? 'รางวัลรับประกันทุกครั้ง' : 'GUARANTEED EVERY CLEAR'}</h3>{(['exp_tome', 'basic_stone', ...(detailStage.order % 5 === 0 ? ['advanced_stone'] : [])] as StageDropId[]).map(id => <div className="ep-drop-modal-item" key={id}><img src={STAGE_DROP_ITEMS[id].icon} alt=""/><span><b>{STAGE_DROP_ITEMS[id].name[lang]}</b><small>×1 · {STAGE_DROP_ITEMS[id].description[lang]}</small></span></div>)}</div>
         <div className="ep-drop-modal-section"><h3>{lang === 'th' ? 'ไอเทมโบนัสสุ่ม' : 'RANDOM BONUS DROPS'} · {Math.round(detailDrop.chance*100)}%</h3>{detailDrop.pool.map(id => <div className="ep-drop-modal-item" key={id}><img src={STAGE_DROP_ITEMS[id].icon} alt=""/><span><b>{STAGE_DROP_ITEMS[id].name[lang]}</b><small>×{STAGE_DROP_ITEMS[id].amount} · {STAGE_DROP_ITEMS[id].description[lang]}</small></span></div>)}
           <p className="ep-drop-modal-note">{lang === 'th' ? 'ชนะครั้งแรกจะได้รับไอเทมโบนัส 1 รายการแน่นอน หลังจากนั้นสุ่มตามโอกาสที่แสดง' : 'First clear guarantees one bonus item. Replay drops use the displayed chance.'}</p>
         </div>
