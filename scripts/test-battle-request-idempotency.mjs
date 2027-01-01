@@ -14,7 +14,7 @@ assert.ok(play.includes('data.find(item => item.gameplayCharacter.id === charact
 assert.ok(play.includes('collection.ownedCharacters.includes(characterId)'), 'pending team recovery must verify ownership against the server-synced account collection')
 assert.ok(play.includes("typeof slot?.character_id === 'string'"), 'pending team recovery must accept legacy snake_case server payloads')
 assert.ok(play.includes('restoredPlayIds.set(slotKey, roster.playId)'), 'the visible formation must map recovered characters to currently playable classes')
-assert.ok(play.includes('return { ...slot, lane }'), 'the original pending class ID must be preserved for idempotent server recovery')
+assert.ok(play.includes('return { classId, characterId, row: row as StageTeamSlot[\'row\'], lane }'), 'the original pending class ID must be preserved for idempotent server recovery')
 assert.ok(play.includes('const restored = [emptyTeam(), cleaned[1]] as Formation'), 'recovery must restore the original owned team into the visible formation')
 assert.ok(play.includes('pendingStart?.team'), 'battle start must submit the original team with the original idempotency key')
 assert.ok(api.includes('export async function clearPendingBattleRequestId'), 'terminal battle outcomes must clear their pending idempotency key')
