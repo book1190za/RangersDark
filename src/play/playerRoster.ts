@@ -29,6 +29,12 @@ export function buildPlayerRoster(catalog: GameplayCatalog, assets: RangerListIt
   })
 }
 
+/** Only server-owned gameplay characters may enter a player's battle formation. */
+export function filterOwnedRoster(data: RangerData[], ownedCharacterIds: string[]): RangerData[] {
+  const owned = new Set(ownedCharacterIds)
+  return data.filter(row => owned.has(row.gameplayCharacter.id))
+}
+
 export function groupPlayerCharacters(data: RangerData[]) {
   const groups = new Map<string, { character: GameplayCharacter; classes: RangerData[] }>()
   for (const row of data) {
