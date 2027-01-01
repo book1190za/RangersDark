@@ -270,7 +270,27 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         }
         const action = entry.action
         assert(actionIsValid, 'invalid player action')
-        assert(battle.canUse(actor, action), 'player action is not available: ' + replayDiagnostic(actor, { action, automated: entry.automated, canUse: battle.canUse(actor, action) }))
+        if (!battle.canUse(actor, action)) {
+          // A live client can retain an older gameplay catalog while the server
+          // replays against the current catalog (notably skill-gauge rules).
+          // Never grant an unavailable manual skill: replace only this tick with
+          // a deterministic, server-legal action so a finished battle can still
+          // be adjudicated instead of failing the entire result submission.
+          const fallbackPlan = battle.planAuto(actor)
+          assert(fallbackPlan, 'unavailable player action has no legal fallback: ' + replayDiagnostic(actor, {
+            requestedAction: action,
+            automated: entry.automated,
+            canUse: false,
+            gauge: battle.gameplayGauge[actor.team],
+            gaugeMax: battle.gameplayGaugeMax(actor),
+            usesSkillGauge: actor.gameplayClass?.usesSkillGauge !== false,
+            skillEnabled: actor.gameplayClass?.skillEnabled !== false,
+            silenced: battle.has(actor, 'silence'),
+          }))
+          battle.perform(actor, fallbackPlan)
+          battle.endTurn(actor)
+          continue
+        }
         // Keep the recorded target whenever it is still legal. If an AUTO target
         // became unavailable because the live animation/turn state diverged from
         // the authoritative replay, recover deterministically. This game is AUTO-first:
