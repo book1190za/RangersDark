@@ -74,6 +74,9 @@ begin
     raise exception 'duplicate guild raid team character or slot';
   end if;
 
+  -- Acquire the weekly-cycle advisory lock before member/guild row locks to avoid rollover deadlocks.
+  v_cycle_id := private.ensure_guild_raid_cycle();
+
   select * into v_member
   from public.guild_members
   where user_id = p_user_id
@@ -84,8 +87,6 @@ begin
   from public.guilds
   where id = v_member.guild_id
   for update;
-
-  v_cycle_id := private.ensure_guild_raid_cycle();
   select * into strict v_cycle
   from public.guild_raid_cycles
   where id = v_cycle_id
