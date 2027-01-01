@@ -234,7 +234,32 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} onRaidComplete={async damage => (await attackGuildBoss(damage)).damage} onBack={backToSetup} onRestart={() => setSeed(s => s + 1)} onNext={() => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} onStageComplete={async (battleId, actionLogs) => {
+    const result = await finishPlayerStageBattle(battleId, actionLogs)
+    setStageBattleId(null)
+    if (result.won && result.profile && result.characters && result.inventory && result.stage_clears) {
+      const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+      applyServerCollection(result.characters, result.inventory, classToCharacter)
+      syncStageClears(result.stage_clears.map(item => item.stage_id))
+      const profile = result.profile
+      saveProfile({
+        ...loadProfile(),
+        name: profile.display_name || loadProfile().name,
+        level: profile.level,
+        accountTier: profile.account_tier,
+        exp: profile.exp,
+        gold: profile.gold,
+        gem: profile.gems,
+        energy: profile.energy,
+        energyMax: profile.energy_max,
+        energyUpdatedAt: Date.parse(profile.energy_updated_at) || Date.now(),
+      })
+    }
+    return result
+  }} onStageFail={async battleId => { await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async damage => (await attackGuildBoss(damage)).damage} onBack={backToSetup} onRestart={() => {
+    if (selectedStage && !raidMode) backToSetup()
+    else setSeed(s => s + 1)
+  }} onNext={() => {
     if (raidMode) { backToSetup(); return }
     const ordered = [...stages].sort((a, b) => a.chapter - b.chapter || a.order - b.order)
     const index = ordered.findIndex(item => item.id === selectedStage?.id)
