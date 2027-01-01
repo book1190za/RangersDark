@@ -96,7 +96,6 @@ assert.deepEqual(replayStats, {
   evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 17, skillDmgRes: 0,
 }, 'client/server enemy stats must use the exact gameplay catalog values')
 assert.deepEqual(edgeEnemyBattleStats(enemy.stats, 17), replayStats, 'Edge replay must use the same enemy stat mapping')
-const playModeSource = await readFile('src/play/PlayMode.tsx', 'utf8')
 const gameplayApiSource = await readFile('src/lib/gameplayApi.ts', 'utf8')
 const stageFunctionSource = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 assert.ok(playModeSource.includes('stats: enemyBattleStats(cls.stats, adapted.stats.skillRes)'), 'live campaign enemy stats must use the authoritative replay mapping')
