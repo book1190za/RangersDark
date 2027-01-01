@@ -174,6 +174,9 @@ for (const fragment of [
 ]) assert.ok(guildRaidMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing secure guild raid rule: ' + fragment)
 const raidStartSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_start'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'))
 assert.ok(raidStartSql.indexOf('v_cycle_id := private.ensure_guild_raid_cycle()') < raidStartSql.indexOf('from public.guild_members'), 'weekly rollover lock must be acquired before guild member locks')
+assert.ok(!raidStartSql.includes('insert into public.guild_raid_scores'), 'abandoned challenges must not create a first-attack ranking timestamp')
+const raidFinishSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_fail'))
+assert.ok(raidFinishSql.includes('insert into public.guild_raid_scores'), 'first raid score row must be created only after a verified completed battle')
 
 assert.ok(campaignEdge.includes('body.action === "raid_start"'), 'guild raid start must issue a server challenge')
 assert.ok(campaignEdge.includes('body.action === "raid_finish"'), 'guild raid finish must replay actions on the server')
