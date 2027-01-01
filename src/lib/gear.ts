@@ -280,7 +280,6 @@ export function activeSetBonuses(items: GearItem[]): SetBonus[] {
 export function gearStatLines(items: GearItem[], heroElement?: Element): StatLine[] {
   const lines: StatLine[] = []
   for (const it of items) {
-    if (!GEAR_BY_ID[it.tpl]) continue
     const tpl = GEAR_BY_ID[it.tpl]
     if (!tpl) continue
     const l = itemLines(it, heroElement)
