@@ -805,6 +805,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       setRaidSecondsLeft(left)
       if (left === 0 && !advanceLock.current) {
         advanceLock.current = true
+        scene.paused = true
         if (!raidBattleId) {
           setRaidError('ไม่พบรหัสคำขอกิลเรดจากเซิร์ฟเวอร์')
           setStageComplete(true)
@@ -814,7 +815,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       }
     }
     tick()
-    const timer = window.setInterval(tick, 250)
+    const timer = window.setInterval(tick, 1000)
     return () => window.clearInterval(timer)
   }, [isGuildRaid, stageComplete, raidBattleId, scene, submitRaidBattle])
 
