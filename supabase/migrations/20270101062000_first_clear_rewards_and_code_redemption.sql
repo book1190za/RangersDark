@@ -202,7 +202,7 @@ begin
   where battle_id = p_battle_id and user_id = p_user_id;
   return v_result;
 end;
-$function$
+$function$;
 
 
 
