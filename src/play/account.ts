@@ -224,6 +224,20 @@ export async function summonServerCharacters(count: 1 | 10, requestId: string): 
   return result
 }
 
+/** Charge currency and award MHA collaboration draws atomically on the server. */
+export async function summonServerCollabCharacters(count: 1 | 10, requestId: string): Promise<ServerSummonResponse> {
+  const session = await validSession()
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
+  const result = await request('/rest/v1/rpc/player_collab_summon', {
+    method: 'POST',
+    body: JSON.stringify({ p_count: count, p_request_id: requestId }),
+  }, session.access_token) as ServerSummonResponse
+  if (!result?.profile || result.profile.user_id !== session.user.id || !Array.isArray(result.results) || result.results.length !== count) {
+    throw new Error('ผลการสุ่มคอลแลปจากเซิร์ฟเวอร์ไม่ถูกต้อง')
+  }
+  return result
+}
+
 export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise<'local-only'> {
   const session = await validSession()
   if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
