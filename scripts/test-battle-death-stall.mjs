@@ -17,6 +17,12 @@ assert.ok(deathBlock.includes('deathCandidates.find') && deathBlock.includes('an
 assert.ok(deathBlock.includes('GUILD_RAID_KO_SHOT_WATCHDOG_SEC') && /active\.waitLeft = active\.spawned/.test(deathBlock),
   'a KO actor with an in-flight projectile must receive a bounded watchdog in every battle mode')
 
+const noPlanStart = source.indexOf('const plan = this.battle.planAuto(actor)')
+const noPlanBlock = source.slice(noPlanStart, source.indexOf('const chargeTurns', noPlanStart))
+assert.ok(noPlanBlock.includes('this.battle.endTurn(actor)')
+  && noPlanBlock.includes("this.phase = this.battle.over ? 'ended' : 'thinking'"),
+  'an actor without a legal auto plan must be skipped safely instead of soft-locking the battle scene')
+
 assert.match(source, /const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3\.5/,
   'wave exit must have a maximum KO visual wait')
 const waveStart = source.indexOf('private stepWaveExit(dt: number): void')
