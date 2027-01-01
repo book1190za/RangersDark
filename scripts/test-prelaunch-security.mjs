@@ -136,9 +136,9 @@ for (const fragment of [
 
 const campaignEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
 assert.ok(campaignEdge.includes('simulateStageBattle('), 'campaign Edge Function must replay battles on the server')
-assert.ok(campaignEdge.includes('@rangersdark/stage-sim'), 'campaign Edge Function must import the deployed deterministic replay bundle')
+assert.ok(campaignEdge.includes("from './stageBattleSimulation.ts'"), 'campaign Edge Function must import its local deterministic replay engine')
 const campaignDeno = JSON.parse(await fs.readFile(new URL('../supabase/functions/player-stage-battle/deno.json', import.meta.url), 'utf8'))
-assert.ok(campaignDeno.imports['@rangersdark/stage-sim'].includes('/engine/server-stage-battle.js'), 'Edge Function must use the public server replay bundle')
+assert.deepEqual(campaignDeno.imports, {}, 'campaign Edge Function must not depend on a remote import map')
 assert.ok(campaignEdge.includes('/auth/v1/user'), 'campaign Edge Function must verify the caller access token')
 assert.ok(campaignEdge.includes('player_stage_start'), 'campaign Edge Function must issue server-owned battle challenges')
 assert.ok(campaignEdge.includes('player_stage_finish'), 'campaign Edge Function must award server-owned stage rewards')
