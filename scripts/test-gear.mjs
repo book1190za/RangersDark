@@ -184,7 +184,7 @@ check('Same canonical Ranger shares equipped gear across every playable class va
 const gearPageSource = await readFile('src/play/GearPage.tsx', 'utf8')
 const gachaPageSource = await readFile('src/play/GachaPage.tsx', 'utf8')
 const gearEdgeSource = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
-const christmasMigration = await readFile('supabase/migrations/20270102160000_line_rangers_christmas_2026_gear.sql', 'utf8')
+const christmasMigration = await readFile('supabase/migrations/20270101195135_line_rangers_christmas_2026_gear.sql', 'utf8')
 check('Server gear summon accepts the complete 18-template catalog', gearEdgeSource.includes('engine.GEAR.length !== 18'), true)
 check('Christmas 9-star templates are registered in the server database catalog', ['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].every(id => christmasMigration.includes(id)), true)
 check('Christmas featured pool icons are present and referenced as SVG assets', await Promise.all(['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain'].map(async id => (await readFile('public/gear/'+id+'.svg','utf8')).includes('<svg'))).then(xs=>xs.every(Boolean)), true)
