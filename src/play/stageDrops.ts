@@ -58,6 +58,10 @@ export function stageDropFor(stage: Pick<GameplayStage, 'id' | 'chapter' | 'orde
   return { id: stage.id, chance: Math.min(0.58, Math.round(chance * 1000) / 1000), firstClearGuaranteed: true, pool }
 }
 
+export function stageGuaranteedItemsFor(stage: Pick<GameplayStage, 'order'>): StageDropId[] {
+  return ['exp_tome', 'basic_stone', ...(stage.order % 5 === 0 ? ['advanced_stone' as const] : [])]
+}
+
 export function rollStageDrop(
   stage: Pick<GameplayStage, 'id' | 'chapter' | 'order'>,
   firstClear: boolean,
