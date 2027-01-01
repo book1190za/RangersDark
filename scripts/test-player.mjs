@@ -64,6 +64,39 @@ function runToEnd(p, maxSec = 60) {
   check('ไม่มีเฟส cast → onRelease ยิงทันที', fired, true)
 }
 
+
+// ── 2b. Missing action art must still release and finish ──
+{
+  const sam = {
+    animRate: 30,
+    animNames: ['_all', 'idle', 'cast'],
+    animations: { idle: Array.from({ length: 30 }, () => []), cast: Array.from({ length: 4 }, () => []) },
+  }
+  const p = new SamPlayer(sam)
+  let releaseCount = 0, endCount = 0
+  p.playAction('cast', 'missing-release', {
+    onRelease: () => { releaseCount++ },
+    onEnd: () => { endCount++ },
+  })
+  runToEnd(p)
+  check('missing release clip still fires onRelease once after cast', releaseCount, 1)
+  check('missing release clip still fires onEnd once', endCount, 1)
+  check('missing release clip does not leave SamPlayer active', p.isEnded, true)
+}
+{
+  const sam = { animRate: 30, animNames: ['_all', 'idle'], animations: { idle: Array.from({ length: 2 }, () => []) } }
+  const p = new SamPlayer(sam)
+  let releaseCount = 0, endCount = 0
+  p.playAction(null, 'missing-skill', {
+    onRelease: () => { releaseCount++ },
+    onEnd: () => { endCount++ },
+  })
+  check('empty skill animation fires release immediately', releaseCount, 1)
+  check('empty skill animation fires end immediately', endCount, 1)
+  check('empty skill animation is marked ended', p.isEnded, true)
+  check('empty skill animation has no phantom frames', p.totalFrames, 0)
+}
+
 // ── 3. เวลารวมที่แต่ละความเร็ว ──
 {
   const expect = (sp) => {
