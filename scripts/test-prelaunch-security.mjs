@@ -136,7 +136,7 @@ for (const fragment of [
 
 const campaignEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
 assert.ok(campaignEdge.includes('simulateStageBattle('), 'campaign Edge Function must replay battles on the server')
-assert.ok(campaignEdge.includes(\"from './stageBattleSimulation.ts'\"), 'campaign Edge Function must import its local deterministic replay engine')
+assert.ok(campaignEdge.includes("from './stageBattleSimulation.ts'"), 'campaign Edge Function must import its local deterministic replay engine')
 assert.ok(!campaignEdge.includes('await import(moduleUrl)'), 'campaign Edge Function must not dynamically import untrusted remote code')
 const campaignDeno = JSON.parse(await fs.readFile(new URL('../supabase/functions/player-stage-battle/deno.json', import.meta.url), 'utf8'))
 assert.deepEqual(campaignDeno, {}, 'Edge Function must not require an external import map')
