@@ -208,18 +208,27 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         // The live AUTO controller calls planAuto before executing and recording its choice.
         // Even though the server replays the recorded action/target (never a fresh AI choice),
         // it must consume the same RNG draws or later enemy turns drift and valid wins can fail.
-        if (entry.automated) battle.planAuto(actor)
+        const autoPlan = entry.automated ? battle.planAuto(actor) : null
         assert(entry.actorUid === actor.uid, 'player actor order mismatch')
         const action = entry.action
         assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')
         assert(battle.canUse(actor, action), 'player action is not available')
-        // Auto decisions are recorded by the live client. Re-running the AI here
-        // can choose a different legal target when client/server RNG consumption
-        // differs (for example after animation or status-resolution changes).
-        // Replay the recorded decision, but validate it exactly like a manual move:
-        // the action must be available and the target must be selectable.
-        const target = battle.unit(entry.targetUid)
-        assert(target && battle.selectableTargets(actor, action).includes(target), 'player target is not selectable')
+        // Keep the recorded target whenever it is still legal. If an AUTO target
+        // became unavailable because the live animation/turn state diverged from
+        // the authoritative replay, recover deterministically instead of rejecting
+        // an otherwise valid automated win. Manual player choices remain strict.
+        const selectable = battle.selectableTargets(actor, action)
+        const recordedTarget = battle.unit(entry.targetUid)
+        const target = recordedTarget && selectable.includes(recordedTarget)
+          ? recordedTarget
+          : entry.automated
+            ? (autoPlan?.action === action && selectable.includes(autoPlan.target)
+              ? autoPlan.target
+              : selectable[0])
+            : undefined
+        assert(target, entry.automated
+          ? 'automated player action has no selectable target'
+          : 'player target is not selectable')
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
         continue
