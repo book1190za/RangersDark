@@ -37,6 +37,13 @@ const edge = readFileSync('supabase/functions/player-stage-battle/index.ts', 'ut
 assert.match(gearMigration, /v_cost := case when p_count=1 then 40 else 200 end/, 'gear summon cost must remain server-authoritative')
 console.log('Normal, collaboration and gear banner server odds are aligned at 60% currency / 40% item pool.')
 
+const oddsMigration = readFileSync('supabase/migrations/20270102123000_increase_gacha_item_pool_odds.sql', 'utf8')
+assert.equal((oddsMigration.match(/private\.gacha_random_int\(10000\) < 4000/g) || []).length, 2,
+  'normal and collaboration banners must use 40% Gold / 60% character pool odds')
+assert.doesNotMatch(oddsMigration, /private\.gacha_random_int\(10000\) < 6000/,
+  'the latest migration must not leave the previous 60% Gold rate active')
+assert.match(oddsMigration, /for update/i, 'updated summon functions must continue locking the player wallet')
+assert.match(oddsMigration, /on conflict \(user_id, request_id\) do nothing/i, 'updated summon functions must remain idempotent')
 const cryptoMigration = readFileSync('supabase/migrations/20270101080000_gacha_crypto_randomness.sql', 'utf8')
 assert.match(cryptoMigration, /extensions\.gen_random_bytes\(4\)/, 'Ranger summons must use cryptographic random bytes')
 assert.match(cryptoMigration, /v_limit := 4294967296 - mod\(4294967296::bigint, p_bound::bigint\)/, 'bounded integer RNG must use rejection sampling to avoid modulo bias')
