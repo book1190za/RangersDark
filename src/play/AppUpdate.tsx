@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './app-update.css'
 
-const CANONICAL_SITE_URL = 'https://rangersdark.pages.dev/?from=github-pages'
-
-function isLegacyPagesSite() {
-  return typeof window !== 'undefined'
-    && window.location.hostname === 'book1190za.github.io'
-    && window.location.pathname.startsWith('/RangersDark')
-}
-
 export default function AppUpdate() {
-  const legacySite = isLegacyPagesSite()
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null)
   const reloadingRef = useRef(false)
   const [available, setAvailable] = useState(false)
@@ -87,11 +78,6 @@ export default function AppUpdate() {
     }
   }, [inspect])
 
-  const migrateToCanonicalSite = () => {
-    setApplying(true)
-    window.location.replace(CANONICAL_SITE_URL)
-  }
-
   const apply = async () => {
     const registration = registrationRef.current
     if (!registration) return
@@ -114,16 +100,16 @@ export default function AppUpdate() {
     }
   }
 
-  if (!available && !legacySite) return null
+  if (!available) return null
   return <div className="rd-update-banner" role="alert" aria-live="polite">
-    <span className="rd-update-icon" aria-hidden="true">{legacySite ? '↗' : '↻'}</span>
+    <span className="rd-update-icon" aria-hidden="true">↻</span>
     <span className="rd-update-copy">
-      <b>{legacySite ? 'RANGERS DARK ย้ายไปเว็บเวอร์ชันใหม่แล้ว' : 'มี RANGERS DARK เวอร์ชันใหม่'}</b>
-      <small>{legacySite ? 'กดเพื่อเปิดเว็บหลักเวอร์ชันล่าสุด บัญชี ตัวละคร และความคืบหน้ายังคงใช้ข้อมูลเดิม' : 'อัปเดตเพื่อรับฟีเจอร์และการแก้ไขล่าสุด ข้อมูลบัญชีและความคืบหน้าไม่ถูกลบ'}</small>
+      <b>มี RANGERS DARK เวอร์ชันใหม่</b>
+      <small>อัปเดตเพื่อรับฟีเจอร์และการแก้ไขล่าสุด ข้อมูลบัญชีและความคืบหน้าไม่ถูกลบ</small>
       {message && <small role="status">{message}</small>}
     </span>
-    <button type="button" onClick={() => legacySite ? migrateToCanonicalSite() : void apply()} disabled={applying}>
-      {applying ? 'กำลังเปิด…' : legacySite ? 'ไปเว็บใหม่' : 'อัปเดตตอนนี้'}
+    <button type="button" onClick={() => void apply()} disabled={applying}>
+      {applying ? 'กำลังอัปเดต…' : 'อัปเดตตอนนี้'}
     </button>
   </div>
 }
