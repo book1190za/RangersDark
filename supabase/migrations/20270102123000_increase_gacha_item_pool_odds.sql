@@ -1,5 +1,5 @@
--- Increase the character/gear result pool from 40% to 60%.
--- Gold consolation becomes 40%. Single/ten-pull prices and 5/20/75 conditional
+-- Keep the intentionally low 40% character pool chance and 60% Gold consolation chance.
+-- Gold consolation remains 60%. Single/ten-pull prices and 5/20/75 conditional
 -- rarity tiers remain unchanged. All decisions stay server-side and cryptographic.
 create or replace function private.player_summon(p_count integer, p_request_id uuid)
 returns jsonb
@@ -45,12 +45,12 @@ begin
   on conflict (user_id, character_id) do nothing;
 
   select * into strict v_profile from public.player_profiles where user_id = v_uid for update;
-  v_gem_cost := case when p_count = 1 then 50 else 450 end;
+  v_gem_cost := case when p_count = 1 then 100 else 900 end;
   if v_profile.gems < v_gem_cost then raise exception 'เพชรไม่เพียงพอ'; end if;
   update public.player_profiles set gems = gems - v_gem_cost, updated_at = now() where user_id = v_uid;
 
   for v_i in 1..p_count loop
-    if private.gacha_random_int(10000) < 4000 then
+    if private.gacha_random_int(10000) < 6000 then
       v_amount := 500;
       v_gold_delta := v_gold_delta + v_amount;
       v_draws := v_draws || jsonb_build_array(jsonb_build_object('kind','gold','amount',v_amount,'rarity',1));
@@ -146,12 +146,12 @@ begin
   on conflict (user_id, character_id) do nothing;
 
   select * into strict v_profile from public.player_profiles where user_id = v_uid for update;
-  v_gem_cost := case when p_count = 1 then 50 else 450 end;
+  v_gem_cost := case when p_count = 1 then 100 else 900 end;
   if v_profile.gems < v_gem_cost then raise exception 'เพชรไม่เพียงพอ'; end if;
   update public.player_profiles set gems = gems - v_gem_cost, updated_at = now() where user_id = v_uid;
 
   for v_i in 1..p_count loop
-    if private.gacha_random_int(10000) < 4000 then
+    if private.gacha_random_int(10000) < 6000 then
       v_amount := 500;
       v_gold_delta := v_gold_delta + v_amount;
       v_draws := v_draws || jsonb_build_array(jsonb_build_object('kind','gold','amount',v_amount,'rarity',1));
