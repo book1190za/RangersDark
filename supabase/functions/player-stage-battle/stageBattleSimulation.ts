@@ -179,8 +179,17 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     let actionIndex = 0
     let guard = 0
     while (!battle.over && guard++ < 2000) {
-      const actor = battle.nextActor()
+      let actor = battle.nextActor()
       if (!actor) break
+      // Client AUTO logs the actor it actually dispatched. In Gameplay V1,
+      // any unacted player unit may be selected within the current player phase.
+      // Reconcile that recorded choice before beginTurn so a harmless ordering
+      // difference cannot reject a legitimate clear or tick the wrong actor.
+      const recorded = actor.team === 0 ? waveLog.actions[actionIndex] : undefined
+      if (recorded && battle.usesGameplayPhases) {
+        const selected = battle.gameplayActorChoices(0).find(unit => unit.uid === recorded.actorUid)
+        if (selected) actor = selected
+      }
       const start = battle.beginTurn(actor)
       if (battle.over) break
       if (start.killed || start.stunned || !actor.alive) {
