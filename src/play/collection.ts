@@ -264,6 +264,23 @@ export function applyServerGear(
   })
 }
 
+export function applyServerHeroExp(
+  character: { character_id: string; level: number; exp: number },
+  inventory: Array<{ item_id: string; quantity: number }>,
+  classToCharacter: Record<string, string>,
+): void {
+  const classId = Object.entries(classToCharacter).find(([, characterId]) => characterId === character.character_id)?.[0]
+  const quantity = (id: string) => Math.max(0, Math.floor(Number(inventory.find(item => item.item_id === id)?.quantity) || 0))
+  commit({
+    ...state,
+    levels: classId ? { ...state.levels, [classId]: clampHeroLevel(character.level) } : state.levels,
+    heroExp: classId ? { ...state.heroExp, [classId]: Math.max(0, Math.floor(Number(character.exp) || 0)) } : state.heroExp,
+    expItems: quantity('exp_tome'),
+    enhanceStones: quantity('basic_stone'),
+    advancedEnhanceStones: quantity('advanced_stone'),
+  })
+}
+
 export function unlockCharacter(id: string): boolean {
   if (state.ownedCharacters.includes(id)) return false
   commit({ ...state, ownedCharacters: [...state.ownedCharacters, id] })
