@@ -9,7 +9,7 @@ import { toggleUnitCard, type HudHit } from './battleHud'
 import { LANGS, LANG_LABEL, cycleLang, setLang, statusLabel, type Lang } from './i18n'
 import { toggleCutins } from '@/lib/cutin'
 import TeamBuilder from './TeamBuilder'
-import { SLOT_KEYS, emptyTeam, cleanFormation, buildPlayerRoster, type Formation, type RangerData } from './playerRoster'
+import { SLOT_KEYS, emptyTeam, cleanFormation, buildPlayerRoster, filterOwnedRoster, type Formation, type RangerData } from './playerRoster'
 import Lobby from './Lobby'
 import { IconClose } from './icons'
 import { ClassSelection, localizedName, nameOf } from './ClassSelection'
@@ -68,6 +68,8 @@ function savedFormation(): unknown {
 export default function PlayMode({ onSessionChange }: { onSessionChange?: (authenticated: boolean) => void } = {}) {
   const lang = useLang()
   const [data, setData] = useState<RangerData[]>([])
+  const collection = useCollection()
+  const ownedData = useMemo(() => filterOwnedRoster(data, collection.ownedCharacters), [data, collection.ownedCharacters])
   const [rules, setRules] = useState<BattleRulesV1>(DEFAULT_BATTLE_RULES)
   const [enemies, setEnemies] = useState<GameplayEnemy[]>([])
   const [stages, setStages] = useState<GameplayStage[]>([])
@@ -155,7 +157,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
 
   const start = async (stageOverride: GameplayStage | null = selectedStage) => {
     const targetStage = stageOverride
-    const cleaned = cleanFormation(formation, data)
+    const cleaned = cleanFormation(formation, ownedData)
     const playerReady = SLOT_KEYS.some(key => cleaned[0][key])
     const practiceReady = cleaned.every(team => SLOT_KEYS.some(key => team[key]))
     if (targetStage ? !playerReady : !practiceReady) return
@@ -165,7 +167,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     if (isTouchDevice()) enterGameFullscreen()
 
     const playerPlayIds = (targetStage ? Object.values(cleaned[0]) : cleaned.flatMap(t => Object.values(t))).filter((x): x is string => !!x)
-    const playerAssetIds = playerPlayIds.map(id => data.find(d => d.playId === id)?.item.id).filter((x): x is string => !!x)
+    const playerAssetIds = playerPlayIds.map(id => ownedData.find(d => d.playId === id)?.item.id).filter((x): x is string => !!x)
     const stageAssetIds = targetStage
       ? targetStage.waves.flatMap(w => w.enemies.map(row => enemies.find(e => e.id === row.enemyId)?.assetVariantId).filter((x): x is string => !!x))
       : []
@@ -192,7 +194,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         const team: StageTeamSlot[] = SLOT_KEYS.flatMap(key => {
           const playId = cleaned[0][key]
           if (!playId) return []
-          const row = data.find(item => item.playId === playId)
+          const row = ownedData.find(item => item.playId === playId)
           if (!row) return []
           const [position, lane] = key.split('-') as [Row, string]
           return [{ classId: row.playId, characterId: row.gameplayCharacter.id, row: position, lane: Number(lane) }]
@@ -331,7 +333,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
               setNotice(`已เลือก「${nameOf(row)}」。可在編組隊伍中加入此角色。`)
               setStage('setup')
             }} />
-            : <TeamBuilder data={data} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
+            : <TeamBuilder data={ownedData} formation={formation} setFormation={setFormation} onStart={() => void start()} busy={stage === 'loading'} message={message} playerOnly={!!selectedStage} stageName={selectedStage ? localizedName(selectedStage.names, selectedStage.id) : ''} />}
         </main>
       </div>
     </div>
