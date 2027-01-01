@@ -23,6 +23,14 @@ const edgeSimBundle = await bundle('supabase/functions/player-stage-battle/stage
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
 const { simulateStageBattle } = simBundle.module
 const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
+const { GEAR, GEAR_BY_ID, rollLines } = simBundle.module
+if (!Array.isArray(GEAR) || GEAR.length !== 15 || Object.keys(GEAR_BY_ID).length !== 15 || typeof rollLines !== 'function') {
+  throw new Error('server replay bundle must export the complete gear catalog and deterministic gear roller')
+}
+const gearRollA = rollLines(GEAR[0], 123456)
+const gearRollB = rollLines(GEAR[0], 123456)
+assert.deepEqual(gearRollA, gearRollB, 'server gear stat rolls must be deterministic for a supplied seed')
+assert.equal(gearRollA.subs.length, 3, 'each server gear item must roll exactly three substats')
 const publicBundlePath = path.resolve('public/engine/server-stage-battle.js')
 await mkdir(path.dirname(publicBundlePath), { recursive: true })
 await build({ entryPoints: ['src/play/stageBattleSimulation.ts'], bundle: true, format: 'esm', platform: 'neutral', target: 'es2022', minify: true, alias: { '@': path.join(ROOT, 'src') }, outfile: publicBundlePath, logLevel: 'silent' })
