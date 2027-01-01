@@ -15,13 +15,47 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
   const [error, setError] = useState('')
   const [serverProfileStatus, setServerProfileStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
 
+  const bootstrapServerProfile = async (): Promise<boolean> => {
+    setServerProfileStatus('loading')
+    try {
+      await initializeServerProgress()
+      setServerProfileStatus('ready')
+      return true
+    } catch {
+      setServerProfileStatus('error')
+      return false
+    }
+  }
+
   useEffect(() => {
     let alive = true
     void (async () => {
       const result = await completeAuthRedirect()
-      if (alive) { setSession(result.session); onSessionChange?.(!!result.session); if (result.recovery) { setMode('update'); setOpen(true) } }
+      if (!alive) return
+      setSession(result.session)
+      onSessionChange?.(!!result.session)
+      if (result.session) {
+        setServerProfileStatus('loading')
+        try {
+          await initializeServerProgress()
+          if (alive) setServerProfileStatus('ready')
+        } catch {
+          if (alive) setServerProfileStatus('error')
+        }
+      } else {
+        setServerProfileStatus('idle')
+      }
+      if (result.recovery) { setMode('update'); setOpen(true) }
     })()
-    const refresh = window.setInterval(() => { void verifySession().then(next => { if (alive) { setSession(next); onSessionChange?.(!!next) } }) }, 60_000)
+    const refresh = window.setInterval(() => {
+      void verifySession().then(next => {
+        if (alive) {
+          setSession(next)
+          onSessionChange?.(!!next)
+          if (!next) setServerProfileStatus('idle')
+        }
+      })
+    }, 60_000)
     return () => { alive = false; window.clearInterval(refresh) }
   }, [onSessionChange])
 
@@ -42,7 +76,10 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
         if (result.session) {
           setSession(result.session)
           onSessionChange?.(true)
-          setMessage('สมัครสำเร็จ · ความคืบหน้าเกมบันทึกไว้ในอุปกรณ์นี้ชั่วคราว')
+          const serverReady = await bootstrapServerProfile()
+          setMessage(serverReady
+            ? 'สมัครสำเร็จ · โปรไฟล์เซิร์ฟเวอร์เริ่มต้นแล้ว · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'
+            : 'สมัครสำเร็จ · โปรไฟล์เซิร์ฟเวอร์ยังเชื่อมต่อไม่ได้ · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้')
         } else {
           setMessage('สมัครสำเร็จแล้ว กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ')
           setMode('login')
@@ -51,7 +88,10 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
         const next = await signIn(email.trim(), password)
         setSession(next)
         onSessionChange?.(true)
-        setMessage('เข้าสู่ระบบสำเร็จ · ความคืบหน้าเกมบันทึกไว้ในอุปกรณ์นี้ชั่วคราว')
+        const serverReady = await bootstrapServerProfile()
+        setMessage(serverReady
+          ? 'เข้าสู่ระบบสำเร็จ · โปรไฟล์เซิร์ฟเวอร์เริ่มต้นแล้ว · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'
+          : 'เข้าสู่ระบบสำเร็จ · โปรไฟล์เซิร์ฟเวอร์ยังเชื่อมต่อไม่ได้ · ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้')
       }
       setPassword('')
     } catch (err) { setError(err instanceof Error ? err.message : 'ดำเนินการไม่สำเร็จ') }
@@ -60,7 +100,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
 
   const logout = async () => {
     setBusy(true); setError('')
-    try { await signOut(); setSession(null); onSessionChange?.(false); setMessage('ออกจากระบบแล้ว') }
+    try { await signOut(); setSession(null); setServerProfileStatus('idle'); onSessionChange?.(false); setMessage('ออกจากระบบแล้ว') }
     catch (err) { setError(err instanceof Error ? err.message : 'ออกจากระบบไม่สำเร็จ') }
     finally { setBusy(false) }
   }
