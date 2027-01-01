@@ -2,7 +2,7 @@ import { gameplayEffectsSupported } from '../lib/gameplayAdapter'
 import type { GameplayClass } from '../lib/gameplaySchema'
 
 /** Shared summon odds and consolation payouts. */
-export const GACHA_GOLD_CHANCE = 0.40
+export const GACHA_GOLD_CHANCE = 0.60
 export const GACHA_ITEM_POOL_CHANCE = 1 - GACHA_GOLD_CHANCE
 /** Conditional star distribution for a Ranger after the 40% Ranger-pool roll. */
 export const GACHA_RARITY_RATES = [
