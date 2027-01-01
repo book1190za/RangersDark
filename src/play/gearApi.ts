@@ -55,6 +55,35 @@ async function request<T>(body: Record<string, unknown>): Promise<T> {
   return result as T
 }
 
+const pendingMemory = new Map<string, { id: string; context: string }>()
+async function pendingKey(scope: string): Promise<string> {
+  const session = await validSession()
+  if (!session?.user?.id) throw new Error('กรุณาเข้าสู่ระบบก่อนทำรายการ')
+  return 'rangersdark:pending-gear:' + session.user.id + ':' + scope
+}
+export async function getPendingGearRequestId(scope: string, context: string): Promise<string> {
+  const key = await pendingKey(scope)
+  let saved: { id: string; context: string } | undefined
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw) saved = JSON.parse(raw)
+  } catch { saved = pendingMemory.get(key) }
+  if (saved) {
+    if (saved.context !== context) throw new Error('มีคำขอเดิมที่ยังไม่ยืนยัน กรุณาส่งรายการเดิมให้สำเร็จก่อน')
+    pendingMemory.set(key, saved)
+    return saved.id
+  }
+  const next = { id: crypto.randomUUID(), context }
+  pendingMemory.set(key, next)
+  try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* in-memory retry remains available for this page */ }
+  return next.id
+}
+export async function clearPendingGearRequestId(scope: string): Promise<void> {
+  const key = await pendingKey(scope)
+  pendingMemory.delete(key)
+  try { localStorage.removeItem(key) } catch { /* ignore unavailable storage */ }
+}
+
 export function syncPlayerGear(): Promise<GearSnapshot> {
   return request<GearSnapshot>({ action: 'gear_sync' })
 }
