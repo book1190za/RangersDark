@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, type AccountSession } from './account'
 import './account.css'
 
 type Mode = 'login' | 'register' | 'reset' | 'update'
@@ -61,6 +61,10 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (mode === 'register' || mode === 'update') {
+      const passwordError = validateNewPassword(password)
+      if (passwordError) { setError(passwordError); setMessage(''); return }
+    }
     setBusy(true); setError(''); setMessage('')
     try {
       if (mode === 'reset') {
@@ -131,7 +135,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
             <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>
           </div> : <form onSubmit={submit}>
             {mode !== 'update' && <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>}
-            {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="อย่างน้อย 8 ตัวอักษร" /></label>}
+            {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="8+ ตัว · พิมพ์เล็ก/ใหญ่ · ตัวเลข · สัญลักษณ์" /></label>}
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
             <button className="rd-account-submit" type="submit" disabled={busy}>{busy ? 'กำลังดำเนินการ…' : mode === 'register' ? 'สร้างบัญชีสมาชิก' : mode === 'reset' ? 'ส่งลิงก์ตั้งรหัสผ่าน' : mode === 'update' ? 'บันทึกรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</button>
