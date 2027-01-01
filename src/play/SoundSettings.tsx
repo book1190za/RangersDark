@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { announceTopbarPopoverOpen, onTopbarPopoverOpen } from './topbarPopover'
 import { getAudioSettings, playGameSfx, unlockGameAudio, updateAudioSettings, type AudioSettings } from './audio'
 export default function SoundSettings() {
   const [settings,setSettings]=useState<AudioSettings>(getAudioSettings)
+  const detailsRef = useRef<HTMLDetailsElement>(null)
+  useEffect(() => onTopbarPopoverOpen(id => { if (id !== 'sound') detailsRef.current?.removeAttribute('open') }), [])
   const apply=(patch:Partial<AudioSettings>)=>{unlockGameAudio();setSettings(updateAudioSettings(patch))}
-  return <details className="rd-sound-settings">
-    <summary aria-label="ตั้งค่าเสียง" title="ตั้งค่าเสียง"><span aria-hidden="true">{settings.musicEnabled||settings.sfxEnabled?'♫':'♪̸'}</span><small>เสียง</small></summary>
+  return <details ref={detailsRef} className="rd-sound-settings">
+    <summary aria-label="ตั้งค่าเสียง" title="ตั้งค่าเสียง" onClick={() => announceTopbarPopoverOpen('sound')}><span aria-hidden="true">{settings.musicEnabled||settings.sfxEnabled?'♫':'♪̸'}</span><small>เสียง</small></summary>
     <div className="rd-sound-panel" role="group" aria-label="ตั้งค่าเสียงเกม">
       <div className="rd-sound-heading"><b>ตั้งค่าเสียงเกม</b><button type="button" onClick={()=>{playGameSfx('ui');setSettings(updateAudioSettings({musicEnabled:true,sfxEnabled:true,musicVolume:.24,sfxVolume:.58}))}}>คืนค่า</button></div>
       <label className="rd-sound-toggle"><span><b>เพลงพื้นหลัง</b><small>เพลงเมนูและสนามรบ</small></span><input type="checkbox" checked={settings.musicEnabled} onChange={e=>apply({musicEnabled:e.currentTarget.checked})}/></label>
