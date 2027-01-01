@@ -37,6 +37,9 @@ jobs:
       - name: Import 80 original Hard/Extreme enemy sprite sets
         run: npm run import:stage-enemies
 
+      - name: Regenerate all six MHA collaboration characters and 23 playable variants
+        run: node scripts/import-mha-gameplay.mjs
+
       - name: Sync complete LINE Rangers reference catalog
         id: catalog_sync
         run: npm run catalog:sync
