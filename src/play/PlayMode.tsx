@@ -87,6 +87,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [stageBattleId, setStageBattleId] = useState<string | null>(null)
   const [raidBattleId, setRaidBattleId] = useState<string | null>(null)
   const stageRequestId = useRef<string | null>(null)
+  const raidRequestId = useRef<string | null>(null)
 
   useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang === 'jp' ? 'ja' : lang }, [lang])
   useEffect(() => {
@@ -198,7 +199,10 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         })
         if (raidMode) {
           const bossId = targetStage.id.replace(/^guild-raid-/, '')
-          raidChallenge = await startPlayerGuildRaidBattle(bossId, team)
+          const requestId = raidRequestId.current ?? crypto.randomUUID()
+          raidRequestId.current = requestId
+          raidChallenge = await startPlayerGuildRaidBattle(bossId, team, requestId)
+          raidRequestId.current = null
           setRaidBattleId(raidChallenge.battle_id)
         } else {
           const requestId = stageRequestId.current ?? crypto.randomUUID()
@@ -227,6 +231,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     setStageBattleId(null)
     setRaidBattleId(null)
     stageRequestId.current = null
+    raidRequestId.current = null
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
     if (raidMode) { setRaidMode(false); setSelectedStage(null); setStage('guild') }
@@ -261,6 +266,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   }} onStageFail={async battleId => { await failPlayerStageBattle(battleId); setStageBattleId(null) }} onRaidComplete={async (battleId, actionLogs) => {
     const result = await finishPlayerGuildRaidBattle(battleId, actionLogs)
     setRaidBattleId(null)
+    raidRequestId.current = null
     return { won: result.won, damage: result.damage }
   }} onBack={backToSetup} onRestart={() => {
     if (selectedStage) backToSetup()
