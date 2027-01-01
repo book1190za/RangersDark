@@ -863,3 +863,53 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
   .ep-online-count { min-height: 32px; padding: 0 10px; font-size: 10px; }
   .ep-online-count b { font-size: 12px; }
 }
+
+
+/* Final mobile header/overlay correction: remove the fixed-position containing block
+   created by the header blur, and let the two-row mobile header size to its content. */
+.ep-game-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  overflow: visible;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (max-width: 760px) {
+  .ep-game-topbar {
+    height: auto !important;
+    min-height: 64px;
+    flex: 0 0 auto !important;
+    overflow: visible;
+  }
+  .ep-game-body { min-height: 0; }
+  .pwa-install-help {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    width: min(420px, 100%);
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  .rd-sound-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    width: min(320px, calc(100vw - 20px));
+    max-height: min(70dvh, calc(100dvh - 120px - env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 120;
+  }
+}
+
+/* Keep overlay layers in one predictable header stacking context. */
+.ep-topbar-right {
+  position: static !important;
+  z-index: auto !important;
+  isolation: auto !important;
+}
+.pwa-install-wrap,.rd-sound-settings {
+  z-index: auto !important;
+}
