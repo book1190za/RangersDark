@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import './patch-notes.css'
 
 type Category = 'all' | 'gameplay' | 'characters' | 'security' | 'system'
-type Note = { date: string; version: string; title: string; category: Exclude<Category, 'all'>; tag: string; summary: string; items: string[] }
+type PatchCharacter = { id: string; name: string }
+type Note = { date: string; version: string; title: string; category: Exclude<Category, 'all'>; tag: string; summary: string; items: string[]; characters?: PatchCharacter[] }
 
 const notes: Note[] = [
   {
@@ -28,6 +29,7 @@ const notes: Note[] = [
 
   {
     date: '01 JAN 2027', version: 'CHARACTER SKILL EXPLANATION AUDIT', title: 'แสดงวิธีใช้และผลสกิลจริงครบในข้อมูลตัวละคร', category: 'characters', tag: 'SKILL DETAILS',
+    characters: [{id:'u1134h-brown',name:'บราวน์'},{id:'u1136h-moon',name:'มูน'},{id:'u2032h-jessica',name:'เจสสิก้า'},{id:'u2034h-sally',name:'แซลลี่'}],
     summary: 'ปรับข้อมูลสกิลให้แสดงทั้งคำอธิบาย เงื่อนไขเกจ เป้าหมาย และเอฟเฟกต์ที่ระบบต่อสู้ประมวลผลจริง ไม่ซ่อนรายละเอียดเมื่อมีคำบรรยาย',
     items: [
       'แสดงฝ่ายเป้าหมาย จำนวนเป้าหมาย และวิธีเลือกเป้าหมายของสกิล',
@@ -139,6 +141,7 @@ const notes: Note[] = [
 
   {
     date: '01 JAN 2027', version: 'COLLAB SUMMON & COMPLETE ROSTER', title: 'เปิดตู้คอลแลปและใช้งานตัวละครได้ครบ', category: 'characters', tag: 'COLLAB ROSTER',
+    characters: [{id:'u1649h-mi',name:'มิโดริยะ'},{id:'u1651h-al',name:'ออลไมท์'},{id:'u1653h-ba',name:'บาคุโก'},{id:'u1655h-to',name:'โทโดโรกิ'},{id:'u1657h-sh',name:'ชิการาคิ'},{id:'u1658h-ur',name:'อุรารากะ'}],
     summary: 'เปิดตู้ My Hero Academia แยกจากตู้ปกติ พร้อมตรวจสอบและเปิดใช้สกิลของตัวละครที่มีอยู่ในระบบให้ครบ',
     items: [
       'เปิดตู้คอลแลปแบบสุ่ม 1 ครั้งและ 10 ครั้ง โดยใช้การหักเพชรและสุ่มผลจากเซิร์ฟเวอร์',
@@ -255,6 +258,7 @@ const notes: Note[] = [
   },
   {
     date: '01 JAN 2027', version: 'GAMEPLAY UPDATE', title: 'ปรับปรุงเรนเจอร์และศัตรูในด่าน', category: 'characters', tag: 'ROSTER',
+    characters: [{id:'u1134h-brown',name:'บราวน์'},{id:'u1136h-moon',name:'มูน'},{id:'u1137h-cony',name:'โคนี่'},{id:'u1138h-james',name:'เจมส์'}],
     summary: 'แยกบทบาทตัวละครที่ผู้เล่นสะสมออกจากศัตรูแคมเปญให้ชัดเจนขึ้น',
     items: [
       'เพิ่มชุดภาพศัตรูแคมเปญแบบเฉพาะศัตรู 80 ชุด แบ่งเป็นศัตรูทั่วไป มินิบอส และบอส',
@@ -320,6 +324,7 @@ export default function PatchNotes({ onBack }: { onBack: () => void }) {
         <div className="rd-patch-card-rail"><span>{String(visible.length - index).padStart(2, '0')}</span><i /></div>
         <div className="rd-patch-card-main">
           <div className="rd-patch-card-top"><span className={'rd-patch-tag tag-' + note.category}>{note.tag}</span><time>{note.date}</time></div>
+          {note.characters?.length ? <div className="rd-patch-character-strip" aria-label="ตัวละครที่เกี่ยวข้องกับการอัปเดต">{note.characters.map(character => <figure key={character.id}><img src={'/rangers/' + character.id + '/thumb.png'} alt={character.name} loading="lazy" /><figcaption>{character.name}</figcaption></figure>)}</div> : null}
           <div className="rd-patch-title-row"><h3>{note.title}</h3><span className="rd-patch-version">{note.version}</span></div>
           <p className="rd-patch-summary">{note.summary}</p>
           <ul>{note.items.map(item => <li key={item}><i>✦</i><span>{item}</span></li>)}</ul>
