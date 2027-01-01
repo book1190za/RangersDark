@@ -714,8 +714,8 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       }
       battle.gameplayGauge[0] = carryRef.current.gauge
     }
-    return new BattleScene(battle, kits, thumbs, rerender)
-  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection])
+    return new BattleScene(battle, kits, thumbs, rerender, { keepKoVisible: isGuildRaid })
+  }, [formation, kits, thumbs, seed, rerender, data, rules, stageDef, enemies, waveIndex, collection, isGuildRaid])
 
   // เปิดให้เครื่องมือตรวจภาพเรียก scene ได้ (เช่นสั่งเดินเฟรมแล้วดัมพ์ภาพ) — ใช้ตอนพัฒนา
   useEffect(() => {
