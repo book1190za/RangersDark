@@ -10,6 +10,9 @@ assert.ok(source.includes('<Effects effects={c.skill.effects} />'), 'signature s
 assert.ok(source.includes('Available at 100%') && source.includes('เกจเต็ม'), 'skill gauge instructions must be explicit')
 assert.ok(source.includes('c.skill.target.count') && source.includes('selectorLabel(c.skill.target.selector)'), 'target count and target-selection rules must be visible')
 assert.ok(source.includes('hasValueToken'), 'effect formatter must avoid repeating percentage values')
+const effectSection = schema.match(/export const EFFECT_TYPES = \\[([\\s\\S]*?)\\] as const/)?.[1] ?? ''
+const effectTypes = [...effectSection.matchAll(/'([^']+)'/g)].map(match => match[1])
+for (const type of effectTypes) assert.ok(source.includes(type + ":[") || source.includes(type + ": ["), 'localized effect label missing: ' + type)
 assert.ok(!source.includes('authored(c.skill.description) ? <p className="ep-authored-description">{c.skill.description}</p> : <>'), 'authored descriptions must not hide skill mechanics')
 const ids = classFiles.map(name => name.replace(/\.json$/,''))
 assert.equal(ids.length,36,'all checked-in character class definitions must be audited')
