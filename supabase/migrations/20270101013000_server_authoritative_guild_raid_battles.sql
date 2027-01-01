@@ -196,6 +196,7 @@ declare
   v_member public.guild_members%rowtype;
   v_guild public.guilds%rowtype;
   v_cycle public.guild_raid_cycles%rowtype;
+  v_cycle_id uuid;
   v_hp_total bigint;
   v_score public.guild_raid_scores%rowtype;
   v_contribution public.guild_raid_contributions%rowtype;
@@ -210,8 +211,15 @@ begin
     raise exception 'invalid guild raid result';
   end if;
 
-  -- Match the weekly-cycle lock order used by start/sync before locking battle/member rows.
-  perform private.ensure_guild_raid_cycle();
+  -- Read the challenge cycle, then take a compatible shared cycle lock before row locks.
+  select cycle_id into v_cycle_id
+  from public.player_guild_raid_battles
+  where battle_id = p_battle_id and user_id = p_user_id;
+  if not found then raise exception 'guild raid challenge not found'; end if;
+  select * into strict v_cycle
+  from public.guild_raid_cycles
+  where id = v_cycle_id
+  for share;
 
   select * into v_battle
   from public.player_guild_raid_battles
@@ -228,10 +236,6 @@ begin
   where user_id = p_user_id and guild_id = v_battle.guild_id
   for update;
   if not found then raise exception 'คุณไม่ได้เป็นสมาชิกกิลนี้แล้ว'; end if;
-  select * into strict v_cycle
-  from public.guild_raid_cycles
-  where id = v_battle.cycle_id
-  for update;
   if v_cycle.status <> 'active' or v_cycle.ends_at <= now() or v_cycle.boss_id <> v_battle.boss_id then
     raise exception 'กิลเรดรอบนี้สิ้นสุดหรือเปลี่ยนบอสแล้ว';
   end if;
