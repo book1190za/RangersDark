@@ -7,8 +7,7 @@ import { stageDropFor, stageRewardsFor, stageGuaranteedItemsFor, STAGE_DROP_ITEM
 import { energyCostForStage, energyTimeToNext, loadProfile, type Profile } from './profile'
 
 const localized = (names: { en?: string | null; th?: string | null; zh?: string | null; jp?: string | null }, fallback: string) => {
-  const lang = getLang()
-  return names[lang] || names.en || names.th || names.zh || names.jp || fallback
+  return names.th?.trim() || fallback
 }
 const stageName = (s: GameplayStage) => localized(s.names, s.id)
 const enemyName = (e: GameplayEnemy) => localized(e.names, e.id)
