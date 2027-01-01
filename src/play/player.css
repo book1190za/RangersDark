@@ -903,3 +903,13 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
     z-index: 120;
   }
 }
+
+/* Keep overlay layers in one predictable header stacking context. */
+.ep-topbar-right {
+  position: static !important;
+  z-index: auto !important;
+  isolation: auto !important;
+}
+.pwa-install-wrap,.rd-sound-settings {
+  z-index: auto !important;
+}
