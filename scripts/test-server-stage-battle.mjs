@@ -105,8 +105,13 @@ if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w
 }
 const badTarget = [{ waveIndex: 0, actions: [{ ...logs[0].actions[0], targetUid: '0-front-0' }] }, logs[1]]
 let rejected = false
-try { simulateStageBattle({ ...input, actionLogs: badTarget }) } catch { rejected = true }
+let targetDiagnostic = ''
+try { simulateStageBattle({ ...input, actionLogs: badTarget }) } catch (error) {
+  rejected = true
+  targetDiagnostic = error instanceof Error ? error.message : String(error)
+}
 if (!rejected) throw new Error('invalid target was accepted')
+assert.ok(targetDiagnostic.includes('selectableTargetUids') && targetDiagnostic.includes('targetUid') && targetDiagnostic.includes('eligiblePlayerActors'), 'invalid target failures must include safe replay-state diagnostics')
 const unowned = { ...input, team: [{ ...input.team[0], characterId: 'not-owned' }], actionLogs: logs }
 rejected = false
 try { simulateStageBattle(unowned) } catch { rejected = true }
@@ -143,8 +148,13 @@ assert.equal(autoFallback.winner, 0, 'server must complete a truncated but expli
 assert.equal(autoFallback.waves[0].actionsUsed, fallbackLogs[0].actions.length, 'server-generated AUTO turns must not be counted as recorded player actions')
 const truncatedManual = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0], automated: false }] }]
 rejected = false
-try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: truncatedManual }) } catch { rejected = true }
+let missingActionDiagnostic = ''
+try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: truncatedManual }) } catch (error) {
+  rejected = true
+  missingActionDiagnostic = error instanceof Error ? error.message : String(error)
+}
 assert.ok(rejected, 'server must continue rejecting incomplete manual action logs')
+assert.ok(missingActionDiagnostic.includes('recordedActionCount') && missingActionDiagnostic.includes('eligiblePlayerActors'), 'missing-action failures must include safe replay-state diagnostics')
 
 // Auto replay must honor the exact legal action/target captured by the live battle,
 // rather than re-running AI and rejecting a different tie-break/RNG outcome.
