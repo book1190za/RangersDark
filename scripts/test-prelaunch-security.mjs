@@ -217,7 +217,7 @@ assert.ok(raidClientApi.includes("action: 'raid_start'") && raidClientApi.includ
 const guildPageRaid = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPageRaid.includes('const RAID_COMBAT_READY = true'), 'guild raid must only be enabled when server replay is connected')
 const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
-assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid must submit action logs rather than client damage')
+assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)'), 'guild raid must submit action logs rather than client damage')
 assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
 assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
 
