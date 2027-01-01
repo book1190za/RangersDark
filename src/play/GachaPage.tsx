@@ -33,6 +33,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const [notice,setNotice]=useState('')
  const [serverReady,setServerReady]=useState(false)
  const gearRequestId=useRef<string|null>(null)
+ const gearRequestCount=useRef<number|null>(null)
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
  const summonCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&isNormalGachaEligible(row.gameplayCharacter.id)),[characters])
  const collabCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&isCollabGachaCharacter(row.gameplayCharacter.id)),[characters])
@@ -46,8 +47,10 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
   setNotice('')
   try{
    if(tab==='gear'){
+    if(gearRequestId.current&&gearRequestCount.current!==count){setNotice(lang==='th'?'กรุณาลองส่งคำขอสุ่มเกียร์เดิมให้สำเร็จก่อนเปลี่ยนจำนวนครั้ง':'Retry the previous gear summon with the same count before starting a different pull.');return}
     const requestId=gearRequestId.current??crypto.randomUUID()
     gearRequestId.current=requestId
+    gearRequestCount.current=count
     const response=await summonServerGear(count,requestId)
     const classToCharacter=Object.fromEntries(data.map(item=>[item.playId,item.gameplayCharacter.id]))
     applyServerGear(response.gear,response.equipment,response.inventory,classToCharacter)
@@ -64,6 +67,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     })
     setResults(out);setRevealed(0);setRevealing(out.length>0)
     gearRequestId.current=null
+    gearRequestCount.current=null
     return
    }
    if(summonCharacters.length!==10){setNotice(lang==='th'?'ข้อมูลตัวละครในตู้ยังโหลดไม่ครบ จึงปิดการสุ่มเพื่อป้องกันการได้รับตัวละครที่แสดงผลไม่ได้':'The full normal banner roster is not loaded. Summoning is paused to prevent invisible rewards.');return}
