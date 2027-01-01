@@ -20,8 +20,8 @@ assert.ok(edgeEntry.includes('[player-stage-battle] request failed'), 'failed re
 assert.match(playerCss, /@media \(max-width: 760px\)[\s\S]*?\.ep-game-topbar[\s\S]*?display: grid/, 'game header must stack its controls on narrow viewports')
 assert.match(playerCss, /\.ep-topbar-right[\s\S]*?flex-wrap:wrap/, 'game header controls must wrap instead of overflowing')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle({'), 'Edge Function must replay Guild Raid battles through the shared engine')
-const raidTimerRule = playerCss.match(/\.ep-raid-timer\\s*\\{([^}]*)\\}/s)?.[1] ?? ''
-const raidTimerZ = Number(raidTimerRule.match(/z-index:\\s*(\\d+)/)?.[1] ?? 0)
+const raidTimerRule = playerCss.match(/\.ep-raid-timer\s*\{([^}]*)\}/s)?.[1] ?? ''
+const raidTimerZ = Number(raidTimerRule.match(/z-index:\s*(\d+)/)?.[1] ?? 0)
 assert.ok(raidTimerZ > 1000, 'Guild Raid countdown must render above the sticky game header (z-index 1000)')
 assert.equal((edgeEntry.match(/type StageTeamSlot =/g) ?? []).length, 1, 'Edge Function StageTeamSlot declaration must be unique')
 assert.equal((edgeEntry.match(/type StageWaveActionLog =/g) ?? []).length, 1, 'Edge Function StageWaveActionLog declaration must be unique')
