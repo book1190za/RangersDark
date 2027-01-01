@@ -189,7 +189,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       }
 
       if (actor.team === 0) {
-        const entry = waveLog.actions[actionIndex++]
+        const entry = waveLog.actions[actionIndex]
         if (!entry) {
           // AUTO may finish a player turn in the live scene without a matching
           // recorded action when client/server turn resolution diverges. Only
@@ -204,6 +204,11 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           battle.endTurn(actor)
           continue
         }
+        actionIndex += 1
+        // The live AUTO controller calls planAuto before executing and recording its choice.
+        // Even though the server replays the recorded action/target (never a fresh AI choice),
+        // it must consume the same RNG draws or later enemy turns drift and valid wins can fail.
+        if (entry.automated) battle.planAuto(actor)
         assert(entry.actorUid === actor.uid, 'player actor order mismatch')
         const action = entry.action
         assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')

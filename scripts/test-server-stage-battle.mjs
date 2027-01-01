@@ -10,6 +10,10 @@ const playerCss = await readFile('src/play/player.css', 'utf8')
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
 assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
+const replaySource = await readFile('src/play/stageBattleSimulation.ts', 'utf8')
+const edgeReplaySource = await readFile('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'utf8')
+assert.ok(replaySource.includes('if (entry.automated) battle.planAuto(actor)'), 'server replay must consume the same AUTO RNG draws as the live client')
+assert.ok(edgeReplaySource.includes('if (entry.automated) battle.planAuto(actor)'), 'Edge replay copy must preserve AUTO RNG synchronization')
 assert.ok(edgeEntry.includes('searchParams.set("v", crypto.randomUUID())'), 'server replay bundle URL must be cache-busted per isolate so stale simulator builds cannot reject valid wins')
 assert.ok(edgeEntry.includes('cache: "no-store"'), 'server replay bundle fetch must bypass intermediary caches')
 assert.ok(edgeEntry.includes('[player-stage-battle] request failed'), 'failed result submissions must leave a safe diagnostic in function logs')
@@ -136,7 +140,7 @@ const autoFallback = simulateStageBattle({ ...input, stage: fallbackStage, enemi
 const edgeAutoFallback = simulateEdgeStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
 assert.deepEqual(edgeAutoFallback, autoFallback, 'Edge AUTO fallback must match client replay')
 assert.equal(autoFallback.winner, 0, 'server must complete a truncated but explicitly AUTO replay deterministically')
-assert.ok(autoFallback.waves[0].actionsUsed > fallbackLogs[0].actions.length, 'AUTO fallback test must exercise missing recorded turns')
+assert.equal(autoFallback.waves[0].actionsUsed, fallbackLogs[0].actions.length, 'server-generated AUTO turns must not be counted as recorded player actions')
 const truncatedManual = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0], automated: false }] }]
 rejected = false
 try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: truncatedManual }) } catch { rejected = true }
