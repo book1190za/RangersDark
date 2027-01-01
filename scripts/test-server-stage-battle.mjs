@@ -140,7 +140,7 @@ const autoFallback = simulateStageBattle({ ...input, stage: fallbackStage, enemi
 const edgeAutoFallback = simulateEdgeStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: fallbackLogs })
 assert.deepEqual(edgeAutoFallback, autoFallback, 'Edge AUTO fallback must match client replay')
 assert.equal(autoFallback.winner, 0, 'server must complete a truncated but explicitly AUTO replay deterministically')
-assert.ok(autoFallback.waves[0].actionsUsed > fallbackLogs[0].actions.length, 'AUTO fallback test must exercise missing recorded turns')
+assert.equal(autoFallback.waves[0].actionsUsed, fallbackLogs[0].actions.length, 'server-generated AUTO turns must not be counted as recorded player actions')
 const truncatedManual = [{ waveIndex: 0, actions: [{ ...autoLogs[0].actions[0], automated: false }] }]
 rejected = false
 try { simulateStageBattle({ ...input, stage: fallbackStage, enemies: [fallbackEnemy], actionLogs: truncatedManual }) } catch { rejected = true }
