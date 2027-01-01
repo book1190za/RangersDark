@@ -30,7 +30,7 @@ assert.match(lobby, /profile\.exp \/ expNeed/, 'lobby EXP bar must reflect synch
 // Ranger EXP: UI and database must agree on the 100 + level*50 threshold.
 const rangerThreshold = level => 100 + level * 50
 for (let level = 1; level < 60; level++) assert.equal(rangerThreshold(level), 100 + level * 50)
-assert.match(collection, /heroExpToNext\s*=\s*\(level: number\) => 100 \+ Math\.max\(1, Math\.min\(59, level\)\) \* 50/)
+assert.match(collection, /heroExpToNext\s*=\s*\(level: number\): number => 100 \+ Math\.max\(1, Math\.min\(59, level\)\) \* 50/)
 assert.match(campaignSql, /v_hero_exp := v_character\.exp \+ 120;[\s\S]*?v_threshold := 100 \+ v_hero_level \* 50;/)
 assert.match(campaignSql, /set level = v_hero_level, exp = v_hero_exp/)
 assert.match(campaignSql, /'hero_exp_each', 120/)
