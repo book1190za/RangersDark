@@ -53,7 +53,7 @@ begin
   if coalesce(auth.jwt()->>'role', '') <> 'service_role' then
     raise exception 'server role required';
   end if;
-  if p_user_id is null or p_request_id is null or p_boss_id is null
+  if p_user_id is null or p_request_id is null or p_boss_id is null or p_team is null
      or p_seed is null or p_seed < 0 or p_seed > 4294967295
      or jsonb_typeof(p_team) <> 'array'
      or jsonb_array_length(p_team) not between 1 and 3 then
