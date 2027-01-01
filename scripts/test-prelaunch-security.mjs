@@ -55,6 +55,9 @@ for (const assetId of dedicatedBossAssets) {
 const guildApi = await fs.readFile(new URL('../src/play/guildApi.ts', import.meta.url), 'utf8')
 assert.ok(guildApi.includes('SERVER_AUTHORITATIVE_RAID_DISABLED'), 'client must not submit browser-calculated raid damage')
 assert.ok(!guildApi.includes("rpc('guild_raid_attack'"), 'client must not call the old client-damage RPC')
+const battleUi = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
+assert.ok(battleUi.includes("raidError ? 'GUILD RAID NOT SUBMITTED' : 'GUILD RAID CLEAR'"), 'failed raid submission must never display a success heading')
+assert.ok(battleUi.includes("ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล"), 'failed raid submission must explain that no score was recorded')
 
 const guildPage = await fs.readFile(new URL('../src/play/GuildPage.tsx', import.meta.url), 'utf8')
 assert.ok(guildPage.includes('กำลังปรับระบบต่อสู้ฝั่งเซิร์ฟเวอร์'), 'Guild UI must explain why raid combat is temporarily unavailable')
