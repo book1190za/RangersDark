@@ -181,6 +181,34 @@ export async function initializeServerProgress(): Promise<ServerProgressSnapshot
   return result
 }
 
+
+export type ServerSummonDraw = {
+  kind: 'gold' | 'ranger'
+  amount?: number
+  character_id?: string
+  is_new?: boolean
+  rarity: number
+}
+export type ServerSummonResponse = {
+  request_id: string
+  results: ServerSummonDraw[]
+  profile: ServerProgressSnapshot['profile']
+}
+
+/** Charge currency and award normal-banner draws atomically on the server. */
+export async function summonServerCharacters(count: 1 | 10, requestId: string): Promise<ServerSummonResponse> {
+  const session = await validSession()
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
+  const result = await request('/rest/v1/rpc/player_summon', {
+    method: 'POST',
+    body: JSON.stringify({ p_count: count, p_request_id: requestId }),
+  }, session.access_token) as ServerSummonResponse
+  if (!result?.profile || result.profile.user_id !== session.user.id || !Array.isArray(result.results) || result.results.length !== count) {
+    throw new Error('ผลการสุ่มจากเซิร์ฟเวอร์ไม่ถูกต้อง')
+  }
+  return result
+}
+
 export async function syncPlayerSave(_mode: 'login' | 'push' = 'login'): Promise<'local-only'> {
   const session = await validSession()
   if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
