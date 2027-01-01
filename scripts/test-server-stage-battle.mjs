@@ -121,6 +121,26 @@ const autoLogs = [
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
 
+// Auto replay must honor the exact legal action/target captured by the live battle,
+// rather than re-running AI and rejecting a different tie-break/RNG outcome.
+const twoTargetStage = {
+  ...stage,
+  id: 'auto-target-replay-test',
+  waves: [{ id: 'wave_auto', enemies: [
+    { enemyId: 'weak-enemy', slot: 'front-0' },
+    { enemyId: 'weak-enemy', slot: 'front-1' },
+  ] }],
+}
+const recordedAuto = simulateStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: true },
+  ] }],
+})
+assert.equal(recordedAuto.winner, 0, 'server replay must accept a recorded legal auto target even when AI tie-breaking would pick another target')
+
 const raidStage = { ...stage, id: 'guild-raid-test', waves: [stage.waves[0]] }
 const raidWin = simulateStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
 const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, actionLogs: [logs[0]] })
