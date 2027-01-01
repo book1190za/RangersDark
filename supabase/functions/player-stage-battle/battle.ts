@@ -1088,6 +1088,8 @@ export class Battle {
   endTurn(u: Unit): void {
     if (this.usesGameplayPhases) {
       this.gameplayActed.add(u.uid)
+      // Keep the Edge replay engine's Gameplay V1 turn cap identical to the live client.
+      if (this.turn >= TURN_LIMIT && this.winner === null) this.timeUp()
       return
     }
     for (const r of this.reserves[u.team]) if ((this.reserveCd[r.uid] ?? 0) > 0) this.reserveCd[r.uid]--
