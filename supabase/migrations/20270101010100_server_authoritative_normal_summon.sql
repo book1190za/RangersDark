@@ -31,6 +31,7 @@ declare
   v_gem_cost bigint;
   v_amount integer;
   v_rarity integer;
+  v_roll double precision;
   v_i integer;
   v_result jsonb;
 begin
@@ -111,9 +112,10 @@ begin
       if not v_is_new then
         v_gold_delta := v_gold_delta + 1000;
       end if;
+      v_roll := random();
       v_rarity := case
-        when random() < 0.05 then 5
-        when random() < 0.25 then 4
+        when v_roll < 0.05 then 5
+        when v_roll < 0.25 then 4
         else 3
       end;
       v_draws := v_draws || jsonb_build_array(jsonb_build_object(
