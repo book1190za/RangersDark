@@ -7,7 +7,7 @@ import path from 'node:path'
 const output = path.resolve('node_modules/.tmp-player-roster.mjs')
 try {
   await build({ entryPoints: ['src/play/playerRoster.ts'], bundle: true, format: 'esm', platform: 'node', outfile: output, logLevel: 'silent' })
-  const { buildPlayerRoster, groupPlayerCharacters, cleanFormation, placeClass, emptyTeam, SLOT_KEYS, MAX_BATTLE_RANGERS } = await import(pathToFileURL(output))
+  const { buildPlayerRoster, filterOwnedRoster, groupPlayerCharacters, cleanFormation, placeClass, emptyTeam, SLOT_KEYS, MAX_BATTLE_RANGERS } = await import(pathToFileURL(output))
   const read = async file => JSON.parse(await readFile(file, 'utf8'))
   const brown = await read('data/game/characters/brown.json')
   const cony = await read('data/game/characters/cony.json')
@@ -24,6 +24,9 @@ try {
   const rows = buildPlayerRoster(catalog, assets, configs)
   assert.deepEqual(rows.map(r => r.playId), [cls.id, alt.id, disabledSkillClass.id], 'unsupported skills do not remove otherwise playable characters; asset-only, orphan, missing-asset, Leonard and frog rows stay hidden')
   assert.equal(groupPlayerCharacters(rows).length, 1, 'two classes on one asset remain one character')
+  assert.deepEqual(filterOwnedRoster(rows, ['brown']).map(r => r.playId), [cls.id, alt.id, disabledSkillClass.id], 'owned character exposes its valid classes')
+  assert.deepEqual(filterOwnedRoster(rows, []).map(r => r.playId), [], 'unowned catalog characters never enter battle roster')
+  assert.deepEqual(filterOwnedRoster(rows, ['cony']).map(r => r.playId), [], 'owning another character does not unlock this character');
   assert.equal(rows[1].config.stats.atk, 321, 'each class retains its own combat data')
   assert.equal(rows[0].config.stats.def, 0, 'legacy defense is neutralized')
   assert.equal(buildPlayerRoster({ ...catalog, classes: [enemyOnlyClass] }, assets, configs).length, 0, 'enemy-only assets never enter the player roster even if mistakenly approved')
