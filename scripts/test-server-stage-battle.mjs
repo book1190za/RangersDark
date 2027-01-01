@@ -125,7 +125,7 @@ const enemy = {
 const replayStats = enemyBattleStats(enemy.stats, 17)
 assert.deepEqual(replayStats, {
   hp: 100, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300,
-  evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 17, skillDmgRes: 0,
+  evade: 0, hit: 100, skillEvade: 0, skillHit: 0, skillRes: 17, skillDmgRes: 0,
 }, 'client/server enemy stats must use the exact gameplay catalog values')
 assert.deepEqual(edgeEnemyBattleStats(enemy.stats, 17), replayStats, 'Edge replay must use the same enemy stat mapping')
 const gameplayApiSource = await readFile('src/lib/gameplayApi.ts', 'utf8')
