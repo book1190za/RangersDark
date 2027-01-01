@@ -94,7 +94,7 @@ export const SUPPORT_SKILL_EFFECT_TYPES = [
 
 export const IMPLEMENTED_EFFECT_TYPES = [
   'damage', 'fixedDamage', 'damageOverTime', 'poison', 'deadlyPoison',
-  'attackDown', 'skillResDown', 'skillEvadeDown', 'evadeDown', 'skillHitDown',
+  'attackDown', 'skillResDown', 'skillEvadeDown', 'evadeDown', 'skillHitDown', 'speedDown', 'speedUp',
   'skillHitUp', 'skillEvadeUp', 'evadeUp', 'breakInvincible',
   'critRateDown', 'critDamageDown', 'hitRateDown', 'vulnerable', 'stun',
   'silence', 'healingDown', 'dispelBuffs', 'removeShield', 'shield', 'heal',

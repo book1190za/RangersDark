@@ -40,7 +40,16 @@
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
+    "effects": [
+      {
+        "type": "breakInvincible"
+      },
+      {
+        "type": "stun",
+        "value": 100,
+        "duration": 1
+      }
+    ],
     "source": {
       "provider": "LINE Rangers reference catalog",
       "code": "hsk1138_james",
@@ -101,5 +110,5 @@
     }
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

@@ -40,7 +40,23 @@
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
+    "effects": [
+      {
+        "type": "skillEvadeUp",
+        "value": 25,
+        "duration": 2
+      },
+      {
+        "type": "evadeUp",
+        "value": 25,
+        "duration": 2
+      },
+      {
+        "type": "speedUp",
+        "value": 15,
+        "duration": 2
+      }
+    ],
     "source": {
       "provider": "LINE Rangers reference catalog",
       "code": "hsk1137_cony",
@@ -121,5 +137,5 @@
     }
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

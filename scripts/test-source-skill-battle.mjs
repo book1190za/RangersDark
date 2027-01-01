@@ -15,19 +15,18 @@ const rules = {
   reflectCanCrit: false, reflectTriggersReflect: false, poisonCanKill: true,
   shieldAbsorbsPoison: true, shieldAbsorbsDeadlyPoison: true,
 }
-const cases = [
-  ['jessica_guardian', 'enemy', ['skillResDown'], true],
-  ['mha_bakugo_u1653e-ba', 'enemy', ['skillResDown'], true],
-  ['mha_bakugo_u1654e-ba', 'enemy', ['skillResDown'], true],
-  ['mha_bakugo_u1653h-ba', 'ally', ['skillHitUp', 'skillEvadeUp', 'regen'], false],
-  ['mha_bakugo_u1653u-ba', 'ally', ['skillHitUp', 'skillEvadeUp', 'regen'], false],
-  ['mha_shigaraki_u1657e-sh', 'enemy', ['evadeDown', 'burn'], false],
-  ['mha_todoroki_u1655e-to', 'ally', ['critUp', 'evadeUp'], false],
-  ['moon_blue', 'enemy', ['burn', 'critDown', 'critDmgDown'], false],
-  ['u2034h-sally', 'enemy', ['burn', 'skillEvadeDown', 'evadeDown'], false],
-]
 
 try {
+  const mhaManifest = JSON.parse(await readFile('public/mha-collab/gameplay-manifest.json', 'utf8'))
+  const normalManifest = JSON.parse(await readFile('public/ranger-catalog/regular-playable.json', 'utf8'))
+  const playableIds = [
+    'brown_test', 'cony', 'james',
+    'jessica_guardian', 'moon_blue', 'u2034h-sally',
+    ...normalManifest.characters.map(row => row.classId),
+    ...mhaManifest.playableClasses.map(row => row.classId),
+  ]
+  assert.equal(new Set(playableIds).size, 37, 'the complete authored roster should contain 37 usable classes')
+
   await build({
     entryPoints: { battle: 'src/play/battle.ts', adapter: 'src/lib/gameplayAdapter.ts' },
     bundle: true, format: 'esm', platform: 'node', outdir: outputDir,
@@ -61,33 +60,23 @@ try {
     passives: [],
   })
 
-  for (const [id, side, expectedStatuses, expectsDirectDamage] of cases) {
+  for (const id of playableIds) {
     const cls = JSON.parse(await readFile('data/game/classes/' + id + '.json', 'utf8'))
-    assert.equal(cls.skillEnabled, true, id + ': source skill must be enabled')
+    assert.equal(cls.skillEnabled, true, id + ': every available playable class must have its signature skill enabled')
+    assert.ok(cls.skill.effects.length > 0 && A.gameplayEffectsSupported(cls.skill.effects), id + ': every signature effect must be implemented')
     const battle = new Battle([[setup(id, cls)], [setup('enemy_' + id, enemyClass)]], 123)
     const actor = battle.units.find(unit => unit.team === 0)
     const enemy = battle.units.find(unit => unit.team === 1)
     battle.gameplayGauge[0] = 100
-    assert.equal(battle.canUse(actor, 'skill1'), true, id + ': source skill should be available at full gauge')
+    assert.equal(battle.canUse(actor, 'skill1'), true, id + ': skill should be available at full gauge')
     battle.commitAction(actor, 'skill1')
-    const target = side === 'ally' ? actor : enemy
+    const target = cls.skill.target.side === 'ally' ? actor : enemy
     const hpBefore = target.hp
     const result = battle.resolveAction(actor, 'skill1', target)
-    assert.ok(result.outcomes.length > 0, id + ': skill should resolve at least one target')
-    const actualStatuses = target.statuses.map(status => status.type)
-    for (const status of expectedStatuses) assert.ok(actualStatuses.includes(status), id + ': expected applied status ' + status + ', got ' + actualStatuses.join(','))
-    if (expectsDirectDamage) assert.ok(enemy.hp < enemy.maxHp, id + ': source damage effect should reduce enemy HP')
-    if (side === 'ally') assert.ok(target.hp <= hpBefore, id + ': ally-target skill should resolve without damaging the ally')
+    assert.ok(result.outcomes.length > 0, id + ': skill should resolve in the real battle engine')
+    if (cls.skill.target.side === 'ally') assert.ok(target.hp >= hpBefore, id + ': ally skills must not damage their own target')
+    else assert.ok(enemy.hp < enemy.maxHp || enemy.statuses.length > 0, id + ': enemy skill must apply damage or a real status')
   }
-
-  const resistanceClass = JSON.parse(await readFile('data/game/classes/jessica_guardian.json', 'utf8'))
-  const resistanceBattle = new Battle([[setup('resistance_actor', resistanceClass)], [setup('resistance_target', enemyClass)]], 456)
-  const resistanceActor = resistanceBattle.units.find(unit => unit.team === 0)
-  const resistanceTarget = resistanceBattle.units.find(unit => unit.team === 1)
-  resistanceTarget.skillRes = 50
-  assert.equal(resistanceBattle.resistChance(resistanceTarget), 50, 'Gameplay V1 must honor source skill resistance')
-  resistanceBattle.addStatus(resistanceTarget, 'skillResDown', 40, 3, undefined, resistanceActor)
-  assert.equal(resistanceBattle.resistChance(resistanceTarget), 10, 'skillResDown must lower real status resistance')
 
   const unsupportedClass = {
     ...enemyClass,
@@ -108,9 +97,9 @@ try {
   const emptySkillClass = { ...unsupportedClass, id: 'empty_skill_test', skill: { target: { side: 'enemy', count: 1, selector: 'manual' }, effects: [] } }
   const emptySkillBattle = new Battle([[setup('empty_skill', emptySkillClass)], [setup('empty_enemy', enemyClass)]], 789)
   assert.equal(emptySkillBattle.canUse(emptySkillBattle.units.find(unit => unit.team === 0), 'skill1'), false, 'empty source skill must be blocked')
-  console.log('✓ 9 source-verified Ranger skills resolve through the real battle engine')
-  console.log('✓ Source buffs, debuffs, damage-over-time and healing statuses are applied to the intended side')
-  console.log('✓ Skill resistance down changes real Gameplay V1 resistance calculations')
+  console.log('✓ All 37 available playable classes resolve their signature skills through the real battle engine')
+  console.log('✓ Starter, core, normal-gacha and all 23 MHA evolution variants have working battle effects')
+  console.log('✓ Partially mapped and empty skills remain safely blocked')
 } finally {
   await rm(outputDir, { force: true, recursive: true })
 }

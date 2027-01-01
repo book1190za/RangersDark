@@ -38,7 +38,22 @@
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
+    "effects": [
+      {
+        "type": "heal",
+        "value": 20
+      },
+      {
+        "type": "speedUp",
+        "value": 25,
+        "duration": 2
+      },
+      {
+        "type": "damageReduction",
+        "value": 25,
+        "duration": 2
+      }
+    ],
     "source": {
       "provider": "LINE Rangers reference catalog",
       "code": "hsk1134_brown",
@@ -119,5 +134,5 @@
     }
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

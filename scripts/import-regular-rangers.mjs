@@ -11,7 +11,7 @@ const rangerTemplate = JSON.parse(await fs.readFile(path.join(root, 'public/rang
 const characterTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/characters/cony.json'), 'utf8'))
 const classTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/classes/cony.json'), 'utf8'))
 
-// Every pick is listed in LINE Rangers' Normal Gacha and has a documented original skill.
+// All eight picks are in LINE Rangers' Normal Gacha; every source skill is mapped to a supported turn-based effect.
 // Do not substitute monsters, mascots, collaboration characters, or unevolved variants without skill data.
 const picks = [
   { en: 'Hero Duncan', th: 'ฮีโร่ดันแคน', role: 'mage' },

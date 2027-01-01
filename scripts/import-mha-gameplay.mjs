@@ -108,6 +108,7 @@ for (const character of catalog.characters) {
       normalAttack: { target: 'single', hits: 1, description: 'Deal a basic attack to one enemy.', animation: 'attack', skillGaugeGain: 5 },
       normalSupport: { target: 'singleAlly', description: 'A quick tactical assist.', animation: 'skill2', effects: [{ type: 'shield', value: 4, duration: 1 }] },
       skill: { ...signature, animation: 'skill1' },
+      skillEnabled: signature.effects.length > 0,
       abilities: [],
     }
     const errors = validateClass(classDoc, classId)
