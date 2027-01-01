@@ -163,6 +163,7 @@ for (const fragment of [
   'create or replace function private.player_guild_raid_start',
   'create or replace function private.player_guild_raid_finish',
   'create or replace function private.player_guild_raid_fail',
+  'grant execute on function private.ensure_guild_raid_cycle() to service_role',
   "coalesce(auth.jwt()->>'role', '') <> 'service_role'",
   'daily_attempts >= 3',
   'grant execute on function public.player_guild_raid_start',
