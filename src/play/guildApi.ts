@@ -74,12 +74,6 @@ export async function leaveGuild(): Promise<void> { await rpc('guild_leave') }
 export async function manageGuildMember(userId: string, action: 'promote' | 'demote' | 'kick'): Promise<void> {
   await rpc('guild_manage_member', { p_target: userId, p_action: action })
 }
-export async function attackGuildBoss(_clientDamage?: number): Promise<{ damage: number; remaining_hp: number; boss_hp: number; daily_attempts: number; daily_limit: number }> {
-  // Never trust damage calculated in the browser. The database RPC is revoked
-  // until a server-side deterministic replay validates the actual battle.
-  throw new Error('SERVER_AUTHORITATIVE_RAID_DISABLED: ระบบกิลเรดจะเปิดอีกครั้งเมื่อเซิร์ฟเวอร์ตรวจสอบผลการต่อสู้ได้')
-}
-
 /**
  * Claim weekly guild raid rewards into the canonical server-owned gem wallet.
  * The RPC marks each reward claimed and credits the wallet atomically, so
