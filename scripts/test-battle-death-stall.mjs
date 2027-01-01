@@ -25,6 +25,13 @@ assert.ok(waveBlock.indexOf('state.t += dt') < waveBlock.indexOf('pendingDeaths.
 assert.match(waveBlock, /v\.gone = true[\s\S]*v\.dying = null[\s\S]*deferredDeathUntil\.delete/,
   'expired KO visuals must be cleaned up so wave progression can continue')
 
+const runStart = source.indexOf('private stepRun(dt: number): void')
+const runEnd = source.indexOf('\\n  // ── คลิกเลือกเป้า', runStart)
+assert.ok(runStart >= 0 && runEnd > runStart, 'stepRun implementation must exist')
+const runBlock = source.slice(runStart, runEnd)
+assert.match(runBlock, /this\\.keepKoVisible \\|\\| r\\.actor\\.unit\\.alive[\\s\\S]*this\\.resolveRun\\(r\\)[\\s\\S]*this\\.shots = this\\.shots\\.filter/,
+  'a stuck Guild Raid projectile must resolve once and release its KO actor after the watchdog')
+
 const paintStart = source.indexOf('private paintUnit(ctx: CanvasRenderingContext2D, v: UnitView): void')
 const paintEnd = source.indexOf('\n  private ', paintStart + 1)
 assert.ok(paintStart >= 0 && paintEnd > paintStart, 'paintUnit implementation must exist')
@@ -37,4 +44,5 @@ assert.match(paintBlock, /v\.dying !== null && v\.dying > DEATH_KNOCK_SEC && !th
   'Guild Raid KO sprites must remain drawable after the death animation')
 
 console.log('✓ battle actor KO cannot strand an action in act')
+console.log('✓ Guild Raid KO sprites have animation fallback and projectile watchdog')
 console.log('✓ wave exit has a bounded KO-animation fallback')
