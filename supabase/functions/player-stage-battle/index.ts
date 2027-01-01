@@ -1,4 +1,4 @@
-import { simulateStageBattle, type StageReplayInput, type StageTeamSlot, type StageWaveActionLog } from "@rangersdark/stage-sim";
+import { simulateStageBattle, type StageReplayInput, type StageTeamSlot, type StageWaveActionLog } from "./stageBattleSimulation.ts";
 
 const SITE = "https://rangersdark.pages.dev";
 const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
