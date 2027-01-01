@@ -526,7 +526,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const rerender = useCallback(() => force(n => n + 1), [])
   const [waveIndex, setWaveIndex] = useState(0)
   const [stageComplete, setStageComplete] = useState(false)
-  useEffect(() => { setMusicScene(stage === 'battle' && !stageComplete ? 'battle' : 'lobby') }, [stage, stageComplete])
+  useEffect(() => { setMusicScene(stageComplete ? 'lobby' : 'battle') }, [stageComplete])
   const [autoNextCountdown, setAutoNextCountdown] = useState<number | null>(null)
   const onNextRef = useRef(onNext)
   onNextRef.current = onNext
