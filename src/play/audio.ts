@@ -97,19 +97,20 @@ export function playGameSfx(effect: GameSfx): void {
   lastSfxAt=now
   resumeAudio(ctx=>{
     if(!sfxBus||!settings.sfxEnabled)return
+    const bus=sfxBus
     const at=ctx.currentTime+.004
     switch(effect){
-      case 'ui': tone(ctx,740,at,.055,.10,'sine',sfxBus,920);break
-      case 'attack': noise(ctx,at,.095,.13,sfxBus);tone(ctx,210,at,.12,.11,'triangle',sfxBus,92);break
-      case 'skill': tone(ctx,440,at,.16,.14,'triangle',sfxBus,880);tone(ctx,660,at+.055,.2,.10,'sine',sfxBus,990);tone(ctx,990,at+.11,.22,.07,'sine',sfxBus,1320);break
-      case 'hit': noise(ctx,at,.075,.12,sfxBus);tone(ctx,145,at,.075,.07,'square',sfxBus,75);break
-      case 'critical': noise(ctx,at,.11,.18,sfxBus);tone(ctx,520,at,.18,.12,'sawtooth',sfxBus,105);tone(ctx,1040,at+.035,.12,.07,'triangle',sfxBus,160);break
-      case 'ko': tone(ctx,260,at,.28,.14,'triangle',sfxBus,55);noise(ctx,at,.12,.07,sfxBus);break
-      case 'summon': [523,659,784,1046].forEach((f,i)=>tone(ctx,f,at+i*.055,.2,.085,'sine',sfxBus));break
-      case 'victory': case 'reward': [523,659,784,1046].forEach((f,i)=>tone(ctx,f,at+i*.11,.3,.10,'triangle',sfxBus));break
-      case 'defeat': [392,330,262,196].forEach((f,i)=>tone(ctx,f,at+i*.13,.32,.10,'triangle',sfxBus));break
-      case 'gacha': [440,554,659,880,1109].forEach((f,i)=>tone(ctx,f,at+i*.075,.28,.09,'sine',sfxBus));break
-      case 'equip': tone(ctx,660,at,.09,.10,'triangle',sfxBus,880);tone(ctx,880,at+.08,.12,.08,'sine',sfxBus,1175);break
+      case 'ui': tone(ctx,740,at,.055,.10,'sine',bus,920);break
+      case 'attack': noise(ctx,at,.095,.13,bus);tone(ctx,210,at,.12,.11,'triangle',bus,92);break
+      case 'skill': tone(ctx,440,at,.16,.14,'triangle',bus,880);tone(ctx,660,at+.055,.2,.10,'sine',bus,990);tone(ctx,990,at+.11,.22,.07,'sine',bus,1320);break
+      case 'hit': noise(ctx,at,.075,.12,bus);tone(ctx,145,at,.075,.07,'square',bus,75);break
+      case 'critical': noise(ctx,at,.11,.18,bus);tone(ctx,520,at,.18,.12,'sawtooth',bus,105);tone(ctx,1040,at+.035,.12,.07,'triangle',bus,160);break
+      case 'ko': tone(ctx,260,at,.28,.14,'triangle',bus,55);noise(ctx,at,.12,.07,bus);break
+      case 'summon': [523,659,784,1046].forEach((f,i)=>tone(ctx,f,at+i*.055,.2,.085,'sine',bus));break
+      case 'victory': case 'reward': [523,659,784,1046].forEach((f,i)=>tone(ctx,f,at+i*.11,.3,.10,'triangle',bus));break
+      case 'defeat': [392,330,262,196].forEach((f,i)=>tone(ctx,f,at+i*.13,.32,.10,'triangle',bus));break
+      case 'gacha': [440,554,659,880,1109].forEach((f,i)=>tone(ctx,f,at+i*.075,.28,.09,'sine',bus));break
+      case 'equip': tone(ctx,660,at,.09,.10,'triangle',bus,880);tone(ctx,880,at+.08,.12,.08,'sine',bus,1175);break
     }
   })
 }
