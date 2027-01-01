@@ -151,7 +151,7 @@ assert.ok(!campaignClient.includes('wallet.gold += rewards.gold'), 'client must 
 assert.ok(campaignClient.includes('STAGE RESULT NOT SUBMITTED'), 'unverified stage results must not appear as victories')
 
 const battleReplay = await fs.readFile(new URL('../src/play/stageBattleSimulation.ts', import.meta.url), 'utf8')
-assert.ok(battleReplay.includes('player action order mismatch'), 'server replay must validate player action order')
+assert.ok(battleReplay.includes('player actor order mismatch'), 'server replay must validate player action order')
 assert.ok(battleReplay.includes('player target is not selectable'), 'server replay must validate player targets')
 assert.ok(battleReplay.includes('character is not owned'), 'server replay must validate character ownership')
 assert.ok(battleReplay.includes('auto battle replay diverged'), 'server replay must verify automatic battle decisions')
