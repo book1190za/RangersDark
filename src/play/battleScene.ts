@@ -1080,7 +1080,14 @@ export class BattleScene {
       return
     }
     const plan = this.battle.planAuto(actor)
-    if (!plan) { this.phase = 'ended'; this.onChange?.(); return }
+    if (!plan) {
+      // A missing legal target/action must not strand the scene in an ended
+      // presentation while the battle model is still active.
+      this.battle.endTurn(actor)
+      this.phase = this.battle.over ? 'ended' : 'thinking'
+      this.onChange?.()
+      return
+    }
     const chargeTurns = this.battle.enemyChargeTurns(actor, plan.action)
     if (!plan.caster && chargeTurns > 0) {
       const state: EnemyChargeState = {
