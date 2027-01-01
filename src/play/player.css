@@ -830,3 +830,36 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
   .ep-game-topbar { padding-left: 10px; padding-right: 10px; }
   .ep-topbar-right { gap: 6px 7px; }
 }
+
+
+/* Live online player counter — compact, readable and safe on narrow headers. */
+.ep-online-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(120, 205, 160, .28);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(24, 75, 61, .48), rgba(12, 35, 39, .82));
+  color: #c5d8d2;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: inset 0 1px rgba(255,255,255,.04);
+}
+.ep-online-count i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #62d99a;
+  box-shadow: 0 0 0 3px rgba(98,217,154,.12), 0 0 12px rgba(98,217,154,.5);
+}
+.ep-online-count span { color: #9fbab0; }
+.ep-online-count b { color: #e3f6eb; font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .ep-online-count { min-height: 32px; padding: 0 10px; font-size: 10px; }
+  .ep-online-count b { font-size: 12px; }
+}
