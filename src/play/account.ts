@@ -197,6 +197,33 @@ export async function initializeServerProgress(): Promise<ServerProgressSnapshot
 }
 
 
+/** Heartbeat for the authenticated player's online status. The server returns a unique-player count only. */
+export async function heartbeatPlayerPresence(): Promise<number> {
+  const session = await validSession()
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
+  const count = await request('/rest/v1/rpc/heartbeat_player_presence', {
+    method: 'POST',
+    body: '{}',
+  }, session.access_token)
+  const value = Number(count)
+  if (!Number.isInteger(value) || value < 0) throw new Error('จำนวนผู้เล่นออนไลน์จากเซิร์ฟเวอร์ไม่ถูกต้อง')
+  return value
+}
+
+/** Read the aggregate online count without exposing player identities. */
+export async function getOnlinePlayerCount(): Promise<number> {
+  const session = await validSession()
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
+  const count = await request('/rest/v1/rpc/get_online_player_count', {
+    method: 'POST',
+    body: '{}',
+  }, session.access_token)
+  const value = Number(count)
+  if (!Number.isInteger(value) || value < 0) throw new Error('จำนวนผู้เล่นออนไลน์จากเซิร์ฟเวอร์ไม่ถูกต้อง')
+  return value
+}
+
+
 export type ServerSummonDraw = {
   kind: 'gold' | 'ranger'
   amount?: number
