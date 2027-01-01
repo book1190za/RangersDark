@@ -57,7 +57,7 @@ assert.equal(Math.round(baseAtk * mul(60)), 1200)
 
 // Manual EXP use must remain server-authoritative and immediately update the shared stats store.
 assert.match(gearPage, /useServerHeroExp\(/)
-assert.match(gearPage, /applyServerHeroExp\(result\.character, result\.inventory, classToCharacter\)/)
+assert.match(gearPage, /applyServerHeroExp\(result\.character,\s*result\.inventory,\s*classToCharacter\)/)
 assert.doesNotMatch(gearPage, /useHeroExpItem\(/)
 assert.match(account, /player_progress_sync/)
 assert.match(campaignSql, /select distinct x->>'character_id' from jsonb_array_elements\(v_battle\.team\)/, 'only deployed Rangers should receive battle EXP')
