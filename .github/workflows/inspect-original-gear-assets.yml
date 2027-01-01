@@ -26,6 +26,10 @@ jobs:
           done < /tmp/handbook-scripts.txt
           echo "Bundle references to archive paths:"
           grep -RoiE '.{0,120}(gear_icon|data-updates-book|\.zip|download).{0,160}' /tmp/handbook-js | head -100 || true
+          echo "Equipment API/data route candidates:"
+          grep -RoiE '.{0,180}(equipMap|itemCode|api/.{0,60}equip|equipments|EQUIP).{0,240}' /tmp/handbook-js/app*.js | head -160 || true
+          echo "Equipment-related URL literals:"
+          grep -RhoE '"/[^"]*(equip|equipment)[^"]*' /tmp/handbook-js/app*.js | sort -u | head -100 || true
           urls=(
             "https://rangers.lerico.net/gear_icon/hd_gear_icon_20261222183715502.zip"
             "https://rangers.lerico.net/res/gear_icon/hd_gear_icon_20261222183715502.zip"
