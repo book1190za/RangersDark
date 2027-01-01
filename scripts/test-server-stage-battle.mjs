@@ -282,6 +282,7 @@ assert.ok(forgedActorRejected, 'manual replay must reject an actor UID outside t
 // deterministic server-selected action instead.
 const unavailableManualSkillProbe = {
   ...input,
+  enemies: [{ ...enemy, stats: { ...enemy.stats, hp: 1, attack: 0 } }],
   stage: { ...stage, waves: [stage.waves[0]] },
   actionLogs: [{ waveIndex: 0, actions: [
     { actorUid: '0-front-0', action: 'skill1', targetUid: '1-front-0', automated: false },
