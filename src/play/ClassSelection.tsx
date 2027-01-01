@@ -86,6 +86,7 @@ const words = {
  skillEvadeUp:['Increase skill evasion','เพิ่มหลบสกิล','提升技能閃避','スキル回避率上昇'],
  evadeUp:['Increase evasion','เพิ่มอัตราหลบ','提升閃避率','回避率上昇'],
  speedUp:['Increase speed','เพิ่มความเร็วและได้เทิร์นไวขึ้น','提升速度','速度上昇'],
+ speedDown:['Reduce speed','ลดความเร็วและทำให้ได้เทิร์นช้าลง','降低速度','速度低下'],
  breakInvincible:['Break invincibility barrier','ทำลายบาเรียอมตะ','解除無敵屏障','無敵バリア解除'],
  skillGaugeGainModifier:['Modify skill-gauge gain','ปรับปริมาณเกจสกิลที่สะสม','技能量表累積量調整','スキルゲージ獲得量変更'],
  poisonDamageReduction:['Reduce poison damage','ลดความเสียหายจากพิษ','降低中毒傷害','毒ダメージ軽減'],
