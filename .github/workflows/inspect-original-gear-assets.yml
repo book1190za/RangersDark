@@ -26,7 +26,7 @@ jobs:
           done < /tmp/handbook-scripts.txt
           echo "Bundle references to archive paths:"
           grep -RoiE '.{0,120}(gear_icon|data-updates-book|\.zip|download).{0,160}' /tmp/handbook-js | head -100 || true
-          curl --silent --show-error --location -A "Mozilla/5.0" \
+          curl --silent --show-error --location --max-time 10 -A "Mozilla/5.0" \
             "https://rangers.lerico.net/api/get-current-res.js" --output /tmp/current-res.js || true
           echo "Current resource endpoint preview:"
           head -c 5000 /tmp/current-res.js || true
@@ -61,14 +61,20 @@ jobs:
             head -c 300 /tmp/gear-icons-candidate.zip || true
             echo
           done
-          test "$valid" = "1"
-          sha256sum /tmp/gear-icons.zip | tee /tmp/gear-icons.sha256
-          unzip -Z1 /tmp/gear-icons.zip | tee /tmp/gear-icons-files.txt
           mkdir -p /tmp/gear-icons
-          unzip -q /tmp/gear-icons.zip -d /tmp/gear-icons
-          echo "Archive file count: $(wc -l < /tmp/gear-icons-files.txt)"
-          echo "Christmas-like filenames:"
-          grep -Ei 'christmas|xmas|snow|tree|skate|blessing|keychain' /tmp/gear-icons-files.txt || true
+          : > /tmp/gear-icons-files.txt
+          : > /tmp/gear-icons.sha256
+          if [ "$valid" = "1" ]; then
+            sha256sum /tmp/gear-icons.zip | tee /tmp/gear-icons.sha256
+            unzip -Z1 /tmp/gear-icons.zip | tee /tmp/gear-icons-files.txt
+            unzip -q /tmp/gear-icons.zip -d /tmp/gear-icons
+            echo "Archive file count: $(wc -l < /tmp/gear-icons-files.txt)"
+            echo "Christmas-like filenames:"
+            grep -Ei 'christmas|xmas|snow|tree|skate|blessing|keychain' /tmp/gear-icons-files.txt || true
+          else
+            echo "The Handbook lists the game resource path but does not host the ZIP at the tested URLs."
+            echo "Retaining the live Handbook metadata and app bundle for endpoint inspection."
+          fi
       - name: Upload original gear icon archive for exact asset inspection
         uses: actions/upload-artifact@v4
         with:
@@ -78,5 +84,8 @@ jobs:
             /tmp/gear-icons.sha256
             /tmp/gear-icons-files.txt
             /tmp/gear-icons
-          if-no-files-found: error
+            /tmp/handbook.html
+            /tmp/current-res.js
+            /tmp/handbook-js
+          if-no-files-found: warn
           retention-days: 3
