@@ -6,6 +6,15 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '01 JAN 2027', version: 'BATTLE RETRY SAFETY', title: 'ป้องกันการเริ่มด่านซ้ำเมื่อเครือข่ายขัดข้อง', category: 'system', tag: 'BATTLE RELIABILITY',
+    summary: 'บันทึกรหัสคำขอเริ่มต่อสู้แยกตามบัญชีและทีม เพื่อให้กลับมาทำรายการเดิมต่อได้หลังรีโหลดหน้าเกม',
+    items: [
+      'Campaign และ Guild Raid ใช้รหัสคำขอเดิมเมื่อเริ่มรายการเดิมซ้ำหลังหน้าเกมถูกรีโหลด',
+      'ลดความเสี่ยงการหักขนนกหรือใช้สิทธิ์กิลเรดซ้ำจากการตอบกลับขาดหาย',
+      'ล้างรหัสคำขอเมื่อผลการต่อสู้หรือการยกเลิกได้รับการยืนยันจากเซิร์ฟเวอร์',
+    ],
+  },
+  {
     date: '01 JAN 2027', version: 'PASSWORD SECURITY UPDATE', title: 'เพิ่มตัวช่วยตรวจความแข็งแรงรหัสผ่าน', category: 'security', tag: 'ACCOUNT SECURITY',
     summary: 'เพิ่มการตรวจรูปแบบรหัสผ่านใหม่ในหน้าสมัครสมาชิกและตั้งรหัสผ่านใหม่ โดยยังคงใช้ Supabase Auth เป็นผู้ตรวจสอบบัญชีหลัก',
     items: [

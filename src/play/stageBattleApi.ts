@@ -47,6 +47,34 @@ export type StageBattleFinish = {
   stage_clears?: StageServerClear[]
   battle?: { winner: number; damageDealt: number; waves: Array<{ waveIndex: number; turns: number; playerHp: number; playerMaxHp: number; enemyHp: number; enemyMaxHp: number; actionsUsed: number }> }
 }
+const pendingBattleMemory = new Map<string, string>()
+
+async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid', context: string): Promise<string> {
+  const session = await validSession()
+  if (!session?.user?.id) throw new Error('กรุณาเข้าสู่ระบบก่อนเริ่มการต่อสู้')
+  return 'rangersdark:pending-battle:' + session.user.id + ':' + scope + ':' + encodeURIComponent(context)
+}
+
+/** Reuse the same server idempotency key after reloads or network timeouts. */
+export async function getPendingBattleRequestId(scope: 'campaign' | 'guild-raid', context: string): Promise<string> {
+  const key = await pendingBattleStorageKey(scope, context)
+  let saved = pendingBattleMemory.get(key)
+  if (!saved) {
+    try { saved = localStorage.getItem(key) ?? undefined } catch { /* fall back to this page's memory */ }
+  }
+  if (saved) { pendingBattleMemory.set(key, saved); return saved }
+  const requestId = crypto.randomUUID()
+  pendingBattleMemory.set(key, requestId)
+  try { localStorage.setItem(key, requestId) } catch { /* same-page retries remain protected */ }
+  return requestId
+}
+
+export async function clearPendingBattleRequestId(scope: 'campaign' | 'guild-raid', context: string): Promise<void> {
+  const key = await pendingBattleStorageKey(scope, context)
+  pendingBattleMemory.delete(key)
+  try { localStorage.removeItem(key) } catch { /* ignore unavailable storage */ }
+}
+
 async function request<T>(body: Record<string, unknown>): Promise<T> {
   if (!accountConfigured || !BASE || !KEY) throw new Error('ระบบสมาชิกยังไม่ได้ตั้งค่า')
   const session = await validSession()
