@@ -278,18 +278,32 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           const recordedActor = battle.unit(entry.actorUid)
           assert(recordedActor?.team === 0, 'recorded player actor does not exist: ' + replayDiagnostic(actor, { recordedActorUid: entry.actorUid, automated: false }))
         }
-        const action = entry.action
         assert(actionIsValid, 'invalid player action')
+        // AUTO decisions are deterministic from the authoritative battle state.
+        // Always execute the server's freshly computed plan, not a stale-but-still-
+        // legal client action/target. Previously only invalid AUTO records were
+        // recovered; a valid stale action could silently desynchronize every later
+        // RNG draw and turn, causing the server to declare a visible client win lost.
+        // Manual actions remain bound to the exact submitted action and target.
+        if (entry.automated) {
+          assert(autoPlan, 'AUTO replay produced no legal plan: ' + replayDiagnostic(actor, {
+            recordedAction: entry.action,
+            recordedTargetUid: entry.targetUid,
+          }))
+          battle.perform(actor, autoPlan)
+          battle.endTurn(actor)
+          if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
+          continue
+        }
+        const action = entry.action
         if (!battle.canUse(actor, action)) {
-          // A live client can retain an older gameplay catalog while the server
-          // replays against the current catalog (notably skill-gauge rules).
-          // Never grant an unavailable manual skill: replace only this tick with
-          // a deterministic, server-legal action so a finished battle can still
-          // be adjudicated instead of failing the entire result submission.
+          // Never grant an unavailable manual skill. Recover only the affected
+          // tick with a deterministic server-legal action rather than rejecting
+          // an otherwise completed battle.
           const fallbackPlan = battle.planAuto(actor)
           assert(fallbackPlan, 'unavailable player action has no legal fallback: ' + replayDiagnostic(actor, {
             requestedAction: action,
-            automated: entry.automated,
+            automated: false,
             canUse: false,
             gauge: battle.gameplayGauge[actor.team],
             gaugeMax: battle.gameplayGaugeMax(actor),
@@ -302,22 +316,14 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
           continue
         }
-        // Keep the recorded target whenever it is still legal. If an AUTO target
-        // became unavailable because the live animation/turn state diverged from
-        // the authoritative replay, recover deterministically. This game is AUTO-first:
-        // players only enable/disable the AUTO controller; they do not select targets.
         const selectable = battle.selectableTargets(actor, action)
         assert(recordedTarget, 'player target does not exist: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid }))
         const target = selectable.includes(recordedTarget)
           ? recordedTarget
-          : entry.automated
-            ? (autoPlan?.action === action && selectable.includes(autoPlan.target)
-              ? autoPlan.target
-              : selectable[0])
-            : !recordedTarget.alive
-              ? selectable[0]
-              : undefined
-        assert(target, 'player target is not selectable: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid, targetAlive: recordedTarget.alive, selectableTargetUids: selectable.map(unit => unit.uid), automated: entry.automated }))
+          : !recordedTarget.alive
+            ? selectable[0]
+            : undefined
+        assert(target, 'player target is not selectable: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid, targetAlive: recordedTarget.alive, selectableTargetUids: selectable.map(unit => unit.uid), automated: false }))
         battle.perform(actor, { action, target })
         battle.endTurn(actor)
         if (input.allowIncomplete && actionIndex >= waveLog.actions.length) { endedByTimeout = true; break }
