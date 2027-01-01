@@ -68,8 +68,8 @@ try {
   skill:enemy.skill??{name:'',description:'',icon:'',target:{side:'enemy',count:1,selector:'random'},effects:[{type:'damage',value:100}]},
   abilities:enemy.abilities??[],
  })
- const makePlayerClass = mode => ({
-  schemaVersion:1,id:'audit-player-class',characterId:'audit-player',assetVariantId:'audit-player',
+ const makePlayerClass = (mode,index=0) => ({
+  schemaVersion:1,id:'audit-player-class-'+index,characterId:'audit-player-'+index,assetVariantId:'audit-player-'+index,
   role:'fighter',names:{th:'ผู้ทดสอบ',en:'Audit Ranger',zh:'測試角色',jp:'監査レンジャー'},
   stats:{hp:mode==='win'?100000000:1,attack:mode==='win'?100000000:0,critRate:0,critDamage:3,hitRate:100},
   normalAttack:{target:'single',hits:1,skillGaugeGain:0,effects:[]},
@@ -77,9 +77,9 @@ try {
   skillEnabled:true,skill:{name:'Audit Strike',description:'',icon:'',target:{side:'enemy',count:1,selector:'manual'},effects:[{type:'damage',value:100}]},
   abilities:[],
  })
- const makePlayerSetup = (cls,level) => ({
+ const makePlayerSetup = (cls,level,slot) => ({
   rangerId:cls.assetVariantId,characterId:cls.characterId,classId:cls.id,assetVariantId:cls.assetVariantId,
-  gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row:'front',lane:0,
+  gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row:slot.row,lane:slot.lane,
   stats:{hp:Math.round(cls.stats.hp*(1+2/59*(level-1))),atk:Math.round(cls.stats.attack*(1+2/59*(level-1))),def:0,spd:100,crit:0,critDmg:300,evade:0,hit:100,skillEvade:0,skillHit:100,skillRes:0,skillDmgRes:0},
   passives:[],level,
  })
@@ -89,25 +89,30 @@ try {
    gameplayClass:cls,gameplayRules:DEFAULT_BATTLE_RULES,row,lane:Number(laneText),
    stats:enemyBattleStats(cls.stats,0),passives:[],level:1}
  }
- function buildLogs(stage,enemyMap,cls,level,seed){
-  const player=makePlayerSetup(cls,level), logs=[]
+ function buildLogs(stage,enemyMap,classes,level,seed){
+  const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0}]
+  const players=classes.map((cls,index)=>makePlayerSetup(cls,level,slots[index])), logs=[]
   let carryHp=null,carryGauge=0
   for(let waveIndex=0;waveIndex<stage.waves.length;waveIndex++){
    const wave=stage.waves[waveIndex]
-   const battle=new Battle([[player],[...wave.enemies.map(e=>makeEnemySetup(enemyMap.get(e.enemyId),e.slot))]],(seed+waveIndex)>>>0)
+   const battle=new Battle([players,[...wave.enemies.map(e=>makeEnemySetup(enemyMap.get(e.enemyId),e.slot))]],(seed+waveIndex)>>>0)
    if(carryHp){for(const unit of battle.units.filter(u=>u.team===0)){const hp=carryHp.get(unit.uid);if(hp!==undefined){unit.hp=Math.max(0,Math.min(unit.maxHp,hp));unit.alive=unit.hp>0}}battle.gameplayGauge[0]=carryGauge}
    const actions=[],charges=new Map()
    let guard=0
    while(!battle.over&&guard++<2000){
-    const actor=battle.nextActor();if(!actor)break
+    let actor=battle.nextActor();if(!actor)break
+    // Exercise valid non-default actor selection in every multi-Ranger campaign replay.
+    if(actor.team===0&&battle.usesGameplayPhases){const choices=battle.gameplayActorChoices(0);actor=choices.at(-1)??actor}
     const start=battle.beginTurn(actor)
     if(battle.over)break
     if(start.killed||start.stunned||!actor.alive){battle.endTurn(actor);continue}
     if(actor.team===0){
-     const target=battle.selectableTargets(actor,'attack')[0]
-     assert.ok(target,stage.id+': player has no legal attack target')
-     actions.push({actorUid:actor.uid,action:'attack',targetUid:target.uid,automated:true})
-     battle.perform(actor,{action:'attack',target})
+     // Match the live AUTO controller: planAuto consumes RNG before the recorded action is replayed.
+     const plan=battle.planAuto(actor)
+     assert.ok(plan,stage.id+': AUTO player plan missing')
+     assert.ok(!plan.caster,stage.id+': campaign audit fixture must not summon an unconfigured reserve')
+     actions.push({actorUid:actor.uid,action:plan.action,targetUid:plan.target.uid,automated:true})
+     battle.perform(actor,plan)
      battle.endTurn(actor);continue
     }
     const charge=charges.get(actor.uid)
@@ -135,22 +140,35 @@ try {
   return logs
  }
  const sorted=[...stages].sort((a,b)=>a.chapter-b.chapter||a.order-b.order)
- let wins=0,losses=0
+ let wins=0,losses=0,teamScenarios=0
+ const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0}]
  for(const stage of sorted){
-  const high=makePlayerClass('win'),highLogs=buildLogs(stage,enemies,high,60,0xabc000+stage.chapter*100+stage.order)
-  const win=simulateStageBattle({stage,enemies:[...enemies.values()],classes:[high],rules:DEFAULT_BATTLE_RULES,team:[{classId:high.id,characterId:high.characterId,row:'front',lane:0}],characters:[{character_id:high.characterId,level:60}],actionLogs:highLogs,seed:0xabc000+stage.chapter*100+stage.order})
-  assert.equal(win.winner,0,stage.id+': strong team should win')
-  const edgeWin=simulateEdgeStageBattle({stage,enemies:[...enemies.values()],classes:[high],rules:DEFAULT_BATTLE_RULES,team:[{classId:high.id,characterId:high.characterId,row:'front',lane:0}],characters:[{character_id:high.characterId,level:60}],actionLogs:highLogs,seed:0xabc000+stage.chapter*100+stage.order})
-  assert.deepEqual(edgeWin,win,stage.id+': Edge Function replay must match client replay on a full-power AUTO clear')
-  wins++
-  const low=makePlayerClass('lose'),lowLogs=buildLogs(stage,enemies,low,1,0xdef000+stage.chapter*100+stage.order)
-  const loss=simulateStageBattle({stage,enemies:[...enemies.values()],classes:[low],rules:DEFAULT_BATTLE_RULES,team:[{classId:low.id,characterId:low.characterId,row:'front',lane:0}],characters:[{character_id:low.characterId,level:1}],actionLogs:lowLogs,seed:0xdef000+stage.chapter*100+stage.order})
-  assert.equal(loss.winner,1,stage.id+': one-HP team should lose')
-  const edgeLoss=simulateEdgeStageBattle({stage,enemies:[...enemies.values()],classes:[low],rules:DEFAULT_BATTLE_RULES,team:[{classId:low.id,characterId:low.characterId,row:'front',lane:0}],characters:[{character_id:low.characterId,level:1}],actionLogs:lowLogs,seed:0xdef000+stage.chapter*100+stage.order})
-  assert.deepEqual(edgeLoss,loss,stage.id+': Edge Function replay must match client replay on a full-power loss replay')
-  losses++
+  for(let teamSize=1;teamSize<=3;teamSize++){
+   const teamSlots=slots.slice(0,teamSize)
+   const high=Array.from({length:teamSize},(_,i)=>makePlayerClass('win',i))
+   const highTeam=high.map((cls,i)=>({classId:cls.id,characterId:cls.characterId,...teamSlots[i]}))
+   const highCharacters=high.map(cls=>({character_id:cls.characterId,level:60}))
+   const highSeed=0xabc000+stage.chapter*100+stage.order*10+teamSize
+   const highLogs=buildLogs(stage,enemies,high,60,highSeed)
+   const highInput={stage,enemies:[...enemies.values()],classes:high,rules:DEFAULT_BATTLE_RULES,team:highTeam,characters:highCharacters,actionLogs:highLogs,seed:highSeed}
+   const win=simulateStageBattle(highInput)
+   assert.equal(win.winner,0,stage.id+': strong '+teamSize+'-Ranger team should win')
+   const edgeWin=simulateEdgeStageBattle(highInput)
+   assert.deepEqual(edgeWin,win,stage.id+': Edge replay must match client for '+teamSize+'-Ranger AUTO clear')
+   wins++
+   const low=Array.from({length:teamSize},(_,i)=>makePlayerClass('lose',i))
+   const lowTeam=low.map((cls,i)=>({classId:cls.id,characterId:cls.characterId,...teamSlots[i]}))
+   const lowCharacters=low.map(cls=>({character_id:cls.characterId,level:1}))
+   const lowSeed=0xdef000+stage.chapter*100+stage.order*10+teamSize
+   const lowLogs=buildLogs(stage,enemies,low,1,lowSeed)
+   const lowInput={stage,enemies:[...enemies.values()],classes:low,rules:DEFAULT_BATTLE_RULES,team:lowTeam,characters:lowCharacters,actionLogs:lowLogs,seed:lowSeed}
+   const loss=simulateStageBattle(lowInput)
+   assert.equal(loss.winner,1,stage.id+': one-HP '+teamSize+'-Ranger team should lose')
+   const edgeLoss=simulateEdgeStageBattle(lowInput)
+   assert.deepEqual(edgeLoss,loss,stage.id+': Edge replay must match client for '+teamSize+'-Ranger loss')
+   losses++;teamScenarios++
+  }
  }
- console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages.')
-} finally { await rm(tmp,{recursive:true,force:true}) }
+ console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages and 1–3 Ranger team sizes ('+teamScenarios+' team scenarios), including reversed actor selection.')} finally { await rm(tmp,{recursive:true,force:true}) }
 
 console.log('Campaign audit passed: '+ids.size+' stages, '+waveCount+' waves, '+encounterCount+' enemy placements, '+bossCount+' boss stages.')
