@@ -49,8 +49,9 @@ console.log('Normal/collab banner odds and 10,000 / 100,000 Gold gear pricing ar
 const oddsMigration = readFileSync('supabase/migrations/20270102126000_restore_low_gacha_odds_and_original_daily_rewards.sql', 'utf8')
 assert.equal(oddsMigration.split('private.gacha_random_int(10000) < 6000').length - 1, 1,
   'the final migration must restore 60% Gold / 40% character pool odds for both banners')
-assert.ok(!oddsMigration.includes('private.gacha_random_int(10000) < 4000'),
-  'the final migration must not leave the increased 60% character pool active')
+assert.ok(oddsMigration.includes("v_old_odds constant text := 'private.gacha_random_int(10000) < 4000'")
+  && oddsMigration.includes("v_new_odds constant text := 'private.gacha_random_int(10000) < 6000'"),
+  'the migration must replace the old 60% character pool with the intended 40% pool')
 assert.ok(oddsMigration.includes('v_gem_cost := case when p_count = 1 then 100 else 900 end;'),
   'the final migration must preserve 100 / 900 Gem character banner prices')
 const priorSummonMigration = readFileSync('supabase/migrations/20270102125000_align_gem_summon_cost_and_daily_income.sql', 'utf8')
