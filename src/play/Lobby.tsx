@@ -31,7 +31,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
         <span className="rd-clean-kicker"><i /> RANGERS DARK <b>TACTICAL RPG</b></span>
         <h1>สร้างทีมของคุณ<br /><em>แล้วออกสู่สนามรบ</em></h1>
         <p>สะสมเรนเจอร์ วางกลยุทธ์ และร่วมมือกับกิลเพื่อพิชิตบอสประจำสัปดาห์</p>
-        <div className="rd-clean-actions"><button className="rd-clean-primary" onClick={onBattle}>⚔ เริ่มผจญภัย</button><button className="rd-clean-secondary" onClick={onTeam}>จัดทีมเรนเจอร์</button></div>
+        <div className="rd-clean-actions"><button className="rd-clean-primary" onClick={onBattle}>⚔ เริ่มผจญภัย</button><button className="rd-clean-secondary" onClick={onTeam}>จัดทีมเรนเจอร์</button><a className="rd-clean-facebook" href="https://www.facebook.com/share/g/1CcWfnBPFL/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="เปิดกลุ่ม Facebook RANGERS DARK ในแท็บใหม่"><span aria-hidden="true">f</span> กลุ่ม Facebook</a></div>
         <div className="rd-clean-feature"><span>✦</span><div><b>{hero ? nameOf(hero) : 'RANGER'}</b><small>เรนเจอร์แนะนำ · พร้อมลงสนาม</small></div></div>
       </div>
       <div className="rd-clean-portrait"><div className="rd-clean-ring" />{hero && <HeroArt id={hero.item.id} config={hero.config} />}<span>FEATURED RANGER</span></div>
