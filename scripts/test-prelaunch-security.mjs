@@ -237,6 +237,7 @@ for (const templateId of ['katana_blaze','blade_frost','katana_breeze','sword_da
 }
 const gearClientApi = await fs.readFile(new URL('../src/play/gearApi.ts', import.meta.url), 'utf8')
 assert.ok(gearClientApi.includes("action: 'gear_summon'") && gearClientApi.includes("action: 'gear_enhance'"), 'client gear API must call the server')
+assert.ok(gearClientApi.includes('getPendingGearRequestId') && gearClientApi.includes('clearPendingGearRequestId') && gearClientApi.includes('localStorage'), 'gear actions must retain idempotency keys across reloads')
 const gearPageSource = await fs.readFile(new URL('../src/play/GearPage.tsx', import.meta.url), 'utf8')
 assert.ok(gearPageSource.includes('equipServerGear') && gearPageSource.includes('enhanceServerGear') && gearPageSource.includes('useServerHeroExp'), 'Armory actions must be server-authoritative')
 assert.ok(!gearPageSource.includes('enhanceGear(') && !gearPageSource.includes('equipGear(') && !gearPageSource.includes('useHeroExpItem('), 'Armory must not mutate local gear or EXP')
