@@ -62,8 +62,8 @@ const bundle = async (entry, name) => {
 const simBundle = await bundle('src/play/stageBattleSimulation.ts', 'stage-replay')
 const edgeSimBundle = await bundle('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'edge-stage-replay')
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
-const { simulateStageBattle, enemyBattleStats, playerBattleStats } = simBundle.module
-const { enemyBattleStats: edgeEnemyBattleStats, playerBattleStats: edgePlayerBattleStats } = edgeSimBundle.module
+const { simulateStageBattle, enemyBattleStats, playerBattleStats, gameplaySkillEvadeChance } = simBundle.module
+const { enemyBattleStats: edgeEnemyBattleStats, playerBattleStats: edgePlayerBattleStats, gameplaySkillEvadeChance: edgeGameplaySkillEvadeChance } = edgeSimBundle.module
 const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
 const { GEAR, GEAR_BY_ID, rollLines } = simBundle.module
 if (!Array.isArray(GEAR) || GEAR.length !== 18 || Object.keys(GEAR_BY_ID).length !== 18 || typeof rollLines !== 'function') {
@@ -109,6 +109,10 @@ assert.equal(bootsStats.skillEvade, 8.4, 'equipped Tree Skate Boots must preserv
 assert.equal(edgePlayerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')]).skillHit, 4, 'Edge replay must apply the same Skill Surehit bonus')
 assert.equal(keychainStats.spd, 107, 'equipped Blessing Keychain must apply +7 move speed')
 assert.equal(keychainStats.skillRes, 8.4, 'equipped Blessing Keychain must preserve 8.4 Skill Resistance')
+assert.equal(gameplaySkillEvadeChance(0, 8.4), 8.4, 'Gameplay V1 skill attacks must honor 8.4 Skill Evade')
+assert.equal(gameplaySkillEvadeChance(4, 8.4), 4.4, 'Skill Surehit must reduce the target Skill Evade chance')
+assert.equal(gameplaySkillEvadeChance(10, 8.4), 0, 'Skill Surehit must not produce a negative evade chance')
+assert.equal(edgeGameplaySkillEvadeChance(4, 8.4), 4.4, 'Edge replay must use the same Gameplay V1 skill-evasion calculation')
 assert.deepEqual(edgePlayerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')]), hammerStats, 'Edge replay must calculate equipped gear exactly like client replay')
 const enemy = {
   schemaVersion: 1, id: 'weak-enemy', assetVariantId: 'enemy-asset',

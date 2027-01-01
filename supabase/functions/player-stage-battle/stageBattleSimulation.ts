@@ -20,6 +20,7 @@ function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
   }
 }
 import { Battle, type Unit, type UnitSetup } from './battle.ts'
+export { gameplaySkillEvadeChance } from './battle .ts'
 
 export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
 export type PlayerBattleAction = { actorUid: string; action: ActionName; targetUid: string; automated: boolean }

@@ -20,6 +20,7 @@ function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
   }
 }
 import { Battle, type Unit, type UnitSetup } from './battle'
+export { gameplaySkillEvadeChance } from './battle'
 export { GEAR, GEAR_BY_ID, rollLines } from '@/lib/gear'
 
 export type StageTeamSlot = { classId: string; characterId: string; row: Row; lane: number }
