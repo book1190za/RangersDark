@@ -73,8 +73,16 @@ begin
     raise exception 'duplicate guild raid team character or slot';
   end if;
 
-  -- Acquire the weekly-cycle advisory lock before member/guild row locks to avoid rollover deadlocks.
-  v_cycle_id := private.ensure_guild_raid_cycle();
+  -- Share-lock the active cycle so starts can proceed concurrently while weekly rollover waits.
+  select id into v_cycle_id
+  from public.guild_raid_cycles
+  where status = 'active' and ends_at > now()
+  order by starts_at desc
+  limit 1
+  for share;
+  if v_cycle_id is null then
+    v_cycle_id := private.ensure_guild_raid_cycle();
+  end if;
   delete from public.player_guild_raid_battles where expires_at < now() - interval '14 days';
 
   select * into v_member
@@ -86,7 +94,7 @@ begin
   select * into strict v_cycle
   from public.guild_raid_cycles
   where id = v_cycle_id
-  for update;
+  for share;
   if v_cycle.status <> 'active' or v_cycle.ends_at <= now() then
     raise exception 'กิลเรดรอบนี้สิ้นสุดแล้ว กรุณาโหลดข้อมูลใหม่';
   end if;
