@@ -259,7 +259,7 @@ assert.ok(gearEdgeSource.includes('player_gear_summon'), 'gear summon must be st
 for (const templateId of ['katana_blaze','blade_frost','katana_breeze','sword_dawn','katana_shade','coat_crimson','haori_tide','boots_gale','plate_dawn','tux_masque','brush_flame','chime_frost','bouquet_spring','cookie_brown','bandana_star']) {
   assert.ok(gearMigrationSql.includes("('" + templateId + "'"), 'missing server gear template: ' + templateId)
 }
-const christmasGearMigration = await fs.readFile(new URL('../supabase/migrations/20270102160000_line_rangers_christmas_2026_gear.sql', import.meta.url), 'utf8')
+const christmasGearMigration = await fs.readFile(new URL('../supabase/migrations/20270101195135_line_rangers_christmas_2026_gear.sql', import.meta.url), 'utf8')
 for (const templateId of ['christmas_snowman_hammer','christmas_tree_skate_boots','christmas_blessing_keychain']) {
   assert.ok(christmasGearMigration.includes("('" + templateId + "'"), 'missing Christmas server gear template: ' + templateId)
 }
