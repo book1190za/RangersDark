@@ -30,6 +30,8 @@ jobs:
         run: |
           npm audit fix
           npm audit --audit-level=moderate
+          npm ci
+          npm audit --audit-level=moderate
           if ! git diff --quiet -- package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
