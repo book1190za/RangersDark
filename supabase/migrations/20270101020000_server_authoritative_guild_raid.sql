@@ -236,3 +236,12 @@ revoke all on function private.credit_guild_raid_reward() from public,anon,authe
 drop trigger if exists credit_guild_raid_reward on public.guild_raid_rewards;
 create trigger credit_guild_raid_reward after insert on public.guild_raid_rewards
 for each row execute function private.credit_guild_raid_reward();
+
+-- One-time migration of historical raid payouts from legacy player_saves into the server wallet.
+insert into public.player_profiles(user_id,gems)
+select user_id, sum(diamonds)::integer
+from public.guild_raid_rewards
+where diamonds > 0
+group by user_id
+on conflict(user_id) do update
+set gems=public.player_profiles.gems+excluded.gems,updated_at=now();
