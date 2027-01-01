@@ -9,7 +9,7 @@ assert.match(migration, /for update/i, 'wallet row must be locked during a summo
 assert.match(migration, /on conflict \(user_id, request_id\) do nothing/i, 'summon request must be idempotent')
 assert.match(migration, /random\(\)/i, 'outcomes must be generated on the database')
 assert.match(migration, /'regular_lifeguard_bernard'/, 'the curated normal Ranger pool must be explicit')
-const collabMigration = readFileSync('supabase/migrations/20270101032000_complete_collab_and_normal_summons.sql', 'utf8')
+const collabMigration = readFileSync('supabase/migrations/20270101043825_complete_collab_and_normal_summons.sql', 'utf8')
 assert.match(collabMigration, /'mha_deku'/, 'the collaboration summon pool must be explicit')
 assert.match(collabMigration, /'mha_all-might'/, 'all MHA heroes must be in the collaboration summon pool')
 assert.match(collabMigration, /'regular_hero_duncan'/, 'the newly enabled Hero Duncan skill must be included in the normal banner')
