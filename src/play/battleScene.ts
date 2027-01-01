@@ -1355,7 +1355,7 @@ export class BattleScene {
       // leave it unresolved so an in-flight projectile can still resolve it.
       if (!active.spawned) active.resolved = true
       active.step = 'wait'
-      active.waitLeft = active.spawned && this.keepKoVisible
+      active.waitLeft = active.spawned
         ? GUILD_RAID_KO_SHOT_WATCHDOG_SEC
         : Math.max(TURN_PAUSE_SEC, DEATH_KNOCK_SEC)
     }
@@ -1797,8 +1797,8 @@ export class BattleScene {
     // รอกระสุน/เอฟเฟกต์ของเทิร์นนี้เล่นจนจบ (รวมควัน finish) ก่อนไปเทิร์นถัดไป
     // เทิร์นใหม่จะจัดชั้นตัวละครใหม่ — ถ้ายังมีเอฟเฟกต์ค้าง ชั้นของมันเทียบกับตัวละครจะเปลี่ยนกลางคัน
     if (this.shots.some(s => s.attacker === r.actor)) {
-      if (!this.keepKoVisible || r.actor.unit.alive) return
-      // A missing/invalid projectile finish clip must not freeze a Guild Raid after its owner is KO.
+      if (r.actor.unit.alive) return
+      // A missing/invalid projectile finish clip must not freeze any battle mode after its owner is KO.
       r.waitLeft -= dt * this.releaseMul
       if (r.waitLeft > 0) return
       if (!r.resolved) this.resolveRun(r)
