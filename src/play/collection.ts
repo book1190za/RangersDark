@@ -325,9 +325,15 @@ export const teamName = (t: TeamPreset, index: number): string =>
   t.name.trim() || ui('teamDefaultName', { n: String(index + 1) })
 
 /** เพิ่มทีมว่างต่อท้าย · เกินเพดานแล้ว = ไม่เพิ่ม (คืน null) */
+let teamIdCounter = 0
+
 export function addTeam(): string | null {
   if (state.teams.length >= MAX_TEAMS) return null
-  const id = `t${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+  let id = ''
+  do {
+    teamIdCounter += 1
+    id = `t${Date.now().toString(36)}${teamIdCounter.toString(36)}`
+  } while (state.teams.some(team => team.id === id))
   commit({ ...state, teams: [...state.teams, { id, name: '', slots: emptySlots() }] })
   return id
 }
