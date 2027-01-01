@@ -35,3 +35,4 @@ assert.ok(play.includes('AUTO NEXT STAGE:'), 'the stage result button must clear
 assert.ok(play.includes('window.setInterval(() => {') && play.includes('onNextRef.current()'), 'enabled auto-next-stage must start the next campaign stage after its countdown')
 assert.ok(play.includes('!autoNextStage || !stageComplete || isGuildRaid || stageFailed || stageSubmitError'), 'auto-next-stage must not run for raids, losses, or unsubmitted results')
 console.log('✓ Campaign and Guild Raid starts resume the original team with the same idempotency key')
+console.log('✓ Auto-next-stage is opt-in, countdown-driven, and blocked for unsafe results')
