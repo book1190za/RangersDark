@@ -14,8 +14,8 @@ assert.match(deathBlock, /if \\(!active\\.spawned\\) active\\.resolved = true/,
   'an action that has not launched must be cancelled without replaying after KO')
 assert.ok(deathBlock.includes('deathCandidates.find') && deathBlock.includes('animations[clip]?.length'),
   'KO animation must fall back when an imported death clip is missing or empty')
-assert.ok(deathBlock.includes('GUILD_RAID_KO_SHOT_WATCHDOG_SEC'),
-  'a KO actor with an in-flight Guild Raid projectile must receive a bounded watchdog')
+assert.ok(deathBlock.includes('GUILD_RAID_KO_SHOT_WATCHDOG_SEC') && /active\.waitLeft = active\.spawned/.test(deathBlock),
+  'a KO actor with an in-flight projectile must receive a bounded watchdog in every battle mode')
 
 assert.match(source, /const WAVE_EXIT_DEATH_WAIT_MAX_SEC = 3\\.5/,
   'wave exit must have a maximum KO visual wait')
@@ -32,10 +32,10 @@ const runStart = source.indexOf('private stepRun(dt: number): void')
 const runEnd = source.indexOf('\\n  // ── คลิกเลือกเป้า', runStart)
 assert.ok(runStart >= 0 && runEnd > runStart, 'stepRun implementation must exist')
 const runBlock = source.slice(runStart, runEnd)
-assert.ok(runBlock.includes('if (!this.keepKoVisible || r.actor.unit.alive) return')
+assert.ok(runBlock.includes('if (r.actor.unit.alive) return')
   && runBlock.includes('if (!r.resolved) this.resolveRun(r)')
   && runBlock.includes('this.shots = this.shots.filter(s => s.attacker !== r.actor)'),
-  'a stuck Guild Raid projectile must resolve once and release its KO actor after the watchdog')
+  'a stuck projectile must resolve once and release its KO actor after the watchdog in every battle mode')
 
 const paintStart = source.indexOf('private paintUnit(ctx: CanvasRenderingContext2D, v: UnitView): void')
 const paintEnd = source.indexOf('\\n  private ', paintStart + 1)
