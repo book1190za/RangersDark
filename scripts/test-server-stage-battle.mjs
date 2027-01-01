@@ -151,9 +151,12 @@ assert.deepEqual(edgeResult, result, 'deployed Edge Function replay must match t
 // not only the isolated stat helper. The Edge replay must produce the same result.
 const oneWaveStage = { ...stage, waves: [stage.waves[0]] }
 const oneWaveLogs = [logs[0]]
-const baseOneWave = simulateStageBattle({ ...input, stage: oneWaveStage, actionLogs: oneWaveLogs })
+// Keep the target far above the per-hit cap so the ATK bonus is observable in actual battle output.
+const highHpEnemy = { ...enemy, stats: { ...enemy.stats, hp: 10000 } }
+const highHpInput = { ...input, enemies: [highHpEnemy] }
+const baseOneWave = simulateStageBattle({ ...highHpInput, stage: oneWaveStage, actionLogs: oneWaveLogs })
 const equippedHammerInput = {
-  ...input,
+  ...highHpInput,
   stage: oneWaveStage,
   actionLogs: oneWaveLogs,
   gearByCharacter: { brown: [testGear('christmas_snowman_hammer', 'hammer-battle')] },
@@ -428,7 +431,7 @@ const edgeRaidWin = simulateEdgeStageBattle({ ...input, stage: raidStage, action
 assert.deepEqual(edgeRaidWin, raidWin, 'Edge Function raid replay must match the client raid battle exactly')
 if (raidWin.winner !== 0 || raidWin.waves.length !== 1) throw new Error('single-wave guild raid replay failed: ' + JSON.stringify(raidWin))
 const equippedRaidInput = {
-  ...input,
+  ...highHpInput,
   stage: raidStage,
   actionLogs: [logs[0]],
   gearByCharacter: { brown: [testGear('christmas_snowman_hammer', 'hammer-raid')] },
