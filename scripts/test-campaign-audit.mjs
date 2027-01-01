@@ -107,10 +107,12 @@ try {
     if(battle.over)break
     if(start.killed||start.stunned||!actor.alive){battle.endTurn(actor);continue}
     if(actor.team===0){
-     const target=battle.selectableTargets(actor,'attack')[0]
-     assert.ok(target,stage.id+': player has no legal attack target')
-     actions.push({actorUid:actor.uid,action:'attack',targetUid:target.uid,automated:true})
-     battle.perform(actor,{action:'attack',target})
+     // Match the live AUTO controller: planAuto consumes RNG before the recorded action is replayed.
+     const plan=battle.planAuto(actor)
+     assert.ok(plan,stage.id+': AUTO player plan missing')
+     assert.ok(!plan.caster,stage.id+': campaign audit fixture must not summon an unconfigured reserve')
+     actions.push({actorUid:actor.uid,action:plan.action,targetUid:plan.target.uid,automated:true})
+     battle.perform(actor,plan)
      battle.endTurn(actor);continue
     }
     const charge=charges.get(actor.uid)
