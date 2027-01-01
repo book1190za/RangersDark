@@ -7,6 +7,16 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '02 JAN 2027', version: 'AUTHORITATIVE AUTO REPLAY PARITY', title: 'แก้ผลชนะที่เซิร์ฟเวอร์ตรวจสอบคลาดเคลื่อน', category: 'gameplay', tag: 'BATTLE RESULT VERIFICATION',
+    summary: 'ปรับการตรวจผลต่อสู้ให้ AUTO ใช้แผนที่จำลองจากสถานะจริงของเซิร์ฟเวอร์ แทนการยึดคำสั่งเก่าจากไคลเอนต์ที่ยังดูเหมือนถูกต้องแต่ทำให้ผลจำลองคลาดเคลื่อน',
+    items: [
+      'ให้เซิร์ฟเวอร์คำนวณแผน AUTO และเป้าหมายจากสถานะการต่อสู้ที่ตรวจสอบได้ทุกครั้ง',
+      'ป้องกันคำสั่ง AUTO ที่ล้าสมัยแต่ยังถูกกฎบางส่วนทำให้การสุ่มและลำดับเทิร์นของ Replay คลาดเคลื่อนต่อเนื่อง',
+      'คงการตรวจสอบคำสั่งและเป้าหมายแบบเข้มงวดสำหรับการเล่นด้วยมือ',
+      'เพิ่ม Regression Test ยืนยันว่า Replay ทั้งฝั่งเกมและ Edge Function ใช้แผน AUTO จากเซิร์ฟเวอร์เหมือนกัน',
+    ],
+  },
+  {
     date: '02 JAN 2027', version: 'GUILD RAID KO & STALL SAFETY', title: 'แก้เรนเจอร์หายและเกมค้างในทุกโหมดต่อสู้', category: 'gameplay', tag: 'GUILD RAID STABILITY',
     summary: 'เพิ่มความปลอดภัยให้การแสดงตัวละครที่ KO และป้องกันการรอแอนิเมชันกระสุนที่ไม่จบจนทำให้ทุกโหมดต่อสู้ค้าง',
     items: [
