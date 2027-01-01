@@ -177,6 +177,7 @@ assert.ok(raidStartSql.indexOf('v_cycle_id := private.ensure_guild_raid_cycle()'
 assert.ok(!raidStartSql.includes('insert into public.guild_raid_scores'), 'abandoned challenges must not create a first-attack ranking timestamp')
 const raidFinishSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_fail'))
 assert.ok(raidFinishSql.includes('insert into public.guild_raid_scores'), 'first raid score row must be created only after a verified completed battle')
+assert.ok(raidFinishSql.indexOf('perform private.ensure_guild_raid_cycle()') < raidFinishSql.indexOf('from public.player_guild_raid_battles'), 'raid finish must acquire weekly-cycle lock before battle/member locks')
 
 assert.ok(campaignEdge.includes('body.action === "raid_start"'), 'guild raid start must issue a server challenge')
 assert.ok(campaignEdge.includes('body.action === "raid_finish"'), 'guild raid finish must replay actions on the server')
