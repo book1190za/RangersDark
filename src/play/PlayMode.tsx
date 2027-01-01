@@ -6,7 +6,7 @@ import { migrateRangerConfig, withDefaultGround, type ActionName, type Row } fro
 import { Battle, type Team, type Unit, type UnitSetup } from './battle'
 import { BattleScene, VIEW_H, VIEW_W, type RangerKit } from './battleScene'
 import { toggleUnitCard, type HudHit } from './battleHud'
-import { LANGS, LANG_LABEL, cycleLang, setLang, statusLabel, type Lang } from './i18n'
+import { LANG_LABEL, cycleLang, setLang, statusLabel, type Lang } from './i18n'
 import { toggleCutins } from '@/lib/cutin'
 import SoundSettings from './SoundSettings'
 import RedeemCode from './RedeemCode'
