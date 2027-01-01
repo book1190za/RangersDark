@@ -54,6 +54,21 @@ function fail(status: number, message: string, code?: string): Response {
 }
 function uuid(value: unknown): value is string { return typeof value === "string" && UUID_RE.test(value); }
 
+// Rejection sampling avoids modulo bias for every bounded random choice.
+function secureRandomInt(maxExclusive: number): number {
+  if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1 || maxExclusive > 0x1_0000_0000) {
+    throw new Error("invalid random bound");
+  }
+  const limit = Math.floor(0x1_0000_0000 / maxExclusive) * maxExclusive;
+  const word = new Uint32Array(1);
+  let value: number;
+  do {
+    crypto.getRandomValues(word);
+    value = word[0]!;
+  } while (value >= limit);
+  return value % maxExclusive;
+}
+
 async function getCatalog(): Promise<Catalog> {
   if (cachedCatalog && cachedCatalog.until > Date.now()) return cachedCatalog.value;
   const [gameRes, adventureRes] = await Promise.all([
@@ -360,9 +375,8 @@ async function gearSummon(userId: string, body: any, serviceKey: string) {
     throw new Error("ข้อมูลชุดเกียร์ฝั่งเซิร์ฟเวอร์ไม่ครบ");
   }
   const items = Array.from({ length: count }, () => {
-    const roll = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
-    if (roll < 0.60) return { kind: "gold", amount: 20 };
-    const template = engine.GEAR[crypto.getRandomValues(new Uint32Array(1))[0] % engine.GEAR.length];
+    if (secureRandomInt(10_000) < 6_000) return { kind: "gold", amount: 20 };
+    const template = engine.GEAR[secureRandomInt(engine.GEAR.length)];
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     const lines = engine.rollLines(template, seed);
     return {

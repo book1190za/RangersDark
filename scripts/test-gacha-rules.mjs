@@ -19,6 +19,17 @@ try {
   check('Ten pulls expect six Gold rewards on average', rules.gachaExpectedCount(rules.GACHA_GOLD_CHANCE, 10), 6)
   check('Ten-pull chance of at least one Gold is 99.9895%', rules.gachaAtLeastOneChance(0.60, 10), 1 - Math.pow(0.4, 10))
   check('Zero pulls have zero chance of a reward', rules.gachaAtLeastOneChance(0.60, 0), 0)
+  check('Conditional star rates sum to 100%', rules.GACHA_RARITY_RATES.reduce((sum, row) => sum + row.chance, 0), 1)
+  check('5-star overall chance is exactly 2%', rules.GACHA_ITEM_POOL_CHANCE * 0.05, 0.02)
+  check('4-star overall chance is exactly 8%', rules.GACHA_ITEM_POOL_CHANCE * 0.20, 0.08)
+  check('3-star overall chance is exactly 30%', rules.GACHA_ITEM_POOL_CHANCE * 0.75, 0.30)
+  check('Normal Ranger 5-star chance is 0.1818%', rules.gachaRarityChance(11, 5), 0.4 / 11 * 0.05)
+  check('Normal Ranger 4-star chance is 0.7273%', rules.gachaRarityChance(11, 4), 0.4 / 11 * 0.20)
+  check('Normal Ranger 3-star chance is 2.7273%', rules.gachaRarityChance(11, 3), 0.4 / 11 * 0.75)
+  check('Collab Ranger 5-star chance is 0.3333%', rules.gachaRarityChance(6, 5), 0.4 / 6 * 0.05)
+  check('Rarity roll at 4.99% gives 5-star', rules.rollGachaRarity(0.0499), 5)
+  check('Rarity roll at 5% gives 4-star', rules.rollGachaRarity(0.05), 4)
+  check('Rarity roll at 25% gives 3-star', rules.rollGachaRarity(0.25), 3)
   check('Normal banner has eleven eligible Rangers', ['jessica','moon','sally','regular_hero_duncan','regular_biker_gang_xan','regular_karate_chichi','regular_ice_cherina','regular_freelancer_dwight','regular_rocker_alice','regular_archangel_luke','regular_lifeguard_bernard'].length, 11)
   check('Collaboration banner has six eligible Rangers', rules.COLLAB_GACHA_CHARACTER_IDS.length, 6)
   check('Each normal Ranger gets 40% / 11', rules.gachaItemChance(11), 0.4 / 11)
@@ -28,10 +39,23 @@ try {
   // Deterministic one-million-pull simulation of the exact 60/40 decision.
   let seed = 0x5eed1234
   const seeded = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
-  let gold = 0
+  let gold = 0, five = 0, four = 0, three = 0, firstRanger = 0
   const samples = 1_000_000
-  for (let i = 0; i < samples; i++) if (rules.rollGachaGold(seeded())) gold++
-  check('One-million-pull simulation stays within 0.1 percentage points of 60%', gold / samples, 0.60) // exact check below uses tolerance helper
+  for (let i = 0; i < samples; i++) {
+    if (rules.rollGachaGold(seeded())) gold++
+    else {
+      const rarity = rules.rollGachaRarity(seeded())
+      if (rarity === 5) five++
+      else if (rarity === 4) four++
+      else three++
+      if (Math.floor(seeded() * 11) === 0) firstRanger++
+    }
+  }
+  check('One-million-pull simulation Gold remains at 60%', gold / samples, 0.60)
+  check('One-million-pull simulation 5-star overall remains at 2%', five / samples, 0.02)
+  check('One-million-pull simulation 4-star overall remains at 8%', four / samples, 0.08)
+  check('One-million-pull simulation 3-star overall remains at 30%', three / samples, 0.30)
+  check('One-million-pull simulation first normal Ranger remains at 3.636%', firstRanger / samples, 0.4 / 11)
   check('Ranger individual odds share the remaining pool', rules.gachaItemChance(3), 0.40 / 3)
   check('Gear individual odds share the remaining pool', rules.gachaItemChance(15), 0.40 / 15)
   check('Empty summon pool is blocked', rules.hasSummonPool(0) ? 1 : 0, 0)
