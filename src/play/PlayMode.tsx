@@ -202,21 +202,25 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           const seenCharacters = new Set<string>()
           const seenSlots = new Set<string>()
           const restoredPlayIds = new Map<string, string>()
-          resumeTeam = saved.team.map(slot => {
-            const characterId = typeof slot?.characterId === 'string' ? slot.characterId : ''
+          resumeTeam = saved.team.map(rawSlot => {
+            const slot = rawSlot as StageTeamSlot & { class_id?: string; character_id?: string }
+            const characterId = typeof slot?.characterId === 'string' ? slot.characterId : typeof slot?.character_id === 'string' ? slot.character_id : ''
+            const classId = typeof slot?.classId === 'string' ? slot.classId : typeof slot?.class_id === 'string' ? slot.class_id : ''
+            const row = slot?.row
             const lane = Number(slot?.lane)
-            const slotKey = `${slot?.row}-${lane}` as typeof SLOT_KEYS[number]
-            // Ownership is keyed by character ID. A class/asset variant may have
-            // changed since the request was saved, but the original payload must
-            // remain untouched so the server can idempotently return its challenge.
-            const roster = ownedData.find(item => item.gameplayCharacter.id === characterId)
-            if (!roster || !SLOT_KEYS.includes(slotKey) || !Number.isInteger(lane) || seenCharacters.has(characterId) || seenSlots.has(slotKey)) {
-              throw new Error('ไม่สามารถกู้คืนทีมเดิมได้: ตัวละครเดิมไม่ได้อยู่ในบัญชีแล้ว หรือข้อมูลตำแหน่งทีมไม่ถูกต้อง')
+            const slotKey = `${row}-${lane}` as typeof SLOT_KEYS[number]
+            // The server-synced account snapshot is authoritative for ownership.
+            // Resolve the visible class by character ID, but preserve the exact
+            // original class ID in the pending payload for idempotent recovery.
+            const roster = data.find(item => item.gameplayCharacter.id === characterId)
+            const isOwned = collection.ownedCharacters.includes(characterId)
+            if (!characterId || !classId || !isOwned || !roster || !SLOT_KEYS.includes(slotKey) || !Number.isInteger(lane) || seenCharacters.has(characterId) || seenSlots.has(slotKey)) {
+              throw new Error('กู้คืนทีมเดิมไม่ได้: ตรวจไม่พบตัวละครที่เป็นเจ้าของในข้อมูลบัญชี หรือช่องทีมเดิมไม่ถูกต้อง')
             }
             seenCharacters.add(characterId)
             seenSlots.add(slotKey)
             restoredPlayIds.set(slotKey, roster.playId)
-            return { ...slot, lane }
+            return { classId, characterId, row: row as StageTeamSlot['row'], lane }
           })
           const restored = [emptyTeam(), cleaned[1]] as Formation
           for (const slot of resumeTeam) {
