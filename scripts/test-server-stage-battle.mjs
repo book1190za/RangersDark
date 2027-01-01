@@ -90,7 +90,7 @@ const playerClass = {
   schemaVersion: 1, id: 'brown-class', characterId: 'brown', assetVariantId: 'brown-asset', role: 'fighter',
   names: { th: 'Brown', en: 'Brown', zh: 'Brown', jp: 'Brown' },
   stats: { hp: 1000, attack: 500, critRate: 0, critDamage: 3, hitRate: 100 },
-  normalAttack: { target: 'single', hits: 1, skillGaugeGain: 5, effects: [{ type: 'damage', value: 100 }] },
+  normalAttack: { target: 'single', hits: 1, skillGaugeGain: 5, effects: [] },
   normalSupport: { target: 'singleAlly', effects: [] },
   skill: { name: 'Skill', description: '', icon: '', target: { side: 'enemy', count: 1, selector: 'lowestHp' }, effects: [{ type: 'damage', value: 100 }] },
   abilities: [],
@@ -164,7 +164,6 @@ const equippedHammerInput = {
 const equippedHammerBattle = simulateStageBattle(equippedHammerInput)
 const edgeEquippedHammerBattle = simulateEdgeStageBattle(equippedHammerInput)
 assert.deepEqual(edgeEquippedHammerBattle, equippedHammerBattle, 'campaign replay with equipped Christmas gear must match Edge server replay')
-console.log('Equipped gear battle probe', { baseDamage: baseOneWave.damageDealt, gearedDamage: equippedHammerBattle.damageDealt, baseEnemyHp: baseOneWave.waves[0]?.enemyHp, gearedEnemyHp: equippedHammerBattle.waves[0]?.enemyHp, computedAtk: hammerStats.atk })
 assert.ok(equippedHammerBattle.damageDealt > baseOneWave.damageDealt, 'equipped Christmas Snowman Hammer must increase real campaign battle damage')
 if (result.winner !== 0 || result.waves.length !== 2 || result.waves.some(w => w.actionsUsed !== 1)) {
   throw new Error('two-wave authoritative replay failed: ' + JSON.stringify(result))
