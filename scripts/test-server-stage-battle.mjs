@@ -34,6 +34,7 @@ assert.ok(playModeSource.includes('180_000 - (Date.now() - raidStartedAt.current
 assert.ok(playModeSource.includes('submitRaidBattle(raidBattleId, [{ waveIndex: 0, actions: [...scene.battle.playerActionLog] }], true)'), 'Guild Raid timeout must submit the recorded battle actions as a timed-out result')
 assert.ok(edgeEntry.includes('Date.now() - Date.parse(challenge.created_at) < 180_000'), 'server must reject a forged early three-minute timeout')
 assert.ok(edgeEntry.includes('stats: { ...row.stats, hp: Number.MAX_SAFE_INTEGER }'), 'server replay must never deplete the Guild Raid boss HP')
+assert.ok(edgeEntry.includes('const MAX_GUILD_RAID_ACTIONS = 500') && edgeEntry.includes('body.action_logs.length > MAX_GUILD_RAID_ACTIONS'), 'three-minute Guild Raid must accept long action logs at accelerated battle speed');
 assert.ok(raidStartMigration.includes('v_contribution.daily_attempts >= 3'), 'database must enforce the three-attempt daily limit under a row lock')
 assert.ok(raidStartMigration.includes("now() + interval '60 minutes'"), 'raid challenge expiry must allow the full three-minute round plus reconnect/retry time')
 assert.ok(raidFinishMigration.includes('least(p_damage, 20000::bigint)'), 'server must cap per-round damage while preserving accumulated damage on a loss')
