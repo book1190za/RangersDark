@@ -70,7 +70,7 @@ assert.ok(!accountClient.includes('/rest/v1/player_saves'), 'browser must not wr
 assert.ok(!accountClient.includes('restoreLocalSave'), 'legacy remote payload must not overwrite local player progression')
 
 const accountUi = await fs.readFile(new URL('../src/play/AccountPanel.tsx', import.meta.url), 'utf8')
-assert.ok(accountUi.includes('บันทึกไว้ในอุปกรณ์นี้ชั่วคราว'), 'account UI must not claim cloud progression sync is active')
+assert.ok(accountUi.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must not claim cloud progression sync is active')
 assert.ok(!accountUi.includes('syncTimer'), 'client must not run a background cloud-save write loop')
 
 const profile = await fs.readFile(new URL('../src/play/profile.ts', import.meta.url), 'utf8')
