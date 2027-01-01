@@ -59,7 +59,7 @@ async function request(path: string, init: RequestInit = {}, token?: string): Pr
 export function currentSession(): AccountSession | null { return readSession() }
 
 
-export type GuestAccountStatus = { is_guest: boolean; expires_at?: string; server_now: string }
+export type GuestAccountStatus = { is_guest: boolean; expires_at?: string; server_now: string; expired?: boolean }
 
 async function guestStatusWithToken(token: string): Promise<GuestAccountStatus> {
   return await request('/rest/v1/rpc/guest_account_status', { method: 'POST', body: '{}' }, token) as GuestAccountStatus
