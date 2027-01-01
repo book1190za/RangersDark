@@ -64,7 +64,7 @@ function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rul
   }
 }
 
-function enemySetup(enemy: GameplayEnemy, slot: string, rules: BattleRulesV1): UnitSetup {
+function enemySetup(enemy: GameplayEnemy, slot: string, rules: BattleRulesV1, skillResByAsset: Record<string, number> = {}): UnitSetup {
   const [row, laneText] = slot.split('-') as [Row, string]
   const cls = enemyAsCombatClass(enemy)
   const stats: Stats = {
@@ -78,7 +78,7 @@ function enemySetup(enemy: GameplayEnemy, slot: string, rules: BattleRulesV1): U
     hit: cls.stats.hitRate,
     skillEvade: 0,
     skillHit: cls.stats.hitRate,
-    skillRes: 0,
+    skillRes: Math.max(0, Number(skillResByAsset[enemy.assetVariantId] ?? 0)),
     skillDmgRes: 0,
   }
   return {
@@ -138,7 +138,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
       const enemy = enemyById.get(entry.enemyId)
       assert(enemy, 'unknown stage enemy: ' + entry.enemyId)
       assert(SLOT_ORDER.includes(entry.slot as typeof SLOT_ORDER[number]), 'invalid enemy slot')
-      return enemySetup(enemy, entry.slot, rules)
+      return enemySetup(enemy, entry.slot, rules, input.skillResByAsset)
     })
     assert(enemySetups.length > 0 && enemySetups.length <= 5, 'invalid enemy wave size')
     const battle = new Battle([playerSetups, enemySetups], (seed + waveIndex) >>> 0)
