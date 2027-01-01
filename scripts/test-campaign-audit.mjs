@@ -95,7 +95,7 @@ try {
   let carryHp=null,carryGauge=0
   for(let waveIndex=0;waveIndex<stage.waves.length;waveIndex++){
    const wave=stage.waves[waveIndex]
-   const battle=new Battle([players,[...wave.enemies.map(e=>makeEnemySetup(enemyMap.get(e.enemyId),e.slot))],(seed+waveIndex)>>>0)
+   const battle=new Battle([players,[...wave.enemies.map(e=>makeEnemySetup(enemyMap.get(e.enemyId),e.slot))]],(seed+waveIndex)>>>0)
    if(carryHp){for(const unit of battle.units.filter(u=>u.team===0)){const hp=carryHp.get(unit.uid);if(hp!==undefined){unit.hp=Math.max(0,Math.min(unit.maxHp,hp));unit.alive=unit.hp>0}}battle.gameplayGauge[0]=carryGauge}
    const actions=[],charges=new Map()
    let guard=0
