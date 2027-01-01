@@ -115,7 +115,7 @@ assert.ok(accountPanel.includes('await initializeServerProgress()'), 'restored s
 assert.ok(accountPanel.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must clearly state local progression is not migrated yet')
 
 
-const campaignMigration = await fs.readFile(new URL('../supabase/migrations/20270101012000_server_authoritative_campaign_battles.sql', import.meta.url), 'utf8')
+const campaignMigration = await fs.readFile(new URL('../supabase/migrations/20270101005903_server_authoritative_campaign_battles.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'create table if not exists public.player_stage_battles',
   'create table if not exists public.player_stage_clears',
