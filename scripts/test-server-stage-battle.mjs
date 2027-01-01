@@ -174,6 +174,26 @@ const staleAutoTarget = simulateStageBattle({
   ] }],
 })
 assert.equal(staleAutoTarget.winner, 0, 'AUTO replay must recover when its recorded target is no longer selectable')
+const aliveButIllegalAutoTarget = simulateStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    // A stale client target can still be alive but become illegal (for example,
+    // a target-side/taunt state changed before the server replay reached this action).
+    { actorUid: '0-front-0', action: 'attack', targetUid: '0-front-0', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+  ] }],
+})
+const edgeAliveButIllegalAutoTarget = simulateEdgeStageBattle({
+  ...input,
+  stage: twoTargetStage,
+  actionLogs: [{ waveIndex: 0, actions: [
+    { actorUid: '0-front-0', action: 'attack', targetUid: '0-front-0', automated: true },
+    { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-1', automated: true },
+  ] }],
+})
+assert.deepEqual(edgeAliveButIllegalAutoTarget, aliveButIllegalAutoTarget, 'Edge AUTO replay must recover a still-alive but illegal recorded target identically')
+assert.equal(aliveButIllegalAutoTarget.winner, 0, 'AUTO replay must recover when a recorded target is alive but no longer selectable')
 const staleAutoTargetFromToggleOff = simulateStageBattle({
   ...input,
   stage: twoTargetStage,
