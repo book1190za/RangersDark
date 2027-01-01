@@ -7,7 +7,7 @@ import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import HeroArt from './HeroArt'
 
 const PREFERENCE_KEY = 'rangerepic:classes:v1'
-export const localizedName = (names: LocalizedNames, fallback: string) => names[getLang()] || names.en || fallback
+export const localizedName = (names: LocalizedNames, fallback: string) => names.th?.trim() || fallback
 export const nameOf = (d: RangerData) => localizedName(d.gameplayClass.names, d.playId)
 export const characterNameOf = (d: RangerData) => localizedName(d.gameplayCharacter.names, d.gameplayCharacter.id)
 const elementInfo = (element: string) => {
