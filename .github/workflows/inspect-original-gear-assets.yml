@@ -13,6 +13,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          curl --silent --show-error --location -A "Mozilla/5.0" \
+            "https://rangers.lerico.net/en/data-updates-book" --output /tmp/handbook.html
+          echo "Handbook script references:"
+          grep -Eo '<script[^>]+src="[^"]+"' /tmp/handbook.html || true
+          grep -Eo '<script[^>]+src="[^"]+"' /tmp/handbook.html | sed -E 's/.*src="([^"]+)".*/\1/' > /tmp/handbook-scripts.txt || true
+          mkdir -p /tmp/handbook-js
+          while IFS= read -r src; do
+            case "$src" in http*) url="$src" ;; /*) url="https://rangers.lerico.net$src" ;; *) url="https://rangers.lerico.net/$src" ;; esac
+            name=$(basename "$src" | sed 's/[^A-Za-z0-9._-]/_/g')
+            curl --silent --show-error --location -A "Mozilla/5.0" "$url" --output "/tmp/handbook-js/$name" || true
+          done < /tmp/handbook-scripts.txt
+          echo "Bundle references to archive paths:"
+          grep -RoiE '.{0,120}(gear_icon|data-updates-book|\.zip|download).{0,160}' /tmp/handbook-js | head -100 || true
           urls=(
             "https://rangers.lerico.net/gear_icon/hd_gear_icon_20261222183715502.zip"
             "https://rangers.lerico.net/res/gear_icon/hd_gear_icon_20261222183715502.zip"
