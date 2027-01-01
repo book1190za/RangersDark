@@ -197,8 +197,4 @@ begin
   return v_result;
 end;
 $$;
-
-revoke all on function private.player_summon(integer,uuid) from public, anon, authenticated;
-grant execute on function private.player_summon(integer,uuid) to authenticated;
-revoke all on function private.player_collab_summon(integer,uuid) from public, anon, authenticated;
-grant execute on function private.player_collab_summon(integer,uuid) to authenticated;
+\n
