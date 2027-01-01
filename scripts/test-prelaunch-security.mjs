@@ -115,7 +115,14 @@ assert.ok(accountPanel.includes('await initializeServerProgress()'), 'restored s
 assert.ok(accountPanel.includes('ความคืบหน้าเกมเดิมยังอยู่ในอุปกรณ์นี้'), 'account UI must clearly state local progression is not migrated yet')
 
 
-const campaignMigration = await fs.readFile(new URL('../supabase/migrations/20270101012000_server_authoritative_campaign_battles.sql', import.meta.url), 'utf8')
+
+const starterBootstrapMigration = await fs.readFile(new URL('../supabase/migrations/20270101011348_fix_starter_roster_bootstrap_order.sql', import.meta.url), 'utf8')
+const starterBootstrapStart = starterBootstrapMigration.indexOf('insert into public.player_characters(user_id, character_id, acquisition_source)')
+const starterOwnershipCheck = starterBootstrapMigration.indexOf('from public.player_characters c', starterBootstrapStart)
+assert.ok(starterBootstrapStart >= 0 && starterOwnershipCheck > starterBootstrapStart, 'starter Rangers must be inserted before player ownership is validated')
+assert.ok(starterBootstrapMigration.includes("values (p_user_id, 'brown', 'starter'), (p_user_id, 'cony', 'starter'), (p_user_id, 'james', 'starter')"), 'first-login starter roster must be Brown, Cony, and James')
+
+const campaignMigration = await fs.readFile(new URL('../supabase/migrations/20270101005903_server_authoritative_campaign_battles.sql', import.meta.url), 'utf8')
 for (const fragment of [
   'create table if not exists public.player_stage_battles',
   'create table if not exists public.player_stage_clears',
@@ -136,11 +143,10 @@ for (const fragment of [
 
 const campaignEdge = await fs.readFile(new URL('../supabase/functions/player-stage-battle/index.ts', import.meta.url), 'utf8')
 assert.ok(campaignEdge.includes('simulateStageBattle('), 'campaign Edge Function must replay battles on the server')
-assert.ok(campaignEdge.includes('await import(moduleUrl)'), 'campaign Edge Function must load the standalone replay bundle at runtime')
-assert.ok(campaignEdge.includes('/engine/server-stage-battle.js'), 'campaign Edge Function must load the published deterministic replay bundle')
-assert.ok(!campaignEdge.includes('from \"@rangersdark/stage-sim\"'), 'Edge Function bundling must not statically import the external Pages host')
+assert.ok(campaignEdge.includes("from './stageBattleSimulation.ts'"), 'campaign Edge Function must import its local deterministic replay engine')
+assert.ok(!campaignEdge.includes('await import(moduleUrl)'), 'campaign Edge Function must not dynamically import untrusted remote code')
 const campaignDeno = JSON.parse(await fs.readFile(new URL('../supabase/functions/player-stage-battle/deno.json', import.meta.url), 'utf8'))
-assert.equal(Object.keys(campaignDeno).length, 0, 'Edge Function replay loader must not require an external import map')
+assert.deepEqual(campaignDeno, {}, 'Edge Function must not require an external import map')
 assert.ok(campaignEdge.includes('/auth/v1/user'), 'campaign Edge Function must verify the caller access token')
 assert.ok(campaignEdge.includes('player_stage_start'), 'campaign Edge Function must issue server-owned battle challenges')
 const startBlock = campaignEdge.slice(campaignEdge.indexOf('async function startBattle'), campaignEdge.indexOf('async function finishBattle'))

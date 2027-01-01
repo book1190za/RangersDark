@@ -20,9 +20,9 @@
 //   สุ่มเล็กน้อย ±NOISE เพื่อไม่ให้เล่นซ้ำเป๊ะทุกเกม
 // ====================================================
 
-import { elementMultiplier } from '@/lib/rangerClass'
-import type { ActionName } from '@/lib/rangerConfig'
-import type { SkillDef, SkillEffect } from '@/lib/skills'
+import { elementMultiplier } from './lib/rangerClass.ts'
+import type { ActionName } from './lib/rangerConfig.ts'
+import type { SkillDef, SkillEffect } from './lib/skills.ts'
 import { AREA_CONTROL_CHANCE, CAPS, isDebuff, isDot, type Battle, type StatusType, type Unit } from './battle.ts'
 
 const ACTIONS: ActionName[] = ['attack', 'skill1', 'skill2']
