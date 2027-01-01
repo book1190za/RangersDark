@@ -668,7 +668,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
             evade: 0,
             hit: d.gameplayClass.stats.hitRate,
             skillEvade: 0,
-            skillHit: d.gameplayClass.stats.hitRate,
+            skillHit: 0,
             skillRes: Math.max(0, Number(d.config.stats.skillRes) || 0),
             skillDmgRes: 0,
           }, heroLevel(collection, d.playId), equippedItems(collection, d.playId), d.config.element)

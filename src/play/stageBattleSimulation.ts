@@ -63,7 +63,7 @@ export function playerBattleStats(cls: GameplayClass, level: number, skillRes: n
     evade: 0,
     hit: cls.stats.hitRate,
     skillEvade: 0,
-    skillHit: cls.stats.hitRate,
+    skillHit: 0,
     skillRes: Math.max(0, skillRes),
     skillDmgRes: 0,
   }
@@ -99,7 +99,7 @@ export function enemyBattleStats(stats: GameplayClass['stats'], skillRes = 0): S
     evade: 0,
     hit: stats.hitRate,
     skillEvade: 0,
-    skillHit: stats.hitRate,
+    skillHit: 0,
     skillRes: Math.max(0, Number(skillRes) || 0),
     skillDmgRes: 0,
   }

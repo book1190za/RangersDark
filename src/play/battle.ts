@@ -960,8 +960,9 @@ export class Battle {
 
   /** โอกาสหลบจริง (%) หลังหักความแม่นยำและติดเพดาน */
   evadeChance(attacker: Unit, target: Unit, normal: boolean): number {
-    // Gameplay V1 hitRate is a direct hit probability and has no Evade stat.
-    if (attacker.gameplayClass) return clamp(100 - this.effHit(attacker), 0, 100)
+    // Gameplay V1 normal attacks use direct hitRate; skill attacks still honor
+    // the original Skill Evade / Skill Surehit gear stats.
+    if (attacker.gameplayClass && normal) return clamp(100 - this.effHit(attacker), 0, 100)
     return normal
       ? clamp(this.effEvade(target) - this.effHit(attacker), 0, CAPS.evade)
       : clamp(this.effSkillEvade(target) - this.effSkillHit(attacker), 0, CAPS.skillEvade)
