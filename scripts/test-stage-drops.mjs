@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 const out = path.join(process.cwd(), 'node_modules', '.tmp-stage-drops.mjs')
@@ -20,4 +21,7 @@ assert(rewards.every((r, i) => r.firstClearGems === 5 + stages[i].chapter + (sta
 assert(stages.every(s => D.rollStageDrop(s, false, () => 0.999) === null), 'replay can miss when roll is above stage rate')
 assert(stages.every(s => !!D.rollStageDrop(s, false, () => 0)), 'replay can award a consumable when roll succeeds')
 assert(stages.filter(s => s.order % 5 === 0).every(s => D.stageDropFor(s).pool.includes('advanced_stone')), 'boss milestone stages include advanced stones')
+const stageSelection = await readFile('src/play/StageSelection.tsx', 'utf8')
+assert(stageSelection.includes("'exp_tome', 'basic_stone'"), 'stage reward preview shows both guaranteed EXP Tome and Basic Enhance Stone')
+assert(stageSelection.includes("detailStage.order % 5 === 0 ? ['advanced_stone'] : []"), 'boss milestone preview shows its guaranteed Advanced Enhance Stone')
 if (process.exitCode) process.exit(1)
