@@ -167,6 +167,7 @@ for (const fragment of [
   'grant execute on function private.ensure_guild_raid_cycle() to service_role',
   "coalesce(auth.jwt()->>'role', '') <> 'service_role'",
   'daily_attempts >= 3',
+  'least(p_damage, 20000::bigint, v_score.boss_hp_remaining)',
   'grant execute on function public.player_guild_raid_start',
   'grant execute on function public.player_guild_raid_finish',
   'grant execute on function public.player_guild_raid_fail',
