@@ -244,7 +244,11 @@ export function applyServerGear(
   const nextEquip: Collection['equip'] = {}
   // Preserve local-only legacy equipment mappings, then overlay the authoritative server mapping.
   for (const [classId, slots] of Object.entries(state.equip)) {
-    const kept = Object.fromEntries(Object.entries(slots).filter(([, uid]) => uid && legacyGear.some(item => item.uid === uid)))
+    const kept: Partial<Record<GearSlot, string>> = {}
+    for (const slot of ['weapon', 'armor', 'acc'] as GearSlot[]) {
+      const uid = slots[slot]
+      if (uid && legacyGear.some(item => item.uid === uid)) kept[slot] = uid
+    }
     if (Object.keys(kept).length) nextEquip[classId] = kept
   }
   for (const item of equipment) {
