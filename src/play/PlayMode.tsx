@@ -362,7 +362,7 @@ function LangSwitch() {
 
 // ────────────────────────────────────────────────────────────
 
-function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, onRaidComplete, onBack, onRestart, onNext }: {
+function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, stageBattleId, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
   formation: Formation
   kits: Map<string, RangerKit>
   seed: number
@@ -371,6 +371,9 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
   isGuildRaid: boolean
+  stageBattleId: string | null
+  onStageComplete: (battleId: string, actionLogs: StageWaveActionLog[]) => Promise<StageBattleFinish>
+  onStageFail: (battleId: string) => Promise<void>
   onRaidComplete: (damage: number) => Promise<number>
   onBack: () => void
   onRestart: () => void
@@ -383,14 +386,17 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   const rerender = useCallback(() => force(n => n + 1), [])
   const [waveIndex, setWaveIndex] = useState(0)
   const [stageComplete, setStageComplete] = useState(false)
+  const [stageFailed, setStageFailed] = useState(false)
+  const [stageSubmitError, setStageSubmitError] = useState('')
   const [raidDamage, setRaidDamage] = useState(0)
   const [raidError, setRaidError] = useState('')
   const [dropReward, setDropReward] = useState<StageDropId | null>(null)
   const [goldReward, setGoldReward] = useState(0)
   const [gemReward, setGemReward] = useState(0)
   const [accountExpReward, setAccountExpReward] = useState(0)
-  const clearedStages = useStageClears()
   const carryRef = useRef<{ hp: Map<string, number>; gauge: number } | null>(null)
+  const actionLogsRef = useRef<StageWaveActionLog[]>([])
+  const pendingActionLogsRef = useRef<StageWaveActionLog[] | null>(null)
   const advanceLock = useRef(false)
   // เริ่มเกม: AUTO ปิด · ความเร็ว x1 (ผู้เล่นเลือกเปิดเอง)
   const [speed, setSpeed] = useState(1)
@@ -433,8 +439,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         category: d.config.category,
         role: d.config.role,
         skills: d.config.skills,
-        stats: heroStats(collection, d.playId, d.config),
-        passives: heroPassives(collection, d.playId, d.config.passives),
+        stats: stageDef && !isGuildRaid
+          ? { ...d.config.stats, hp: Math.round(d.config.stats.hp * heroLevelMul(heroLevel(collection, d.playId))), atk: Math.round(d.config.stats.atk * heroLevelMul(heroLevel(collection, d.playId))), def: Math.round(d.config.stats.def * heroLevelMul(heroLevel(collection, d.playId))) }
+          : heroStats(collection, d.playId, d.config),
+        passives: stageDef && !isGuildRaid ? [] : heroPassives(collection, d.playId, d.config.passives),
         level: heroLevel(collection, d.playId),
       }]
     }
