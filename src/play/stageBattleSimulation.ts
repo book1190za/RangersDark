@@ -269,7 +269,19 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     }
 
     assert(guard < 2000 && battle.over, 'battle replay did not finish')
-    assert(actionIndex === waveLog.actions.length, 'unused player actions remain in replay')
+    // The live AUTO controller can enqueue/record another player action while
+    // the final hit is resolving. Once the authoritative battle is over, those
+    // trailing records cannot affect the result; validate their shape/identity
+    // and safely ignore them instead of rejecting a legitimate clear.
+    const trailingActions = waveLog.actions.slice(actionIndex)
+    const playerUids = new Set(battle.units.filter(row => row.team === 0).map(row => row.uid))
+    assert(trailingActions.every(entry =>
+      playerUids.has(entry.actorUid)
+      && (entry.action === 'attack' || entry.action === 'skill1' || entry.action === 'skill2')
+      && typeof entry.targetUid === 'string'
+      && !!battle.unit(entry.targetUid)
+      && typeof entry.automated === 'boolean'
+    ), 'invalid trailing player actions in replay')
     const playerUnits = battle.units.filter(row => row.team === 0)
     const enemyUnits = battle.units.filter(row => row.team === 1)
     const playerHp = playerUnits.reduce((sum, row) => sum + (row.alive ? row.hp : 0), 0)
