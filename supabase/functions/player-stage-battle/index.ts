@@ -376,16 +376,16 @@ async function finishGuildRaidBattle(userId: string, body: any, catalog: Catalog
     seed: Number(challenge.seed),
     skillResByAsset,
   });
-  if (replay.winner !== 0) {
-    const failed = await rpc<any>("player_guild_raid_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
-    return { ...failed, won: false, battle: replay };
-  }
+  // A party wipe still contributes the server-replayed damage dealt before defeat.
+  // Only malformed/unverifiable replays are rejected; a legitimate loss consumes
+  // the attempt and records its partial damage instead of discarding it as zero.
   const result = await rpc<any>("player_guild_raid_finish", {
     p_user_id: userId,
     p_battle_id: challenge.battle_id,
     p_damage: Math.max(0, Math.floor(replay.damageDealt)),
+    p_battle_won: replay.winner === 0,
   }, serviceKey);
-  return { ...result, won: true, battle: replay };
+  return { ...result, won: replay.winner === 0, battle: replay };
 }
 
 
