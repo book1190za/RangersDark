@@ -90,7 +90,7 @@ begin
     select 1 from jsonb_array_elements(p_team) x
     where coalesce(x->>'character_id', '') = ''
        or coalesce(x->>'class_id', '') = ''
-       or x->>'row' not in ('front', 'back')
+       or coalesce(x->>'row', '') not in ('front', 'back')
        or coalesce((x->>'lane')::integer, -1) < 0
        or (x->>'row' = 'front' and (x->>'lane')::integer > 1)
        or (x->>'row' = 'back' and (x->>'lane')::integer > 2)
@@ -490,3 +490,49 @@ revoke all on function public.player_stage_start(uuid, uuid, text, integer, inte
 revoke all on function public.player_stage_finish(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.player_stage_start(uuid, uuid, text, integer, integer, text, jsonb, bigint) to service_role;
 grant execute on function public.player_stage_finish(uuid, uuid) to service_role;
+
+
+create or replace function private.player_stage_fail(p_user_id uuid, p_battle_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_battle public.player_stage_battles%rowtype;
+  v_result jsonb;
+begin
+  if coalesce(auth.jwt()->>'role', '') <> 'service_role' then
+    raise exception 'server role required';
+  end if;
+  select * into v_battle
+  from public.player_stage_battles
+  where battle_id = p_battle_id and user_id = p_user_id
+  for update;
+  if not found then raise exception 'stage challenge not found'; end if;
+  if v_battle.result is not null then return v_battle.result; end if;
+  if v_battle.finished_at is not null then raise exception 'stage challenge already consumed'; end if;
+  v_result := jsonb_build_object(
+    'battle_id', v_battle.battle_id,
+    'stage_id', v_battle.stage_id,
+    'won', false,
+    'rewards', null
+  );
+  update public.player_stage_battles
+  set finished_at = now(), result = v_result
+  where battle_id = p_battle_id and user_id = p_user_id;
+  return v_result;
+end;
+$$;
+
+create or replace function public.player_stage_fail(p_user_id uuid, p_battle_id uuid)
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $$ select private.player_stage_fail(p_user_id, p_battle_id); $$;
+
+revoke all on function private.player_stage_fail(uuid, uuid) from public, anon, authenticated;
+grant execute on function private.player_stage_fail(uuid, uuid) to service_role;
+revoke all on function public.player_stage_fail(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.player_stage_fail(uuid, uuid) to service_role;
