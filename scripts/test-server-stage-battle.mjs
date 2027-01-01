@@ -60,9 +60,10 @@ const { simulateStageBattle, enemyBattleStats } = simBundle.module
 const { enemyBattleStats: edgeEnemyBattleStats } = edgeSimBundle.module
 const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
 const { GEAR, GEAR_BY_ID, rollLines } = simBundle.module
-if (!Array.isArray(GEAR) || GEAR.length !== 15 || Object.keys(GEAR_BY_ID).length !== 15 || typeof rollLines !== 'function') {
+if (!Array.isArray(GEAR) || GEAR.length !== 18 || Object.keys(GEAR_BY_ID).length !== 18 || typeof rollLines !== 'function') {
   throw new Error('server replay bundle must export the complete gear catalog and deterministic gear roller')
 }
+assert.ok(GEAR.some(g => g.id === 'christmas_snowman_hammer') && GEAR.some(g => g.id === 'christmas_tree_skate_boots') && GEAR.some(g => g.id === 'christmas_blessing_keychain'), 'server replay bundle must include all three Christmas 2026 source pieces')
 const gearRollA = rollLines(GEAR[0], 123456)
 const gearRollB = rollLines(GEAR[0], 123456)
 assert.deepEqual(gearRollA, gearRollB, 'server gear stat rolls must be deterministic for a supplied seed')
