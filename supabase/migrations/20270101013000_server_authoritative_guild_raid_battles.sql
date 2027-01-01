@@ -21,6 +21,9 @@ revoke all on table public.player_guild_raid_battles from public, anon, authenti
 grant all on table public.player_guild_raid_battles to service_role;
 comment on table public.player_guild_raid_battles is 'One-use server-issued guild raid challenges with deterministic battle replay and idempotent result recording.';
 
+-- The Edge Function calls guild_raid_sync with its service-role key; that SECURITY INVOKER wrapper needs this private helper grant.
+grant execute on function private.ensure_guild_raid_cycle() to service_role;
+
 create or replace function private.player_guild_raid_start(
   p_user_id uuid,
   p_request_id uuid,
