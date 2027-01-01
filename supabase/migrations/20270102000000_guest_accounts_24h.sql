@@ -196,6 +196,51 @@ create trigger reject_guest_guild_member
 before insert or update of user_id on public.guild_members
 for each row execute function private.reject_guest_guild_membership();
 
+
+-- Enforce account validity for every PostgREST/Data API request, including
+-- direct RPC calls that bypass the browser's session checks. This also rejects
+-- already-issued JWTs after their Auth user has been deleted.
+create or replace function private.enforce_guest_account_expiry()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_is_anonymous boolean;
+  v_expiry timestamptz;
+begin
+  if v_uid is null then
+    return;
+  end if;
+
+  select u.is_anonymous into v_is_anonymous
+  from auth.users u
+  where u.id = v_uid;
+
+  if not found then
+    raise exception 'บัญชีนี้หมดอายุหรือถูกปิดใช้งานแล้ว';
+  end if;
+
+  if v_is_anonymous is true then
+    select g.expires_at into v_expiry
+    from private.guest_accounts g
+    where g.user_id = v_uid;
+
+    if v_expiry is null or v_expiry <= now() then
+      raise exception 'Guest ID หมดอายุครบ 24 ชั่วโมงแล้ว';
+    end if;
+  end if;
+end;
+$function$;
+
+revoke all on function private.enforce_guest_account_expiry() from public, anon, authenticated;
+grant usage on schema private to authenticator;
+grant execute on function private.enforce_guest_account_expiry() to authenticator;
+alter role authenticator set pgrst.db_pre_request = 'private.enforce_guest_account_expiry';
+notify pgrst, 'reload config';
+
 -- Run cleanup every minute. Deleting auth.users cascades only the expired
 -- guest's own game rows, inventory, equipment, presence and Auth sessions.
 do $schedule$
