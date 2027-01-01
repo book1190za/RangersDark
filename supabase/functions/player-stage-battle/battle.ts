@@ -51,7 +51,7 @@ import { defaultSkills, type EffectType, type LifestealScope, type SkillArea, ty
 import { statsWithPosition } from './lib/formation.ts'
 import { passiveSum, type PassiveDef } from './lib/passives.ts'
 import { BattleAI } from './ai.ts'
-import { playableIdentityOfRanger, type AssetVariantId, type CharacterId, type ClassId } from './lib/characterModel'
+import { playableIdentityOfRanger, type AssetVariantId, type CharacterId, type ClassId } from './lib/characterModel.ts'
 import type {
   AbilityCondition, AbilityTrigger, BattleRulesV1, GameplayClass, GameplayEffect, GameplayEffectType,
 } from './lib/gameplaySchema'
