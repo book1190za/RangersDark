@@ -4,6 +4,12 @@ import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+const edgeEntry = await (await import('node:fs/promises')).readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
+const edgeConfig = JSON.parse(await (await import('node:fs/promises')).readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
+assert.ok(edgeEntry.includes("from './stageBattleSimulation.ts'"), 'Edge Function must bundle the authoritative simulator locally')
+assert.ok(!edgeEntry.includes('rangersdark.pages.dev/engine/server-stage-battle'), 'Edge Function bundling must not depend on a remote Pages module')
+assert.deepEqual(edgeConfig.imports, {}, 'Edge Function must not require unresolved remote import aliases')
+
 const ROOT = process.cwd()
 const bundle = async (entry, name) => {
   const outfile = path.join(ROOT, 'node_modules', '.tmp-' + name + '.mjs')
