@@ -460,6 +460,13 @@ async function handle(req: Request): Promise<Response> {
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
     if (body.action === "redeem_code") return json(200, await redeemCode(user.id, body, serviceKey));
     if (body.action === "pending") return json(200, await pendingBattleState(user.id, body, serviceKey));
+    if (body.action === "daily_quests") return json(200, await rpc<any>("player_daily_quests", { p_user_id: user.id }, serviceKey));
+    if (body.action === "daily_quest_claim") {
+      if (typeof body.quest_id !== "string" || !["stage_clear", "character_summon", "gear_summon", "gear_enhance"].includes(body.quest_id)) {
+        throw new Error("รหัสภารกิจรายวันไม่ถูกต้อง");
+      }
+      return json(200, await rpc<any>("player_daily_quest_claim", { p_user_id: user.id, p_quest_id: body.quest_id }, serviceKey));
+    }
     if (body.action === "gear_sync") return json(200, await gearSync(user.id, serviceKey));
     if (body.action === "gear_summon") return json(200, await gearSummon(user.id, body, serviceKey));
     if (body.action === "gear_equip") return json(200, await gearEquip(user.id, body, serviceKey));

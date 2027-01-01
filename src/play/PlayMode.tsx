@@ -34,6 +34,7 @@ import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
+import DailyQuestsPage from './DailyQuestsPage'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
@@ -41,10 +42,18 @@ import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLe
 import { heroLevelMul } from '@/lib/gear'
 import { enemyBattleStats } from './stageBattleSimulation'
 
-type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes'
+type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
+const APP_BASE_PATH = (() => {
+  const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+  try {
+    const path = new URL('.', manifest?.href || location.href).pathname
+    return path.endsWith('/') ? path : path + '/'
+  } catch { return '/' }
+})()
+const appRoute = (path = '') => APP_BASE_PATH + path.replace(/^\/+/, '')
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : 'lobby'
+  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -459,19 +468,20 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           <button className={stage === 'gacha' ? 'active' : ''} onClick={() => setStage('gacha')}><b>✦</b><span>GACHA</span></button>
           <button className={stage === 'gear' ? 'active' : ''} onClick={() => setStage('gear')}><b>⚒</b><span>ARMORY</span></button>
           <button className={stage === 'guild' ? 'active' : ''} onClick={() => setStage('guild')}><b>♛</b><span>GUILD</span></button>
-          <button className={stage === 'patchnotes' ? 'active' : ''} onClick={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }}><b>▤</b><span>PATCH NOTES</span></button>
+          <button className={stage === 'patchnotes' ? 'active' : ''} onClick={() => { history.pushState({}, '', appRoute('patch-notes')); setStage('patchnotes') }}><b>▤</b><span>PATCH NOTES</span></button>
         </nav>
         <main className="ep-game-content">
           <InAppNotice />
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
-            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} />
+            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'gear' ? <GearPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'guild' ? <GuildPage onRaidStart={startGuildRaid} />
-            : stage === 'patchnotes' ? <PatchNotes onBack={() => { history.pushState({}, '', '/'); setStage('lobby') }} />
+            : stage === 'patchnotes' ? <PatchNotes onBack={() => { history.pushState({}, '', appRoute()); setStage('lobby') }} />
+            : stage === 'dailyquests' ? <DailyQuestsPage onBack={() => { history.pushState({}, '', '/'); setStage('lobby') }} />
             : stage === 'characters' ? <ClassSelection data={data} onBack={() => setStage('lobby')} onConfirm={row => {
               setFormation(f => cleanFormation(f.map(team => Object.fromEntries(Object.entries(team).map(([key, id]) => [key, data.find(d => d.playId === id)?.gameplayCharacter.id === row.gameplayCharacter.id ? row.playId : id]))), data))
               setNotice(`เลือก ${nameOf(row)} แล้ว สามารถเพิ่มตัวละครนี้เข้าทีมได้`)
