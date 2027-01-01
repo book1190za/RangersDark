@@ -6,6 +6,14 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '01 JAN 2027', version: 'START REQUEST GUARD', title: 'ป้องกันการเริ่มด่านซ้ำจากการแตะรัว', category: 'system', tag: 'ANTI DOUBLE START',
+    summary: 'ล็อกคำสั่งเริ่มต่อสู้ทันทีตั้งแต่ก่อนรอข้อมูลบัญชี ป้องกันการสร้างคำขอซ้ำและหักพลังงานหลายครั้ง',
+    items: [
+      'แตะเริ่มด่านหรือกิลเรดซ้ำระหว่างกำลังเริ่ม จะไม่สร้างคำขอใหม่',
+      'ปลดล็อกปุ่มเริ่มอัตโนมัติทั้งเมื่อเริ่มสำเร็จและเมื่อเกิดข้อผิดพลาด',
+    ],
+  },
+  {
     date: '01 JAN 2027', version: 'STAGE REWARD PREVIEW', title: 'แสดงรางวัลรับประกันของแต่ละด่านให้ครบ', category: 'gameplay', tag: 'STAGE LOOT UI',
     summary: 'ปรับหน้ารายละเอียดรางวัลให้ตรงกับของที่เซิร์ฟเวอร์มอบให้จริง แยกรางวัลรับประกันออกจากโบนัสสุ่มอย่างชัดเจน',
     items: [
