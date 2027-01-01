@@ -407,6 +407,8 @@ export class BattleScene {
   private lastPreviews = new Map<string, ActionPreview>()
   /** ล้างสถานะตอนจบเกมไปแล้ว */
   private endCleared = false
+  /** Guild raid keeps KO Ranger sprites on the field as clear, non-interactive visual markers. */
+  private keepKoVisible = false
   /** ไอคอนสถานะ — โหลดเบื้องหลัง ยังไม่เสร็จก็แค่ไม่วาด */
   private statusIcons: StatusIcons | null = null
   private onChange?: () => void
@@ -421,9 +423,10 @@ export class BattleScene {
      * timer: true = เปิดนับถอยหลัง + ตัดสินตอนหมดเวลา — ปิดไว้ก่อน (นาฬิกาเดินแม้ตอนผู้เล่นกำลังคิด)
      * layout: 'fixed' = ยืนช่องตายตัวตามเลน (เทสกฎจัดชั้นที่อิงความสูงช่องเดิม) · ปกติ = ผังตามจำนวนตัวในแถว
      */
-    opts: { intro?: boolean; timer?: boolean; layout?: 'count' | 'fixed' } = {},
+    opts: { intro?: boolean; timer?: boolean; layout?: 'count' | 'fixed'; keepKoVisible?: boolean } = {},
   ) {
     this.onChange = onChange
+    this.keepKoVisible = opts.keepKoVisible === true
     this.timerOn = opts.timer === true
     this.hud = new BattleHud(this)
     if (typeof Image !== 'undefined') {
@@ -1677,7 +1680,7 @@ export class BattleScene {
       if (v.dying === null && !v.reacting && (v.pose === 'stun') !== this.battle.has(v.unit, 'stun') && v !== this.run?.actor) this.playIdle(v)
       v.player.update(dtMs)
       if (v.dying !== null) v.dying += dt * mul
-      if (v.dying !== null && v.dying > DEATH_KNOCK_SEC + SOUL_SEC) v.gone = true
+      if (v.dying !== null && v.dying > DEATH_KNOCK_SEC + SOUL_SEC && !this.keepKoVisible) v.gone = true
     }
 
     for (const v of this.views) this.stepIcons(v, dt * mul)
@@ -2378,10 +2381,11 @@ export class BattleScene {
     const feet = { x: (v.slot.x + v.pos.x) * Z, y: (v.slot.y + v.pos.y) * Z }
     const origin = { x: feet.x - v.stand.x * visualScale, y: feet.y - v.stand.y * visualScale }
 
-    // ตาย: เล่นท่ากระเด็นจบแล้วตัวหายไปเลย (วิญญาณวาดแยกใน paintSoul)
-    if (v.dying !== null && v.dying > DEATH_KNOCK_SEC) return
+    // Campaign KO bodies fade out as before. Guild raid keeps a dimmed KO sprite
+    // on the field so a defeated Ranger never looks like it vanished unexpectedly.
+    if (v.dying !== null && v.dying > DEATH_KNOCK_SEC && !this.keepKoVisible) return
 
-    const alpha = v.alpha ?? 1
+    const alpha = (v.alpha ?? 1) * (this.keepKoVisible && !v.unit.alive ? 0.68 : 1)
     if (alpha <= 0) return
     const draw = (c: CanvasRenderingContext2D, dx = 0, dy = 0) =>
       renderSAMFrame(c, frame, sam.images, sprites, origin.x - dx, origin.y - dy, visualScale, undefined, flip, v.stand.x, 0, alpha)
