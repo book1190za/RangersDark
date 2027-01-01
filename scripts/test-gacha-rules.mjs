@@ -17,7 +17,7 @@ try {
   check('Gold consolation chance is exactly 70%', rules.GACHA_GOLD_CHANCE, 0.70)
   check('Item pool chance is exactly 30%', rules.GACHA_ITEM_POOL_CHANCE, 0.30)
   check('Ten pulls expect seven Gold rewards on average', rules.gachaExpectedCount(rules.GACHA_GOLD_CHANCE, 10), 7)
-  check('Ten-pull chance of at least one Gold is 99.9895%', rules.gachaAtLeastOneChance(0.70, 10), 1 - Math.pow(0.3, 10))
+  check('Ten-pull chance of at least one Gold is 99.9994%', rules.gachaAtLeastOneChance(0.70, 10), 1 - Math.pow(0.3, 10))
   check('Zero pulls have zero chance of a reward', rules.gachaAtLeastOneChance(0.30, 0), 0)
   check('Conditional star rates sum to 100%', rules.GACHA_RARITY_RATES.reduce((sum, row) => sum + row.chance, 0), 1)
   check('5-star overall chance is exactly 1.5%', rules.GACHA_ITEM_POOL_CHANCE * 0.05, 0.015)
