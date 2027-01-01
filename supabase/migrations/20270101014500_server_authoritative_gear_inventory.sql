@@ -52,6 +52,7 @@ create table if not exists public.player_equipment (
 create table if not exists public.player_gear_summon_requests (
   user_id uuid not null references auth.users(id) on delete cascade,
   request_id uuid not null,
+  count integer not null check (count in (1,10)),
   result jsonb,
   created_at timestamptz not null default now(),
   primary key (user_id, request_id)
@@ -146,9 +147,13 @@ begin
      or p_items is null or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<>p_count then
     raise exception 'invalid gear summon request';
   end if;
-  select * into v_existing from public.player_gear_summon_requests
+  insert into public.player_gear_summon_requests(user_id,request_id,count,result)
+  values(p_user_id,p_request_id,p_count,null)
+  on conflict(user_id,request_id) do nothing;
+  select * into strict v_existing from public.player_gear_summon_requests
   where user_id=p_user_id and request_id=p_request_id for update;
-  if found and v_existing.result is not null then return v_existing.result; end if;
+  if v_existing.count<>p_count then raise exception 'gear summon request id already used with another count'; end if;
+  if v_existing.result is not null then return v_existing.result; end if;
   insert into public.player_profiles(user_id) values(p_user_id) on conflict(user_id) do nothing;
   select * into strict v_profile from public.player_profiles where user_id=p_user_id for update;
   v_cost := case when p_count=1 then 40 else 200 end;
@@ -163,13 +168,13 @@ begin
     elsif v_item->>'kind'='gear' then
       v_uid := (v_item->>'uid')::uuid;
       select * into strict v_tpl from public.gear_templates where template_id=v_item->>'tpl';
-      if v_item->>'slot' <> v_tpl.slot or coalesce((v_item->>'level')::integer,-1)<>0 then raise exception 'invalid gear template data'; end if;
+      if coalesce(v_item->>'slot','') <> v_tpl.slot or coalesce((v_item->>'level')::integer,-1)<>0 then raise exception 'invalid gear template data'; end if;
       if jsonb_typeof(v_item->'subs')<>'array' or jsonb_array_length(v_item->'subs')<>3
          or jsonb_typeof(v_item->'elem')<>'object' then raise exception 'invalid gear stat lines'; end if;
       for v_line in select value from jsonb_array_elements(v_item->'subs') union all select v_item->'elem'
       loop
         v_stat := v_line->>'stat';
-        if v_stat not in ('hp','atk','def','spd','crit','critDmg','evade','hit','skillEvade','skillHit','skillRes','skillDmgRes')
+        if coalesce(v_stat,'') not in ('hp','atk','def','spd','crit','critDmg','evade','hit','skillEvade','skillHit','skillRes','skillDmgRes')
            or coalesce((v_line->>'value')::numeric,0)<=0 then raise exception 'invalid gear stat line'; end if;
       end loop;
       insert into public.player_gear(user_id,uid,template_id,level,subs,elem)
@@ -186,9 +191,8 @@ begin
   where user_id=p_user_id;
   v_sync := private.player_gear_sync(p_user_id);
   v_sync := v_sync || jsonb_build_object('results',v_results,'cost',v_cost);
-  insert into public.player_gear_summon_requests(user_id,request_id,result)
-  values(p_user_id,p_request_id,v_sync)
-  on conflict(user_id,request_id) do update set result=excluded.result;
+  update public.player_gear_summon_requests set result=v_sync
+  where user_id=p_user_id and request_id=p_request_id;
   return v_sync;
 end;
 $$;
@@ -256,9 +260,13 @@ declare
 begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then raise exception 'server role required'; end if;
   if p_user_id is null or p_request_id is null or p_gear_uid is null then raise exception 'invalid enhancement request'; end if;
-  select * into v_existing from public.player_gear_enhance_requests
+  insert into public.player_gear_enhance_requests(user_id,request_id,gear_uid,result)
+  values(p_user_id,p_request_id,p_gear_uid,null)
+  on conflict(user_id,request_id) do nothing;
+  select * into strict v_existing from public.player_gear_enhance_requests
   where user_id=p_user_id and request_id=p_request_id for update;
-  if found and v_existing.result is not null then return v_existing.result; end if;
+  if v_existing.gear_uid<>p_gear_uid then raise exception 'enhancement request id already used for another item'; end if;
+  if v_existing.result is not null then return v_existing.result; end if;
   select * into strict v_gear from public.player_gear where user_id=p_user_id and uid=p_gear_uid for update;
   v_level := v_gear.level + 1;
   if v_level>20 then raise exception 'อุปกรณ์ถึงระดับสูงสุดแล้ว'; end if;
@@ -280,9 +288,8 @@ begin
   v_sync := private.player_gear_sync(p_user_id);
   v_result := v_sync || jsonb_build_object('success',v_success,'level',case when v_success then v_level else v_gear.level end,
     'quote',jsonb_build_object('currentLevel',v_gear.level,'targetLevel',v_level,'gold',v_gold,'basicStones',v_basic,'advancedStones',v_advanced,'successRate',v_rate));
-  insert into public.player_gear_enhance_requests(user_id,request_id,gear_uid,result)
-  values(p_user_id,p_request_id,p_gear_uid,v_result)
-  on conflict(user_id,request_id) do update set result=excluded.result;
+  update public.player_gear_enhance_requests set result=v_result
+  where user_id=p_user_id and request_id=p_request_id;
   return v_result;
 end;
 $$;
@@ -305,9 +312,13 @@ declare
 begin
   if coalesce(auth.jwt()->>'role','') <> 'service_role' then raise exception 'server role required'; end if;
   if p_user_id is null or p_request_id is null or p_character_id is null then raise exception 'invalid hero exp request'; end if;
-  select * into v_existing from public.player_gear_exp_requests
+  insert into public.player_gear_exp_requests(user_id,request_id,character_id,result)
+  values(p_user_id,p_request_id,p_character_id,null)
+  on conflict(user_id,request_id) do nothing;
+  select * into strict v_existing from public.player_gear_exp_requests
   where user_id=p_user_id and request_id=p_request_id for update;
-  if found and v_existing.result is not null then return v_existing.result; end if;
+  if v_existing.character_id<>p_character_id then raise exception 'EXP request id already used for another character'; end if;
+  if v_existing.result is not null then return v_existing.result; end if;
   select * into strict v_character from public.player_characters
   where user_id=p_user_id and character_id=p_character_id for update;
   select coalesce(quantity,0) into v_qty from public.player_inventory
@@ -330,9 +341,8 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('item_id',item_id,'quantity',quantity) order by item_id),'[]'::jsonb)
   into v_inventory from public.player_inventory where user_id=p_user_id;
   v_result:=jsonb_build_object('character',jsonb_build_object('character_id',p_character_id,'level',v_level,'exp',v_exp),'inventory',v_inventory);
-  insert into public.player_gear_exp_requests(user_id,request_id,character_id,result)
-  values(p_user_id,p_request_id,p_character_id,v_result)
-  on conflict(user_id,request_id) do update set result=excluded.result;
+  update public.player_gear_exp_requests set result=v_result
+  where user_id=p_user_id and request_id=p_request_id;
   return v_result;
 end;
 $$;
