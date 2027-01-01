@@ -56,14 +56,6 @@ async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid', identit
   return 'rangersdark:pending-battle:' + session.user.id + ':' + scope + ':' + encodeURIComponent(identity)
 }
 
-function pendingTeamHint(context: string): string {
-  try {
-    const parsed = JSON.parse(context) as { team?: Array<{ character_id?: string; row?: string; lane?: number }> }
-    if (!Array.isArray(parsed.team)) return ''
-    return parsed.team.map(slot => [slot.character_id, slot.row && slot.lane !== undefined ? slot.row + '-' + slot.lane : ''].filter(Boolean).join(' ')).join(', ')
-  } catch { return '' }
-}
-
 /** Reuse the original request and payload after reloads or network timeouts. */
 export async function getPendingBattleRequest(scope: 'campaign' | 'guild-raid', identity: string, context: string): Promise<PendingBattleRecord & { contextMatches: boolean }> {
   const key = await pendingBattleStorageKey(scope, identity)
