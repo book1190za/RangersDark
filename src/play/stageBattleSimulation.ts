@@ -226,7 +226,10 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
           // real player action is present, complete only the missing tail with
           // deterministic server-legal actions. Empty logs remain rejected, and
           // this never grants unavailable skills or accepts a forged actor/target.
-          if (input.allowIncomplete && waveLog.actions.length > 0) {
+          if (input.allowIncomplete) {
+            // A legitimate three-minute timeout can occur before the first
+            // player action is recorded (for example, a manual/paused round).
+            // Preserve the attempt with zero damage rather than rejecting it.
             endedByTimeout = true
             break
           }
