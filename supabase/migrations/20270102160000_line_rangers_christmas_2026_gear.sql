@@ -5,6 +5,12 @@ alter table public.gear_templates
   add column if not exists fixed_stats jsonb not null default '[]'::jsonb;
 
 alter table public.gear_templates
+  drop constraint if exists gear_templates_element_check;
+alter table public.gear_templates
+  add constraint gear_templates_element_check
+  check (element in ('fire','water','wood','light','dark','neutral'));
+
+alter table public.gear_templates
   drop constraint if exists gear_templates_set_id_check;
 alter table public.gear_templates
   add constraint gear_templates_set_id_check
@@ -25,11 +31,11 @@ alter table public.gear_templates
 insert into public.gear_templates
   (template_id,slot,rarity,element,set_id,main_stat,main_value,category,fixed_stats)
 values
-  ('christmas_snowman_hammer','weapon','mythic','light','christmas','atk',74,'int',
+  ('christmas_snowman_hammer','weapon','mythic','neutral','christmas','atk',74,'int',
     '[{"stat":"skillHit","value":4}]'::jsonb),
-  ('christmas_tree_skate_boots','armor','mythic','light','christmas','skillEvade',8.4,'agi',
+  ('christmas_tree_skate_boots','armor','mythic','neutral','christmas','skillEvade',8.4,'agi',
     '[]'::jsonb),
-  ('christmas_blessing_keychain','acc','mythic','light','christmas','spd',7,'str',
+  ('christmas_blessing_keychain','acc','mythic','neutral','christmas','spd',7,'str',
     '[{"stat":"skillRes","value":8.4}]'::jsonb)
 on conflict (template_id) do update set
   slot=excluded.slot, rarity=excluded.rarity, element=excluded.element,
