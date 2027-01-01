@@ -204,6 +204,39 @@ const staleAutoTargetFromToggleOff = simulateStageBattle({
 })
 assert.equal(staleAutoTargetFromToggleOff.winner, 0, 'AUTO-first battle must recover stale targets even when AUTO was toggled off/on during the recorded run')
 
+// Client action logs are authoritative for the order in which eligible
+// player actors actually acted during a Gameplay V1 phase. Reconcile a valid
+// alternate actor before beginTurn instead of rejecting the stage clear.
+const secondPlayerClass = { ...playerClass, id: 'brown-class-2', characterId: 'brown-2', assetVariantId: 'brown-asset-2' }
+const orderStage = {
+  ...stage,
+  id: 'player-actor-order-replay-test',
+  waves: [{ id: 'wave_order', enemies: [{ enemyId: 'strong-enemy', slot: 'front-0' }] }],
+}
+const strongEnemy = { ...enemy, id: 'strong-enemy', stats: { ...enemy.stats, hp: 1000 } }
+const reorderedTeam = [
+  { classId: 'brown-class', characterId: 'brown', row: 'front', lane: 0 },
+  { classId: 'brown-class-2', characterId: 'brown-2', row: 'front', lane: 1 },
+]
+const reorderedActions = [{ waveIndex: 0, actions: [
+  { actorUid: '0-front-1', action: 'attack', targetUid: '1-front-0', automated: false },
+  { actorUid: '0-front-0', action: 'attack', targetUid: '1-front-0', automated: false },
+] }]
+const reorderedInput = {
+  ...input,
+  stage: orderStage,
+  enemies: [strongEnemy],
+  classes: [playerClass, secondPlayerClass],
+  team: reorderedTeam,
+  characters: [{ character_id: 'brown', level: 1 }, { character_id: 'brown-2', level: 1 }],
+  actionLogs: reorderedActions,
+}
+const reorderedResult = simulateStageBattle(reorderedInput)
+const edgeReorderedResult = simulateEdgeStageBattle(reorderedInput)
+assert.deepEqual(edgeReorderedResult, reorderedResult, 'Edge replay must match client when eligible player actor order differs')
+assert.equal(reorderedResult.winner, 0, 'valid player actor order from the live log must not reject a stage clear')
+assert.equal(reorderedResult.waves[0].actionsUsed, 2, 'reordered player actor replay must consume both recorded actions')
+
 const trailingAutoActions = simulateStageBattle({
   ...input,
   stage: twoTargetStage,
