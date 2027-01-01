@@ -49,7 +49,6 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     const requestId=gearRequestId.current??crypto.randomUUID()
     gearRequestId.current=requestId
     const response=await summonServerGear(count,requestId)
-    gearRequestId.current=null
     const classToCharacter=Object.fromEntries(data.map(item=>[item.playId,item.gameplayCharacter.id]))
     applyServerGear(response.gear,response.equipment,response.inventory,classToCharacter)
     setProfile(current=>({...current,gold:Number(response.profile.gold),gem:Number(response.profile.gems)}))
@@ -64,6 +63,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
      return {kind:'gear',name:tpl.name[lang],rarity:RARITIES.indexOf(tpl.rarity)+1,isNew:true,detail:w.acquired,image:tpl.icon,stats}
     })
     setResults(out);setRevealed(0);setRevealing(out.length>0)
+    gearRequestId.current=null
     return
    }
    if(summonCharacters.length!==10){setNotice(lang==='th'?'ข้อมูลตัวละครในตู้ยังโหลดไม่ครบ จึงปิดการสุ่มเพื่อป้องกันการได้รับตัวละครที่แสดงผลไม่ได้':'The full normal banner roster is not loaded. Summoning is paused to prevent invisible rewards.');return}
