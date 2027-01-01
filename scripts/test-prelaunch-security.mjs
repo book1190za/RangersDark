@@ -173,11 +173,13 @@ for (const fragment of [
   'grant execute on function public.player_guild_raid_fail',
 ]) assert.ok(guildRaidMigration.toLowerCase().includes(fragment.toLowerCase()), 'missing secure guild raid rule: ' + fragment)
 const raidStartSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_start'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'))
-assert.ok(raidStartSql.indexOf('v_cycle_id := private.ensure_guild_raid_cycle()') < raidStartSql.indexOf('from public.guild_members'), 'weekly rollover lock must be acquired before guild member locks')
+assert.ok(raidStartSql.indexOf('for share') < raidStartSql.indexOf('from public.guild_members'), 'guild raid start must take a shared cycle lock before member locks')
+assert.ok(raidStartSql.includes('if v_cycle_id is null then') && raidStartSql.includes('v_cycle_id := private.ensure_guild_raid_cycle()'), 'guild raid start must initialize a cycle only when no active cycle exists')
 assert.ok(!raidStartSql.includes('insert into public.guild_raid_scores'), 'abandoned challenges must not create a first-attack ranking timestamp')
 const raidFinishSql = guildRaidMigration.slice(guildRaidMigration.indexOf('create or replace function private.player_guild_raid_finish'), guildRaidMigration.indexOf('create or replace function private.player_guild_raid_fail'))
 assert.ok(raidFinishSql.includes('insert into public.guild_raid_scores'), 'first raid score row must be created only after a verified completed battle')
-assert.ok(raidFinishSql.indexOf('perform private.ensure_guild_raid_cycle()') < raidFinishSql.indexOf('from public.player_guild_raid_battles'), 'raid finish must acquire weekly-cycle lock before battle/member locks')
+assert.ok(raidFinishSql.indexOf('from public.guild_raid_cycles') < raidFinishSql.indexOf('for update'), 'raid finish must lock its cycle before battle/member rows')
+assert.ok(raidFinishSql.includes('for share'), 'raid finish must use a shared cycle lock so guilds can submit concurrently')
 
 assert.ok(campaignEdge.includes('body.action === "raid_start"'), 'guild raid start must issue a server challenge')
 assert.ok(campaignEdge.includes('body.action === "raid_finish"'), 'guild raid finish must replay actions on the server')
