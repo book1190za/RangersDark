@@ -7,6 +7,17 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '02 JAN 2027', version: 'GEAR OWNER CHARACTER NAME & EQUIP CLARITY', title: 'แสดงชื่อตัวละครที่สวมใส่เกียร์อย่างชัดเจน', category: 'gameplay', tag: 'GEAR OWNERSHIP UI',
+    summary: 'ปรับหน้าคลังยุทโธปกรณ์ให้แสดงชื่อตัวละครเจ้าของเกียร์ที่กำลังสวมใส่อยู่ แทนข้อความกว้าง ๆ ที่ไม่บอกว่าเป็นตัวละครใด',
+    items: [
+      'แสดงชื่อเรนเจอร์จริงตามภาษาที่เลือกใต้รายการเกียร์ เมื่อเกียร์ชิ้นนั้นสวมใส่อยู่กับตัวละครอื่น',
+      'ใช้ชื่อจากข้อมูลตัวละครใน Player Roster ไม่แสดงรหัส playId หรือ UID เป็นชื่อเจ้าของ',
+      'แยกสถานะเกียร์ที่สวมใส่อยู่กับตัวละครที่เลือกออกจากเกียร์ที่สวมใส่อยู่กับตัวละครอื่น',
+      'คงคำสั่งย้ายเกียร์ผ่านเซิร์ฟเวอร์ และแสดงข้อความแจ้งผลหลังย้ายหรือถอดเกียร์',
+      'เพิ่ม Regression Test ตรวจสอบการแสดงชื่อเจ้าของเกียร์และบันทึกการเปลี่ยนแปลงนี้ไว้ใน PATCH NOTES',
+    ],
+  },
+  {
     date: '01 JAN 2027', version: 'CAMPAIGN HP & DAMAGE BALANCE', title: 'ปรับเลือดและพลังโจมตีศัตรูให้ไต่ระดับเหมาะสม', category: 'gameplay', tag: 'BATTLE BALANCE',
     summary: 'ปรับการเติบโตของเลือด พลังโจมตี และคริติคอลของศัตรูทั้ง 10 บท ลดความรุนแรงของบอสวงกว้าง แต่ยังเพิ่มความยากตามความคืบหน้าของแคมเปญ',
     items: [
@@ -305,7 +316,7 @@ export default function PatchNotes({ onBack }: { onBack: () => void }) {
         <span className="rd-patch-kicker"><i /> RANGERS DARK · COMMAND CENTER</span>
         <h1>PATCH <em>NOTES</em></h1>
         <p>ข่าวสารการอัปเดต การปรับสมดุล และการแก้ไขล่าสุดของสนามรบ</p>
-        <div className="rd-patch-hero-meta"><span>◈ LIVE DEVELOPMENT LOG</span><b>UPDATED · 01 JAN 2027</b></div>
+        <div className="rd-patch-hero-meta"><span>◈ LIVE DEVELOPMENT LOG</span><b>UPDATED · 02 JAN 2027</b></div>
       </div>
       <div className="rd-patch-emblem" aria-hidden="true"><span>RD</span><i>✦</i></div>
     </section>
