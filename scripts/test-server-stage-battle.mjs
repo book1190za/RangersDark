@@ -160,6 +160,35 @@ const autoLogs = [
 const autoResult = simulateStageBattle({ ...input, actionLogs: autoLogs })
 if (autoResult.winner !== 0) throw new Error('automated replay failed: ' + JSON.stringify(autoResult))
 
+// Gameplay V1 used an early return in endTurn(), bypassing TURN_LIMIT.
+// A long support/heal loop could therefore reach overtime x6.82 and keep
+// running indefinitely. Exercise the exact Gameplay V1 phase path here.
+const overtimeBattle = new Battle([[
+  { rangerId: 'brown-asset', characterId: 'brown', classId: 'brown-class', assetVariantId: 'brown-asset',
+    gameplayClass: playerClass, gameplayRules: rules, row: 'front', lane: 0,
+    stats: { hp: 1000, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300, evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 0, skillDmgRes: 0 }, passives: [] },
+], [
+  { rangerId: 'enemy-asset', characterId: 'enemy:weak-enemy', classId: 'enemy:weak-enemy', assetVariantId: 'enemy-asset',
+    gameplayClass: { ...playerClass, id: 'enemy:weak-enemy', characterId: 'enemy:weak-enemy', usesSkillGauge: false, skillActivationRate: 0, stats: { ...enemy.stats, hp: 1000, attack: 1 }, normalAttack: enemy.normalAttack },
+    gameplayRules: rules, row: 'front', lane: 0,
+    stats: { hp: 1000, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300, evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 0, skillDmgRes: 0 }, passives: [] },
+]], 24680)
+overtimeBattle.units[0].hp = 900
+overtimeBattle.units[1].hp = 600
+let overtimeActions = 0
+while (!overtimeBattle.over && overtimeActions < B.TURN_LIMIT + 5) {
+  const next = overtimeBattle.nextActor()
+  assert.ok(next, 'Gameplay V1 must continue selecting actors until its turn cap')
+  overtimeBattle.beginTurn(next)
+  overtimeBattle.endTurn(next)
+  overtimeActions++
+}
+assert.equal(overtimeBattle.turn, B.TURN_LIMIT, 'Gameplay V1 must stop at the shared 80-turn cap')
+assert.equal(overtimeBattle.over, true, 'Gameplay V1 must finish at the turn cap')
+assert.equal(overtimeBattle.winner, 0, 'timeout must resolve from remaining team HP percentages')
+assert.equal(overtimeBattle.overtimeMult, 1 + (B.TURN_LIMIT - 48) * 0.06, 'overtime multiplier must be bounded at x2.92, never grow to x6.82')
+
+
 // Incomplete tails can occur after a manual or AUTO action has already been
 // dispatched when the live scene and replay cross a finish boundary. The server
 // may complete only the missing tail with legal deterministic actions; empty logs
