@@ -18,7 +18,7 @@ export const isCollabGachaCharacter = (characterId: string): boolean => COLLAB_G
 
 /**
  * Normal summons use an exact positive allowlist.
- * Only the three core normal LINE Rangers and the seven curated Normal Gacha Rangers
+ * Only the three core normal LINE Rangers and the eight curated Normal Gacha Rangers
  * whose complete source skills are implemented may appear.
  * A "regular_" prefix alone is never proof that an ID is a playable Ranger:
  * monsters, mascots, archived units, and unknown future IDs remain excluded.
