@@ -349,6 +349,13 @@ assert.deepEqual(edgeTimeoutRaid, timeoutRaid, 'Edge timed-out raid replay must 
 assert.equal(timeoutRaid.winner, 0, 'a server-authorized three-minute timeout must preserve the raid attempt')
 assert.ok(timeoutRaid.damageDealt > 0, 'timed-out raid must retain damage dealt before timeout')
 
+const emptyTimeoutInput = { ...timeoutRaidInput, actionLogs: [{ waveIndex: 0, actions: [] }] }
+const emptyTimeoutRaid = simulateStageBattle(emptyTimeoutInput)
+const edgeEmptyTimeoutRaid = simulateEdgeStageBattle(emptyTimeoutInput)
+assert.deepEqual(edgeEmptyTimeoutRaid, emptyTimeoutRaid, 'Edge timed-out raid with no recorded player actions must match client replay')
+assert.equal(emptyTimeoutRaid.winner, 0, 'a timed-out raid with no recorded actions must still close cleanly')
+assert.equal(emptyTimeoutRaid.damageDealt, 0, 'a timed-out raid with no player actions must award zero damage')
+
 const raidBoss = { ...enemy, id: 'raid-boss', stats: { ...enemy.stats, hp: 10000, attack: 2000 } }
 const raidLoss = simulateStageBattle({
   ...input,
