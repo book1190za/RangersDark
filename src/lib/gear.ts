@@ -131,7 +131,7 @@ export const SETS: Record<SetId, SetDef> = {
 export const SET_IDS = Object.keys(SETS) as SetId[]
 
 const G = (id: string, slot: GearSlot, rarity: Rarity, element: Element, set: SetId, main: StatLine, name: Named): GearTemplate =>
-  ({ id, slot, rarity, element, set, main, name, icon: `/gear/${id}.png` })
+  ({ id, slot, rarity, element, set, main, name, icon: `/gear/${id}.${id.startsWith('christmas_') ? 'svg' : 'png'}` })
 
 /** อุปกรณ์ทดสอบ 15 แบบ (อาวุธ 5 · เกราะ 5 · เครื่องประดับ 5) — เซ็ตละ 3 ชิ้น */
 export const GEAR: GearTemplate[] = [
