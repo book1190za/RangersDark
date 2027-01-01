@@ -41,10 +41,10 @@ async function request<T>(body: Record<string, unknown>): Promise<T> {
   return result as T
 }
 
-export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[]): Promise<StageBattleStart> {
+export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[], requestId = crypto.randomUUID()): Promise<StageBattleStart> {
   return request<StageBattleStart>({
     action: 'start',
-    request_id: crypto.randomUUID(),
+    request_id: requestId,
     stage_id: stage.id,
     team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
   })
