@@ -116,7 +116,7 @@ assert.ok(accountPanel.includes('ความคืบหน้าเกมเ�
 
 
 
-const starterBootstrapMigration = await fs.readFile(new URL('../supabase/migrations/20270101012130_fix_starter_roster_bootstrap_order.sql', import.meta.url), 'utf8')
+const starterBootstrapMigration = await fs.readFile(new URL('../supabase/migrations/20270101011348_fix_starter_roster_bootstrap_order.sql', import.meta.url), 'utf8')
 const starterBootstrapStart = starterBootstrapMigration.indexOf('insert into public.player_characters(user_id, character_id, acquisition_source)')
 const starterOwnershipCheck = starterBootstrapMigration.indexOf('from public.player_characters c', starterBootstrapStart)
 assert.ok(starterBootstrapStart >= 0 && starterOwnershipCheck > starterBootstrapStart, 'starter Rangers must be inserted before player ownership is validated')
