@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import PlayMode from './PlayMode'
 import AccountPanel from './AccountPanel'
+import AppUpdate from './AppUpdate'
 import { accountConfigured, verifySession } from './account'
 import './access-gate.css'
 
@@ -24,9 +25,9 @@ export default function AccessGate() {
     setAccess(authenticated ? 'signed-in' : 'signed-out')
   }, [])
 
-  if (access === 'signed-in') return <PlayMode onSessionChange={onSessionChange} />
-
-  return <main className="rd-access-gate">
+  return <>
+    <AppUpdate />
+    {access === 'signed-in' ? <PlayMode onSessionChange={onSessionChange} /> : <main className="rd-access-gate">
     <div className="rd-access-gate__inner">
       <div className="rd-access-gate__brand">RANGERS <span>DARK</span></div>
       <div className="rd-access-gate__eyebrow">PLAYER ACCOUNT REQUIRED</div>
@@ -35,5 +36,6 @@ export default function AccessGate() {
         ? <div className="rd-access-gate__loading"><div className="rd-access-gate__spinner" />กำลังตรวจสอบบัญชีสมาชิก…</div>
         : <AccountPanel required onSessionChange={onSessionChange} />}
     </div>
-  </main>
+  </main>}
+  </>
 }
