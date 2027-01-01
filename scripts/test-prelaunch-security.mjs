@@ -199,6 +199,8 @@ const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.me
 assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs)'), 'guild raid must submit action logs rather than client damage')
 assert.ok(playMode.includes('passives: stageDef ? [] : heroPassives'), 'campaign and guild raid battle stats must not include untrusted local gear passives')
 assert.ok(playMode.includes('d.gameplayClass.stats.hp * heroLevelMul'), 'client stage stats must match server-authoritative replay stats')
+assert.ok(playMode.includes('STAGE_DROP_ITEMS.basic_stone.name[lang]') && playMode.includes('×1'), 'stage victory UI must show the guaranteed server basic stone')
+assert.ok(playMode.includes('stageDef.order % 5 === 0') && playMode.includes('STAGE_DROP_ITEMS.advanced_stone.name[lang]'), 'boss stage victory UI must show the guaranteed advanced stone')
 assert.ok(!playMode.includes('attackGuildBoss('), 'client must not submit a damage number to the legacy raid API')
 
 
