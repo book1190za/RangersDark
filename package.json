@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "fetch-ranger": "node scripts/fetch-ranger.mjs",
-    "test": "node scripts/test-yellow-modal-close.mjs && node scripts/test-topbar-popovers.mjs && node scripts/test-pwa-modal.mjs && node scripts/test-player-save-export.mjs && node scripts/test-battle-request-idempotency.mjs && node scripts/test-password-policy.mjs && node scripts/test-no-auto-save-reset.mjs && node scripts/test-gear-level-control.mjs && node scripts/test-starter-skill-gates.mjs && node scripts/test-source-skill-mapping.mjs && node scripts/test-source-skill-battle.mjs && node scripts/test-player.mjs && node scripts/test-shotrules.mjs && node scripts/test-scene.mjs && node scripts/test-anchors.mjs && node scripts/test-labels.mjs && node scripts/test-battle.mjs && node scripts/test-class.mjs && node scripts/test-skills.mjs && node scripts/test-formation.mjs && node scripts/test-ai.mjs && node scripts/test-ai-plan.mjs && node scripts/test-rules.mjs && node scripts/test-reserve.mjs && node scripts/test-rules-v3.mjs && node scripts/test-rules-v4.mjs && node scripts/test-gear.mjs && node scripts/test-pass.mjs && node scripts/test-gacha-rules.mjs && node scripts/test-profile-gem-grant.mjs && node scripts/test-regular-ranger-import.mjs && node scripts/test-mha-playability.mjs && node scripts/test-starter-characters.mjs && node scripts/test-asset-fetch-timeouts.mjs && node scripts/test-server-summon.mjs && node scripts/test-audio-system.mjs && node scripts/test-character-skill-details.mjs && npm run test:campaign-audit && node scripts/test-code-redemption.mjs",
+    "test": "node scripts/test-online-presence.mjs && node scripts/test-yellow-modal-close.mjs && node scripts/test-topbar-popovers.mjs && node scripts/test-pwa-modal.mjs && node scripts/test-player-save-export.mjs && node scripts/test-battle-request-idempotency.mjs && node scripts/test-password-policy.mjs && node scripts/test-no-auto-save-reset.mjs && node scripts/test-gear-level-control.mjs && node scripts/test-starter-skill-gates.mjs && node scripts/test-source-skill-mapping.mjs && node scripts/test-source-skill-battle.mjs && node scripts/test-player.mjs && node scripts/test-shotrules.mjs && node scripts/test-scene.mjs && node scripts/test-anchors.mjs && node scripts/test-labels.mjs && node scripts/test-battle.mjs && node scripts/test-class.mjs && node scripts/test-skills.mjs && node scripts/test-formation.mjs && node scripts/test-ai.mjs && node scripts/test-ai-plan.mjs && node scripts/test-rules.mjs && node scripts/test-reserve.mjs && node scripts/test-rules-v3.mjs && node scripts/test-rules-v4.mjs && node scripts/test-gear.mjs && node scripts/test-pass.mjs && node scripts/test-gacha-rules.mjs && node scripts/test-profile-gem-grant.mjs && node scripts/test-regular-ranger-import.mjs && node scripts/test-mha-playability.mjs && node scripts/test-starter-characters.mjs && node scripts/test-asset-fetch-timeouts.mjs && node scripts/test-server-summon.mjs && node scripts/test-audio-system.mjs && node scripts/test-character-skill-details.mjs && npm run test:campaign-audit && node scripts/test-code-redemption.mjs",
     "scan-clips": "node scripts/scan-clips.mjs",
     "fetch-gamedata": "node scripts/fetch-gamedata.mjs",
     "probe-battles": "node scripts/probe-real-battles.mjs",
@@ -16,8 +16,8 @@
     "sim-balance": "node scripts/sim-balance.mjs",
     "sim-ai": "node scripts/sim-ai.mjs",
     "build:server-stage-battle": "node scripts/build-server-stage-battle.mjs",
-    "build:play": "node scripts/generate-campaign.mjs && npm run build:server-stage-battle && tsc -b && vite build --mode play",
-    "build:admin": "node scripts/generate-campaign.mjs && npm run build:server-stage-battle && tsc -b && vite build",
+    "build:play": "node scripts/generate-campaign.mjs && node scripts/rebalance-campaign-health.mjs && npm run build:server-stage-battle && tsc -b && vite build --mode play",
+    "build:admin": "node scripts/generate-campaign.mjs && node scripts/rebalance-campaign-health.mjs && npm run build:server-stage-battle && tsc -b && vite build",
     "start:admin": "node server/admin-server.mjs",
     "check:admin": "node --check server/admin-server.mjs && node --check scripts/hash-admin-password.mjs && node --check scripts/gameplay-schema.mjs && node --check scripts/adventure-schema.mjs",
     "hash:admin-password": "node scripts/hash-admin-password.mjs",
@@ -41,7 +41,7 @@
     "test:starter-skill-gates": "node scripts/test-starter-skill-gates.mjs",
     "test:source-skill-battle": "node scripts/test-source-skill-battle.mjs",
     "test:character-skill-details": "node scripts/test-character-skill-details.mjs",
-    "test:campaign-audit": "node scripts/generate-campaign.mjs && node scripts/test-campaign-audit.mjs"
+    "test:campaign-audit": "node scripts/generate-campaign.mjs && node scripts/rebalance-campaign-health.mjs && node scripts/test-campaign-balance.mjs && node scripts/test-campaign-audit.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
