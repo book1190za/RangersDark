@@ -35,6 +35,39 @@ jobs:
           grep -RoiE '.{0,500}ctrlerDataUpdatesBook.{0,1800}' /tmp/handbook-js/app*.js | head -10 || true
           echo "Archive name references in downloaded handbook resources:"
           grep -RoiE '.{0,300}hd_gear_icon.{0,300}' /tmp/handbook-js /tmp/current-res.js || true
+          curl --silent --show-error --location --max-time 20 -A "Mozilla/5.0" \
+            "https://rangers.lerico.net/api/v2/equipments" --output /tmp/equipments.json || true
+          curl --silent --show-error --location --max-time 20 -A "Mozilla/5.0" \
+            "https://rangers.lerico.net/api/v2/translate?keys=en:EQUIP" --output /tmp/equip-translate.json || true
+          echo "Live equipment catalog match candidates:"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          eq_path=Path('/tmp/equipments.json')
+          tr_path=Path('/tmp/equip-translate.json')
+          if eq_path.exists():
+              try:
+                  data=json.loads(eq_path.read_text())
+                  print('equipment root keys:', list(data)[:20])
+                  rows=data.get('equipments', [])
+                  translations=json.loads(tr_path.read_text()) if tr_path.exists() else {}
+                  print('translation root keys:', list(translations)[:10] if isinstance(translations,dict) else type(translations).__name__)
+                  blob=json.dumps(translations, ensure_ascii=False).lower()
+                  for row in rows:
+                      code=str(row.get('itemNameCode',''))
+                      name=''
+                      for key,val in (translations.items() if isinstance(translations,dict) else []):
+                          if isinstance(val,dict) and code in val:
+                              name=str(val[code]); break
+                      search=(name+' '+code+' '+json.dumps(row,ensure_ascii=False)).lower()
+                      if any(x in search for x in ('christmas','snowman','skate','blessing','keychain','xmas')):
+                          print(json.dumps({'itemCode':row.get('itemCode'),'itemNameCode':code,'name':name,'row':row},ensure_ascii=False))
+                  print('sample item:', json.dumps(rows[0] if rows else {},ensure_ascii=False)[:1200])
+              except Exception as exc:
+                  print('catalog parse error:', repr(exc))
+          else:
+              print('equipment catalog not retrieved')
+          PY
           echo "Equipment API/data route candidates:"
           grep -RoiE '.{0,180}(equipMap|itemCode|api/.{0,60}equip|equipments|EQUIP).{0,240}' /tmp/handbook-js/app*.js | head -160 || true
           echo "Equipment-related URL literals:"
@@ -86,6 +119,8 @@ jobs:
             /tmp/gear-icons
             /tmp/handbook.html
             /tmp/current-res.js
+            /tmp/equipments.json
+            /tmp/equip-translate.json
             /tmp/handbook-js
           if-no-files-found: warn
           retention-days: 3
