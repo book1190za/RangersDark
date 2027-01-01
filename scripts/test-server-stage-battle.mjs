@@ -21,7 +21,16 @@ const bundle = async (entry, name) => {
 const simBundle = await bundle('src/play/stageBattleSimulation.ts', 'stage-replay')
 const edgeSimBundle = await bundle('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'edge-stage-replay')
 const battleBundle = await bundle('src/play/battle.ts', 'stage-replay-engine')
-const { simulateStageBattle } = simBundle.module
+const { simulateStageBattle, enemyBattleStats } = simBundle.module
+const { enemyBattleStats: edgeEnemyBattleStats } = edgeSimBundle.module
+const replayStats = enemyBattleStats(enemy.stats, 17)
+assert.deepEqual(replayStats, {
+  hp: 100, atk: 1, def: 0, spd: 100, crit: 0, critDmg: 300,
+  evade: 0, hit: 100, skillEvade: 0, skillHit: 100, skillRes: 17, skillDmgRes: 0,
+}, 'client/server enemy stats must use the exact gameplay catalog values')
+assert.deepEqual(edgeEnemyBattleStats(enemy.stats, 17), replayStats, 'Edge replay must use the same enemy stat mapping')
+const playModeSource = await readFile('src/play/PlayMode.tsx', 'utf8')
+assert.ok(playModeSource.includes('stats: enemyBattleStats(cls.stats, adapted.stats.skillRes)'), 'live campaign enemy stats must use the authoritative replay mapping')
 const { simulateStageBattle: simulateEdgeStageBattle } = edgeSimBundle.module
 const { GEAR, GEAR_BY_ID, rollLines } = simBundle.module
 if (!Array.isArray(GEAR) || GEAR.length !== 15 || Object.keys(GEAR_BY_ID).length !== 15 || typeof rollLines !== 'function') {
