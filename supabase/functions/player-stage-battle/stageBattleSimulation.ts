@@ -235,17 +235,39 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
         // The live AUTO controller calls planAuto before executing and recording its choice.
         // Even though the server replays the recorded action/target (never a fresh AI choice),
         // it must consume the same RNG draws or later enemy turns drift and valid wins can fail.
+        // AUTO can emit a duplicate/stale actor record after its animation queue
+        // advances. If that actor has already acted in this phase, resolve this
+        // AUTO tick for the server's currently eligible actor instead of rejecting
+        // an otherwise valid clear. Manual logs remain strictly actor-ordered.
         const autoPlan = entry.automated ? battle.planAuto(actor) : null
+        const actionIsValid = entry.action === 'attack' || entry.action === 'skill1' || entry.action === 'skill2'
+        const recordedTarget = battle.unit(entry.targetUid)
+        const recoverAutomatedTick = entry.automated && (
+          entry.actorUid !== actor.uid
+          || !actionIsValid
+          || !battle.canUse(actor, entry.action)
+          || !recordedTarget
+        )
+        if (recoverAutomatedTick) {
+          assert(autoPlan, 'AUTO replay could not recover stale actor action: ' + replayDiagnostic(actor, {
+            recordedActorUid: entry.actorUid,
+            recordedAction: entry.action,
+            recordedTargetUid: entry.targetUid,
+            automated: true,
+          }))
+          battle.perform(actor, autoPlan)
+          battle.endTurn(actor)
+          continue
+        }
         assert(entry.actorUid === actor.uid, 'player actor order mismatch: ' + replayDiagnostic(actor, { recordedActorUid: entry.actorUid, automated: entry.automated }))
         const action = entry.action
-        assert(action === 'attack' || action === 'skill1' || action === 'skill2', 'invalid player action')
+        assert(actionIsValid, 'invalid player action')
         assert(battle.canUse(actor, action), 'player action is not available: ' + replayDiagnostic(actor, { action, automated: entry.automated, canUse: battle.canUse(actor, action) }))
         // Keep the recorded target whenever it is still legal. If an AUTO target
         // became unavailable because the live animation/turn state diverged from
         // the authoritative replay, recover deterministically. This game is AUTO-first:
         // players only enable/disable the AUTO controller; they do not select targets.
         const selectable = battle.selectableTargets(actor, action)
-        const recordedTarget = battle.unit(entry.targetUid)
         assert(recordedTarget, 'player target does not exist: ' + replayDiagnostic(actor, { action, targetUid: entry.targetUid }))
         const target = selectable.includes(recordedTarget)
           ? recordedTarget
