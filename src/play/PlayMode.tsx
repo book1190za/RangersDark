@@ -1123,10 +1123,10 @@ function UnitDetailModal({ unit, scene, lang, onClose }: {
   const th = lang === 'th'
   const label = (z: string, e: string, t = e) => zh ? z : th ? t : e
   const stats = cls?.stats
-  const attackDescription = cls?.normalAttack.description?.trim() ?? ''
-  const supportDescription = cls?.normalSupport.description?.trim() ?? ''
-  const energyMoveDescription = cls && cls.skillEnabled !== false ? cls.skill.description?.trim() ?? '' : ''
-  const abilityDescriptions = cls?.abilities.map(ability => ability.description?.trim() ?? '').filter(Boolean) ?? []
+  const thaiText = (value: string | undefined) => value?.trim() && !/[\\u3400-\\u9fff]/.test(value) ? value.trim() : ''\n  const attackDescription = thaiText(cls?.normalAttack.description)
+  const supportDescription = thaiText(cls?.normalSupport.description)
+  const energyMoveDescription = cls && cls.skillEnabled !== false ? thaiText(cls.skill.description) : ''
+  const abilityDescriptions = cls?.abilities.map(ability => thaiText(ability.description)).filter(Boolean) ?? []
   const statuses = unit.statuses
 
   const attack = Math.round(stats?.attack ?? unit.atk)
