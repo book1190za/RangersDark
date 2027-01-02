@@ -45,13 +45,13 @@ export function groupPlayerCharacters(data: RangerData[]) {
   return [...groups.values()]
 }
 
-export const SLOT_KEYS = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
-/** Battle parties may occupy any formation slots, but can field at most 3 Rangers. */
-export const MAX_BATTLE_RANGERS = 3
+export const SLOT_KEYS = ['front-0', 'front-1', 'back-0', 'back-1'] as const
+/** Battle parties use four formation slots: two front and two back Rangers. */
+export const MAX_BATTLE_RANGERS = 4
 export type SlotKey = typeof SLOT_KEYS[number]
 export type TeamSlots = Record<SlotKey, string | null>
 export type Formation = [TeamSlots, TeamSlots]
-export const emptyTeam = (): TeamSlots => ({ 'front-0': null, 'front-1': null, 'back-0': null, 'back-1': null, 'back-2': null })
+export const emptyTeam = (): TeamSlots => ({ 'front-0': null, 'front-1': null, 'back-0': null, 'back-1': null })
 
 /** Keep valid class ids, migrate old asset ids and drop retired/duplicate characters. */
 export function cleanFormation(value: unknown, data: RangerData[]): Formation {
