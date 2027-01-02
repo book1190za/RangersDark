@@ -1,0 +1,55 @@
+name: Import original Hatsune Miku Ranger assets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/miku-import-trigger'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: import-miku-assets
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Download exact original Miku and Snow Miku unit assets
+        run: node scripts/fetch-miku-assets.mjs
+      - name: Generate playable characters, classes and approved original Ranger configs
+        run: node scripts/import-miku-gameplay.mjs
+      - name: Run gameplay regression suite
+        run: npm test
+      - name: Build playable site
+        run: npm run build:play -- --base=/rangerepic/
+      - name: Create imported asset pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/import-miku-original-assets
+          base: main
+          delete-branch: true
+          commit-message: Import original Hatsune Miku Ranger assets
+          title: Import original Hatsune Miku and Snow Miku Ranger assets
+          body: |
+            ## Summary
+            - Download the original SAM sprite resources for the verified Hatsune Miku and Snow Miku unit IDs.
+            - Validate body.sam, body.png, body.plist and thumb.png for every imported unit.
+            - Generate two playable characters and three source-verified unit variants.
+            - Map source signature skills to implemented RangersDark effects and balanced battle stats.
+            - Keep the two characters eligible in the normal gacha, not a separate collaboration banner.
+
+            ## Validation
+            - Full gameplay regression suite
+            - Production play-site build
