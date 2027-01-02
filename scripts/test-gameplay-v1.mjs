@@ -837,6 +837,13 @@ for (const file of tempFiles) await rm(file, { force: true })
   bounded.step(10)
   check('Large frame delta is clamped and energy cap is respected', [bounded.state.elapsed, bounded.state.energy], [0.1, 241.8])
   check('Invalid frame delta does not mutate state', bounded.step(Number.NaN).elapsed, 0.1)
+  const missile = new LR.LineRangersBattle()
+  missile.spawnEnemy({ ...foe, hp: 500, moveSpeed: 0 }, 2)
+  check('Missile fires and damages all enemy units', [missile.fireMissile(), missile.state.units.length, missile.state.units[0]?.currentHp, missile.state.missileCooldown], [true, 2, 150, 12])
+  check('Missile cannot fire again during cooldown', missile.fireMissile(), false)
+  for (let i = 0; i < 120; i++) missile.step(0.1)
+  check('Missile cooldown expires after recharge period', missile.state.missileCooldown, 0)
+  check('Missile can fire again after recharge', missile.fireMissile(), true)
 }
 
 
