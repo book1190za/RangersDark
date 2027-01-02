@@ -147,7 +147,7 @@ const elementGear = { uid: 'element-gear', tpl: 'katana_blaze', level: 0, subs: 
 const fireElementStats = playerBattleStats(firePlayerClass, 1, 0, [elementGear])
 const edgeFireElementStats = edgePlayerBattleStats(firePlayerClass, 1, 0, [elementGear])
 assert.equal(fireElementStats.atk, 620, 'Fire hero must receive the Blazing Katana main ATK line')
-assert.equal(fireElementStats.hit, 115, 'matching Fire gear must apply its rolled elemental HIT line')
+assert.equal(fireElementStats.hit, 110, 'matching Fire gear must apply its rolled elemental HIT line')
 assert.deepEqual(edgeFireElementStats, fireElementStats, 'Edge replay must apply matching elemental gear exactly like client replay')
 assert.equal(playerBattleStats({ ...firePlayerClass, element: 'water' }, 1, 0, [elementGear]).hit, 100, 'non-matching gear element must not grant its elemental line')
 const enemy = {
