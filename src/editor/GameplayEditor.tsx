@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listRangers, type RangerListItem } from '@/lib/rangerApi'
+import { ELEMENTS, type Element } from '@/lib/rangerClass'
 import { SidebarThumb } from './SidebarThumb'
 import {
   ABILITY_EFFECT_TARGETS, AUTHORING_ABILITY_TRIGGERS, AUTHORING_CONDITION_TYPES,
@@ -99,7 +100,7 @@ export default function GameplayEditor() {
     const assetVariantId = assets[0]?.id
     if (!characterId) return setStatus('請先建立至少一個 Character。')
     if (!assetVariantId) return setStatus('目前沒有可用的 Ranger 圖資。')
-    setClasses(v => [...v, newGameplayClass(id, characterId, assetVariantId)])
+    setClasses(v => [...v, { ...newGameplayClass(id, characterId, assetVariantId), element: assets[0]?.element ?? 'fire' }])
     setSelectedClass(id)
     setNewId('')
     setView('classes')
@@ -258,11 +259,13 @@ function ClassForm({ value, characters, assets, iconLibrary, onIconUploaded, onC
 }) {
   const names = (k: keyof GameplayClass['names'], v: string) => onChange({ ...value, names: { ...value.names, [k]: v } })
   const stat = (k: keyof GameplayClass['stats'], v: number) => onChange({ ...value, stats: { ...value.stats, [k]: v } })
+  const assetElement = assets.find(asset => asset.id === value.assetVariantId)?.element ?? undefined
+  const element = value.element ?? assetElement ?? 'fire'
   return (
     <div className="gp-form">
       <Header title={value.names.zh || value.id} sub={'Class · ' + value.id} onSave={onSave} onDelete={onDelete} />
 
-      <Section title="身分與圖資" note="定位只是分類標籤，不會像舊 Role 一樣自動附帶吸血、減傷等隱藏效果。">
+      <Section title="身分與圖資" note="定位只是分類標籤；元素會依照相剋規則影響普通攻擊與技能傷害。">
         <div className="gp-grid two">
           <Field label="角色">
             <select value={value.characterId} onChange={e => onChange({ ...value, characterId: e.target.value })}>
@@ -270,10 +273,11 @@ function ClassForm({ value, characters, assets, iconLibrary, onIconUploaded, onC
             </select>
           </Field>
           <Field label="Asset Variant（只負責動畫／圖片）">
-            <select value={value.assetVariantId} onChange={e => onChange({ ...value, assetVariantId: e.target.value })}>
+            <select value={value.assetVariantId} onChange={e => { const asset = assets.find(row => row.id === e.target.value); onChange({ ...value, assetVariantId: e.target.value, element: asset?.element ?? value.element }) }}>
               {assets.map(a => <option key={a.id} value={a.id}>{a.name} ({a.id})</option>)}
             </select>
           </Field>
+          <Field label="戰鬥屬性／元素"><select value={element} onChange={e => onChange({ ...value, element: e.target.value as Element })}>{ELEMENTS.map(item => <option key={item} value={item}>{({ fire: 'ไฟ 🔥', water: 'น้ำ 💧', wood: 'ไม้ 🌿', light: 'แสง ✨', dark: 'มืด 🌑' } as Record<Element, string>)[item]}</option>)}</select></Field>
           <Field label="定位標籤"><input value={value.role} onChange={e => onChange({ ...value, role: e.target.value })} placeholder="例如：坦克、輸出、輔助" /></Field>
           <Field label="繁體中文職業名"><input value={value.names.zh} onChange={e => names('zh', e.target.value)} /></Field>
           <Field label="English"><input value={value.names.en} onChange={e => names('en', e.target.value)} /></Field>

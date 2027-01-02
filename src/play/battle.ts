@@ -458,7 +458,7 @@ export class Battle {
       skillHit: s.skillHit ?? 0,
       skillRes: s.skillRes ?? 0,
       skillDmgRes: s.skillDmgRes ?? 0,
-      element: u.element,
+      element: u.element ?? u.gameplayClass?.element,
       category: u.category,
       role: u.role ?? 'fighter',
       skills: u.skills ?? defaultSkills(u.role ?? 'fighter'),
@@ -1579,12 +1579,13 @@ export class Battle {
   private rollDamage(attacker: Unit, target: Unit, pct: number, normal = false, base?: number): { damage: number; crit: boolean; elementMult: number } {
     const crit = (!attacker.gameplayClass || normal) && this.rand() * 100 < this.effCrit(attacker)
     if (attacker.gameplayClass) {
-      // Gameplay V1 intentionally has no DEF, SPD, elements, role traits, random
-      // damage variance, legacy global damage scale, or legacy hit cap.
-      const raw = (base ?? this.effAtk(attacker)) * (pct / 100)
+      // Gameplay V1 keeps its exact damage model but now applies the same
+      // server-authoritative elemental matchup as legacy battles.
+      const elementMult = elementMultiplier(this.effElement(attacker), this.effElement(target))
+      const raw = (base ?? this.effAtk(attacker)) * (pct / 100) * elementMult
         * (crit ? this.effCritDmg(attacker) / 100 : 1)
         * this.takenMult(target, !normal)
-      return { damage: Math.max(1, Math.round(raw)), crit, elementMult: 1 }
+      return { damage: Math.max(1, Math.round(raw)), crit, elementMult }
     }
     const variance = 0.85 + this.rand() * 0.3
     const defFactor = 1 - target.def / (target.def + DEF_K)

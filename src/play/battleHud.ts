@@ -775,7 +775,7 @@ export class BattleHud {
     outlined(ctx, fit(ctx, this.s.nameOf(u), w - 12), x + 6, y + 17, C.text, 3)
 
     // ไอคอนธาตุ · ไอคอนชนิด · ตำแหน่ง (ยังโหลดรูปไม่เสร็จ → จุดสีแทน)
-    const el = u.gameplayClass ? undefined : u.element
+    const el = u.gameplayClass ? (u.gameplayClass.element ?? u.element) : u.element
     let tx = x + 5
     const eIcon = elementIcon(el)
     if (eIcon) { ctx.drawImage(eIcon, tx, y + 21, 17, 17); tx += 19 }
