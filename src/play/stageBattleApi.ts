@@ -13,7 +13,7 @@ export type StageServerClear = { stage_id: string; chapter: number; stage_order:
 export type TowerClear = { floor_no: number; cleared_at: string }
 export type TowerSync = { highest_floor: number; clears: Array<{ floor: number; cleared_at: string }>; active_battle: { battle_id: string; floor: number; expires_at: string } | null }
 export type TowerBattleStart = { battle_id: string; seed: number; floor: number; expires_at: string }
-export type TowerBattleFinish = { won: boolean; first_clear: boolean; highest_floor: number; rewards: null | { gold: number; gems: number; account_exp: number; item_id: string; item_quantity: number; floor: number; boss_floor: boolean; final_floor: boolean }; profile?: StageServerProfile; inventory?: StageServerInventory[]; clears?: TowerClear[]; battle?: StageBattleFinish['battle'] }
+export type TowerBattleFinish = { won: boolean; first_clear: boolean; highest_floor: number; rewards: null | { gold: number; gems: number; account_exp: number; item_id: string; item_quantity: number; floor: number; boss_floor: boolean; final_floor: boolean }; profile?: StageServerProfile; inventory?: StageServerInventory[]; characters?: StageServerCharacter[]; clears?: TowerClear[]; battle?: StageBattleFinish['battle'] }
 export type StageServerProfile = {
   user_id: string; display_name: string; level: number; account_tier: number; exp: number
   gold: number; gems: number; energy: number; energy_max: number; energy_updated_at: string
