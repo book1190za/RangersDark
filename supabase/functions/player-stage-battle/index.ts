@@ -31,7 +31,7 @@ async function loadReplayEngine() {
 }
 
 const SITE = "https://rangersdark.pages.dev";
-const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1", "back-2"] as const;
+const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1"] as const;
 const MAX_GUILD_RAID_ACTIONS = 500;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const cors = {
@@ -142,7 +142,7 @@ async function skillResistance(assetIds: string[]): Promise<Record<string, numbe
   return Object.fromEntries(rows);
 }
 function orderedTeam(value: unknown, catalog: Catalog): StageTeamSlot[] {
-  if (!Array.isArray(value) || value.length < 1 || value.length > 3) throw new Error("ทีมต้องมีเรนเจอร์ 1–3 ตัว");
+  if (!Array.isArray(value) || value.length < 1 || value.length > 4) throw new Error("ทีมต้องมีเรนเจอร์ 1–4 ตัว");
   const characters = new Set<string>();
   const slots = new Set<string>();
   const classes = new Map(catalog.classes.map(cls => [cls.id, cls]));
