@@ -3,7 +3,7 @@ import { newGameplayEffect, type BattleRulesV1, type GameplayClass } from './lib
 import { effectiveStats, gearPassives, type GearItem } from '@/lib/gear'
 
 type GameplayEnemy = {
-  id: string; assetVariantId: string; names: GameplayClass['names']; stats: GameplayClass['stats']
+  id: string; assetVariantId: string; element?: GameplayClass['element']; names: GameplayClass['names']; stats: GameplayClass['stats']
   normalAttack: GameplayClass['normalAttack']; normalSupport?: GameplayClass['normalSupport']
   skill?: GameplayClass['skill'] | null; skillActivationRate?: number; abilities: GameplayClass['abilities']
 }
@@ -11,7 +11,7 @@ type GameplayStage = { id: string; chapter: number; order: number; waves: Array<
 function enemyAsCombatClass(enemy: GameplayEnemy): GameplayClass {
   return {
     schemaVersion: 1, id: 'enemy:' + enemy.id, characterId: 'enemy:' + enemy.id,
-    assetVariantId: enemy.assetVariantId, role: 'enemy', names: enemy.names, stats: enemy.stats,
+    assetVariantId: enemy.assetVariantId, element: enemy.element, role: 'enemy', names: enemy.names, stats: enemy.stats,
     normalAttack: { ...enemy.normalAttack, skillGaugeGain: 0 },
     normalSupport: enemy.normalSupport ?? { target: 'singleAlly', animation: 'skill2', effects: [] },
     skillEnabled: !!enemy.skill, usesSkillGauge: false, skillActivationRate: enemy.skillActivationRate ?? 20,
