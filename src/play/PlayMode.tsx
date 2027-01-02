@@ -35,15 +35,17 @@ import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
 import DailyQuestsPage from './DailyQuestsPage'
+import TowerPage from './TowerPage'
+import { buildTowerFloor } from './towerCatalog'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
-import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot, type TowerServerTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
 import { syncPlayerGear } from './gearApi'
 import { effectiveStats } from '@/lib/gear'
 import { enemyBattleStats } from './stageBattleSimulation'
 
-type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
+type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
 const APP_BASE_PATH = (() => {
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   try {
@@ -54,7 +56,7 @@ const APP_BASE_PATH = (() => {
 const appRoute = (path = '') => APP_BASE_PATH + path.replace(/^\/+/, '')
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : 'lobby'
+  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : path.endsWith('/tower') ? 'tower' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -88,6 +90,10 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [assetItems, setAssetItems] = useState<Awaited<ReturnType<typeof listRangers>>>([])
   const [selectedStage, setSelectedStage] = useState<GameplayStage | null>(null)
   const [raidMode, setRaidMode] = useState(false)
+  const [towerMode, setTowerMode] = useState(false)
+  const [towerFloor, setTowerFloor] = useState(0)
+  const [towerRequestIdOverride, setTowerRequestIdOverride] = useState<string | null>(null)
+  const [battleEnemies, setBattleEnemies] = useState<GameplayEnemy[]>([])
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
   const [ready, setReady] = useState(false)
@@ -106,6 +112,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [autoNextStage, setAutoNextStage] = useState(false)
   const stageRequestIdentity = useRef<string | null>(null)
   const raidRequestIdentity = useRef<string | null>(null)
+  const towerRequestIdentity = useRef<string | null>(null)
   const startLock = useRef(false)
 
 
@@ -251,16 +258,20 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           const [position, lane] = key.split('-') as [Row, string]
           return [{ classId: row.playId, characterId: row.gameplayCharacter.id, row: position, lane: Number(lane) }]
         })
-        const identity = raidMode ? targetStage.id.replace(/^guild-raid-/, '') : targetStage.id
+        const identity = raidMode ? targetStage.id.replace(/^guild-raid-/, '') : towerMode ? String(towerFloor) : targetStage.id
         const requestContext = raidMode
           ? JSON.stringify({ bossId: identity, team: currentTeam })
-          : JSON.stringify({ stageId: targetStage.id, team: currentTeam })
-        const pending = await getPendingBattleRequest(raidMode ? 'guild-raid' : 'campaign', identity, requestContext)
+          : towerMode
+            ? JSON.stringify({ floor: towerFloor, team: currentTeam })
+            : JSON.stringify({ stageId: targetStage.id, team: currentTeam })
+        const pendingScope = raidMode ? 'guild-raid' : towerMode ? 'tower' : 'campaign'
+        const pending = await getPendingBattleRequest(pendingScope, identity, requestContext, towerMode ? towerRequestIdOverride ?? undefined : undefined)
+        if (towerMode) setTowerRequestIdOverride(null)
         let resumeTeam = currentTeam
         if (!pending.contextMatches) {
-          const saved = JSON.parse(pending.context) as { stageId?: string; bossId?: string; team?: StageTeamSlot[] }
-          const identityMatches = raidMode ? saved.bossId === identity : saved.stageId === targetStage.id
-          if (!identityMatches || !Array.isArray(saved.team) || saved.team.length < 1 || saved.team.length > 3) {
+          const saved = JSON.parse(pending.context) as { stageId?: string; bossId?: string; floor?: number; team?: StageTeamSlot[] }
+          const identityMatches = raidMode ? saved.bossId === identity : towerMode ? saved.floor === towerFloor : saved.stageId === targetStage.id
+          if (!identityMatches || !Array.isArray(saved.team) || saved.team.length < 1 || saved.team.length > 4) {
             throw new Error('พบรายการต่อสู้ค้าง แต่ข้อมูลทีมเดิมไม่ถูกต้อง กรุณาติดต่อผู้ดูแล')
           }
           const seenCharacters = new Set<string>()
@@ -299,6 +310,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         }
         pendingStart = { requestId: pending.requestId, team: resumeTeam }
         if (raidMode) raidRequestIdentity.current = identity
+        else if (towerMode) towerRequestIdentity.current = identity
         else stageRequestIdentity.current = targetStage.id
       } catch (error) {
         setMessage('โหลดการต่อสู้ไม่สำเร็จ: ' + (error instanceof Error ? error.message : String(error)))
@@ -335,6 +347,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       }
       let challenge: Awaited<ReturnType<typeof startPlayerStageBattle>> | null = null
       let raidChallenge: Awaited<ReturnType<typeof startPlayerGuildRaidBattle>> | null = null
+      let towerChallenge: Awaited<ReturnType<typeof startPlayerTowerBattle>> | null = null
       if (targetStage) {
         const team: StageTeamSlot[] = pendingStart?.team ?? SLOT_KEYS.flatMap(key => {
           const playId = cleaned[0][key]
@@ -350,6 +363,11 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           if (!requestId) throw new Error('ไม่พบรหัสคำขอกิลเรดที่ต้องกู้คืน')
           raidChallenge = await startPlayerGuildRaidBattle(bossId, team, requestId)
           setRaidBattleId(raidChallenge.battle_id)
+        } else if (towerMode) {
+          const requestId = pendingStart?.requestId
+          if (!requestId) throw new Error('ไม่พบรหัสคำขอหอคอยที่ต้องกู้คืน')
+          towerChallenge = await startPlayerTowerBattle(towerFloor, team, requestId)
+          setStageBattleId(towerChallenge.battle_id)
         } else {
           const requestId = pendingStart?.requestId
           if (!requestId) throw new Error('ไม่พบรหัสคำขอเริ่มด่านที่ต้องกู้คืน')
@@ -366,7 +384,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       const gearSnapshot = await syncPlayerGear()
       applyServerGear(gearSnapshot.gear, gearSnapshot.equipment, gearSnapshot.inventory, classToCharacter)
       setKits(map)
-      setSeed(challenge?.seed ?? raidChallenge?.seed ?? (Date.now() % 100000))
+      setSeed(challenge?.seed ?? raidChallenge?.seed ?? towerChallenge?.seed ?? (Date.now() % 100000))
       setStage('battle')
     } catch (error) {
       for (const kit of map.values()) kit.assets.dispose()
@@ -386,7 +404,11 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     }
   }
   const backToSetup = () => {
-    if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).then(async () => {
+    if (stageBattleId && towerMode) void cancelPlayerTowerBattle(stageBattleId).then(async () => {
+      if (towerRequestIdentity.current) await clearPendingBattleRequestId('tower', towerRequestIdentity.current)
+      towerRequestIdentity.current = null
+    }).catch(() => {})
+    else if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).then(async () => {
       if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
       stageRequestIdentity.current = null
     }).catch(() => {})
@@ -399,7 +421,23 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
     if (raidMode) { setRaidMode(false); setSelectedStage(null); setStage('guild') }
+    else if (towerMode) { setTowerMode(false); setSelectedStage(null); setBattleEnemies([]); setStage('tower') }
     else setStage('setup')
+  }
+  const startTowerFloor = (floor: number, resume?: { requestId: string; team: TowerServerTeamSlot[] }) => {
+    try {
+      const built = buildTowerFloor(floor, enemies)
+      setTowerMode(true)
+      setTowerFloor(floor)
+      setTowerRequestIdOverride(resume?.requestId ?? null)
+      setBattleEnemies(built.enemies)
+      setRaidMode(false)
+      setSelectedStage(built.stage)
+      setMessage('จัดทีมเรนเจอร์สำหรับหอคอย ชั้น ' + floor + ' · ไม่มีค่าใช้พลังงาน')
+      setStage('setup')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'ไม่สามารถเตรียมชั้นหอคอยได้')
+    }
   }
   const startGuildRaid = (boss: RaidBoss) => {
     const enemy = enemies.find(item => item.assetVariantId === boss.asset_variant_id)
@@ -411,12 +449,40 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     raidStage.description = boss.description
     raidStage.mapImage = stages[0]?.mapImage ?? '/maps/map1_full.jpg'
     raidStage.waves = [{ id: 'guild-boss', name: boss.name, enemies: [{ enemyId: enemy.id, slot: 'front-0' }] }]
+    setTowerMode(false)
+    setBattleEnemies([])
     setRaidMode(true)
     setSelectedStage(raidStage)
     setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} raidBattleId={raidBattleId} autoNextStage={autoNextStage} onToggleAutoNextStage={() => setAutoNextStage(enabled => !enabled)} onStageComplete={async (battleId, actionLogs) => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={battleEnemies.length ? battleEnemies : enemies} isGuildRaid={raidMode} isTower={towerMode} stageBattleId={stageBattleId} raidBattleId={raidBattleId} autoNextStage={autoNextStage} onToggleAutoNextStage={() => setAutoNextStage(enabled => !enabled)} onStageComplete={async (battleId, actionLogs) => {
+    if (towerMode) {
+      const result = await finishPlayerTowerBattle(battleId, actionLogs)
+      if (towerRequestIdentity.current) await clearPendingBattleRequestId('tower', towerRequestIdentity.current)
+      towerRequestIdentity.current = null
+      setStageBattleId(null)
+      if (result.won && result.profile && result.characters && result.inventory) {
+        const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+        applyServerCollection(result.characters, result.inventory, classToCharacter)
+        applyServerProfile(result.profile)
+      }
+      return {
+        battle_id: battleId,
+        stage_id: 'tower-' + towerFloor,
+        won: result.won,
+        first_clear: result.first_clear,
+        rewards: result.rewards ? {
+          gold: result.rewards.gold, gems: result.rewards.gems, account_exp: result.rewards.account_exp,
+          hero_exp_each: result.rewards.hero_exp_each, drop_id: result.rewards.item_id, drop_amount: result.rewards.item_quantity,
+        } : null,
+        profile: result.profile,
+        characters: result.characters,
+        inventory: result.inventory,
+        stage_clears: [],
+        battle: result.battle,
+      } as StageBattleFinish
+    }
     const result = await finishPlayerStageBattle(battleId, actionLogs)
     if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
     stageRequestIdentity.current = null
@@ -425,14 +491,19 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
       applyServerCollection(result.characters, result.inventory, classToCharacter)
       syncStageClears(result.stage_clears.map(item => item.stage_id))
-      const profile = result.profile
-      applyServerProfile(profile)
+      applyServerProfile(result.profile)
     }
     return result
   }} onStageFail={async battleId => {
-    await failPlayerStageBattle(battleId)
-    if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
-    stageRequestIdentity.current = null
+    if (towerMode) {
+      await failPlayerTowerBattle(battleId)
+      if (towerRequestIdentity.current) await clearPendingBattleRequestId('tower', towerRequestIdentity.current)
+      towerRequestIdentity.current = null
+    } else {
+      await failPlayerStageBattle(battleId)
+      if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
+      stageRequestIdentity.current = null
+    }
     setStageBattleId(null)
   }} onRaidComplete={async (battleId, actionLogs, timedOut) => {
     const result = await finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)
@@ -445,6 +516,16 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     else setSeed(s => s + 1)
   }} onNext={() => {
     if (raidMode) { backToSetup(); return }
+    if (towerMode) {
+      if (kits) for (const kit of kits.values()) kit.assets.dispose()
+      setKits(null)
+      setStageBattleId(null)
+      setTowerMode(false)
+      setSelectedStage(null)
+      setBattleEnemies([])
+      setStage('tower')
+      return
+    }
     const ordered = [...stages].sort((a, b) => a.chapter - b.chapter || a.order - b.order)
     const index = ordered.findIndex(item => item.id === selectedStage?.id)
     const next = index >= 0 ? ordered[index + 1] : undefined
@@ -480,8 +561,9 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
-            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} />
-            : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
+            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
+            : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setTowerMode(false); setBattleEnemies([]); setSelectedStage(picked); setStage('setup') }} />
+            : stage === 'tower' ? <TowerPage onBack={() => { history.pushState({}, '', appRoute()); setStage('lobby') }} onStart={startTowerFloor} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'gear' ? <GearPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'guild' ? <GuildPage onRaidStart={startGuildRaid} />
@@ -547,7 +629,7 @@ function LangSwitch() {
 
 // ────────────────────────────────────────────────────────────
 
-function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, stageBattleId, raidBattleId, autoNextStage, onToggleAutoNextStage, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
+function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, isTower, stageBattleId, raidBattleId, autoNextStage, onToggleAutoNextStage, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
   formation: Formation
   kits: Map<string, RangerKit>
   seed: number
@@ -556,6 +638,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
   isGuildRaid: boolean
+  isTower: boolean
   stageBattleId: string | null
   raidBattleId: string | null
   autoNextStage: boolean
@@ -616,10 +699,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   // When auto-next is enabled, each newly entered campaign stage starts in AUTO x2.
   // Do not affect guild raids or the completed result screen.
   useEffect(() => {
-    if (!autoNextStage || !stageDef || isGuildRaid || stageComplete) return
+    if (!autoNextStage || !stageDef || isGuildRaid || isTower || stageComplete) return
     setAuto(true)
     setSpeed(2)
-  }, [autoNextStage, stageDef?.id, isGuildRaid, stageComplete])
+  }, [autoNextStage, stageDef?.id, isGuildRaid, isTower, stageComplete])
   const [detailUid, setDetailUid] = useState<string | null>(null)
   const gestureRef = useRef<BattleGesture | null>(null)
   const longPressRef = useRef<number | null>(null)
@@ -741,7 +824,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   // Auto-next is opt-in and only runs after a successfully saved campaign clear.
   // The preference lives in PlayMode so it remains enabled across stage remounts.
   useEffect(() => {
-    if (!autoNextStage || !stageComplete || isGuildRaid || stageFailed || stageSubmitError) {
+    if (!autoNextStage || !stageComplete || isGuildRaid || isTower || stageFailed || stageSubmitError) {
       setAutoNextCountdown(null)
       return
     }
@@ -758,7 +841,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       }
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [autoNextStage, stageComplete, isGuildRaid, stageFailed, stageSubmitError])
+  }, [autoNextStage, stageComplete, isGuildRaid, isTower, stageFailed, stageSubmitError])
 
   const submitStageClear = async (logs: StageWaveActionLog[]) => {
     if (!stageBattleId) {
@@ -1159,7 +1242,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
       {dragLine?.mode === 'skill' && <img className="ep-drag-energy-stone" src={ENERGY_STONE_FULL} style={{ left: dragLine.x2, top: dragLine.y2 }} alt="" aria-hidden="true" />}
       {detailUid && <UnitDetailModal unit={scene.battle.unit(detailUid) ?? null} scene={scene} lang={lang} onClose={() => setDetailUid(null)} />}
       {isGuildRaid && raidSubmitting && !stageComplete && <div className="ep-stage-clear" role="status" aria-live="polite"><div><span>GUILD RAID VERIFYING</span><h2>กำลังตรวจสอบผลการโจมตี</h2><p>ระบบกำลังคำนวณดาเมจจากบันทึกการต่อสู้และบันทึกคะแนนกิล กรุณารอสักครู่</p><i className="ep-raid-submit-spinner" aria-hidden="true" /></div></div>}
-      {stageComplete && <div className="ep-stage-clear"><div><span>{isGuildRaid ? (raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID ENDED' : 'GUILD RAID CLEAR') : stageSubmitError && !stageFailed ? 'STAGE RESULT NOT SUBMITTED' : stageFailed ? 'STAGE FAILED' : 'STAGE CLEAR'}</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><p>{isGuildRaid ? (raidError ? 'ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล: ' + raidError : raidFailed ? 'ทีมพ่ายแพ้ก่อนครบเวลา · ระบบบันทึกดาเมจที่ทำได้จริงเข้าคะแนนกิลแล้ว และใช้สิทธิ์โจมตี 1 ครั้ง' : 'จบรอบโจมตีบอส · ส่งผลการต่อสู้เข้าคะแนนกิลแล้ว') : stageSubmitError || (stageFailed ? 'การต่อสู้ไม่สำเร็จ · ไม่ได้รับรางวัลและต้องใช้ขนนกเริ่มใหม่' : (lang === 'th' ? 'ผ่านด่านสำเร็จ · รางวัลถูกบันทึกโดยเซิร์ฟเวอร์แล้ว' : 'Stage cleared · Server rewards have been saved'))}</p>{isGuildRaid ? (!raidError ? <p className="ep-account-exp-reward">ดาเมจที่ทำได้จริงในรอบนี้: {raidDamage.toLocaleString('en-US')} DMG · บันทึกคะแนนแล้ว</p> : null) : !stageFailed && !stageSubmitError ? <><p className="ep-account-exp-reward">+{accountExpReward} Account EXP · +{heroExpReward} Hero EXP / {lang === 'th' ? 'ตัวละครที่เข้าร่วม' : 'participating Ranger'}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'รางวัลที่ได้รับ' : lang === 'zh' ? '獲得獎勵' : lang === 'jp' ? '獲得報酬' : 'REWARDS'}</h3><div><img src="/items/gold.svg" alt="" /><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><small>+{goldReward.toLocaleString('en-US')} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div>{gemReward > 0 ? <div><img src="/items/gem.svg" alt="" /><span><b>{lang === 'th' ? 'เพชร · รางวัลชนะครั้งแรก' : 'First-clear gems'}</b><small>+{gemReward} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div> : <p>{lang === 'th' ? 'เพชรรางวัลครั้งแรกของด่านนี้รับไปแล้ว' : 'First-clear gems for this stage were already claimed.'}</p>}{firstClearReward && stageDef ? stageGuaranteedItemsFor(stageDef).map(id => <div key={id}><img src={STAGE_DROP_ITEMS[id].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[id].name[lang]}</b><small>×1 · {lang === 'th' ? 'รางวัลชนะครั้งแรก · เข้าคลังแล้ว' : 'First-clear reward · Added to inventory'}</small></span></div>) : <p>{lang === 'th' ? 'รับรางวัลชนะครั้งแรกของด่านนี้ไปแล้ว รอบนี้ได้รับเฉพาะรางวัลปกติและไอเทมโบนัสที่สุ่มได้' : 'First-clear guaranteed items were already claimed. This run received regular rewards and any random bonus drop.'}</p>}{dropReward ? <div><img src={STAGE_DROP_ITEMS[dropReward].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[dropReward].name[lang]}</b><small>×{STAGE_DROP_ITEMS[dropReward].amount} · {lang === 'th' ? 'ไอเทมใช้งาน · เข้าคลังแล้ว' : 'Usable item · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับไอเทมโบนัส' : 'No bonus item this run'}</p>}</section></> : null}<div className="ep-stage-clear-actions"><button type="button" className="ep-primary" onClick={onBack}>{lang === 'th' ? 'ปิด' : 'CLOSE'}</button>{!isGuildRaid && stageSubmitError && !stageFailed && pendingActionLogsRef.current && <button type="button" onClick={retryStageSubmission}>{lang === 'th' ? 'ส่งผลอีกครั้ง' : 'RETRY SUBMISSION'}</button>}{isGuildRaid && raidError && raidBattleId && pendingRaidActionLogsRef.current && <button type="button" onClick={retryRaidSubmission}>{lang === 'th' ? 'ส่งผลอีกครั้ง' : 'RETRY SUBMISSION'}</button>}{stageFailed && <button type="button" onClick={onRestart}>{lang === 'th' ? 'ลองใหม่ (ใช้ขนนก)' : 'RETRY · USE ENERGY'}</button>}{!isGuildRaid && !stageFailed && !stageSubmitError && <button type="button" className={autoNextStage ? 'ep-primary' : ''} aria-pressed={autoNextStage} onClick={onToggleAutoNextStage}>{lang === 'th' ? `ออโต้ด่านถัดไป: ${autoNextStage ? 'เปิด' : 'ปิด'}` : `AUTO NEXT STAGE: ${autoNextStage ? 'ON' : 'OFF'}`}</button>}{autoNextCountdown != null && <p className="ep-auto-next-countdown" role="status">{lang === 'th' ? `กำลังเริ่มด่านถัดไปใน ${autoNextCountdown} วินาที…` : `Starting next stage in ${autoNextCountdown}s…`}</p>}</div></div></div>}
+      {stageComplete && <div className="ep-stage-clear"><div><span>{isGuildRaid ? (raidError ? 'GUILD RAID NOT SUBMITTED' : raidFailed ? 'GUILD RAID ENDED' : 'GUILD RAID CLEAR') : stageSubmitError && !stageFailed ? 'STAGE RESULT NOT SUBMITTED' : stageFailed ? 'STAGE FAILED' : 'STAGE CLEAR'}</span><h2>{stageDef?.names[lang] || stageDef?.names.en || stageDef?.id}</h2><p>{isGuildRaid ? (raidError ? 'ผลการต่อสู้ยังไม่ถูกบันทึกเข้าคะแนนกิล: ' + raidError : raidFailed ? 'ทีมพ่ายแพ้ก่อนครบเวลา · ระบบบันทึกดาเมจที่ทำได้จริงเข้าคะแนนกิลแล้ว และใช้สิทธิ์โจมตี 1 ครั้ง' : 'จบรอบโจมตีบอส · ส่งผลการต่อสู้เข้าคะแนนกิลแล้ว') : stageSubmitError || (stageFailed ? 'การต่อสู้ไม่สำเร็จ · ไม่ได้รับรางวัลและต้องใช้ขนนกเริ่มใหม่' : (lang === 'th' ? 'ผ่านด่านสำเร็จ · รางวัลถูกบันทึกโดยเซิร์ฟเวอร์แล้ว' : 'Stage cleared · Server rewards have been saved'))}</p>{isGuildRaid ? (!raidError ? <p className="ep-account-exp-reward">ดาเมจที่ทำได้จริงในรอบนี้: {raidDamage.toLocaleString('en-US')} DMG · บันทึกคะแนนแล้ว</p> : null) : !stageFailed && !stageSubmitError ? <><p className="ep-account-exp-reward">+{accountExpReward} Account EXP · +{heroExpReward} Hero EXP / {lang === 'th' ? 'ตัวละครที่เข้าร่วม' : 'participating Ranger'}</p><section className="ep-stage-loot-reward"><h3>{lang === 'th' ? 'รางวัลที่ได้รับ' : lang === 'zh' ? '獲得獎勵' : lang === 'jp' ? '獲得報酬' : 'REWARDS'}</h3><div><img src="/items/gold.svg" alt="" /><span><b>{lang === 'th' ? 'ทอง' : 'Gold'}</b><small>+{goldReward.toLocaleString('en-US')} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div>{gemReward > 0 ? <div><img src="/items/gem.svg" alt="" /><span><b>{lang === 'th' ? 'เพชร · รางวัลชนะครั้งแรก' : 'First-clear gems'}</b><small>+{gemReward} · {lang === 'th' ? 'เข้ากระเป๋าแล้ว' : 'Added to wallet'}</small></span></div> : <p>{lang === 'th' ? 'เพชรรางวัลครั้งแรกของด่านนี้รับไปแล้ว' : 'First-clear gems for this stage were already claimed.'}</p>}{firstClearReward && stageDef ? stageGuaranteedItemsFor(stageDef).map(id => <div key={id}><img src={STAGE_DROP_ITEMS[id].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[id].name[lang]}</b><small>×1 · {lang === 'th' ? 'รางวัลชนะครั้งแรก · เข้าคลังแล้ว' : 'First-clear reward · Added to inventory'}</small></span></div>) : <p>{lang === 'th' ? 'รับรางวัลชนะครั้งแรกของด่านนี้ไปแล้ว รอบนี้ได้รับเฉพาะรางวัลปกติและไอเทมโบนัสที่สุ่มได้' : 'First-clear guaranteed items were already claimed. This run received regular rewards and any random bonus drop.'}</p>}{dropReward ? <div><img src={STAGE_DROP_ITEMS[dropReward].icon} alt="" /><span><b>{STAGE_DROP_ITEMS[dropReward].name[lang]}</b><small>×{STAGE_DROP_ITEMS[dropReward].amount} · {lang === 'th' ? 'ไอเทมใช้งาน · เข้าคลังแล้ว' : 'Usable item · Added to inventory'}</small></span></div> : <p>{lang === 'th' ? 'รอบนี้ไม่ได้รับไอเทมโบนัส' : 'No bonus item this run'}</p>}</section></> : null}<div className="ep-stage-clear-actions"><button type="button" className="ep-primary" onClick={onBack}>{lang === 'th' ? 'ปิด' : 'CLOSE'}</button>{!isGuildRaid && stageSubmitError && !stageFailed && pendingActionLogsRef.current && <button type="button" onClick={retryStageSubmission}>{lang === 'th' ? 'ส่งผลอีกครั้ง' : 'RETRY SUBMISSION'}</button>}{isGuildRaid && raidError && raidBattleId && pendingRaidActionLogsRef.current && <button type="button" onClick={retryRaidSubmission}>{lang === 'th' ? 'ส่งผลอีกครั้ง' : 'RETRY SUBMISSION'}</button>}{stageFailed && <button type="button" onClick={onRestart}>{isTower ? (lang === 'th' ? 'กลับไปหอคอย' : 'BACK TO TOWER') : (lang === 'th' ? 'ลองใหม่ (ใช้ขนนก)' : 'RETRY · USE ENERGY')}</button>}{!isGuildRaid && !isTower && !stageFailed && !stageSubmitError && <button type="button" className={autoNextStage ? 'ep-primary' : ''} aria-pressed={autoNextStage} onClick={onToggleAutoNextStage}>{lang === 'th' ? `ออโต้ด่านถัดไป: ${autoNextStage ? 'เปิด' : 'ปิด'}` : `AUTO NEXT STAGE: ${autoNextStage ? 'ON' : 'OFF'}`}</button>}{!isTower && autoNextCountdown != null && <p className="ep-auto-next-countdown" role="status">{lang === 'th' ? `กำลังเริ่มด่านถัดไปใน ${autoNextCountdown} วินาที…` : `Starting next stage in ${autoNextCountdown}s…`}</p>}</div></div></div>}
       <RotateHint />
       {needFs && (
         <button className="fs-gate" onClick={() => enterGameFullscreen()}>

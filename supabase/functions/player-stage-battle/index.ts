@@ -173,13 +173,15 @@ async function pendingBattleState(userId: string, body: any, serviceKey: string)
   if (!uuid(body.request_id)) throw new Error("รหัสคำขอเดิมไม่ถูกต้อง");
   const scope = body.scope;
   const identity = typeof body.identity === "string" ? body.identity : "";
-  if (!identity || identity.length > 100 || (scope !== "campaign" && scope !== "guild-raid")) {
+  if (!identity || identity.length > 100 || (scope !== "campaign" && scope !== "guild-raid" && scope !== "tower")) {
     throw new Error("ข้อมูลค้นหารายการต่อสู้เดิมไม่ถูกต้อง");
   }
-  const table = scope === "campaign" ? "player_stage_battles" : "player_guild_raid_battles";
+  const table = scope === "campaign" ? "player_stage_battles" : scope === "guild-raid" ? "player_guild_raid_battles" : "player_tower_battles";
   const select = scope === "campaign"
     ? "request_id,stage_id,team,expires_at,finished_at,result"
-    : "request_id,boss_id,team,expires_at,finished_at,result";
+    : scope === "guild-raid"
+      ? "request_id,boss_id,team,expires_at,finished_at,result"
+      : "request_id,floor_no,team,expires_at,finished_at,result";
   const rows = await rest<any[]>(
     table + "?select=" + select
       + "&user_id=eq." + encodeURIComponent(userId)
@@ -191,11 +193,13 @@ async function pendingBattleState(userId: string, body: any, serviceKey: string)
   if (!challenge || challenge.finished_at || challenge.result || Date.parse(challenge.expires_at) <= Date.now()) {
     return { active: false };
   }
-  const storedIdentity = scope === "campaign" ? challenge.stage_id : challenge.boss_id;
+  const storedIdentity = scope === "campaign" ? challenge.stage_id : scope === "guild-raid" ? challenge.boss_id : String(challenge.floor_no);
   if (storedIdentity !== identity || !Array.isArray(challenge.team)) return { active: false };
   const context = scope === "campaign"
     ? JSON.stringify({ stageId: challenge.stage_id, team: challenge.team })
-    : JSON.stringify({ bossId: challenge.boss_id, team: challenge.team });
+    : scope === "guild-raid"
+      ? JSON.stringify({ bossId: challenge.boss_id, team: challenge.team })
+      : JSON.stringify({ floor: Number(challenge.floor_no), team: challenge.team });
   return { active: true, context };
 }
 
@@ -301,6 +305,119 @@ async function finishBattle(userId: string, body: any, catalog: Catalog, service
   }
   const result = await rpc<any>("player_stage_finish", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
   return { ...result, won: true, battle: replay };
+}
+
+
+function towerStageForFloor(floor: number, catalog: Catalog) {
+  if (!Number.isInteger(floor) || floor < 1 || floor > 100) throw new Error("ชั้นหอคอยไม่ถูกต้อง");
+  const zone = Math.ceil(floor / 10);
+  const local = ((floor - 1) % 10) + 1;
+  const prefix = "ch" + String(zone).padStart(2, "0") + "_";
+  const playableAssets = new Set(catalog.classes.map(cls => cls.assetVariantId));
+  const waves: Array<{ id: string; name: string; enemies: Array<{ enemyId: string; slot: string }> }> = [];
+  const layouts: string[][] = local <= 3
+    ? [["mob"]]
+    : local <= 6
+      ? [["mob", "control"], ["elite", "poison"]]
+      : local <= 9
+        ? [["elite", "sniper", "healer"], ["control", "poison", "mob"], ["elite", "sniper"]]
+        : [["boss_mid", "elite"], ["boss_final"]];
+  const slots = ["front-0", "front-1", "back-0", "back-1", "back-2"];
+  layouts.forEach((types, index) => {
+    const entries = types.map((type, i) => {
+      const enemyId = prefix + type;
+      const enemy = catalog.enemies.find(row => row.id === enemyId);
+      if (!enemy) throw new Error("หอคอยอ้างอิงมอนสเตอร์ที่ไม่มีอยู่: " + enemyId);
+      if (playableAssets.has(enemy.assetVariantId)) throw new Error("หอคอยต้องใช้ Enemy-only Asset ที่ไม่ใช่เรนเจอร์ผู้เล่น: " + enemy.assetVariantId);
+      return { enemyId, slot: slots[i] };
+    });
+    waves.push({ id: "tower-" + floor + "-wave-" + (index + 1), name: "Floor " + floor, enemies: entries });
+  });
+  const stage = { id: "tower-" + floor, chapter: 1, order: floor, waves };
+  const scale = 1 + floor * 0.115 + (local === 10 ? 0.25 : 0);
+  const selected = new Set(waves.flatMap(wave => wave.enemies.map(row => row.enemyId)));
+  const enemies = catalog.enemies.map(enemy => selected.has(enemy.id) ? {
+    ...enemy,
+    stats: {
+      ...enemy.stats,
+      hp: Math.max(1, Math.round(Number(enemy.stats.hp || 1) * scale)),
+      attack: Math.max(1, Math.round(Number(enemy.stats.attack || 1) * (1 + floor * 0.075 + (local === 10 ? 0.2 : 0)))),
+    },
+  } : enemy);
+  return { stage, enemies };
+}
+
+async function startTowerBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.request_id)) throw new Error("รหัสคำขอเริ่มหอคอยไม่ถูกต้อง");
+  const floor = Number(body.floor);
+  const { stage, enemies } = towerStageForFloor(floor, catalog);
+  for (const wave of stage.waves) {
+    if (!wave.enemies.length || wave.enemies.length > 5) throw new Error("ข้อมูลมอนสเตอร์หอคอยไม่ถูกต้อง");
+    for (const entry of wave.enemies) if (!enemies.some(enemy => enemy.id === entry.enemyId)) throw new Error("ไม่พบมอนสเตอร์หอคอย");
+  }
+  const team = orderedTeam(body.team, catalog);
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  const result = await rpc<any>("player_tower_start", {
+    p_user_id: userId,
+    p_request_id: body.request_id,
+    p_floor_no: floor,
+    p_team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
+    p_seed: seed,
+  }, serviceKey);
+  const gearByCharacter = await equippedGearSnapshot(userId, team, serviceKey);
+  await persistGearSnapshot("player_tower_battles", userId, result.battle_id, gearByCharacter, serviceKey);
+  return { battle_id: result.battle_id, seed: Number(result.seed), floor: Number(result.floor), expires_at: result.expires_at };
+}
+
+async function finishTowerBattle(userId: string, body: any, catalog: Catalog, serviceKey: string) {
+  if (!uuid(body.battle_id)) throw new Error("รหัสการต่อสู้หอคอยไม่ถูกต้อง");
+  if (!Array.isArray(body.action_logs) || body.action_logs.length > 50) throw new Error("ข้อมูลบันทึกการต่อสู้หอคอยไม่ถูกต้อง");
+  const rows = await rest<any[]>(
+    "player_tower_battles?select=battle_id,user_id,floor_no,team,seed,gear_snapshot,expires_at,finished_at,result&battle_id=eq." + encodeURIComponent(body.battle_id) + "&user_id=eq." + encodeURIComponent(userId) + "&limit=1",
+    serviceKey,
+  );
+  const challenge = rows[0];
+  if (!challenge) throw new Error("ไม่พบคำขอการต่อสู้หอคอย");
+  if (challenge.result) return challenge.result;
+  if (challenge.finished_at || Date.parse(challenge.expires_at) <= Date.now()) throw new Error("คำขอการต่อสู้หอคอยหมดอายุหรือถูกใช้แล้ว");
+  const floor = Number(challenge.floor_no);
+  const { stage, enemies } = towerStageForFloor(floor, catalog);
+  const team = orderedTeam(challenge.team, catalog);
+  const characters = await ownedCharacters(userId, serviceKey);
+  const owned = new Set(characters.map(row => row.character_id));
+  for (const slot of team) if (!owned.has(slot.characterId)) throw new Error("ข้อมูลการครอบครองเรนเจอร์เปลี่ยนแปลง");
+  const selectedEnemies = stage.waves.flatMap(wave => wave.enemies.map(entry => enemies.find(enemy => enemy.id === entry.enemyId)).filter(Boolean));
+  const skillResByAsset = await skillResistance([
+    ...team.map(slot => catalog.classes.find(cls => cls.id === slot.classId)!.assetVariantId),
+    ...selectedEnemies.map(enemy => enemy!.assetVariantId),
+  ]);
+  const gearByCharacter = challenge.gear_snapshot && typeof challenge.gear_snapshot === "object"
+    ? challenge.gear_snapshot as Record<string, any[]>
+    : await equippedGearSnapshot(userId, team, serviceKey);
+  const engine = await loadReplayEngine();
+  const replay = engine.simulateStageBattle({
+    stage: stage as any,
+    enemies: enemies as any,
+    classes: catalog.classes as any,
+    rules: catalog.rules as any,
+    team,
+    characters,
+    actionLogs: body.action_logs as StageWaveActionLog[],
+    seed: Number(challenge.seed),
+    skillResByAsset,
+    gearByCharacter,
+  });
+  if (replay.winner !== 0) {
+    const failed = await rpc<any>("player_tower_fail", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
+    return { ...failed, battle: replay };
+  }
+  const result = await rpc<any>("player_tower_finish", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
+  const [inventory, clears, characters] = await Promise.all([
+    rest<any[]>("player_inventory?select=item_id,quantity&user_id=eq." + encodeURIComponent(userId), serviceKey),
+    rest<any[]>("player_tower_clears?select=floor_no,cleared_at&user_id=eq." + encodeURIComponent(userId) + "&order=floor_no.asc", serviceKey),
+    ownedCharacters(userId, serviceKey),
+  ]);
+  return { ...result, inventory, clears, characters, battle: replay };
 }
 
 
@@ -419,7 +536,7 @@ async function equippedGearSnapshot(userId: string, team: StageTeamSlot[], servi
   return result;
 }
 
-async function persistGearSnapshot(table: "player_stage_battles" | "player_guild_raid_battles", userId: string, battleId: string, gearByCharacter: Record<string, any[]>, serviceKey: string): Promise<void> {
+async function persistGearSnapshot(table: "player_stage_battles" | "player_guild_raid_battles" | "player_tower_battles", userId: string, battleId: string, gearByCharacter: Record<string, any[]>, serviceKey: string): Promise<void> {
   await rest<any>(table + "?battle_id=eq." + encodeURIComponent(battleId) + "&user_id=eq." + encodeURIComponent(userId) + "&gear_snapshot=is.null", serviceKey, {
     method: "PATCH",
     headers: { Prefer: "return=minimal" },
@@ -509,6 +626,13 @@ async function handle(req: Request): Promise<Response> {
     const catalog = await getCatalog();
     if (body.action === "start") return json(200, await startBattle(user.id, body, catalog, serviceKey));
     if (body.action === "finish") return json(200, await finishBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "tower_sync") return json(200, await rpc<any>("player_tower_sync", { p_user_id: user.id }, serviceKey));
+    if (body.action === "tower_start") return json(200, await startTowerBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "tower_finish") return json(200, await finishTowerBattle(user.id, body, catalog, serviceKey));
+    if (body.action === "tower_fail" || body.action === "tower_cancel") {
+      if (!uuid(body.battle_id)) return fail(400, "รหัสการต่อสู้หอคอยไม่ถูกต้อง");
+      return json(200, await rpc<any>("player_tower_fail", { p_user_id: user.id, p_battle_id: body.battle_id }, serviceKey));
+    }
     if (body.action === "raid_start") return json(200, await startGuildRaidBattle(user.id, body, catalog, serviceKey));
     if (body.action === "raid_finish") return json(200, await finishGuildRaidBattle(user.id, body, catalog, serviceKey));
     if (body.action === "raid_fail" || body.action === "raid_cancel") {
