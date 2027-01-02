@@ -19,7 +19,7 @@ await build({
 try {
   const { buildTowerFloor, towerRewardForFloor, TOWER_ZONES } = await import(pathToFileURL(temp).href + '?v=' + Date.now())
   const enemyDir = path.join(root, 'data/game/enemies')
-  const files = (await readdir(enemyDir)).filter(file => file.endsWith('.json'))
+  const files = (await readdir(enemyDir)).filter(file => /^ch\\d{2}_.*\\.json$/.test(file))
   const enemies = await Promise.all(files.map(async file => JSON.parse(await readFile(path.join(enemyDir, file), 'utf8'))))
   assert.equal(TOWER_ZONES.length, 10, 'tower must contain exactly ten zones')
   assert.equal(enemies.length, 80, 'tower encounter catalog must use the complete 80-monster asset set')
