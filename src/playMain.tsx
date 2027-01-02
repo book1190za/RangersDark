@@ -19,7 +19,8 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
     const scope = manifestLink ? new URL('.', manifestLink.href).pathname : '/'
-    void navigator.serviceWorker.register(`${scope}sw.js`, { scope })
+    // Always revalidate sw.js instead of allowing a stale HTTP-cached worker script.
+    void navigator.serviceWorker.register(`${scope}sw.js`, { scope, updateViaCache: 'none' })
       .catch(error => console.warn('RANGERS DARK offline support could not start:', error))
   }, { once: true })
 }
