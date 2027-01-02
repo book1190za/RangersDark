@@ -19,7 +19,7 @@ await build({
 try {
   const { buildTowerFloor, towerRewardForFloor, TOWER_ZONES } = await import(pathToFileURL(temp).href + '?v=' + Date.now())
   const enemyDir = path.join(root, 'data/game/enemies')
-  const files = (await readdir(enemyDir)).filter(file => /^ch\\d{2}_.*\\.json$/.test(file))
+  const files = (await readdir(enemyDir)).filter(file => /^ch\d{2}_.*\.json$/.test(file))
   const enemies = await Promise.all(files.map(async file => JSON.parse(await readFile(path.join(enemyDir, file), 'utf8'))))
   assert.equal(TOWER_ZONES.length, 10, 'tower must contain exactly ten zones')
   assert.equal(enemies.length, 80, 'tower encounter catalog must use the complete 80-monster asset set')
@@ -60,7 +60,7 @@ assert.ok(migration.includes('p_floor_no <> v_highest + 1'), 'server must only u
 assert.ok(migration.includes('ชั้นนี้ผ่านแล้ว ไม่สามารถเล่นซ้ำได้'), 'server must reject replaying a cleared floor')
 assert.ok(migration.includes("expires_at <= now()"), 'expired challenges must be closed using server time')
 assert.ok(migration.includes("now() + interval '60 minutes'"), 'tower challenge expiry must be server generated')
-assert.ok(!/truncate\\s+table\\s+public\\.player_tower_clears/i.test(migration), 'tower progression must never be reset by this migration')
+assert.ok(!/truncate\\s+table\\s+public\.player_tower_clears/i.test(migration), 'tower progression must never be reset by this migration')
 assert.ok(edge.includes('function towerStageForFloor') && edge.includes('engine.simulateStageBattle({'), 'tower battles must use authoritative server replay')
 assert.ok(edge.includes('player_tower_start') && edge.includes('player_tower_finish') && edge.includes('player_tower_fail'), 'tower lifecycle must be server owned')
 assert.ok(edge.includes('tower_sync') && edge.includes('tower_finish'), 'tower progress and results must be served by the Edge Function')
