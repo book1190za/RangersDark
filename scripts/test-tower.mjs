@@ -29,6 +29,12 @@ try {
     assert.equal(TOWER_ZONES[zone - 1].boss, boss.names.th, 'zone boss label must match the actual monster shown in battle')
   }
   const enemyOnlyAssets = new Set(JSON.parse(await readFile('data/game/stage-enemy-assets.json', 'utf8')))
+  for (const assetId of enemyOnlyAssets) {
+    const asset = JSON.parse(await readFile('public/rangers/' + assetId + '/ranger.json', 'utf8'))
+    assert.equal(asset.id, assetId, 'enemy asset identity must match its manifest ID')
+    assert.equal(asset.enemyOnly, true, 'every tower monster must use a dedicated enemy-only animation asset')
+    assert.equal(asset.approved, false, 'enemy-only assets must never be approved as playable Rangers')
+  }
   const floors = []
   for (let floor = 1; floor <= 100; floor++) {
     const built = buildTowerFloor(floor, enemies)
