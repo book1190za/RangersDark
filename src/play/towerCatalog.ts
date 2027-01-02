@@ -73,7 +73,7 @@ export function buildTowerFloor(floor: number, sourceEnemies: GameplayEnemy[]): 
     order: floor,
     names: { th: 'หอคอย · ชั้น ' + floor, en: 'Tower · Floor ' + floor, zh: '高塔 · 第 ' + floor + ' 層', jp: 'タワー · ' + floor + '階' },
     description: 'หอคอยถาวร · ' + TOWER_ZONES[zoneIndex - 1].name,
-    mapImage: '/maps/map1_full.jpg',
+    mapImage: '/maps/chapter_' + String(zoneIndex).padStart(2, '0') + '.svg',
     waves,
   } as GameplayStage
   const scaleHp = 1 + floor * 0.115 + (localFloor === 10 ? 0.25 : 0)
