@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import { accountRank, expToNext, loadProfile, saveProfile, type Profile } from './profile'
 import HeroArt from './HeroArt'
-import ProfileFrameCollection from './ProfileFrameCollection'
 import { nameOf } from './ClassSelection'
 import { useLang } from './uiText'
 import './player.css'
@@ -23,6 +22,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
   useEffect(() => { const valid = showcaseIds.filter(id => data.some(row => row.gameplayCharacter.id === id)).slice(0, 3); if (valid.length !== showcaseIds.length) setShowcaseIds(valid); try { localStorage.setItem(SHOWCASE_KEY, JSON.stringify(valid)) } catch { /* optional local cache */ } }, [data, showcaseIds])
   const chooseShowcase = (slot: number, id: string) => setShowcaseIds(current => { const next = [...current]; while (next.length <= slot) next.push(''); if (id && next.some((value, index) => index !== slot && value === id)) return current; next[slot] = id; return next.filter(Boolean).slice(0, 3) })
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
+  useEffect(() => { try { localStorage.removeItem('rd:profile-frame-equipped:v1') } catch { /* remove obsolete profile-frame preference */ } }, [])
   useEffect(() => {
     const refresh = () => { const next = loadProfile(); saveProfile(next); setProfile(next) }
     refresh()
@@ -58,8 +58,8 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
     </section>
 
     <section className="rd-clean-account">
-      <div className="rd-clean-account-title"><ProfileFrameCollection tier={profile.accountTier} level={profile.level} playerName={profile.name} />
-        <div><small>ระดับบัญชี</small><strong>{rank.name} · Lv.{profile.level}</strong></div></div>
+      <div className="rd-clean-account-title">
+        <div><small>โปรไฟล์ผู้เล่น · {profile.name}</small><strong>{rank.name} · Lv.{profile.level}</strong></div></div>
       <div className="rd-clean-exp"><div><span>ประสบการณ์</span><b>{profile.exp.toLocaleString('en-US')} / {expNeed.toLocaleString('en-US')}</b></div><i><b style={{ width: expPercent + '%' }} /></i></div>
       <div className="rd-clean-resources"><div><span className="rd-resource-icon">✦</span><span><b>{profile.gem.toLocaleString('en-US')}</b><small>เพชร</small></span></div><div><span className="rd-resource-icon">◈</span><span><b>{profile.gold.toLocaleString('en-US')}</b><small>ทอง</small></span></div><div><span className="rd-resource-icon">♧</span><span><b>{profile.energy}/{profile.energyMax}</b><small>ขนนก · {energyEta}</small></span></div></div>
     </section>
