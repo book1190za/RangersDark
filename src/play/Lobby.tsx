@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import { accountRank, expToNext, loadProfile, saveProfile, type Profile } from './profile'
 import HeroArt from './HeroArt'
+import ProfileFrameCollection from './ProfileFrameCollection'
 import { nameOf } from './ClassSelection'
 import { useLang } from './uiText'
 import './player.css'
@@ -57,7 +58,8 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
     </section>
 
     <section className="rd-clean-account">
-      <div className="rd-clean-account-title"><div className="rd-clean-rank"><span>RANK</span><b>{rank.index + 1}</b></div><div><small>ระดับบัญชี</small><strong>{rank.name} · Lv.{profile.level}</strong></div></div>
+      <div className="rd-clean-account-title"><ProfileFrameCollection tier={profile.accountTier} level={profile.level} playerName={profile.name} />
+        <div><small>ระดับบัญชี</small><strong>{rank.name} · Lv.{profile.level}</strong></div></div>
       <div className="rd-clean-exp"><div><span>ประสบการณ์</span><b>{profile.exp.toLocaleString('en-US')} / {expNeed.toLocaleString('en-US')}</b></div><i><b style={{ width: expPercent + '%' }} /></i></div>
       <div className="rd-clean-resources"><div><span className="rd-resource-icon">✦</span><span><b>{profile.gem.toLocaleString('en-US')}</b><small>เพชร</small></span></div><div><span className="rd-resource-icon">◈</span><span><b>{profile.gold.toLocaleString('en-US')}</b><small>ทอง</small></span></div><div><span className="rd-resource-icon">♧</span><span><b>{profile.energy}/{profile.energyMax}</b><small>ขนนก · {energyEta}</small></span></div></div>
     </section>
