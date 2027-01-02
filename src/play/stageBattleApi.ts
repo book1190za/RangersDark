@@ -9,7 +9,7 @@ const KEY = window.RANGERSDARK_SUPABASE?.anonKey ?? ''
 
 export type StageServerCharacter = { character_id: string; level: number; exp: number }
 export type StageServerInventory = { item_id: 'exp_tome' | 'basic_stone' | 'advanced_stone'; quantity: number }
-export type StageServerClear = { stage_id: string; chapter: number; stage_order: number; cleared_at: string }
+export type StageServerClear = { stage_id: string; chapter: number; stage_order: number; cleared_at: string }\nexport type TowerClear = { floor_no: number; cleared_at: string }\nexport type TowerSync = { highest_floor: number; clears: Array<{ floor: number; cleared_at: string }>; active_battle: { battle_id: string; floor: number; expires_at: string } | null }\nexport type TowerBattleStart = { battle_id: string; seed: number; floor: number; expires_at: string }\nexport type TowerBattleFinish = { won: boolean; first_clear: boolean; highest_floor: number; rewards: null | { gold: number; gems: number; account_exp: number; item_id: string; item_quantity: number; floor: number; boss_floor: boolean; final_floor: boolean }; profile?: StageServerProfile; inventory?: StageServerInventory[]; clears?: TowerClear[]; battle?: StageBattleFinish['battle'] }
 export type StageServerProfile = {
   user_id: string; display_name: string; level: number; account_tier: number; exp: number
   gold: number; gems: number; energy: number; energy_max: number; energy_updated_at: string
@@ -54,7 +54,7 @@ export type StageBattleFinish = {
 type PendingBattleRecord = { requestId: string; context: string }
 const pendingBattleMemory = new Map<string, PendingBattleRecord>()
 
-async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid', identity: string): Promise<string> {
+async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid' | 'tower', identity: string): Promise<string> {
   const session = await validSession()
   if (!session?.user?.id) throw new Error('กรุณาเข้าสู่ระบบก่อนเริ่มการต่อสู้')
   return 'rangersdark:pending-battle:' + session.user.id + ':' + scope + ':' + encodeURIComponent(identity)
@@ -159,6 +159,28 @@ export async function finishPlayerGuildRaidBattle(battleId: string, actionLogs: 
 }
 export async function cancelPlayerGuildRaidBattle(battleId: string): Promise<void> {
   await request({ action: 'raid_cancel', battle_id: battleId })
+}
+
+
+export async function syncPlayerTower(): Promise<TowerSync> {
+  return request<TowerSync>({ action: 'tower_sync' })
+}
+export async function startPlayerTowerBattle(floor: number, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<TowerBattleStart> {
+  return request<TowerBattleStart>({
+    action: 'tower_start',
+    request_id: requestId,
+    floor,
+    team: team.map(slot => ({ class_id: slot.classId, character_id: slot.characterId, row: slot.row, lane: slot.lane })),
+  })
+}
+export async function finishPlayerTowerBattle(battleId: string, actionLogs: StageWaveActionLog[]): Promise<TowerBattleFinish> {
+  return request<TowerBattleFinish>({ action: 'tower_finish', battle_id: battleId, action_logs: actionLogs })
+}
+export async function failPlayerTowerBattle(battleId: string): Promise<void> {
+  await request({ action: 'tower_fail', battle_id: battleId })
+}
+export async function cancelPlayerTowerBattle(battleId: string): Promise<void> {
+  await request({ action: 'tower_cancel', battle_id: battleId })
 }
 
 export type { StageWaveActionLog, StageTeamSlot }
