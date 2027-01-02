@@ -27,6 +27,8 @@ assert.doesNotMatch(page, /disabled title="Server migration in progress"/, 'coll
 assert.match(migration, /security invoker/i, 'public RPC wrapper must remain SECURITY INVOKER')
 assert.match(migration, /revoke all on table public\.player_summon_requests from public, anon, authenticated/i)
 assert.match(page, /summonServerCharacters\(count,crypto\.randomUUID\(\)\)/, 'browser must call the server summon RPC')
+assert.match(page, /summonCharacters\\.length!==NORMAL_GACHA_CHARACTER_IDS\\.length/, 'normal banner readiness must use the authoritative roster count, not a stale hard-coded number')
+assert.match(page, /collabCharacters\\.length!==COLLAB_GACHA_CHARACTER_IDS\\.length/, 'collaboration readiness must use its authoritative character allowlist')
 assert.doesNotMatch(page, /rollGachaGold|saveProfile\(p\)|addGear\(/, 'browser must not generate summon outcomes or award inventory')
 assert.match(account, /\/rest\/v1\/rpc\/player_summon/, 'account client must call the protected RPC')
 assert.match(account, /validSession\(\)/, 'summon RPC must require a verified session')
