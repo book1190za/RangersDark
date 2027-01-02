@@ -19,6 +19,7 @@ const bundle = async (entry, n) => {
 const G = await bundle('src/lib/gear.ts', 'gear-lib')
 const C = await bundle('src/play/collection.ts', 'gear-col')
 const B = await bundle('src/play/battle.ts', 'gear-battle')
+const S = await bundle('src/play/stageBattleSimulation.ts', 'gear-stage-sim')
 
 let pass = 0, fail = 0
 const check = (name, got, want) => {
@@ -86,6 +87,13 @@ check('ค่าสุ่มนับรวม', G.effectiveStats(base, 1, [item
 check('ค่าธาตุ: ธาตุตรง → นับ', G.effectiveStats(base, 1, [item('katana_blaze')], 'fire').hit, 15)
 check('ค่าธาตุ: ธาตุไม่ตรง → ไม่นับ', G.effectiveStats(base, 1, [item('katana_blaze')], 'water').hit, 5)
 check('ตีบวก +20 ค่าหลักคูณ 2 (ATK 48%)', G.effectiveStats(base, 1, [item('katana_blaze', 20)]).atk, 592)
+const enhancedLines = G.itemLines(item('katana_blaze', 20, [{ stat: 'spd', value: 4 }], { stat: 'hit', value: 10 }), 'fire')
+check('รายละเอียดเกียร์ใช้ค่าหลังตีบวกจริงทั้งค่าหลัก/สุ่ม/ธาตุ', [enhancedLines.main.value, enhancedLines.subs[0].value, enhancedLines.elem.value, enhancedLines.elemOn], [48, 6, 15, true])
+const combatClass = { id: 'hero-class', characterId: 'hero', assetVariantId: 'hero-asset', element: 'fire', stats: { hp: 5000, attack: 400, critRate: 10, critDamage: 1.5, hitRate: 5 } }
+const fireCombatStats = S.playerBattleStats(combatClass, 1, 10, [item('katana_blaze', 0, [], { stat: 'hit', value: 10 })])
+const noElementCombatStats = S.playerBattleStats({ ...combatClass, element: undefined }, 1, 10, [item('katana_blaze', 0, [], { stat: 'hit', value: 10 })])
+check('ระบบต่อสู้ใช้ค่าธาตุเกียร์เมื่อธาตุตรงกัน', [fireCombatStats.atk, fireCombatStats.hit], [496, 20])
+check('ระบบต่อสู้ไม่คิดค่าธาตุเกียร์เมื่อไม่มีธาตุตรงกัน', noElementCombatStats.hit, 5)
 
 // ── เซ็ต ──
 const blaze2 = [item('katana_blaze'), item('coat_crimson')]
@@ -183,6 +191,14 @@ check('Every weapon/armor/accessory template hydrates into its declared slot', G
 check('Same canonical Ranger shares equipped gear across every playable class variant', [C.getCollection().equip['class-0']?.weapon, C.getCollection().equip['class-0-alt']?.weapon], ['server-gear-0', 'server-gear-0'])
 const gearPageSource = await readFile('src/play/GearPage.tsx', 'utf8')
 const gachaPageSource = await readFile('src/play/GachaPage.tsx', 'utf8')
+const classSelectionSource = await readFile('src/play/ClassSelection.tsx', 'utf8')
+const stageReplaySource = await readFile('src/play/stageBattleSimulation.ts', 'utf8')
+const edgeReplaySource = await readFile('supabase/functions/player-stage-battle/stageBattleSimulation.ts', 'utf8')
+check('หน้าตัวละครคำนวณค่าพลังด้วยสูตรเดียวกับการต่อสู้และเกียร์ที่สวมใส่', classSelectionSource.includes('playerBattleStats(c, level') && classSelectionSource.includes('equippedItems(collection, row.playId)'), true)
+check('หน้าตัวละครแสดงค่าหลัก ค่าสุ่ม และค่าธาตุที่ทำงาน/ไม่ทำงาน', classSelectionSource.includes('itemLines(item, row.config.element)') && classSelectionSource.includes('lines.elemOn ? gearText.active : gearText.inactive'), true)
+check('หน้าคลังแสดงค่าหลังตีบวกและค่าธาตุจริง ไม่ใช้ค่าดิบจากแม่แบบ', gearPageSource.includes('itemLines(it,hero.config.element)') && gearPageSource.includes('lines.subs.map(gearLine)') && gearPageSource.includes('lines.elemOn?w.elementActive:w.elementInactive') && !gearPageSource.includes('tpl.main.value'), true)
+check('หน้าคลังและหน้าตัวละครใช้สูตรค่าสถานะการต่อสู้ร่วมกัน', gearPageSource.includes('playerBattleStats(hero.gameplayClass') && classSelectionSource.includes('playerBattleStats(c, level'), true)
+check('Client และ Edge replay คิดค่าธาตุเกียร์ด้วยสูตรเดียวกัน', stageReplaySource.includes('effectiveStats(base, level, gearItems, heroElement)') && edgeReplaySource.includes('effectiveStats(base, level, gearItems, heroElement)') && stageReplaySource.includes('playerBattleStats(cls, level, skillRes, gearItems, cls.element)') && edgeReplaySource.includes('playerBattleStats(cls, level, skillRes, gearItems, cls.element)'), true)
 const gearEdgeSource = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
 const christmasMigration = await readFile('supabase/migrations/20270101195135_line_rangers_christmas_2026_gear.sql', 'utf8')
 const christmasSourceEffectsMigration = await readFile('supabase/migrations/20270101232309_christmas_gear_original_source_effects.sql', 'utf8')
