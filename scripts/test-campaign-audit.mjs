@@ -161,7 +161,7 @@ try {
  }
  const sorted=[...stages].sort((a,b)=>a.chapter-b.chapter||a.order-b.order)
  let wins=0,losses=0,teamScenarios=0
- const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0}]
+ const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0},{row:'back',lane:1}]
  for(const stage of sorted){
   for(let teamSize=1;teamSize<=4;teamSize++){
    const teamSlots=slots.slice(0,teamSize)
