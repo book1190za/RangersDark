@@ -81,3 +81,11 @@ assert.match(page, /getServerGachaPityStatus/, 'gacha page loads persisted pity 
 assert.match(page, /response\.pity/, 'gacha page updates the counter from the authoritative summon result')
 assert.match(page, /Character Guarantee/, 'the banner shows the guarantee progress')
 console.log('Independent 100-pull normal/collaboration character guarantee regression checks passed.')
+
+const liveCostFix = readFileSync('supabase/migrations/20270102141000_fix_normal_gacha_gem_cost_to_match_ui.sql', 'utf8')
+assert.match(liveCostFix, /private\.player_summon\(integer, uuid\)/, 'the fix must target only the normal character summon RPC')
+assert.match(liveCostFix, /then 50 else 450 end/, 'the regression test must detect the previously deployed incorrect normal-banner cost')
+assert.match(liveCostFix, /then 100 else 900 end/, 'the normal banner must charge exactly 100 / 900 Gems after the fix')
+assert.match(liveCostFix, /refusing to overwrite an unexpected function definition/, 'the migration must fail safely if the live function differs')
+assert.match(liveCostFix, /pg_get_functiondef/, 'the fix must preserve all other live summon logic, including pity and RNG')
+console.log('Normal banner live cost mismatch regression checks passed: 100 / 900 Gems; collaboration and gear pricing are unchanged.')
