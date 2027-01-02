@@ -6,7 +6,7 @@ import { applyServerCollection, applyServerGear, unlockCharacter, useCollection 
 import { fmtNum, loadProfile } from './profile'
 import { GEAR, GEAR_BY_ID, RARITIES, isPctStat } from '@/lib/gear'
 import { characterNameOf } from './ClassSelection'
-import { GACHA_GOLD_CHANCE, GACHA_ITEM_POOL_CHANCE, GEAR_GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, gearGachaItemChance, gachaRarityChance, gachaExpectedCount, gachaAtLeastOneChance, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
+import { GACHA_GOLD_CHANCE, GACHA_ITEM_POOL_CHANCE, GEAR_GACHA_GOLD_CHANCE, RANGER_GOLD_PAYOUT, GEAR_GOLD_PAYOUT, gachaItemChance, gearGachaItemChance, gachaRarityChance, gachaExpectedCount, gachaAtLeastOneChance, COLLAB_GACHA_CHARACTER_IDS, NORMAL_GACHA_CHARACTER_IDS, isCollabGachaCharacter, isNormalGachaEligible, isGachaSkillReady } from './gachaRules'
 import { initializeServerProgress, summonServerCharacters, summonServerCollabCharacters } from './account'
 import { summonServerGear, getPendingGearRequestId, clearPendingGearRequestId } from './gearApi'
 
@@ -73,8 +73,8 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     gearRequestCount.current=null
     return
    }
-   if(tab==='collab'&&collabCharacters.length!==6){setNotice(lang==='th'?'ข้อมูลตัวละครคอลแลปยังโหลดไม่ครบทั้ง 6 ตัว จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้':'The full six-character collaboration pool is not ready. Summoning is paused to protect your rewards.');return}
-   if(tab==='ranger'&&summonCharacters.length!==13){setNotice(lang==='th'?'ข้อมูลตัวละครตู้ปกติยังโหลดไม่ครบ จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้':'The full normal banner roster is not loaded. Summoning is paused to protect your rewards.');return}
+   if(tab==='collab'&&collabCharacters.length!==COLLAB_GACHA_CHARACTER_IDS.length){setNotice(lang==='th'?`ข้อมูลตัวละครคอลแลปยังโหลดไม่ครบทั้ง ${COLLAB_GACHA_CHARACTER_IDS.length} ตัว จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้`:`The full ${COLLAB_GACHA_CHARACTER_IDS.length}-character collaboration pool is not ready. Summoning is paused to protect your rewards.`);return}
+   if(tab==='ranger'&&summonCharacters.length!==NORMAL_GACHA_CHARACTER_IDS.length){setNotice(lang==='th'?`ข้อมูลตัวละครตู้ปกติยังโหลดไม่ครบทั้ง ${NORMAL_GACHA_CHARACTER_IDS.length} ตัว จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้`:`The full ${NORMAL_GACHA_CHARACTER_IDS.length}-character normal banner roster is not ready. Summoning is paused to protect your rewards.`);return}
    const response=tab==='collab'
     ?await summonServerCollabCharacters(count,crypto.randomUUID())
     :await summonServerCharacters(count,crypto.randomUUID())
