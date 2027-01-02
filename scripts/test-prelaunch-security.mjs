@@ -223,7 +223,7 @@ assert.ok(guildPageRaid.includes('const RAID_COMBAT_READY = true'), 'guild raid 
 const playMode = await fs.readFile(new URL('../src/play/PlayMode.tsx', import.meta.url), 'utf8')
 assert.ok(playMode.includes('finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)'), 'guild raid must submit action logs rather than client damage')
 assert.ok(playMode.includes('passives: stageDef ? heroPassives(collection, d.playId, [])') && playMode.includes('const gearSnapshot = await syncPlayerGear()'), 'live campaign gear passives must come from the server-hydrated equipment snapshot')
-assert.ok(playMode.includes('effectiveStats({') && playMode.includes('equippedItems(collection, d.playId)'), 'client stage stats must apply the server-hydrated gear with the shared stat calculator')
+assert.ok(playMode.includes('playerBattleStats(d.gameplayClass') && playMode.includes('equippedItems(collection, d.playId)'), 'client stage stats must apply the server-hydrated gear with the shared stat calculator')
 
 const gearMigrationSql = await fs.readFile(new URL('../supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', import.meta.url), 'utf8')
 for (const fragment of [
