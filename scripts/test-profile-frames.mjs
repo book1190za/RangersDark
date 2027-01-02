@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { rm } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
@@ -18,7 +19,14 @@ try {
   globalThis.localStorage = { getItem: () => 'eternal', setItem: () => {} }
   assert.equal(getProfileFrame(8).id, 'rookie', 'locked frames cannot be equipped')
   assert.equal(getProfileFrame(9).id, 'eternal', 'unlocked selected frame is retained')
-  console.log('✓ Profile frame gallery: 10 unique frames, tier unlocks, and locked-frame equip protection passed')
+  const css = await readFile('src/play/profile-frames.css', 'utf8')
+  for (const id of PROFILE_FRAMES.map(frame => frame.className)) {
+    assert.match(css, new RegExp('\\.rd-profile-frame\\.' + id + '(?:\\{|:)'), id + ' needs its own silhouette/ornament rules')
+  }
+  assert.match(css, /overscroll-behavior-y:contain/, 'gallery scroll must be contained inside dialog')
+  assert.match(css, /-webkit-overflow-scrolling:touch/, 'gallery must support smooth touch scrolling')
+  assert.match(css, /min-height:258px/, 'cards must have a consistent minimum height to avoid row overlap')
+  console.log('✓ Profile frame gallery: 10 distinct frame silhouettes, unlock rules, and contained scrolling passed')
 } finally {
   await rm(output, { force: true })
 }
