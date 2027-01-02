@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { IMPLEMENTED_EFFECT_TYPES, validateCharacter, validateClass } from './gameplay-schema.mjs'
 
 const catalog = JSON.parse(await readFile('public/miku-collab/catalog.json', 'utf8'))
-assert.equal(catalog.characters.length, 2, 'the source catalog retains the two original Miku records')
+assert.equal(catalog.characters.length, 4, 'the source catalog contains Miku, Snow Miku, Luka and Rin')
 if (catalog.status !== 'gameplay-integrated') {
   console.log('↷ Original Miku asset import is pending; full asset/gameplay assertions run in the import workflow after SAM resources are downloaded.')
   process.exit(0)
