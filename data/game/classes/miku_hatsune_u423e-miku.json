@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_hatsune_u423e-miku",
+  "characterId": "miku_hatsune",
+  "assetVariantId": "u423e-miku",
+  "role": "Support",
+  "names": {
+    "zh": "初音ミク",
+    "en": "Hatsune Miku · 8★",
+    "th": "ฮัตสึเนะ มิกุ · 8★",
+    "jp": "初音ミク · 8★"
+  },
+  "stats": {
+    "hp": 2255,
+    "attack": 345,
+    "critRate": 8,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Basic attack based on the original Ranger unit.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "allAllies",
+    "description": "Heartfelt Song",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "speedUp",
+        "value": 15,
+        "duration": 2
+      },
+      {
+        "type": "damageReduction",
+        "value": 15,
+        "duration": 2
+      }
+    ]
+  },
+  "skill": {
+    "name": "Lovely Melody",
+    "description": "Lovely Melody — original collaboration skill adapted to RangersDark combat balance.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 190,
+        "hits": 1
+      },
+      {
+        "type": "skillEvadeDown",
+        "value": 15,
+        "duration": 2
+      }
+    ]
+  },
+  "abilities": [],
+  "skillEnabled": true
+}
