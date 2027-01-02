@@ -34,16 +34,16 @@ import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
-import DailyQuestsPage from './DailyQuestsPage'
+import DailyQuestsPage from './DailyQuestsPage'\nimport TowerPage from './TowerPage'\nimport { buildTowerFloor } from './towerCatalog'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
-import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, syncPlayerTower, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
 import { syncPlayerGear } from './gearApi'
 import { effectiveStats } from '@/lib/gear'
 import { enemyBattleStats } from './stageBattleSimulation'
 
-type Page = 'lobby' | 'stages' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
+type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
 const APP_BASE_PATH = (() => {
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   try {
@@ -54,7 +54,7 @@ const APP_BASE_PATH = (() => {
 const appRoute = (path = '') => APP_BASE_PATH + path.replace(/^\/+/, '')
 const pageFromPath = (): Page => {
   const path = location.pathname.replace(/\/+$/, '').toLowerCase()
-  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : 'lobby'
+  return path.endsWith('/stages') || path.endsWith('/team') ? 'stages' : path.endsWith('/characters') ? 'characters' : path.endsWith('/gacha') ? 'gacha' : path.endsWith('/gear') ? 'gear' : path.endsWith('/guild') ? 'guild' : path.endsWith('/patch-notes') ? 'patchnotes' : path.endsWith('/daily-quests') ? 'dailyquests' : path.endsWith('/tower') ? 'tower' : 'lobby'
 }
 const FORMATION_KEY = 'lr:formation'
 const MAX_CANVAS_W = 2560
@@ -87,7 +87,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [stages, setStages] = useState<GameplayStage[]>([])
   const [assetItems, setAssetItems] = useState<Awaited<ReturnType<typeof listRangers>>>([])
   const [selectedStage, setSelectedStage] = useState<GameplayStage | null>(null)
-  const [raidMode, setRaidMode] = useState(false)
+  const [raidMode, setRaidMode] = useState(false)\n  const [towerMode, setTowerMode] = useState(false)\n  const [towerFloor, setTowerFloor] = useState(0)\n  const [battleEnemies, setBattleEnemies] = useState<GameplayEnemy[]>([])
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
   const [ready, setReady] = useState(false)
@@ -105,7 +105,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [raidBattleId, setRaidBattleId] = useState<string | null>(null)
   const [autoNextStage, setAutoNextStage] = useState(false)
   const stageRequestIdentity = useRef<string | null>(null)
-  const raidRequestIdentity = useRef<string | null>(null)
+  const raidRequestIdentity = useRef<string | null>(null)\n  const towerRequestIdentity = useRef<string | null>(null)
   const startLock = useRef(false)
 
 
