@@ -42,7 +42,6 @@ import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot, type TowerServerTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
 import { syncPlayerGear } from './gearApi'
-import { effectiveStats } from '@/lib/gear'
 import { enemyBattleStats, playerBattleStats } from './stageBattleSimulation'
 
 type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
