@@ -38,6 +38,7 @@ try {
     const reward = towerRewardForFloor(floor)
     assert.equal(reward.gold, 150 + floor * 35)
     assert.equal(reward.accountExp, 80 + floor * 15)
+    assert.equal(reward.heroExpEach, 120)
     assert.equal(reward.bossFloor, floor % 10 === 0)
     assert.equal(reward.finalFloor, floor === 100)
     assert.ok(reward.gems >= 0 && reward.itemQuantity >= 1)
