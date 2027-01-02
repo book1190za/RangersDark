@@ -10,7 +10,7 @@ const characterTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/gam
 const classTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/classes/cony.json'), 'utf8'))
 const roleNames = { support: 'Support', mage: 'Mage' }
 const elementByKey = { 'hatsune-miku': 'light', 'snow-miku': 'water' }
-const categoryByRole = { support: 'int', mage: 'int' }
+const categoryByRole = { support: 'str', mage: 'int' }
 const results = []
 for (const character of catalog.characters) {
   const characterDoc = {
