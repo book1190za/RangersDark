@@ -1,4 +1,5 @@
 import type { BattleRulesV1, GameplayCharacter, GameplayClass } from './gameplaySchema'
+import { listRangers } from './rangerApi'
 
 export type GameplayIconKind = 'skill' | 'ability'
 export type GameplayIconSource = 'builtin' | 'custom'
@@ -19,6 +20,17 @@ export interface GameplayCatalog {
   characters: GameplayCharacter[]
   classes: GameplayClass[]
   rules: BattleRulesV1
+}
+
+function withAssetElements(value: GameplayCatalog, rangers: Awaited<ReturnType<typeof listRangers>>): GameplayCatalog {
+  const elements = new Map(rangers.filter(row => row.element).map(row => [row.id, row.element!]))
+  return {
+    ...value,
+    classes: value.classes.map(cls => ({
+      ...cls,
+      element: cls.element ?? elements.get(cls.assetVariantId) ?? undefined,
+    })),
+  }
 }
 
 function checkedCatalog(value: GameplayCatalog): GameplayCatalog {
@@ -69,7 +81,11 @@ export async function loadGameplayCatalog(): Promise<GameplayCatalog> {
       try {
         const res = await fetch(url, { cache: 'no-store', headers: { 'Cache-Control': 'no-store' } })
         if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + url)
-        return checkedCatalog(await res.json() as GameplayCatalog)
+        const [catalog, rangers] = await Promise.all([
+          res.json() as Promise<GameplayCatalog>,
+          listRangers(),
+        ])
+        return checkedCatalog(withAssetElements(catalog, rangers))
       } catch (error) {
         lastError = error
       }
@@ -78,12 +94,13 @@ export async function loadGameplayCatalog(): Promise<GameplayCatalog> {
   }
 
   const loadApi = async (): Promise<GameplayCatalog> => {
-    const [characters, classes, rules] = await Promise.all([
+    const [characters, classes, rules, rangers] = await Promise.all([
       listGameplayCharacters(),
       listGameplayClasses(),
       loadGameplayRules(),
+      listRangers(),
     ])
-    return checkedCatalog({ characters, classes, rules })
+    return checkedCatalog(withAssetElements({ characters, classes, rules }, rangers))
   }
 
   if ((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true) {
