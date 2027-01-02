@@ -54,7 +54,7 @@ const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1'] as const
 const ENEMY_SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
 function slotKey(slot: StageTeamSlot): string { return slot.row + '-' + slot.lane }
 
-export function playerBattleStats(cls: GameplayClass, level: number, skillRes: number, gearItems: GearItem[] = []): Stats {
+export function playerBattleStats(cls: GameplayClass, level: number, skillRes: number, gearItems: GearItem[] = [], heroElement: GameplayClass['element'] = cls.element): Stats {
   const base: Stats = {
     hp: Math.max(1, cls.stats.hp),
     atk: Math.max(0, cls.stats.attack),
@@ -69,13 +69,14 @@ export function playerBattleStats(cls: GameplayClass, level: number, skillRes: n
     skillRes: Math.max(0, skillRes),
     skillDmgRes: 0,
   }
-  return effectiveStats(base, level, gearItems)
+  return effectiveStats(base, level, gearItems, heroElement)
 }
 
 function playerSetup(slot: StageTeamSlot, cls: GameplayClass, level: number, rules: BattleRulesV1, skillRes: number, gearItems: GearItem[] = []): UnitSetup {
-  const combatStats = playerBattleStats(cls, level, skillRes, gearItems)
+  const combatStats = playerBattleStats(cls, level, skillRes, gearItems, cls.element)
   return {
     rangerId: cls.assetVariantId,
+    element: cls.element,
     characterId: cls.characterId,
     classId: cls.id,
     assetVariantId: cls.assetVariantId,

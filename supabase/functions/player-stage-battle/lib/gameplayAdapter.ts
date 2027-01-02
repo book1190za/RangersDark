@@ -144,6 +144,7 @@ export function adaptRangerConfigForGameplay(base: RangerConfig, cls: GameplayCl
   return {
     ...base,
     name: displayName,
+    element: cls.element ?? base.element,
     stats,
     actions: {
       ...base.actions,
