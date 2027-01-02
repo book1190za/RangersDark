@@ -34,7 +34,9 @@ import GachaPage from './GachaPage'
 import GearPage from './GearPage'
 import GuildPage from './GuildPage'
 import PatchNotes from './PatchNotes'
-import DailyQuestsPage from './DailyQuestsPage'\nimport TowerPage from './TowerPage'\nimport { buildTowerFloor } from './towerCatalog'
+import DailyQuestsPage from './DailyQuestsPage'
+import TowerPage from './TowerPage'
+import { buildTowerFloor } from './towerCatalog'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
 import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, syncPlayerTower, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
@@ -87,7 +89,10 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [stages, setStages] = useState<GameplayStage[]>([])
   const [assetItems, setAssetItems] = useState<Awaited<ReturnType<typeof listRangers>>>([])
   const [selectedStage, setSelectedStage] = useState<GameplayStage | null>(null)
-  const [raidMode, setRaidMode] = useState(false)\n  const [towerMode, setTowerMode] = useState(false)\n  const [towerFloor, setTowerFloor] = useState(0)\n  const [battleEnemies, setBattleEnemies] = useState<GameplayEnemy[]>([])
+  const [raidMode, setRaidMode] = useState(false)
+  const [towerMode, setTowerMode] = useState(false)
+  const [towerFloor, setTowerFloor] = useState(0)
+  const [battleEnemies, setBattleEnemies] = useState<GameplayEnemy[]>([])
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
   const [ready, setReady] = useState(false)
@@ -105,7 +110,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [raidBattleId, setRaidBattleId] = useState<string | null>(null)
   const [autoNextStage, setAutoNextStage] = useState(false)
   const stageRequestIdentity = useRef<string | null>(null)
-  const raidRequestIdentity = useRef<string | null>(null)\n  const towerRequestIdentity = useRef<string | null>(null)
+  const raidRequestIdentity = useRef<string | null>(null)
+  const towerRequestIdentity = useRef<string | null>(null)
   const startLock = useRef(false)
 
 
@@ -396,7 +402,11 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     }
   }
   const backToSetup = () => {
-    if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).then(async () => {
+    if (stageBattleId && towerMode) void cancelPlayerTowerBattle(stageBattleId).then(async () => {
+      if (towerRequestIdentity.current) await clearPendingBattleRequestId('tower', towerRequestIdentity.current)
+      towerRequestIdentity.current = null
+    }).catch(() => {})
+    else if (stageBattleId) void cancelPlayerStageBattle(stageBattleId).then(async () => {
       if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
       stageRequestIdentity.current = null
     }).catch(() => {})
@@ -409,7 +419,22 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     if (kits) for (const kit of kits.values()) kit.assets.dispose()
     setKits(null)
     if (raidMode) { setRaidMode(false); setSelectedStage(null); setStage('guild') }
+    else if (towerMode) { setTowerMode(false); setSelectedStage(null); setBattleEnemies([]); setStage('tower') }
     else setStage('setup')
+  }
+  const startTowerFloor = (floor: number) => {
+    try {
+      const built = buildTowerFloor(floor, enemies)
+      setTowerMode(true)
+      setTowerFloor(floor)
+      setBattleEnemies(built.enemies)
+      setRaidMode(false)
+      setSelectedStage(built.stage)
+      setMessage('จัดทีมเรนเจอร์สำหรับหอคอย ชั้น ' + floor + ' · ไม่มีค่าใช้พลังงาน')
+      setStage('setup')
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'ไม่สามารถเตรียมชั้นหอคอยได้')
+    }
   }
   const startGuildRaid = (boss: RaidBoss) => {
     const enemy = enemies.find(item => item.assetVariantId === boss.asset_variant_id)
@@ -421,12 +446,40 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     raidStage.description = boss.description
     raidStage.mapImage = stages[0]?.mapImage ?? '/maps/map1_full.jpg'
     raidStage.waves = [{ id: 'guild-boss', name: boss.name, enemies: [{ enemyId: enemy.id, slot: 'front-0' }] }]
+    setTowerMode(false)
+    setBattleEnemies([])
     setRaidMode(true)
     setSelectedStage(raidStage)
     setMessage('จัดทีมเรนเจอร์สำหรับกิลเรด แล้วเริ่มต่อสู้แบบ Turn-Based')
     setStage('setup')
   }
-  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={enemies} isGuildRaid={raidMode} stageBattleId={stageBattleId} raidBattleId={raidBattleId} autoNextStage={autoNextStage} onToggleAutoNextStage={() => setAutoNextStage(enabled => !enabled)} onStageComplete={async (battleId, actionLogs) => {
+  if (stage === 'battle' && kits) return <BattleView key={`${seed}:${selectedStage?.id ?? 'practice'}`} formation={formation} kits={kits} seed={seed} data={data} rules={rules} stageDef={selectedStage} enemies={battleEnemies.length ? battleEnemies : enemies} isGuildRaid={raidMode} isTower={towerMode} stageBattleId={stageBattleId} raidBattleId={raidBattleId} autoNextStage={autoNextStage} onToggleAutoNextStage={() => setAutoNextStage(enabled => !enabled)} onStageComplete={async (battleId, actionLogs) => {
+    if (towerMode) {
+      const result = await finishPlayerTowerBattle(battleId, actionLogs)
+      if (towerRequestIdentity.current) await clearPendingBattleRequestId('tower', towerRequestIdentity.current)
+      towerRequestIdentity.current = null
+      setStageBattleId(null)
+      if (result.won && result.profile && result.characters && result.inventory) {
+        const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
+        applyServerCollection(result.characters, result.inventory, classToCharacter)
+        applyServerProfile(result.profile)
+      }
+      return {
+        battle_id: battleId,
+        stage_id: 'tower-' + towerFloor,
+        won: result.won,
+        first_clear: result.first_clear,
+        rewards: result.rewards ? {
+          gold: result.rewards.gold, gems: result.rewards.gems, account_exp: result.rewards.account_exp,
+          hero_exp_each: 0, drop_id: result.rewards.item_id, drop_amount: result.rewards.item_quantity,
+        } : null,
+        profile: result.profile,
+        characters: result.characters,
+        inventory: result.inventory,
+        stage_clears: [],
+        battle: result.battle,
+      } as StageBattleFinish
+    }
     const result = await finishPlayerStageBattle(battleId, actionLogs)
     if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
     stageRequestIdentity.current = null
@@ -435,14 +488,19 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       const classToCharacter = Object.fromEntries(data.map(item => [item.playId, item.gameplayCharacter.id]))
       applyServerCollection(result.characters, result.inventory, classToCharacter)
       syncStageClears(result.stage_clears.map(item => item.stage_id))
-      const profile = result.profile
-      applyServerProfile(profile)
+      applyServerProfile(result.profile)
     }
     return result
   }} onStageFail={async battleId => {
-    await failPlayerStageBattle(battleId)
-    if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
-    stageRequestIdentity.current = null
+    if (towerMode) {
+      await failPlayerTowerBattle(battleId)
+      if (towerRequestIdentity.current) await clearPendingBattleRequestId('tower', towerRequestIdentity.current)
+      towerRequestIdentity.current = null
+    } else {
+      await failPlayerStageBattle(battleId)
+      if (stageRequestIdentity.current) await clearPendingBattleRequestId('campaign', stageRequestIdentity.current)
+      stageRequestIdentity.current = null
+    }
     setStageBattleId(null)
   }} onRaidComplete={async (battleId, actionLogs, timedOut) => {
     const result = await finishPlayerGuildRaidBattle(battleId, actionLogs, timedOut)
@@ -455,6 +513,16 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     else setSeed(s => s + 1)
   }} onNext={() => {
     if (raidMode) { backToSetup(); return }
+    if (towerMode) {
+      if (kits) for (const kit of kits.values()) kit.assets.dispose()
+      setKits(null)
+      setStageBattleId(null)
+      setTowerMode(false)
+      setSelectedStage(null)
+      setBattleEnemies([])
+      setStage('tower')
+      return
+    }
     const ordered = [...stages].sort((a, b) => a.chapter - b.chapter || a.order - b.order)
     const index = ordered.findIndex(item => item.id === selectedStage?.id)
     const next = index >= 0 ? ordered[index + 1] : undefined
@@ -490,8 +558,9 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
-            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} />
-            : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setSelectedStage(picked); setStage('setup') }} />
+            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
+            : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setTowerMode(false); setBattleEnemies([]); setSelectedStage(picked); setStage('setup') }} />
+            : stage === 'tower' ? <TowerPage onBack={() => { history.pushState({}, '', appRoute()); setStage('lobby') }} onStart={startTowerFloor} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'gear' ? <GearPage data={data} onBack={() => setStage('lobby')} />
             : stage === 'guild' ? <GuildPage onRaidStart={startGuildRaid} />
