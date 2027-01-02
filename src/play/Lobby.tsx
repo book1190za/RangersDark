@@ -56,25 +56,6 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
       <small className="rd-showcase-save-hint">บันทึกการเลือกอัตโนมัติในอุปกรณ์นี้ · แสดงเฉพาะเรนเจอร์ที่บัญชีมีสิทธิ์ครอบครอง</small>
     </section>
 
-    <section className="rd-community-games" aria-label="เลือกเล่นเกม LINE Rangers">
-      <div className="rd-community-games-head"><div><small>COMMUNITY GAMES</small><h2>เลือกเกม LINE Rangers</h2><p>เลือกเซิร์ฟเวอร์ที่ต้องการ แล้วเปิดเล่นได้ทันที</p></div><span>2 GAMES</span></div>
-      <div className="rd-community-games-grid">
-        <article className="rd-community-game rd-evolution">
-          <div className="rd-community-game-mark">EVOLUTION</div>
-          <small>COMMUNITY SERVER</small><h3>Rangers Evolution</h3>
-          <p>เซิร์ฟเวอร์ชุมชน LINE Rangers · เวอร์ชันเบต้า</p>
-          <a href="https://rangers.arswordlab.com/" target="_blank" rel="noopener noreferrer">เปิด Rangers Evolution <span aria-hidden="true">↗</span></a>
-        </article>
-        <article className="rd-community-game rd-origin">
-          <div className="rd-community-game-mark">ORIGIN</div>
-          <small>COMMUNITY SERVER</small><h3>Rangers Origin</h3>
-          <p>เปิดเว็บไซต์ Rangers Origin เพื่อเข้าเล่น</p>
-          <a href="https://rangers-origin.online/" target="_blank" rel="noopener noreferrer">เปิด Rangers Origin <span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
-      <p className="rd-community-games-note">เกมทั้งสองเปิดจากเว็บไซต์ผู้ให้บริการโดยตรง การเข้าสู่ระบบและข้อมูลเกมแยกจากบัญชี RANGERS DARK</p>
-    </section>
-
     <section className="rd-clean-account">
       <div className="rd-clean-account-title"><div className="rd-clean-rank"><span>RANK</span><b>{rank.index + 1}</b></div><div><small>ระดับบัญชี</small><strong>{rank.name} · Lv.{profile.level}</strong></div></div>
       <div className="rd-clean-exp"><div><span>ประสบการณ์</span><b>{profile.exp.toLocaleString('en-US')} / {expNeed.toLocaleString('en-US')}</b></div><i><b style={{ width: expPercent + '%' }} /></i></div>
