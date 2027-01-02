@@ -23,7 +23,7 @@ try {
   const enemies = await Promise.all(files.map(async file => JSON.parse(await readFile(path.join(enemyDir, file), 'utf8'))))
   assert.equal(TOWER_ZONES.length, 10, 'tower must contain exactly ten zones')
   assert.equal(enemies.length, 80, 'tower encounter catalog must use the complete 80-monster asset set')
-  const knownMonsterAssets = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+  const enemyOnlyAssets = new Set(JSON.parse(await readFile('data/game/stage-enemy-assets.json', 'utf8')))
   const floors = []
   for (let floor = 1; floor <= 100; floor++) {
     const built = buildTowerFloor(floor, enemies)
@@ -33,7 +33,7 @@ try {
     for (const row of built.stage.waves.flatMap(wave => wave.enemies)) {
       const enemy = built.enemies.find(item => item.id === row.enemyId)
       assert.ok(enemy, 'every floor enemy must resolve: ' + row.enemyId)
-      assert.ok(knownMonsterAssets.has(enemy.assetVariantId.split('-').at(-1)), 'tower may only use dedicated monster assets: ' + enemy.assetVariantId)
+      assert.ok(enemyOnlyAssets.has(enemy.assetVariantId), 'tower may only use dedicated enemy-only assets: ' + enemy.assetVariantId)
     }
     const reward = towerRewardForFloor(floor)
     assert.equal(reward.gold, 150 + floor * 35)
