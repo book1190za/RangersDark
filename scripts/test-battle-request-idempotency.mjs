@@ -37,7 +37,7 @@ assert.ok(play.includes("const [autoNextStage, setAutoNextStage] = useState(fals
 assert.ok(play.includes('onToggleAutoNextStage={() => setAutoNextStage(enabled => !enabled)}'), 'the stage result button must toggle auto-next-stage mode')
 assert.ok(play.includes('AUTO NEXT STAGE:'), 'the stage result button must clearly show the auto-next-stage state')
 assert.ok(play.includes('window.setInterval(() => {') && play.includes('onNextRef.current()'), 'enabled auto-next-stage must start the next campaign stage after its countdown')
-assert.ok(play.includes('!autoNextStage || !stageComplete || isGuildRaid || stageFailed || stageSubmitError'), 'auto-next-stage must not run for raids, losses, or unsubmitted results')
+assert.ok(play.includes('!autoNextStage || !stageComplete || isGuildRaid || isTower || stageFailed || stageSubmitError'), 'auto-next-stage must not run for raids, tower floors, losses, or unsubmitted results')
 assert.ok(play.includes('if (!autoNextStage || !stageDef || isGuildRaid || isTower || stageComplete) return'), 'auto-next mode must only initialize a live campaign stage and must not advance tower floors automatically')
 assert.ok(play.includes('setAuto(true)') && play.includes('setSpeed(2)'), 'enabling auto-next must automatically enable battle AUTO and x2 speed on the next campaign stage')
 console.log('✓ Campaign, Guild Raid and Tower starts resume the original team with the same idempotency key')
