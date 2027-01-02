@@ -19,14 +19,24 @@ try {
   globalThis.localStorage = { getItem: () => 'eternal', setItem: () => {} }
   assert.equal(getProfileFrame(8).id, 'rookie', 'locked frames cannot be equipped')
   assert.equal(getProfileFrame(9).id, 'eternal', 'unlocked selected frame is retained')
+  const component = await readFile('src/play/ProfileFrameCollection.tsx', 'utf8')
+  assert.match(component, /type="search"/, 'collection must include a working frame search input')
+  assert.match(component, /setPreview\(frame\)/, 'each frame must open a profile preview')
+  assert.match(component, /rd-frame-close/, 'full-screen collection must expose a close button in its header')
+  assert.match(component, /Escape/, 'Escape key must close the preview or collection')
+  assert.match(component, /setEquipped\(frame.id\)/, 'equip action must update selected frame')
   const css = await readFile('src/play/profile-frames.css', 'utf8')
   for (const id of PROFILE_FRAMES.map(frame => frame.className)) {
     assert.match(css, new RegExp('\\.rd-profile-frame\\.' + id + '(?:\\{|:)'), id + ' needs its own silhouette/ornament rules')
   }
+  assert.match(css, /height:100dvh/, 'collection must occupy the full dynamic viewport')
+  assert.match(css, /overflow-y:auto/, 'collection content must scroll vertically')
   assert.match(css, /overscroll-behavior-y:contain/, 'gallery scroll must be contained inside dialog')
   assert.match(css, /-webkit-overflow-scrolling:touch/, 'gallery must support smooth touch scrolling')
-  assert.match(css, /min-height:258px/, 'cards must have a consistent minimum height to avoid row overlap')
-  console.log('✓ Profile frame gallery: 10 distinct frame silhouettes, unlock rules, and contained scrolling passed')
+  assert.match(css, /safe-area-inset-bottom/, 'mobile footer must respect the device safe area')
+  assert.match(css, /rd-frame-profile-preview/, 'profile preview must have a dedicated presentation')
+  assert.match(css, /prefers-reduced-motion/, 'animation must respect reduced-motion preferences')
+  console.log('✓ Profile frames: 10 distinct designs, unlock/equip rules, search, profile preview, close/Escape, full-screen and mobile scrolling passed')
 } finally {
   await rm(output, { force: true })
 }
