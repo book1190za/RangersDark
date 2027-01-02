@@ -39,7 +39,7 @@ import TowerPage from './TowerPage'
 import { buildTowerFloor } from './towerCatalog'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
-import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot, type TowerServerTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
 import { syncPlayerGear } from './gearApi'
 import { effectiveStats } from '@/lib/gear'
@@ -424,7 +424,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     else if (towerMode) { setTowerMode(false); setSelectedStage(null); setBattleEnemies([]); setStage('tower') }
     else setStage('setup')
   }
-  const startTowerFloor = (floor: number, resume?: { requestId: string; team: StageTeamSlot[] }) => {
+  const startTowerFloor = (floor: number, resume?: { requestId: string; team: TowerServerTeamSlot[] }) => {
     try {
       const built = buildTowerFloor(floor, enemies)
       setTowerMode(true)
