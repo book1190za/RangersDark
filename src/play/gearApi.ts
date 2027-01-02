@@ -87,7 +87,7 @@ export async function clearPendingGearRequestId(scope: string): Promise<void> {
 export function syncPlayerGear(): Promise<GearSnapshot> {
   return request<GearSnapshot>({ action: 'gear_sync' })
 }
-export function summonServerGear(count: 1 | 10, requestId: string = crypto.randomUUID()): Promise<GearSummonResponse> {
+export function summonServerGear(count: 1 | 10, requestId: string): Promise<GearSummonResponse> {
   return request<GearSummonResponse>({ action: 'gear_summon', count, request_id: requestId })
 }
 export function equipServerGear(characterId: string, gearUid: string): Promise<GearSnapshot> {
@@ -96,9 +96,9 @@ export function equipServerGear(characterId: string, gearUid: string): Promise<G
 export function unequipServerGear(characterId: string, slot: GearSlot): Promise<GearSnapshot> {
   return request<GearSnapshot>({ action: 'gear_unequip', character_id: characterId, slot })
 }
-export function enhanceServerGear(gearUid: string, requestId: string = crypto.randomUUID()): Promise<GearEnhanceResponse> {
+export function enhanceServerGear(gearUid: string, requestId: string): Promise<GearEnhanceResponse> {
   return request<GearEnhanceResponse>({ action: 'gear_enhance', gear_uid: gearUid, request_id: requestId })
 }
-export function useServerHeroExp(characterId: string, requestId: string = crypto.randomUUID()): Promise<HeroExpResponse> {
+export function useServerHeroExp(characterId: string, requestId: string): Promise<HeroExpResponse> {
   return request<HeroExpResponse>({ action: 'hero_exp_use', character_id: characterId, request_id: requestId })
 }
