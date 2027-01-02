@@ -43,7 +43,7 @@ import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle,
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
 import { syncPlayerGear } from './gearApi'
 import { effectiveStats } from '@/lib/gear'
-import { enemyBattleStats } from './stageBattleSimulation'
+import { enemyBattleStats, playerBattleStats } from './stageBattleSimulation'
 
 type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
 const APP_BASE_PATH = (() => {
@@ -741,20 +741,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
         role: d.config.role,
         skills: d.config.skills,
         stats: stageDef
-          ? effectiveStats({
-            hp: d.gameplayClass.stats.hp,
-            atk: d.gameplayClass.stats.attack,
-            def: 0,
-            spd: 100,
-            crit: d.gameplayClass.stats.critRate,
-            critDmg: d.gameplayClass.stats.critDamage * 100,
-            evade: 0,
-            hit: d.gameplayClass.stats.hitRate,
-            skillEvade: 0,
-            skillHit: 0,
-            skillRes: Math.max(0, Number(d.config.stats.skillRes) || 0),
-            skillDmgRes: 0,
-          }, heroLevel(collection, d.playId), equippedItems(collection, d.playId), d.config.element)
+          ? playerBattleStats(d.gameplayClass, heroLevel(collection, d.playId), Math.max(0, Number(d.config.stats.skillRes) || 0), equippedItems(collection, d.playId), d.config.element)
           : heroStats(collection, d.playId, d.config),
         passives: stageDef ? heroPassives(collection, d.playId, []) : heroPassives(collection, d.playId, d.config.passives),
         level: heroLevel(collection, d.playId),
