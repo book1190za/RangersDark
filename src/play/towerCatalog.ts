@@ -2,16 +2,16 @@ import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
 import monsterAssetManifest from '../../data/game/stage-enemy-assets.json'
 
 export const TOWER_ZONES = [
-  { name: 'ป่าต้องสาป', en: 'Cursed Forest', boss: 'ราชันหมาป่าคำสาป', map: 1 },
-  { name: 'นครซากโบราณ', en: 'Ancient Ruins', boss: 'โกเลมผู้พิทักษ์', map: 2 },
-  { name: 'วิหารเพลิง', en: 'Fire Temple', boss: 'มังกรเพลิงบรรพกาล', map: 3 },
-  { name: 'นครน้ำแข็ง', en: 'Frozen City', boss: 'ราชินีน้ำแข็ง', map: 4 },
-  { name: 'หุบเหวอสูร', en: 'Demon Abyss', boss: 'จอมมารเงา', map: 5 },
-  { name: 'สุสานจักรกล', en: 'Mechanical Graveyard', boss: 'จักรพรรดิเหล็ก', map: 6 },
-  { name: 'ทะเลวิญญาณ', en: 'Spirit Sea', boss: 'อสูรทะเลลึก', map: 7 },
-  { name: 'ปราสาทโลหิต', en: 'Blood Castle', boss: 'ราชาแวมไพร์', map: 8 },
-  { name: 'ดินแดนสวรรค์', en: 'Celestial Realm', boss: 'เทวทูตตกสวรรค์', map: 9 },
-  { name: 'บัลลังก์ทมิฬ', en: 'Dark Throne', boss: 'จักรพรรดิทมิฬ', map: 10 },
+  { name: 'ป่ากระซิบ', en: 'Whispering Woods', boss: 'ป่ากระซิบ · เทรนต์โบราณ' },
+  { name: 'หุบเขาเพลิง', en: 'Ember Canyon', boss: 'หุบเขาเพลิง · ทรราชแมกมา' },
+  { name: 'อาณาจักรจมบาดาล', en: 'Sunken Kingdom', boss: 'อาณาจักรจมบาดาล · ราชาเลวีอาธาน' },
+  { name: 'ยอดเขาน้ำแข็ง', en: 'Frostbound Peaks', boss: 'ยอดเขาน้ำแข็ง · ยักษ์ธารน้ำแข็ง' },
+  { name: 'ดินแดนต้องสาป', en: 'Cursed Wastes', boss: 'ดินแดนต้องสาป · จ้าวซากศพ' },
+  { name: 'ป้อมช่างฟ้า', en: 'Skyforge Citadel', boss: 'ป้อมช่างฟ้า · ไททันช่างฟ้า' },
+  { name: 'หุบเหวพฤกษา', en: 'Verdant Abyss', boss: 'หุบเหวพฤกษา · อสุรกายรากโลก' },
+  { name: 'จันทราโลหิต', en: 'Crimson Moon', boss: 'จันทราโลหิต · อาร์คอนสีชาด' },
+  { name: 'รอยแยกดารา', en: 'Astral Rift', boss: 'รอยแยกดารา · ผู้กลืนสุริยคราส' },
+  { name: 'บัลลังก์สุริยคราส', en: 'Eclipse Throne', boss: 'บัลลังก์สุริยคราส · สุริยคราสนิรันดร์' },
 ] as const
 
 const MONSTER_ASSET_IDS = new Set<string>(monsterAssetManifest)
