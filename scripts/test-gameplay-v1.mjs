@@ -27,6 +27,7 @@ const B = await bundle('src/play/battle.ts', 'gameplay-v1-battle')
 const A = await bundle('src/lib/gameplayAdapter.ts', 'gameplay-v1-adapter')
 const P = await bundle('src/lib/actionPlan.ts', 'gameplay-v1-action-plan')
 const C = await bundle('src/play/chargeRules.ts', 'gameplay-v1-charge-rules')
+const LR = await bundle('src/play/lineRangers/engine.ts', 'gameplay-v1-line-rangers')
 
 let pass = 0
 let fail = 0
@@ -807,6 +808,37 @@ const oneVsOne = (leftClass = baseClass(), rightClass = baseClass({ id: 'right_c
 }
 
 for (const file of tempFiles) await rm(file, { force: true })
+
+// Classic LINE Rangers lane battle: deterministic combat/economy regression coverage.
+{
+  const game = new LR.LineRangersBattle()
+  const ally = { id: 'ally', assetId: 'ally-art', name: 'Ally', role: 'fighter', cost: 60, hp: 100, attack: 100, range: 48, attackInterval: 0.5, moveSpeed: 120 }
+  const foe = { id: 'foe', assetId: 'enemy-art', name: 'Enemy', role: 'fighter', cost: 0, hp: 100, attack: 25, range: 48, attackInterval: 0.5, moveSpeed: 120 }
+  check('Lane battle starts with bounded energy and two intact bases', [game.state.energy, game.state.playerBaseHp, game.state.enemyBaseHp, game.state.status], [240, 3000, 3000, 'playing'])
+  check('Summon spends exact mineral cost', [game.summon(ally), game.state.energy, game.state.units.length], [true, 180, 1])
+  check('Cannot summon without enough minerals', [game.summon({ ...ally, cost: 999 }), game.state.units.length], [false, 1])
+  check('Mine upgrade increases income and charges minerals', [game.upgradeMine(), game.state.mineLevel, game.state.energyPerSecond, game.state.energy], [true, 2, 25, 0])
+  check('Mine cannot exceed configured maximum', Array.from({ length: 8 }, () => game.upgradeMine()).some(Boolean), false)
+  const clash = new LR.LineRangersBattle()
+  clash.summon(ally)
+  clash.spawnEnemy(foe)
+  for (let i = 0; i < 180; i++) clash.step(1 / 30)
+  check('Opposing units engage and remove defeated units', clash.state.units.length, 0)
+  check('Battle remains active after a unit clash near center', clash.state.status, 'playing')
+  const victory = new LR.LineRangersBattle()
+  victory.summon({ ...ally, attack: 1000, moveSpeed: 1000, range: 100 })
+  for (let i = 0; i < 180 && victory.state.status === 'playing'; i++) victory.step(1 / 30)
+  check('Destroying enemy base ends battle in victory', victory.state.status, 'player-won')
+  const defeat = new LR.LineRangersBattle()
+  defeat.spawnEnemy({ ...foe, attack: 1000, moveSpeed: 1000, range: 100 })
+  for (let i = 0; i < 180 && defeat.state.status === 'playing'; i++) defeat.step(1 / 30)
+  check('Destroying player base ends battle in defeat', defeat.state.status, 'enemy-won')
+  const bounded = new LR.LineRangersBattle()
+  bounded.step(10)
+  check('Large frame delta is clamped and energy cap is respected', [bounded.state.elapsed, bounded.state.energy], [0.1, 241.8])
+  check('Invalid frame delta does not mutate state', bounded.step(Number.NaN).elapsed, 0.1)
+}
+
 
 console.log(`\nGameplay V1: ${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
