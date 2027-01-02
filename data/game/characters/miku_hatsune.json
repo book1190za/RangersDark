@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_hatsune",
+  "names": {
+    "zh": "初音ミク",
+    "en": "Hatsune Miku",
+    "th": "ฮัตสึเนะ มิกุ",
+    "jp": "初音ミク"
+  },
+  "description": "Official LINE Rangers collaboration character. Original sprite and animation assets are imported from the catalogued game unit."
+}
