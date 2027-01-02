@@ -44,6 +44,12 @@ export default function RedeemCode({ onRedeemed }: { onRedeemed?: () => void }) 
           <span>💎 300 เพชร <i>·</i> 🪙 30,000 ทอง</span>
           <button type="button" onClick={() => { setCode('DARK2027'); setError(''); setReward(null) }}>ใช้โค้ดนี้</button>
         </div>
+        <div className="rd-code-feature rd-code-feature-secondary">
+          <b>โค้ดของขวัญพิเศษ</b>
+          <strong>DARKGIFT27</strong>
+          <span>💎 150 เพชร <i>·</i> 🪙 15,000 ทอง</span>
+          <button type="button" onClick={() => { setCode('DARKGIFT27'); setError(''); setReward(null) }}>ใช้โค้ดนี้</button>
+        </div>
         {reward ? <div className="rd-code-success" role="status">
           <strong>แลกรหัสสำเร็จ!</strong>
           <span>💎 +{reward.gems.toLocaleString('en-US')} เพชร</span>
