@@ -30,6 +30,6 @@ await fs.writeFile(path.join(root, 'public/miku-collab/assets-manifest.json'), J
   schemaVersion: 1, source: 'LINE Rangers Handbook resource directories',
   importedAt: new Date().toISOString(), status: failed.length ? 'incomplete' : 'downloaded',
   characterCount: catalog.characters.length, unitCount: ids.length, results
-}, null, 2) + '\\n')
+}, null, 2) + '\n')
 console.log('Miku assets:', results.length - failed.length + '/' + ids.length, 'variants downloaded.')
 if (failed.length) { for (const item of failed) console.error('FAILED', item.id, item.error); process.exitCode = 1 }
