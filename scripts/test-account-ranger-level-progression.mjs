@@ -61,9 +61,10 @@ assert.equal(Math.round(baseAtk * mul(60)), 1200)
 
 // Character details must expose the current owned Ranger progression and actual stage-scaled stats.
 assert.match(classSelection, /const level = heroLevel\(collection, row\.playId\)/)
-assert.match(classSelection, /const levelHp = Math\.round\(c\.stats\.hp \* battleMultiplier\)/)
-assert.match(classSelection, /const levelAttack = Math\.round\(c\.stats\.attack \* battleMultiplier\)/)
-assert.match(classSelection, /HP and ATK reflect the current level used in campaign stages/)
+assert.match(classSelection, /const gearItems = equippedItems\(collection, row\.playId\)/)
+assert.match(classSelection, /const combatStats = playerBattleStats\(c, level/)
+assert.match(classSelection, /Math\.round\(combatStats\.atk\)/)
+assert.match(classSelection, /Includes level, equipped gear, set bonuses and matching elemental lines/)
 
 // Manual EXP use must remain server-authoritative and immediately update the shared stats store.
 assert.match(gearPage, /useServerHeroExp\(/)
