@@ -4,3 +4,5 @@ Retry original Miku asset import on feature branch.
 Run clean Miku-only asset import.
 
 Workflow PR creation is handled manually with repository permissions.
+
+Probe exact source IDs for Megurine Luka and Kagamine Rin from synced Ranger catalog.

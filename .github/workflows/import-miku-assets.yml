@@ -44,6 +44,29 @@ jobs:
         run: npm run catalog:readiness
       - name: Validate isolated unreleased character archive
         run: node scripts/test-ranger-catalog.mjs
+      - name: Probe exact official Miku collaboration unit IDs from the full source catalog
+        run: |
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs/promises'
+          const file = 'public/ranger-catalog/index.json'
+          const catalog = JSON.parse(await fs.readFile(file, 'utf8'))
+          const entries = catalog.entries || []
+          const hits = entries.filter(row => {
+            const names = JSON.stringify(row.name || {}).toLowerCase() + ' ' + JSON.stringify(row.raw || {}).toLowerCase()
+            return /hatsune miku|snow miku|megurine luka|kagamine rin|初音ミク|雪ミク|巡音ルカ|鏡音リン/.test(names)
+          })
+          console.log('SOURCE_CATALOG_COUNT=' + entries.length)
+          console.log('OFFICIAL_MIKU_COLLAB_MATCHES=' + JSON.stringify(hits.map(row => ({
+            id: row.id, name: row.name, grade: row.grade, tier: row.tier,
+            category: row.category, element: row.element, skills: row.skills?.map(skill => skill.name)
+          })), null, 2))
+          if (!hits.some(row => /luka|ルカ/i.test(JSON.stringify(row.name || {}) + JSON.stringify(row.raw || {})))) {
+            console.log('LUKA_NOT_FOUND_IN_SOURCE_CATALOG')
+          }
+          if (!hits.some(row => /kagamine rin|鏡音リン/i.test(JSON.stringify(row.name || {}) + JSON.stringify(row.raw || {})))) {
+            console.log('RIN_NOT_FOUND_IN_SOURCE_CATALOG')
+          }
+          NODE
       - name: Download exact original Miku and Snow Miku unit assets
         run: node scripts/fetch-miku-assets.mjs
       - name: Generate playable characters, classes and approved original Ranger configs
