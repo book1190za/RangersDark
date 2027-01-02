@@ -251,16 +251,19 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           const [position, lane] = key.split('-') as [Row, string]
           return [{ classId: row.playId, characterId: row.gameplayCharacter.id, row: position, lane: Number(lane) }]
         })
-        const identity = raidMode ? targetStage.id.replace(/^guild-raid-/, '') : targetStage.id
+        const identity = raidMode ? targetStage.id.replace(/^guild-raid-/, '') : towerMode ? String(towerFloor) : targetStage.id
         const requestContext = raidMode
           ? JSON.stringify({ bossId: identity, team: currentTeam })
-          : JSON.stringify({ stageId: targetStage.id, team: currentTeam })
-        const pending = await getPendingBattleRequest(raidMode ? 'guild-raid' : 'campaign', identity, requestContext)
+          : towerMode
+            ? JSON.stringify({ floor: towerFloor, team: currentTeam })
+            : JSON.stringify({ stageId: targetStage.id, team: currentTeam })
+        const pendingScope = raidMode ? 'guild-raid' : towerMode ? 'tower' : 'campaign'
+        const pending = await getPendingBattleRequest(pendingScope, identity, requestContext)
         let resumeTeam = currentTeam
         if (!pending.contextMatches) {
-          const saved = JSON.parse(pending.context) as { stageId?: string; bossId?: string; team?: StageTeamSlot[] }
-          const identityMatches = raidMode ? saved.bossId === identity : saved.stageId === targetStage.id
-          if (!identityMatches || !Array.isArray(saved.team) || saved.team.length < 1 || saved.team.length > 3) {
+          const saved = JSON.parse(pending.context) as { stageId?: string; bossId?: string; floor?: number; team?: StageTeamSlot[] }
+          const identityMatches = raidMode ? saved.bossId === identity : towerMode ? saved.floor === towerFloor : saved.stageId === targetStage.id
+          if (!identityMatches || !Array.isArray(saved.team) || saved.team.length < 1 || saved.team.length > 4) {
             throw new Error('พบรายการต่อสู้ค้าง แต่ข้อมูลทีมเดิมไม่ถูกต้อง กรุณาติดต่อผู้ดูแล')
           }
           const seenCharacters = new Set<string>()
@@ -299,6 +302,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         }
         pendingStart = { requestId: pending.requestId, team: resumeTeam }
         if (raidMode) raidRequestIdentity.current = identity
+        else if (towerMode) towerRequestIdentity.current = identity
         else stageRequestIdentity.current = targetStage.id
       } catch (error) {
         setMessage('โหลดการต่อสู้ไม่สำเร็จ: ' + (error instanceof Error ? error.message : String(error)))
@@ -335,6 +339,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       }
       let challenge: Awaited<ReturnType<typeof startPlayerStageBattle>> | null = null
       let raidChallenge: Awaited<ReturnType<typeof startPlayerGuildRaidBattle>> | null = null
+      let towerChallenge: Awaited<ReturnType<typeof startPlayerTowerBattle>> | null = null
       if (targetStage) {
         const team: StageTeamSlot[] = pendingStart?.team ?? SLOT_KEYS.flatMap(key => {
           const playId = cleaned[0][key]
@@ -350,6 +355,11 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           if (!requestId) throw new Error('ไม่พบรหัสคำขอกิลเรดที่ต้องกู้คืน')
           raidChallenge = await startPlayerGuildRaidBattle(bossId, team, requestId)
           setRaidBattleId(raidChallenge.battle_id)
+        } else if (towerMode) {
+          const requestId = pendingStart?.requestId
+          if (!requestId) throw new Error('ไม่พบรหัสคำขอหอคอยที่ต้องกู้คืน')
+          towerChallenge = await startPlayerTowerBattle(towerFloor, team, requestId)
+          setStageBattleId(towerChallenge.battle_id)
         } else {
           const requestId = pendingStart?.requestId
           if (!requestId) throw new Error('ไม่พบรหัสคำขอเริ่มด่านที่ต้องกู้คืน')
@@ -366,7 +376,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
       const gearSnapshot = await syncPlayerGear()
       applyServerGear(gearSnapshot.gear, gearSnapshot.equipment, gearSnapshot.inventory, classToCharacter)
       setKits(map)
-      setSeed(challenge?.seed ?? raidChallenge?.seed ?? (Date.now() % 100000))
+      setSeed(challenge?.seed ?? raidChallenge?.seed ?? towerChallenge?.seed ?? (Date.now() % 100000))
       setStage('battle')
     } catch (error) {
       for (const kit of map.values()) kit.assets.dispose()
