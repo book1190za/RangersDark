@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { groupPlayerCharacters, type RangerData } from './playerRoster'
 import { accountRank, expToNext, loadProfile, saveProfile, type Profile } from './profile'
 import HeroArt from './HeroArt'
+import ProfileFramesGallery from './ProfileFramesGallery'
 import { nameOf } from './ClassSelection'
 import { useLang } from './uiText'
 import './player.css'
@@ -22,6 +23,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
   useEffect(() => { const valid = showcaseIds.filter(id => data.some(row => row.gameplayCharacter.id === id)).slice(0, 3); if (valid.length !== showcaseIds.length) setShowcaseIds(valid); try { localStorage.setItem(SHOWCASE_KEY, JSON.stringify(valid)) } catch { /* optional local cache */ } }, [data, showcaseIds])
   const chooseShowcase = (slot: number, id: string) => setShowcaseIds(current => { const next = [...current]; while (next.length <= slot) next.push(''); if (id && next.some((value, index) => index !== slot && value === id)) return current; next[slot] = id; return next.filter(Boolean).slice(0, 3) })
   const [profile, setProfile] = useState<Profile>(() => loadProfile())
+  const [framesOpen, setFramesOpen] = useState(false)
   useEffect(() => {
     const refresh = () => { const next = loadProfile(); saveProfile(next); setProfile(next) }
     refresh()
@@ -57,7 +59,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
     </section>
 
     <section className="rd-clean-account">
-      <div className="rd-clean-account-title"><div className="rd-clean-rank"><span>RANK</span><b>{rank.index + 1}</b></div><div><small>ระดับบัญชี</small><strong>{rank.name} · Lv.{profile.level}</strong></div></div>
+      <div className="rd-clean-account-title"><div className={`rd-clean-rank rd-profile-frame-mark rd-profile-frame-tier-${Math.min(9, rank.index)}`} aria-label={`กรอบโปรไฟล์ ${rank.name}`}><span>RANK</span><b>{rank.index + 1}</b><i>✦</i></div><div><small>ระดับบัญชี</small><strong>{rank.name} · Lv.{profile.level}</strong><button className="rd-frame-gallery-trigger" type="button" onClick={() => setFramesOpen(true)}>ดูคอลเลกชันกรอบโปรไฟล์ <span>10 แบบ</span> ↗</button></div></div>
       <div className="rd-clean-exp"><div><span>ประสบการณ์</span><b>{profile.exp.toLocaleString('en-US')} / {expNeed.toLocaleString('en-US')}</b></div><i><b style={{ width: expPercent + '%' }} /></i></div>
       <div className="rd-clean-resources"><div><span className="rd-resource-icon">✦</span><span><b>{profile.gem.toLocaleString('en-US')}</b><small>เพชร</small></span></div><div><span className="rd-resource-icon">◈</span><span><b>{profile.gold.toLocaleString('en-US')}</b><small>ทอง</small></span></div><div><span className="rd-resource-icon">♧</span><span><b>{profile.energy}/{profile.energyMax}</b><small>ขนนก · {energyEta}</small></span></div></div>
     </section>
@@ -73,6 +75,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
         <button className="rd-clean-mode mode-quests" onClick={onDailyQuests}><span className="rd-clean-art"><img src="/ui/mineral.png" alt="" loading="lazy" decoding="async" /></span><span>06 · DAILY REWARDS</span><b>เควสรายวัน</b><small>ทำภารกิจ รับเพชรและทอง รีเซ็ตทุกเที่ยงคืน</small><i>↗</i></button>
       </div>
     </section>
+    {framesOpen && <ProfileFramesGallery currentTier={rank.index} currentRank={rank.name} onClose={() => setFramesOpen(false)} />}
     <footer className="rd-clean-footer"><span>RANGERS DARK</span><small>PLAY TOGETHER · RISE TOGETHER</small><span>{data.length} playable classes</span></footer>
   </main>
 }
