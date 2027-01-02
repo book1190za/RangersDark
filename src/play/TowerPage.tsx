@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { syncPlayerTower, type TowerSync, type StageTeamSlot } from './stageBattleApi'
+import { syncPlayerTower, type TowerSync, type TowerServerTeamSlot } from './stageBattleApi'
 import { TOWER_ZONES, towerFloorLabel, towerRewardForFloor } from './towerCatalog'
 import './tower.css'
 
-export default function TowerPage({ onBack, onStart }: { onBack: () => void; onStart: (floor: number, resume?: { requestId: string; team: StageTeamSlot[] }) => void }) {
+export default function TowerPage({ onBack, onStart }: { onBack: () => void; onStart: (floor: number, resume?: { requestId: string; team: TowerServerTeamSlot[] }) => void }) {
   const [snapshot, setSnapshot] = useState<TowerSync | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
