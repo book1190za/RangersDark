@@ -208,6 +208,33 @@ const oneVsOne = (leftClass = baseClass(), rightClass = baseClass({ id: 'right_c
   check('After all player units act, Enemy Phase starts', [b.gameplayPhase, enemy.team], [1, 1])
 }
 
+// Element advantage/disadvantage is active in Gameplay V1 and is deterministic on both replays.
+{
+  const fire = baseClass({ id: 'fire-class', element: 'fire' })
+  const wood = baseClass({ id: 'wood-class', element: 'wood' })
+  const water = baseClass({ id: 'water-class', element: 'water' })
+  const light = baseClass({ id: 'light-class', element: 'light' })
+  const dark = baseClass({ id: 'dark-class', element: 'dark' })
+  let b = oneVsOne(fire, wood)
+  let [a, t] = b.units
+  let hit = b.applyHit(a, t, 'attack')
+  check('Fire deals x1.5 damage to Wood', [hit.damage, hit.elementMult], [150, 1.5])
+  b = oneVsOne(wood, water); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Wood deals x1.5 damage to Water', [hit.damage, hit.elementMult], [150, 1.5])
+  b = oneVsOne(water, fire); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Water deals x1.5 damage to Fire', [hit.damage, hit.elementMult], [150, 1.5])
+  b = oneVsOne(light, dark); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Light deals x1.5 damage to Dark', [hit.damage, hit.elementMult], [150, 1.5])
+  b = oneVsOne(dark, light); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Dark deals x1.5 damage to Light', [hit.damage, hit.elementMult], [150, 1.5])
+  b = oneVsOne(wood, fire); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Wood deals x0.5 damage to Fire', [hit.damage, hit.elementMult], [50, 0.5])
+  b = oneVsOne(fire, fire); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Same-element attacks stay neutral', [hit.damage, hit.elementMult], [100, 1])
+  b = oneVsOne(baseClass({ id: 'neutral' }), fire); [a, t] = b.units; hit = b.applyHit(a, t, 'attack')
+  check('Classes without an element stay neutral', [hit.damage, hit.elementMult], [100, 1])
+}
+
 // Random target selectors lock the chosen animation anchor as the primary actual hit target.
 {
   const attackerClass = baseClass({
