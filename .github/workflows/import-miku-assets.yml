@@ -44,7 +44,7 @@ jobs:
         run: npm run catalog:readiness
       - name: Validate isolated unreleased character archive
         run: node scripts/test-ranger-catalog.mjs
-      - name: Download exact original Miku and Snow Miku unit assets
+      - name: Download exact original Miku, Snow Miku, Luka and Rin unit assets
         run: node scripts/fetch-miku-assets.mjs
       - name: Generate playable characters, classes and approved original Ranger configs
         run: node scripts/import-miku-gameplay.mjs
@@ -57,14 +57,14 @@ jobs:
         run: |
           mkdir -p /tmp/miku-import/public /tmp/miku-import/characters /tmp/miku-import/classes
           cp -a public/miku-collab /tmp/miku-import/public/
-          cp -a public/rangers/u423e-miku public/rangers/u423u-miku public/rangers/u424e-yukimiku /tmp/miku-import/public/
-          cp data/game/characters/miku_hatsune.json data/game/characters/miku_snow.json /tmp/miku-import/characters/
+          for id in u423e-miku u423u-miku u424e-yukimiku u425e-luka u425u-luka u426e-rin u426u-rin; do cp -a "public/rangers/$id" /tmp/miku-import/public/; done
+          cp data/game/characters/miku_*.json /tmp/miku-import/characters/
           cp data/game/classes/miku_*.json /tmp/miku-import/classes/
           git restore --source=HEAD --staged --worktree .
           git clean -fd
           mkdir -p public/rangers data/game/characters data/game/classes
           cp -a /tmp/miku-import/public/miku-collab public/
-          cp -a /tmp/miku-import/public/u423e-miku /tmp/miku-import/public/u423u-miku /tmp/miku-import/public/u424e-yukimiku public/rangers/
+          cp -a /tmp/miku-import/public/u423e-miku /tmp/miku-import/public/u423u-miku /tmp/miku-import/public/u424e-yukimiku /tmp/miku-import/public/u425e-luka /tmp/miku-import/public/u425u-luka /tmp/miku-import/public/u426e-rin /tmp/miku-import/public/u426u-rin public/rangers/
           cp /tmp/miku-import/characters/*.json data/game/characters/
           cp /tmp/miku-import/classes/*.json data/game/classes/
       - name: Create imported asset pull request (repository token may not create PRs)
@@ -72,16 +72,16 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: chore/import-miku-original-assets-clean-20270102
-          base: feat/hatsune-miku-normal-gacha
+          branch: chore/import-all-miku-original-assets-clean-20270102
+          base: main
           delete-branch: true
           commit-message: Import original Hatsune Miku Ranger assets
-          title: Import original Hatsune Miku and Snow Miku Ranger assets
+          title: Import all four original SNOW MIKU 2017 Ranger characters
           body: |
             ## Summary
-            - Download the original SAM sprite resources for the verified Hatsune Miku and Snow Miku unit IDs.
+            - Download the original SAM sprite resources for the verified Hatsune Miku, Snow Miku, Megurine Luka and Kagamine Rin unit IDs.
             - Validate body.sam, body.png, body.plist and thumb.png for every imported unit.
-            - Generate two playable characters and three source-verified unit variants.
+            - Generate four playable characters and seven source-verified unit variants, including Megurine Luka and Kagamine Rin.
             - Map source signature skills to implemented RangersDark effects and balanced battle stats.
             - Keep the two characters eligible in the normal gacha, not a separate collaboration banner.
 

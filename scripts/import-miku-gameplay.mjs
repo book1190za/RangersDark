@@ -9,7 +9,7 @@ const rangerTemplate = JSON.parse(await fs.readFile(path.join(root, 'public/rang
 const characterTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/characters/cony.json'), 'utf8'))
 const classTemplate = JSON.parse(await fs.readFile(path.join(root, 'data/game/classes/cony.json'), 'utf8'))
 const roleNames = { support: 'Support', mage: 'Mage' }
-const elementByKey = { 'hatsune-miku': 'light', 'snow-miku': 'water' }
+const elementByKey = { 'hatsune-miku': 'light', 'snow-miku': 'water', 'megurine-luka': 'light', 'kagamine-rin': 'fire' }
 const categoryByRole = { support: 'str', mage: 'int' }
 const results = []
 for (const character of catalog.characters) {
@@ -33,8 +33,8 @@ for (const character of catalog.characters) {
     const stats = { id: unit.id, name: { en: character.en, th: character.th, zh: character.jp, jp: character.jp }, grade, tier: unit.form === 'evolved' ? 'ultra' : 'base8', suggest: { element, category: categoryByRole[character.role], role: character.role }, stats: { hp: { initial: unit.hp }, atk: { initial: unit.attack } } }
     await fs.writeFile(path.join(dir, 'stats.json'), JSON.stringify(stats, null, 2) + '\n')
     const classId = character.id + '_' + unit.id
-    const hp = Math.round(900 + Math.log10(Math.max(1, unit.hp)) * 220)
-    const attack = Math.round(100 + Math.log10(Math.max(1, unit.attack)) * 48)
+    const hp = Math.round(900 + Math.log10(Math.max(1, unit.hp ?? 1000000)) * 220)
+    const attack = Math.round(100 + Math.log10(Math.max(1, unit.attack ?? 180000)) * 48)
     const cls = {
       ...classTemplate, id: classId, characterId: character.id, assetVariantId: unit.id,
       role: roleNames[character.role], names: { zh: character.jp, en: character.en + ' · ' + unit.grade, th: character.th + ' · ' + unit.grade, jp: character.jp + ' · ' + unit.grade },

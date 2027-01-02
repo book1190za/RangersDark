@@ -3,18 +3,18 @@ import { readFile } from 'node:fs/promises'
 import { IMPLEMENTED_EFFECT_TYPES, validateCharacter, validateClass } from './gameplay-schema.mjs'
 
 const catalog = JSON.parse(await readFile('public/miku-collab/catalog.json', 'utf8'))
-assert.equal(catalog.characters.length, 2, 'the first import must contain only the two source-verified Miku characters')
+assert.equal(catalog.characters.length, 4, 'all four source-verified collaboration characters must be present')
 if (catalog.status !== 'gameplay-integrated') {
   console.log('↷ Original Miku asset import is pending; full asset/gameplay assertions run in the import workflow after SAM resources are downloaded.')
   process.exit(0)
 }
 const assets = JSON.parse(await readFile('public/miku-collab/assets-manifest.json', 'utf8'))
 const manifest = JSON.parse(await readFile('public/miku-collab/gameplay-manifest.json', 'utf8'))
-assert.equal(manifest.characterCount, 2)
-assert.equal(manifest.playableClassCount, 3)
+assert.equal(manifest.characterCount, 4)
+assert.equal(manifest.playableClassCount, 7)
 assert.equal(assets.status, 'gameplay-integrated')
 const units = catalog.characters.flatMap(character => character.units.map(unit => ({ character, unit })))
-assert.deepEqual(units.map(item => item.unit.id).sort(), ['u423e-miku','u423u-miku','u424e-yukimiku'].sort())
+assert.deepEqual(units.map(item => item.unit.id).sort(), ['u423e-miku','u423u-miku','u424e-yukimiku','u425e-luka','u425u-luka','u426e-rin','u426u-rin'].sort())
 
 for (const character of catalog.characters) {
   assert.deepEqual(validateCharacter(JSON.parse(await readFile('data/game/characters/' + character.id + '.json', 'utf8')), character.id), [])
