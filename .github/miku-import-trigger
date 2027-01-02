@@ -1,2 +1,4 @@
 Start the verified Hatsune Miku original asset import workflow.\n
 Retry original Miku asset import on feature branch.
+
+Run clean Miku-only asset import.
