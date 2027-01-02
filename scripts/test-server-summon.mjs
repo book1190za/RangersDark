@@ -35,7 +35,6 @@ assert.match(page, /clearPendingGearRequestId\('character-summon:'\+banner\)/, '
 assert.match(page, /characterRequestCounts\.current\[banner\]!==count/, 'prevent changing pull size while previous request is pending')
 assert.match(page, /getPendingGearRequestId\('character-summon:'\+banner,String\(count\)\)/, 'character pulls must persist retry IDs per banner and count')
 assert.match(page, /clearPendingGearRequestId\('character-summon:'\+banner\)/, 'clear pending character request only after results are processed')
-assert.match(page, /characterRequestCounts\\.current\[banner\]!==count/, 'prevent changing pull size while previous request is pending')
 assert.match(account, /\/rest\/v1\/rpc\/player_summon/, 'account client must call the protected RPC')
 assert.match(account, /validSession\(\)/, 'summon RPC must require a verified session')
 console.log('Server-authoritative normal summon regression checks passed.')
