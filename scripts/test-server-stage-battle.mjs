@@ -142,6 +142,14 @@ assert.equal(gameplaySkillEvadeChance(4, 8.4), 4.4, 'Skill Surehit must reduce t
 assert.equal(gameplaySkillEvadeChance(10, 8.4), 0, 'Skill Surehit must not produce a negative evade chance')
 assert.equal(edgeGameplaySkillEvadeChance(4, 8.4), 4.4, 'Edge replay must use the same Gameplay V1 skill-evasion calculation')
 assert.deepEqual(edgePlayerBattleStats(playerClass, 1, 0, [testGear('christmas_snowman_hammer', 'hammer')]), hammerStats, 'Edge replay must calculate equipped gear exactly like client replay')
+const firePlayerClass = { ...playerClass, element: 'fire' }
+const elementGear = { uid: 'element-gear', tpl: 'katana_blaze', level: 0, subs: [], elem: { stat: 'hit', value: 10 } }
+const fireElementStats = playerBattleStats(firePlayerClass, 1, 0, [elementGear])
+const edgeFireElementStats = edgePlayerBattleStats(firePlayerClass, 1, 0, [elementGear])
+assert.equal(fireElementStats.atk, 620, 'Fire hero must receive the Blazing Katana main ATK line')
+assert.equal(fireElementStats.hit, 115, 'matching Fire gear must apply its rolled elemental HIT line')
+assert.deepEqual(edgeFireElementStats, fireElementStats, 'Edge replay must apply matching elemental gear exactly like client replay')
+assert.equal(playerBattleStats({ ...firePlayerClass, element: 'water' }, 1, 0, [elementGear]).hit, 100, 'non-matching gear element must not grant its elemental line')
 const enemy = {
   schemaVersion: 1, id: 'weak-enemy', assetVariantId: 'enemy-asset',
   names: { th: 'Enemy', en: 'Enemy', zh: 'Enemy', jp: 'Enemy' }, description: '',
