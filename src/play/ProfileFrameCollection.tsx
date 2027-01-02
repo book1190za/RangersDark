@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './profile-frames.css'
 
 type Frame = { id: string; name: string; rank: string; tier: number; rarity: string; className: string; description: string }
@@ -87,7 +88,7 @@ export default function ProfileFrameCollection({ tier, level, playerName }: { ti
         <footer className="rd-frame-footer"><span>เลือกดูโปรไฟล์ได้ทุกกรอบ · กรอบที่ล็อกจะสวมใส่ไม่ได้จนกว่าจะปลดล็อก</span><button type="button" onClick={close}>ปิดหน้าต่าง</button></footer>
       </section>
     </div>}
-    {preview && open && <div className="rd-frame-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null) }}>
+    {preview && open && createPortal(<div className="rd-frame-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null) }}>
       <section className={'rd-frame-profile-preview ' + preview.className} role="dialog" aria-modal="true" aria-label="ตัวอย่างโปรไฟล์">
         <button type="button" className="rd-frame-preview-close" onClick={() => setPreview(null)} aria-label="ปิดตัวอย่างโปรไฟล์">× ปิด</button>
         <small>RANGERS DARK · PLAYER PROFILE</small>
@@ -97,6 +98,6 @@ export default function ProfileFrameCollection({ tier, level, playerName }: { ti
         <p>{preview.description}</p>
         {tier >= preview.tier ? <button type="button" className="rd-frame-equip" disabled={active.id === preview.id} onClick={() => { equip(preview); setPreview(null) }}>{active.id === preview.id ? 'กำลังสวมใส่' : 'สวมใส่กรอบนี้'}</button> : <span className="rd-frame-profile-locked">ต้องถึง Tier {preview.tier + 1} เพื่อปลดล็อก</span>}
       </section>
-    </div>}
+    </div>, document.body)}
   </>
 }
