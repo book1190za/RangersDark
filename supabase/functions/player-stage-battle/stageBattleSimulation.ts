@@ -165,7 +165,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     const enemySetups = wave.enemies.map(entry => {
       const enemy = enemyById.get(entry.enemyId)
       assert(enemy, 'unknown stage enemy: ' + entry.enemyId)
-      assert(SLOT_ORDER.includes(entry.slot as typeof SLOT_ORDER[number]), 'invalid enemy slot')
+      assert(ENEMY_SLOT_ORDER.includes(entry.slot as typeof ENEMY_SLOT_ORDER[number]), 'invalid enemy slot')
       return enemySetup(enemy, entry.slot, rules, input.skillResByAsset)
     })
     assert(enemySetups.length > 0 && enemySetups.length <= 5, 'invalid enemy wave size')
