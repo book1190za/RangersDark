@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_luka",
+  "names": {
+    "zh": "巡音ルカ",
+    "en": "Megurine Luka",
+    "th": "เมกุรีเนะ ลูกะ",
+    "jp": "巡音ルカ"
+  },
+  "description": "Official LINE Rangers collaboration character. Original sprite and animation assets are imported from the catalogued game unit."
+}

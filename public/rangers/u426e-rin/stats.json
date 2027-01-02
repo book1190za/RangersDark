@@ -1,0 +1,24 @@
+{
+  "id": "u426e-rin",
+  "name": {
+    "en": "Kagamine Rin",
+    "th": "คางามิเนะ ริน",
+    "zh": "鏡音リン",
+    "jp": "鏡音リン"
+  },
+  "grade": 7,
+  "tier": "base8",
+  "suggest": {
+    "element": "fire",
+    "category": "str",
+    "role": "support"
+  },
+  "stats": {
+    "hp": {
+      "initial": null
+    },
+    "atk": {
+      "initial": null
+    }
+  }
+}

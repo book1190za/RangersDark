@@ -1,0 +1,24 @@
+{
+  "id": "u425u-luka",
+  "name": {
+    "en": "Megurine Luka",
+    "th": "เมกุรีเนะ ลูกะ",
+    "zh": "巡音ルカ",
+    "jp": "巡音ルカ"
+  },
+  "grade": 8,
+  "tier": "ultra",
+  "suggest": {
+    "element": "light",
+    "category": "int",
+    "role": "mage"
+  },
+  "stats": {
+    "hp": {
+      "initial": null
+    },
+    "atk": {
+      "initial": null
+    }
+  }
+}
