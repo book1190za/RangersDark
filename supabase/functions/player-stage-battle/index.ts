@@ -409,11 +409,12 @@ async function finishTowerBattle(userId: string, body: any, catalog: Catalog, se
     return { ...failed, battle: replay };
   }
   const result = await rpc<any>("player_tower_finish", { p_user_id: userId, p_battle_id: challenge.battle_id }, serviceKey);
-  const [inventory, clears] = await Promise.all([
+  const [inventory, clears, characters] = await Promise.all([
     rest<any[]>("player_inventory?select=item_id,quantity&user_id=eq." + encodeURIComponent(userId), serviceKey),
     rest<any[]>("player_tower_clears?select=floor_no,cleared_at&user_id=eq." + encodeURIComponent(userId) + "&order=floor_no.asc", serviceKey),
+    ownedCharacters(userId, serviceKey),
   ]);
-  return { ...result, inventory, clears, battle: replay };
+  return { ...result, inventory, clears, characters, battle: replay };
 }
 
 
