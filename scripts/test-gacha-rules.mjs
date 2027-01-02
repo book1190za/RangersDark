@@ -52,7 +52,7 @@ try {
       if (rarity === 5) five++
       else if (rarity === 4) four++
       else three++
-      if (Math.floor(seeded() * 11) === 0) firstRanger++
+      if (Math.floor(seeded() * 13) === 0) firstRanger++
     }
   }
   check('One-million-pull simulation Gold remains at 70%', gold / samples, 0.70)
