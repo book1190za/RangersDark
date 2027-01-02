@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_rin_u426u-rin",
+  "characterId": "miku_rin",
+  "assetVariantId": "u426u-rin",
+  "role": "Support",
+  "names": {
+    "zh": "鏡音リン",
+    "en": "Kagamine Rin · 7+★",
+    "th": "คางามิเนะ ริน · 7+★",
+    "jp": "鏡音リン · 7+★"
+  },
+  "stats": {
+    "hp": 2220,
+    "attack": 352,
+    "critRate": 8,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Basic attack based on the original Ranger unit.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "allAllies",
+    "description": "Oath Song",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "attackUp",
+        "value": 20,
+        "duration": 2
+      },
+      {
+        "type": "critRateUp",
+        "value": 15,
+        "duration": 2
+      }
+    ]
+  },
+  "skill": {
+    "name": "Keyboard Performance",
+    "description": "Keyboard Performance — original collaboration skill adapted to RangersDark combat balance.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 175,
+        "hits": 2
+      },
+      {
+        "type": "evadeDown",
+        "value": 15,
+        "duration": 2
+      },
+      {
+        "type": "skillEvadeDown",
+        "value": 15,
+        "duration": 2
+      }
+    ]
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

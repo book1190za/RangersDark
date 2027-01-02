@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "status": "gameplay-integrated",
-  "characterCount": 2,
-  "playableClassCount": 3,
+  "characterCount": 4,
+  "playableClassCount": 7,
   "playableClasses": [
     {
       "character": "miku_hatsune",
@@ -24,7 +24,35 @@
       "classId": "miku_snow_u424e-yukimiku",
       "element": "water",
       "role": "mage"
+    },
+    {
+      "character": "miku_luka",
+      "unit": "u425e-luka",
+      "classId": "miku_luka_u425e-luka",
+      "element": "light",
+      "role": "mage"
+    },
+    {
+      "character": "miku_luka",
+      "unit": "u425u-luka",
+      "classId": "miku_luka_u425u-luka",
+      "element": "light",
+      "role": "mage"
+    },
+    {
+      "character": "miku_rin",
+      "unit": "u426e-rin",
+      "classId": "miku_rin_u426e-rin",
+      "element": "fire",
+      "role": "support"
+    },
+    {
+      "character": "miku_rin",
+      "unit": "u426u-rin",
+      "classId": "miku_rin_u426u-rin",
+      "element": "fire",
+      "role": "support"
     }
   ],
-  "generatedAt": "2027-01-02T03:59:05.248Z"
+  "generatedAt": "2027-01-02T04:20:38.097Z"
 }
