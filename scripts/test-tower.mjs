@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { build } from 'esbuild'
+import { readFile, readdir, rm } from 'node:fs/promises'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const root = process.cwd()
+const temp = path.join(root, 'node_modules', '.tower-test.mjs')
+await build({
+  entryPoints: ['src/play/towerCatalog.ts'],
+  bundle: true,
+  format: 'esm',
+  platform: 'node',
+  target: 'es2022',
+  outfile: temp,
+  logLevel: 'silent',
+  alias: { '@': path.join(root, 'src') },
+})
+try {
+  const { buildTowerFloor, towerRewardForFloor, TOWER_ZONES } = await import(pathToFileURL(temp).href + '?v=' + Date.now())
+  const enemyDir = path.join(root, 'data/game/enemies')
+  const files = (await readdir(enemyDir)).filter(file => file.endsWith('.json'))
+  const enemies = await Promise.all(files.map(async file => JSON.parse(await readFile(path.join(enemyDir, file), 'utf8'))))
+  assert.equal(TOWER_ZONES.length, 10, 'tower must contain exactly ten zones')
+  assert.equal(enemies.length, 80, 'tower encounter catalog must use the complete 80-monster asset set')
+  const knownMonsterAssets = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+  const floors = []
+  for (let floor = 1; floor <= 100; floor++) {
+    const built = buildTowerFloor(floor, enemies)
+    assert.equal(built.stage.id, 'tower-' + floor)
+    assert.ok(built.stage.waves.length >= 1 && built.stage.waves.length <= 3)
+    assert.ok(built.stage.waves.every(wave => wave.enemies.length >= 1 && wave.enemies.length <= 5))
+    for (const row of built.stage.waves.flatMap(wave => wave.enemies)) {
+      const enemy = built.enemies.find(item => item.id === row.enemyId)
+      assert.ok(enemy, 'every floor enemy must resolve: ' + row.enemyId)
+      assert.ok(knownMonsterAssets.has(enemy.assetVariantId.split('-').at(-1)), 'tower may only use dedicated monster assets: ' + enemy.assetVariantId)
+    }
+    const reward = towerRewardForFloor(floor)
+    assert.equal(reward.gold, 150 + floor * 35)
+    assert.equal(reward.accountExp, 80 + floor * 15)
+    assert.equal(reward.bossFloor, floor % 10 === 0)
+    assert.equal(reward.finalFloor, floor === 100)
+    assert.ok(reward.gems >= 0 && reward.itemQuantity >= 1)
+    floors.push(built.stage.id)
+  }
+  assert.equal(new Set(floors).size, 100, 'all tower floor IDs must be unique')
+  assert.equal(towerRewardForFloor(100).gems, 300, 'final floor must grant the designed 300 gems')
+  assert.equal(towerRewardForFloor(10).bossFloor, true)
+  assert.equal(towerRewardForFloor(9).bossFloor, false)
+} finally {
+  await rm(temp, { force: true })
+}
+
+const migration = await readFile('supabase/migrations/20270102065000_permanent_100_floor_tower.sql', 'utf8')
+const edge = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
+const play = await readFile('src/play/PlayMode.tsx', 'utf8')
+const ui = await readFile('src/play/TowerPage.tsx', 'utf8')
+assert.ok(migration.includes('primary key (user_id, floor_no)'), 'a player can only clear a floor once')
+assert.ok(migration.includes('p_floor_no <> v_highest + 1'), 'server must only unlock the next uncleared floor')
+assert.ok(migration.includes('ชั้นนี้ผ่านแล้ว ไม่สามารถเล่นซ้ำได้'), 'server must reject replaying a cleared floor')
+assert.ok(migration.includes("expires_at <= now()"), 'expired challenges must be closed using server time')
+assert.ok(migration.includes("now() + interval '60 minutes'"), 'tower challenge expiry must be server generated')
+assert.ok(!/truncate\\s+table\\s+public\\.player_tower_clears/i.test(migration), 'tower progression must never be reset by this migration')
+assert.ok(edge.includes('function towerStageForFloor') && edge.includes('engine.simulateStageBattle({'), 'tower battles must use authoritative server replay')
+assert.ok(edge.includes('player_tower_start') && edge.includes('player_tower_finish') && edge.includes('player_tower_fail'), 'tower lifecycle must be server owned')
+assert.ok(edge.includes('tower_sync') && edge.includes('tower_finish'), 'tower progress and results must be served by the Edge Function')
+assert.ok(play.includes('startPlayerTowerBattle') && play.includes('finishPlayerTowerBattle') && play.includes('failPlayerTowerBattle'), 'tower must use the same real battle flow and server result verification')
+assert.ok(play.includes('isGuildRaid || isTower || stageComplete'), 'tower must not auto-advance into campaign stages')
+assert.ok(ui.includes('ชั้นที่ผ่านแล้วจะถูกล็อกถาวร') && ui.includes('ไม่มีรีเซ็ต'), 'tower UI must communicate permanent progression')
+console.log('Permanent 100-floor tower tests passed: 100 floors, monster-only encounters, reward curve, progression locks, server-time challenge expiry, and battle integration.')
