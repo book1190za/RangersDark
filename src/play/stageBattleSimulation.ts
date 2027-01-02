@@ -51,6 +51,7 @@ export interface StageReplayResult {
 
 type ChargeState = { action: ActionName; targetUid: string; required: number; progress: number }
 const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1'] as const
+const ENEMY_SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
 function slotKey(slot: StageTeamSlot): string { return slot.row + '-' + slot.lane }
 
 export function playerBattleStats(cls: GameplayClass, level: number, skillRes: number, gearItems: GearItem[] = []): Stats {
@@ -166,7 +167,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     const enemySetups = wave.enemies.map(entry => {
       const enemy = enemyById.get(entry.enemyId)
       assert(enemy, 'unknown stage enemy: ' + entry.enemyId)
-      assert(SLOT_ORDER.includes(entry.slot as typeof SLOT_ORDER[number]), 'invalid enemy slot')
+      assert(ENEMY_SLOT_ORDER.includes(entry.slot as typeof ENEMY_SLOT_ORDER[number]), 'invalid enemy slot')
       return enemySetup(enemy, entry.slot, rules, input.skillResByAsset)
     })
     assert(enemySetups.length > 0 && enemySetups.length <= 5, 'invalid enemy wave size')
