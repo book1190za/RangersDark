@@ -15,7 +15,7 @@ assert.ok(account.includes("rpc/guest_account_register"), 'Guest creation must r
 assert.ok(account.includes("rpc/guest_account_status"), 'Guest sessions must check server-side expiry')
 assert.ok(account.includes('status.expired === true'), 'Expired Guest sessions must be rejected')
 assert.ok(account.includes('guest_expires_at'), 'Guest expiry must persist with the session for display')
-assert.ok(account.includes("request('/auth/v1/user', {\n    method: 'PUT',\n    body: JSON.stringify({ email }),"), 'Guest linking must update the current anonymous Auth user instead of creating a second account')
+assert.ok(account.includes("request('/auth/v1/user?redirect_to=' + encodeURIComponent('https://rangersdark.pages.dev/'), {\n    method: 'PUT',\n    body: JSON.stringify({ email }),"), 'Guest linking must update the current anonymous Auth user instead of creating a second account')
 assert.ok(account.includes('linkGuestAccount') && account.includes('setLinkedAccountPassword'), 'Guest linking must support email confirmation and password setup')
 assert.ok(account.includes("params.get('type') === 'email_change'") && account.includes('refresh_token: refreshToken'), 'Email confirmation must refresh the session so the anonymous claim is replaced')
 assert.ok(panel.includes('ผูกไอดีถาวร') && panel.includes('ผูกบัญชี Guest ID'), 'Guest account panel must expose the permanent account linking action')
