@@ -23,7 +23,7 @@ export interface GameplayCatalog {
 }
 
 function withAssetElements(value: GameplayCatalog, rangers: Awaited<ReturnType<typeof listRangers>>): GameplayCatalog {
-  const elements = new Map(rangers.filter(row => row.element).map(row => [row.id, row.element!]))
+  const elements = new Map(rangers.filter(row => row.element).map(row => [row.id, row.element!] as const))
   return {
     ...value,
     classes: value.classes.map(cls => ({
