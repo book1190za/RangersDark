@@ -14,7 +14,9 @@ export const PROFILE_FRAMES: Frame[] = [
   { id: 'legend', name: 'บัลลังก์วีรชน', rank: 'วีรชน', tier: 8, rarity: 'MYTHIC', className: 'legend', description: 'บัลลังก์ของเหล่าวีรชน' },
   { id: 'eternal', name: 'จักรพรรดิตำนาน', rank: 'ตำนาน', tier: 9, rarity: 'MYTHIC', className: 'eternal', description: 'กรอบสูงสุดแห่งตำนาน Rangers Dark' },
 ]
-const STORAGE_KEY = 'rd:profile-frame-equipped:v1'
+export const PROFILE_FRAME_STORAGE_KEY = 'rd:profile-frame-equipped:v1'
+export function getUnlockedProfileFrames(tier: number): Frame[] { return PROFILE_FRAMES.filter(frame => tier >= frame.tier) }
+const STORAGE_KEY = PROFILE_FRAME_STORAGE_KEY
 function readEquipped(): string {
   try { const id = localStorage.getItem(STORAGE_KEY); return PROFILE_FRAMES.some(frame => frame.id === id) ? id! : 'rookie' } catch { return 'rookie' }
 }
@@ -25,7 +27,7 @@ export function getProfileFrame(tier: number): Frame {
 export default function ProfileFrameCollection({ tier, level, playerName }: { tier: number; level: number; playerName: string }) {
   const [open, setOpen] = useState(false)
   const [equipped, setEquipped] = useState(readEquipped)
-  const unlocked = useMemo(() => PROFILE_FRAMES.filter(frame => tier >= frame.tier), [tier])
+  const unlocked = useMemo(() => getUnlockedProfileFrames(tier), [tier])
   const active = PROFILE_FRAMES.find(frame => frame.id === equipped && tier >= frame.tier) ?? PROFILE_FRAMES[0]
   useEffect(() => { if (active.id !== equipped) { setEquipped(active.id); try { localStorage.setItem(STORAGE_KEY, active.id) } catch { /* optional cosmetic preference */ } } }, [active.id, equipped])
   const equip = (frame: Frame) => {
