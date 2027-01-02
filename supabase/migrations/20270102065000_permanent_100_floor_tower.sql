@@ -51,6 +51,10 @@ begin
   if coalesce(auth.jwt()->>'role', '') <> 'service_role' then
     raise exception 'server role required';
   end if;
+  update public.player_tower_battles
+  set finished_at = now(), result = jsonb_build_object('won', false, 'expired', true, 'floor', floor_no)
+  where user_id = p_user_id and finished_at is null and expires_at <= now();
+
   select coalesce(max(floor_no), 0) into v_highest
   from public.player_tower_clears where user_id = p_user_id;
   select coalesce(jsonb_agg(jsonb_build_object(
