@@ -241,3 +241,24 @@ check('จอดวลรับพาสซีฟจากเซ็ต 3 ชิ�
 
 console.log(`\n${pass} ผ่าน · ${fail} ไม่ผ่าน`)
 if (fail) process.exit(1)
+
+
+// ── Server economy, idempotency and persistent battle snapshot contracts ──
+const gearSqlContract = await readFile('supabase/migrations/20270101015330_server_authoritative_gear_inventory.sql', 'utf8')
+const summonSqlContract = await readFile('supabase/migrations/20270101002631_server_authoritative_normal_summon.sql', 'utf8')
+const latestGachaCostMigration = await readFile('supabase/migrations/20270102141000_fix_normal_gacha_gem_cost_to_match_ui.sql', 'utf8')
+const gachaUiContract = await readFile('src/play/GachaPage.tsx', 'utf8')
+const gearEdgeContract = await readFile('supabase/functions/player-stage-battle/index.ts', 'utf8')
+const gearApiContract = await readFile('src/play/gearApi.ts', 'utf8')
+check('Character summon UI and latest SQL migration both charge 100 / 900 Gems', gachaUiContract.includes('100 / 900 Gems') && latestGachaCostMigration.includes('then 100 else 900'), true)
+check('Gear summon UI and server RPC both charge 10,000 / 100,000 Gold', gachaUiContract.includes('10,000 / 100,000 Gold') && /v_cost\\s*:=\\s*case\\s+when\\s+p_count=1\\s+then\\s+10000\\s+else\\s+100000\\s+end/i.test(gearSqlContract), true)
+check('Gear summon request IDs are unique per player', /primary key \\(user_id, request_id\\)/.test(gearSqlContract.slice(gearSqlContract.indexOf('create table if not exists public.player_gear_summon_requests'), gearSqlContract.indexOf('create table if not exists public.player_gear_enhance_requests'))), true)
+check('Gear summon retries return the stored result without charging twice', gearSqlContract.includes('if v_existing.result is not null then return v_existing.result; end if;') && gearSqlContract.includes('on conflict(user_id,request_id) do nothing'), true)
+check('Gear summon locks the player profile before balance deduction', /from public\\.player_profiles where user_id=p_user_id for update/.test(gearSqlContract), true)
+check('Gear enhancement retries use an idempotent request ledger', gearSqlContract.includes('player_gear_enhance_requests') && gearSqlContract.includes('where user_id=p_user_id and request_id=p_request_id for update'), true)
+check('Character summon retries use a per-player request ledger', summonSqlContract.includes('on conflict (user_id, request_id) do nothing') && summonSqlContract.includes('for update'), true)
+check('Server gear sync reloads inventory and equipped slots from persistent tables', gearSqlContract.includes('from public.player_gear g where g.user_id=p_user_id') && gearSqlContract.includes('from public.player_equipment e where e.user_id=p_user_id'), true)
+check('Server equip validates owned gear and player-owned Ranger', gearSqlContract.includes('where g.user_id=p_user_id and g.uid=p_gear_uid') && gearSqlContract.includes('where user_id=p_user_id and character_id=p_character_id'), true)
+check('One gear item cannot be equipped to multiple Rangers simultaneously', gearSqlContract.includes('unique (user_id, gear_uid)'), true)
+check('Battle start snapshots server-equipped gear and replay uses that snapshot', gearEdgeContract.includes('equippedGearSnapshot(userId, team, serviceKey)') && gearEdgeContract.includes('persistGearSnapshot("player_stage_battles"') && gearEdgeContract.includes('challenge.gear_snapshot && typeof challenge.gear_snapshot === "object"'), true)
+check('Gear API exposes server sync/equip/unequip/enhance actions', ['gear_sync','gear_equip','gear_unequip','gear_enhance'].every(action => gearApiContract.includes(action)), true)
