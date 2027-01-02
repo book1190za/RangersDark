@@ -111,13 +111,22 @@ export async function signOut(): Promise<void> {
   finally { storeSession(null) }
 }
 
-export async function completeAuthRedirect(): Promise<{ session: AccountSession | null; recovery: boolean }> {
+export async function completeAuthRedirect(): Promise<{ session: AccountSession | null; recovery: boolean; emailChange: boolean }> {
   const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : ''
   const params = new URLSearchParams(hash)
-  const accessToken = params.get('access_token')
-  const refreshToken = params.get('refresh_token')
-  if (!accessToken || !refreshToken) return { session: await verifySession(), recovery: false }
+  let accessToken = params.get('access_token')
+  let refreshToken = params.get('refresh_token')
+  if (!accessToken || !refreshToken) return { session: await verifySession(), recovery: false, emailChange: false }
   try {
+    const emailChange = params.get('type') === 'email_change'
+    if (emailChange) {
+      const refreshed = await request('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      })
+      accessToken = refreshed.access_token
+      refreshToken = refreshed.refresh_token
+    }
     const user = await request('/auth/v1/user', { method: 'GET' }, accessToken)
     const session: AccountSession = {
       access_token: accessToken,
@@ -128,10 +137,10 @@ export async function completeAuthRedirect(): Promise<{ session: AccountSession 
     storeSession(session)
     const recovery = params.get('type') === 'recovery'
     window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
-    return { session, recovery }
+    return { session, recovery, emailChange }
   } catch {
     window.history.replaceState({}, document.title, window.location.pathname + window.location.search)
-    return { session: await verifySession(), recovery: false }
+    return { session: await verifySession(), recovery: false, emailChange: false }
   }
 }
 
@@ -139,6 +148,63 @@ export async function updatePassword(password: string): Promise<void> {
   const session = await validSession()
   if (!session) throw new Error('ลิงก์ตั้งรหัสผ่านหมดอายุ กรุณาขอลิงก์ใหม่')
   await request('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) }, session.access_token)
+}
+
+/** Link an existing Guest identity to email/password without creating a new Auth user. */
+export async function linkGuestAccount(email: string, password: string): Promise<{ session: AccountSession; confirmationRequired: boolean }> {
+  const session = await validSession()
+  if (!session?.user.is_anonymous) throw new Error('ต้องเข้าสู่ระบบด้วย Guest ID ที่ต้องการผูกก่อน')
+  const updated = await request('/auth/v1/user', {
+    method: 'PUT',
+    body: JSON.stringify({ email }),
+  }, session.access_token)
+  if (updated?.id !== session.user.id) throw new Error('การผูกบัญชีไม่สำเร็จ: รหัสผู้เล่นเปลี่ยนแปลง')
+  if (updated.is_anonymous !== false) {
+    return { session, confirmationRequired: true }
+  }
+  await request('/auth/v1/user', {
+    method: 'PUT',
+    body: JSON.stringify({ password }),
+  }, session.access_token)
+  const refreshed = await request('/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST',
+    body: JSON.stringify({ refresh_token: session.refresh_token }),
+  })
+  const user = await request('/auth/v1/user', { method: 'GET' }, refreshed.access_token)
+  if (user.id !== session.user.id || user.is_anonymous === true) {
+    throw new Error('ยืนยันตัวตนหลังผูกบัญชีไม่สำเร็จ กรุณาเข้าสู่ระบบใหม่')
+  }
+  const next: AccountSession = {
+    access_token: refreshed.access_token,
+    refresh_token: refreshed.refresh_token,
+    expires_at: Date.now() + Number(refreshed.expires_in ?? 3600) * 1000,
+    user,
+  }
+  storeSession(next)
+  return { session: next, confirmationRequired: false }
+}
+
+/** Set the password after the player confirms the linked email address. */
+export async function setLinkedAccountPassword(password: string): Promise<AccountSession> {
+  const session = await validSession()
+  if (!session || session.user.is_anonymous === true) throw new Error('กรุณายืนยันอีเมลผูกบัญชีก่อน')
+  await updatePassword(password)
+  const refreshed = await request('/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST',
+    body: JSON.stringify({ refresh_token: session.refresh_token }),
+  })
+  const user = await request('/auth/v1/user', { method: 'GET' }, refreshed.access_token)
+  if (user.id !== session.user.id || user.is_anonymous === true) {
+    throw new Error('ตรวจสอบบัญชีหลังตั้งรหัสผ่านไม่สำเร็จ')
+  }
+  const next: AccountSession = {
+    access_token: refreshed.access_token,
+    refresh_token: refreshed.refresh_token,
+    expires_at: Date.now() + Number(refreshed.expires_in ?? 3600) * 1000,
+    user,
+  }
+  storeSession(next)
+  return next
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
