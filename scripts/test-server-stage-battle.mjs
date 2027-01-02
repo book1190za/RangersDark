@@ -74,7 +74,7 @@ assert.ok(edgeEntry.includes('scope !== "tower"') === false || edgeEntry.include
 assert.ok(towerMigration.includes('primary key (user_id, floor_no)') && towerMigration.includes('p_floor_no <> v_highest + 1'), 'tower floor clears must be unique and sequential')
 assert.ok(towerMigration.includes('ชั้นนี้ผ่านแล้ว ไม่สามารถเล่นซ้ำได้') && towerMigration.includes('now() + interval \'60 minutes\''), 'tower must lock cleared floors and use server-issued expiry')
 assert.ok(towerResumeMigration.includes("'request_id', b.request_id, 'team', b.team"), 'tower sync must expose the original server challenge for cross-device resume')
-assert.ok(towerCatalogSource.includes('MONSTER_ASSET_SUFFIXES') && towerCatalogSource.includes('floor * 0.115'), 'tower must scale floor difficulty and reject playable Ranger art')
+assert.ok(towerCatalogSource.includes('MONSTER_ASSET_IDS') && towerCatalogSource.includes('floor * 0.115'), 'tower must scale floor difficulty and reject playable Ranger art')
 assert.ok(towerPageSource.includes('ชั้นที่ผ่านแล้วจะถูกล็อกถาวร') && towerPageSource.includes('ไม่มีรีเซ็ต'), 'tower UI must explain permanent first-clear progression')
 assert.ok(towerApiSource.includes("scope: 'campaign' | 'guild-raid' | 'tower'") && towerApiSource.includes('preferredRequestId'), 'tower retry must reuse its original request id')
 
