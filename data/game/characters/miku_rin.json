@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_rin",
+  "names": {
+    "zh": "鏡音リン",
+    "en": "Kagamine Rin",
+    "th": "คางามิเนะ ริน",
+    "jp": "鏡音リン"
+  },
+  "description": "Official LINE Rangers collaboration character. Original sprite and animation assets are imported from the catalogued game unit."
+}

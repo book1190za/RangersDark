@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "source": "LINE Rangers Handbook resource directories",
-  "importedAt": "2027-01-02T03:59:05.206Z",
+  "importedAt": "2027-01-02T04:20:38.048Z",
   "status": "gameplay-integrated",
-  "characterCount": 2,
-  "unitCount": 3,
+  "characterCount": 4,
+  "unitCount": 7,
   "results": [
     {
       "id": "u423e-miku",
@@ -21,6 +21,14 @@
         {
           "name": "body.sam",
           "bytes": 109446
+        },
+        {
+          "name": "ranger.json",
+          "bytes": 3590
+        },
+        {
+          "name": "stats.json",
+          "bytes": 397
         },
         {
           "name": "thumb.png",
@@ -57,6 +65,14 @@
           "bytes": 8091
         },
         {
+          "name": "ranger.json",
+          "bytes": 3590
+        },
+        {
+          "name": "stats.json",
+          "bytes": 397
+        },
+        {
           "name": "thumb.png",
           "bytes": 9356
         }
@@ -91,11 +107,167 @@
           "bytes": 9326
         },
         {
+          "name": "ranger.json",
+          "bytes": 3588
+        },
+        {
+          "name": "stats.json",
+          "bytes": 378
+        },
+        {
           "name": "thumb.png",
           "bytes": 8344
         }
       ]
+    },
+    {
+      "id": "u425e-luka",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 52355
+        },
+        {
+          "name": "body.png",
+          "bytes": 71621
+        },
+        {
+          "name": "body.sam",
+          "bytes": 125264
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 10580
+        },
+        {
+          "name": "bul.png",
+          "bytes": 65551
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 10773
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 7861
+        }
+      ]
+    },
+    {
+      "id": "u425u-luka",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 67476
+        },
+        {
+          "name": "body.png",
+          "bytes": 150382
+        },
+        {
+          "name": "body.sam",
+          "bytes": 165808
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 11084
+        },
+        {
+          "name": "bul.png",
+          "bytes": 60661
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 10825
+        },
+        {
+          "name": "bul3.plist",
+          "bytes": 11075
+        },
+        {
+          "name": "bul3.png",
+          "bytes": 65309
+        },
+        {
+          "name": "bul3.sam",
+          "bytes": 11344
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 8904
+        }
+      ]
+    },
+    {
+      "id": "u426e-rin",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 49947
+        },
+        {
+          "name": "body.png",
+          "bytes": 83361
+        },
+        {
+          "name": "body.sam",
+          "bytes": 125546
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4258
+        },
+        {
+          "name": "bul.png",
+          "bytes": 18495
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 5678
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 6702
+        }
+      ]
+    },
+    {
+      "id": "u426u-rin",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 66512
+        },
+        {
+          "name": "body.png",
+          "bytes": 128114
+        },
+        {
+          "name": "body.sam",
+          "bytes": 181457
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4258
+        },
+        {
+          "name": "bul.png",
+          "bytes": 18495
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 5678
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 6705
+        }
+      ]
     }
   ],
-  "playableClassCount": 3
+  "playableClassCount": 7
 }
