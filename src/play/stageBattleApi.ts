@@ -11,7 +11,7 @@ export type StageServerCharacter = { character_id: string; level: number; exp: n
 export type StageServerInventory = { item_id: 'exp_tome' | 'basic_stone' | 'advanced_stone'; quantity: number }
 export type StageServerClear = { stage_id: string; chapter: number; stage_order: number; cleared_at: string }
 export type TowerClear = { floor_no: number; cleared_at: string }
-export type TowerSync = { highest_floor: number; clears: Array<{ floor: number; cleared_at: string }>; active_battle: { battle_id: string; floor: number; expires_at: string } | null }
+export type TowerSync = { highest_floor: number; clears: Array<{ floor: number; cleared_at: string }>; active_battle: { battle_id: string; floor: number; expires_at: string; request_id: string; team: StageTeamSlot[] } | null }
 export type TowerBattleStart = { battle_id: string; seed: number; floor: number; expires_at: string }
 export type TowerBattleFinish = { won: boolean; first_clear: boolean; highest_floor: number; rewards: null | { gold: number; gems: number; account_exp: number; item_id: string; item_quantity: number; floor: number; boss_floor: boolean; final_floor: boolean }; profile?: StageServerProfile; inventory?: StageServerInventory[]; characters?: StageServerCharacter[]; clears?: TowerClear[]; battle?: StageBattleFinish['battle'] }
 export type StageServerProfile = {
@@ -65,7 +65,7 @@ async function pendingBattleStorageKey(scope: 'campaign' | 'guild-raid' | 'tower
 }
 
 /** Reuse the original request and payload after reloads or network timeouts. */
-export async function getPendingBattleRequest(scope: 'campaign' | 'guild-raid' | 'tower', identity: string, context: string): Promise<PendingBattleRecord & { contextMatches: boolean }> {
+export async function getPendingBattleRequest(scope: 'campaign' | 'guild-raid' | 'tower', identity: string, context: string, preferredRequestId?: string): Promise<PendingBattleRecord & { contextMatches: boolean }> {
   const key = await pendingBattleStorageKey(scope, identity)
   let saved = pendingBattleMemory.get(key)
   if (!saved) {
@@ -73,6 +73,11 @@ export async function getPendingBattleRequest(scope: 'campaign' | 'guild-raid' |
       const raw = localStorage.getItem(key)
       if (raw) saved = JSON.parse(raw) as PendingBattleRecord
     } catch { /* fall back to this page's memory */ }
+  }
+  if (!saved && preferredRequestId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(preferredRequestId)) {
+    saved = { requestId: preferredRequestId, context }
+    pendingBattleMemory.set(key, saved)
+    try { localStorage.setItem(key, JSON.stringify(saved)) } catch { /* memory remains valid */ }
   }
   if (saved?.requestId && typeof saved.context === 'string') {
     // Local storage is only a hint. Ask the authenticated server whether this
