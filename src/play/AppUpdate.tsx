@@ -10,7 +10,11 @@ export default function AppUpdate() {
 
   const inspect = useCallback((registration: ServiceWorkerRegistration) => {
     registrationRef.current = registration
-    if (registration.waiting && navigator.serviceWorker.controller) setAvailable(true)
+    // A waiting worker is an update even when this tab has not yet been
+    // claimed by the active worker (common after a long-lived mobile session).
+    if (registration.waiting && (registration.active || navigator.serviceWorker.controller)) {
+      setAvailable(true)
+    }
   }, [])
 
   useEffect(() => {
@@ -26,7 +30,7 @@ export default function AppUpdate() {
         if (!alive) return
         inspect(registration)
 
-        // Listen before asking the browser to check, so fast installs are not missed.
+        // Subscribe before checking so an update that installs quickly is not missed.
         if (observedRegistration !== registration) {
           if (observedRegistration && onUpdateFound) observedRegistration.removeEventListener('updatefound', onUpdateFound)
           observedRegistration = registration
@@ -34,7 +38,7 @@ export default function AppUpdate() {
             const worker = registration.installing
             if (!worker) return
             const onStateChange = () => {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              if (worker.state === 'installed' && (registration.active || navigator.serviceWorker.controller)) {
                 setAvailable(true)
                 setMessage('')
               }
@@ -63,7 +67,7 @@ export default function AppUpdate() {
     }
 
     void check()
-    interval = window.setInterval(() => { void check() }, 5 * 60 * 1000)
+    interval = window.setInterval(() => { void check() }, 2 * 60 * 1000)
     document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('focus', onVisibility)
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
@@ -84,9 +88,7 @@ export default function AppUpdate() {
     setApplying(true)
     setMessage('')
     try {
-      if (!registration.waiting) {
-        await registration.update()
-      }
+      await registration.update()
       const waiting = registration.waiting
       if (!waiting) {
         setApplying(false)
