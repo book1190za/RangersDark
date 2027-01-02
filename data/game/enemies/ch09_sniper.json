@@ -8,12 +8,12 @@
     "jp": "星界の裂け目 · Star Eater"
   },
   "description": "Chapter 9 campaign enemy.",
-  "assetVariantId": "u91005-nut",
+  "assetVariantId": "u91075-crocky",
   "stats": {
-    "hp": 2088,
-    "attack": 278,
-    "critRate": 9.6,
-    "critDamage": 3,
+    "hp": 1464,
+    "attack": 195,
+    "critRate": 5.6,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

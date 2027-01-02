@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Ancient Treant"
   },
   "description": "Chapter 1 campaign enemy.",
-  "assetVariantId": "u1138h-james",
+  "assetVariantId": "u91005-nut",
   "stats": {
     "hp": 1000,
     "attack": 30,
     "critRate": 0,
-    "critDamage": 3,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

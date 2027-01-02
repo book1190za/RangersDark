@@ -26,39 +26,41 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Destroy Everything",
-    "description": "ยืดแขนที่ขยายขนาดมหึมาออกไปโจมตีศัตรู\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ลดพลังโจมตีของศัตรู 30% (7 วินาที)\n*ลดความเร็วในการโจมตีของศัตรู 30% (7 วินาที)\n*สร้างความเสียหาย 2000% ของพลังโจมตีลงในพื้นที่",
-    "icon": "",
-    "animation": "skill2",
+    "name": "崩壞",
+    "description": "五指碰觸地面，引發地面崩塌，藉由衝擊來衝擊敵人。\\n\\n*解除敵人的增益效果 \\n*使敵人的閃避機率減少30% （5秒）\\n*每秒攻擊力×300%的範圍傷害 （5秒）",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "usk1657_sh",
-      "name": {
-        "en": "Destroy Everything",
-        "th": "ทำลายล้างทุกสิ่งทุกอย่าง",
-        "zh": "破壞殆盡"
+    "effects": [
+      {
+        "type": "damage",
+        "value": 140,
+        "hits": 1
       },
-      "cooldownSec": 12,
-      "probability": 0.3,
-      "range": 220,
-      "description": {
-        "en": "Stretches out a super-sized arm\n and attacks enemies.\n Bad effects on enemies.\n\n*Enemy ATK -30% (7 sec)\n*Enemy ATK Speed -30% (7 sec)\n*ATK x 2000% Area Damage",
-        "th": "ยืดแขนที่ขยายขนาดมหึมาออกไปโจมตีศัตรู\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ลดพลังโจมตีของศัตรู 30% (7 วินาที)\n*ลดความเร็วในการโจมตีของศัตรู 30% (7 วินาที)\n*สร้างความเสียหาย 2000% ของพลังโจมตีลงในพื้นที่",
-        "zh": "伸出巨大化的手臂來攻擊敵人。\n對敵人產生負面效果。\n\n*使敵人的攻擊力減少30% （7秒）\n*使敵人的攻擊速度減少30% （7秒）\n*攻擊力×2000%的範圍傷害"
+      {
+        "type": "dispelBuffs"
+      },
+      {
+        "type": "damageOverTime",
+        "value": 25,
+        "duration": 2
       }
-    }
+    ],
+    "animation": "skill1"
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

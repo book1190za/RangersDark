@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_freelancer_dwight",
+  "characterId": "regular_freelancer_dwight",
+  "assetVariantId": "u103e-dwight",
+  "role": "Support",
+  "names": {
+    "en": "Freelancer Dwight",
+    "th": "ดไวท์ฟรีแลนซ์",
+    "zh": "私家偵探迪維特",
+    "jp": "私家偵探迪維特"
+  },
+  "stats": {
+    "hp": 1777,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "First Aid",
+    "description": "ช่วยฟื้นพลังให้เรนเจอร์ด้านหน้าอย่างต่อเนื่องในช่วงระยะเวลาหนึ่ง\n \\n\\n* ฟื้นพลัง × 100% ต่อวินาที (6 วินาที)",
+    "animation": "skill1",
+    "target": {
+      "side": "ally",
+      "count": 1,
+      "selector": "lowestHp"
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "value": 100,
+        "duration": 6,
+        "targetSide": "ally"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk30_dwight",
+      "name": {
+        "en": "First Aid",
+        "th": "เสริมพลัง",
+        "zh": "救援"
+      },
+      "cooldownSec": 4,
+      "probability": 0.41999998688697815,
+      "range": null,
+      "description": {
+        "en": "Recovers HP of one front-line Ranger for a certain amount of time.\\n\\n*HP recovers 100%/sec for 6 sec",
+        "th": "ช่วยฟื้นพลังให้เรนเจอร์ด้านหน้าอย่างต่อเนื่องในช่วงระยะเวลาหนึ่ง\n \\n\\n* ฟื้นพลัง × 100% ต่อวินาที (6 วินาที)",
+        "zh": "一定時間內持續恢復前方Rangers的體力\\n\\n* 每秒恢復 - 體力 × 100% (6秒)"
+      },
+      "raw": {
+        "skillCode": "sk30_dwight",
+        "skillType": "DOTHEAL",
+        "skillTargetConditionType": null,
+        "targetType": "RSEARCH",
+        "range": 0,
+        "nameCode": "sk30_dwight_nm",
+        "descriptionCode": "sk30_dwight_desc",
+        "factorType": "HP",
+        "factorApplyType": "MUL",
+        "factor": 1,
+        "subFactorType": "GRADE",
+        "subFactorApplyType": "ADD",
+        "subFactor": 5,
+        "buffFactorType": "NONE",
+        "probability": 0.41999998688697815,
+        "subSkills": [],
+        "iconResourcePath": "skill_icon_iron_will.png",
+        "skillDelayTime": 4
+      }
+    },
+    "icon": "rangers/u103e-dwight/icons/skill_icon_iron_will.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

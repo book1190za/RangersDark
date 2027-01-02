@@ -8,12 +8,12 @@
     "jp": "氷結の峰 · Snow Witch"
   },
   "description": "Chapter guardian of Frostbound Peaks.",
-  "assetVariantId": "u91030-baal",
+  "assetVariantId": "u91037-kimura",
   "stats": {
-    "hp": 4343,
-    "attack": 811,
-    "critRate": 24.5,
-    "critDamage": 3,
+    "hp": 2541,
+    "attack": 185,
+    "critRate": 16.8,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

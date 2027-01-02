@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Skyforge Titan"
   },
   "description": "Chapter 6 campaign enemy.",
-  "assetVariantId": "u2032h-jessica",
+  "assetVariantId": "u91041-cheroki",
   "stats": {
-    "hp": 2550,
-    "attack": 77,
-    "critRate": 6,
-    "critDamage": 3,
+    "hp": 1900,
+    "attack": 57,
+    "critRate": 3.5,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

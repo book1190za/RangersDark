@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Sunken Kingdom.",
   "assetVariantId": "u91017-jane",
   "stats": {
-    "hp": 5022,
-    "attack": 810,
-    "critRate": 23,
-    "critDamage": 3,
+    "hp": 3196,
+    "attack": 190,
+    "critRate": 19.2,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

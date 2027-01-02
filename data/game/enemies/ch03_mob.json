@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Reef Marauder"
   },
   "description": "Chapter 3 campaign enemy.",
-  "assetVariantId": "u1138h-james",
+  "assetVariantId": "u91021-liam",
   "stats": {
-    "hp": 1053,
-    "attack": 113,
-    "critRate": 7.4,
-    "critDamage": 3,
+    "hp": 884,
+    "attack": 95,
+    "critRate": 6.4,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

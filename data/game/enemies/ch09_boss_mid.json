@@ -8,12 +8,12 @@
     "jp": "星界の裂け目 · Astral Keeper"
   },
   "description": "Chapter guardian of Astral Rift.",
-  "assetVariantId": "u2032h-jessica",
+  "assetVariantId": "u91050-eva",
   "stats": {
-    "hp": 7830,
-    "attack": 1462,
-    "critRate": 32,
-    "critDamage": 3,
+    "hp": 4026,
+    "attack": 293,
+    "critRate": 19.8,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

@@ -8,12 +8,12 @@
     "jp": "蝕の玉座 · Eclipse Wraith"
   },
   "description": "Chapter 10 campaign enemy.",
-  "assetVariantId": "u91028-paul",
+  "assetVariantId": "u91084-ade",
   "stats": {
-    "hp": 2274,
-    "attack": 303,
-    "critRate": 10.799999999999999,
-    "critDamage": 3,
+    "hp": 1572,
+    "attack": 210,
+    "critRate": 6.3,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

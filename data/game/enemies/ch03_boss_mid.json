@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Abyss Guard"
   },
   "description": "Chapter guardian of Sunken Kingdom.",
-  "assetVariantId": "u1137h-cony",
+  "assetVariantId": "u91044-akira",
   "stats": {
-    "hp": 3645,
-    "attack": 680,
-    "critRate": 23,
-    "critDamage": 3,
+    "hp": 2244,
+    "attack": 163,
+    "critRate": 16.2,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

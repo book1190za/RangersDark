@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "id": "u91017-jane",
-  "name": "u91017-jane",
+  "name": "jane",
   "form": "body",
   "fps": 30,
   "element": "fire",
@@ -9,8 +9,8 @@
   "role": "tank",
   "anchors": {
     "ground": {
-      "x": 64.2,
-      "y": 86.5
+      "x": 50,
+      "y": 70.1
     },
     "hitPoint": {
       "x": 0,
@@ -34,12 +34,12 @@
       "castPre": null,
       "cast": "attack_ready",
       "release": "attack",
-      "releaseFrame": 14,
+      "releaseFrame": 6,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
       "approach": {
-        "enabled": false,
+        "enabled": true,
         "stopOffset": {
           "x": -140,
           "y": 0
@@ -66,12 +66,12 @@
       "castPre": null,
       "cast": "s_attack_ready",
       "release": "s_attack",
-      "releaseFrame": 17,
+      "releaseFrame": 13,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
       "approach": {
-        "enabled": false,
+        "enabled": true,
         "stopOffset": {
           "x": -140,
           "y": 0
@@ -98,7 +98,7 @@
       "castPre": null,
       "cast": "s2_attack_ready",
       "release": "s2_attack",
-      "releaseFrame": 37,
+      "releaseFrame": 4,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -171,5 +171,10 @@
       ]
     }
   },
-  "approved": true
+  "approved": false,
+  "face": {
+    "x": 48,
+    "y": 52
+  },
+  "enemyOnly": true
 }

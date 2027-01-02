@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Mossfang"
   },
   "description": "Chapter 1 campaign enemy.",
-  "assetVariantId": "u2034h-sally",
+  "assetVariantId": "u91006-izac",
   "stats": {
     "hp": 1000,
     "attack": 25,
     "critRate": 8,
-    "critDamage": 1.8,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

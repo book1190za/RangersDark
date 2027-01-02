@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Tide Siren"
   },
   "description": "Chapter 3 campaign enemy.",
-  "assetVariantId": "u2034h-sally",
+  "assetVariantId": "u91020-rio",
   "stats": {
-    "hp": 972,
-    "attack": 130,
-    "critRate": 2.4,
-    "critDamage": 3,
+    "hp": 816,
+    "attack": 109,
+    "critRate": 1.4,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

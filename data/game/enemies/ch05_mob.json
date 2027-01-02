@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Rot Walker"
   },
   "description": "Chapter 5 campaign enemy.",
-  "assetVariantId": "u91005-nut",
+  "assetVariantId": "u91034-yena",
   "stats": {
-    "hp": 1456,
-    "attack": 157,
-    "critRate": 9.8,
-    "critDamage": 3,
+    "hp": 1118,
+    "attack": 120,
+    "critRate": 7.8,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

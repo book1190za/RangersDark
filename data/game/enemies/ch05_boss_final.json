@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Cursed Wastes. Uses dedicated enemy-only boss asset u91082-death; never reuses a playable Ranger.",
   "assetVariantId": "u91082-death",
   "stats": {
-    "hp": 6944,
-    "attack": 1120,
-    "critRate": 26,
-    "critDamage": 3,
+    "hp": 4042,
+    "attack": 241,
+    "critRate": 20.4,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_karate_chichi",
+  "names": {
+    "en": "Karate CHICHI",
+    "th": "ชิชินักคาราเต้",
+    "zh": "武術家琪琪",
+    "jp": "武術家琪琪"
+  },
+  "description": "Normal Gacha LINE Ranger. Original character sprite, animation, and source-documented skill mechanics."
+}

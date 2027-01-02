@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "id": "u91003-bomby",
-  "name": "u91003-bomby",
+  "name": "bomby",
   "form": "body",
   "fps": 30,
   "element": "fire",
@@ -34,7 +34,7 @@
       "castPre": null,
       "cast": "attack_ready",
       "release": "attack",
-      "releaseFrame": 18,
+      "releaseFrame": 11,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -66,7 +66,7 @@
       "castPre": null,
       "cast": "s_attack_ready",
       "release": "s_attack",
-      "releaseFrame": 18,
+      "releaseFrame": 11,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -96,9 +96,9 @@
     },
     "skill2": {
       "castPre": null,
-      "cast": null,
-      "release": "idle",
-      "releaseFrame": 0,
+      "cast": "s_attack_ready",
+      "release": "s_attack",
+      "releaseFrame": 11,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -171,9 +171,10 @@
       ]
     }
   },
-  "approved": true,
+  "approved": false,
   "face": {
     "x": 48,
     "y": 52
-  }
+  },
+  "enemyOnly": true
 }

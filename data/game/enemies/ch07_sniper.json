@@ -8,12 +8,12 @@
     "jp": "緑の深淵 · Spore Hunter"
   },
   "description": "Chapter 7 campaign enemy.",
-  "assetVariantId": "u1138h-james",
+  "assetVariantId": "u91053-guru",
   "stats": {
-    "hp": 1716,
-    "attack": 229,
-    "critRate": 7.199999999999999,
-    "critDamage": 3,
+    "hp": 1248,
+    "attack": 166,
+    "critRate": 4.199999999999999,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "id": "u91005-nut",
-  "name": "u91005-nut",
+  "name": "nut",
   "form": "body",
   "fps": 30,
   "element": "wood",
@@ -9,8 +9,8 @@
   "role": "shooter",
   "anchors": {
     "ground": {
-      "x": 49.8,
-      "y": 55.1
+      "x": 50,
+      "y": 70.1
     },
     "hitPoint": {
       "x": 0,
@@ -34,12 +34,12 @@
       "castPre": null,
       "cast": "attack_ready",
       "release": "attack",
-      "releaseFrame": 11,
+      "releaseFrame": 12,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
       "approach": {
-        "enabled": false,
+        "enabled": true,
         "stopOffset": {
           "x": -140,
           "y": 0
@@ -60,21 +60,13 @@
         "x": 0,
         "y": 0
       },
-      "projectile": {
-        "asset": "bul",
-        "mode": "flight",
-        "path": "straight",
-        "arcHeight": null,
-        "speed": 3685,
-        "rotate": "none",
-        "fitFlight": false
-      }
+      "projectile": null
     },
     "skill1": {
       "castPre": null,
       "cast": "s_attack_ready",
       "release": "s_attack",
-      "releaseFrame": 16,
+      "releaseFrame": 12,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -104,9 +96,9 @@
     },
     "skill2": {
       "castPre": null,
-      "cast": null,
-      "release": "idle",
-      "releaseFrame": 0,
+      "cast": "s_attack_ready",
+      "release": "s_attack",
+      "releaseFrame": 12,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -157,7 +149,7 @@
       "effects": [
         {
           "type": "damage",
-          "pct": 320,
+          "pct": 300,
           "pierce": 0
         }
       ]
@@ -169,16 +161,20 @@
       "effects": [
         {
           "type": "damage",
-          "pct": 210,
+          "pct": 200,
           "pierce": 0
         },
         {
-          "type": "evadeDown",
-          "pct": 20,
-          "turns": 2
+          "type": "stun",
+          "turns": 1
         }
       ]
     }
   },
-  "approved": true
+  "approved": false,
+  "face": {
+    "x": 48,
+    "y": 52
+  },
+  "enemyOnly": true
 }

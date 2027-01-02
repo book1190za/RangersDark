@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Reef Marauder"
   },
   "description": "Chapter 3 campaign enemy.",
-  "assetVariantId": "u91022-thor",
+  "assetVariantId": "u91018-aron",
   "stats": {
-    "hp": 1620,
-    "attack": 41,
-    "critRate": 10.4,
-    "critDamage": 1.8,
+    "hp": 1360,
+    "attack": 34,
+    "critRate": 9.4,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

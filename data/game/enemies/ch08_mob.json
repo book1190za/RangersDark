@@ -8,12 +8,12 @@
     "jp": "紅き月 · Bloodbound"
   },
   "description": "Chapter 8 campaign enemy.",
-  "assetVariantId": "u2032h-jessica",
+  "assetVariantId": "u91065-dunce",
   "stats": {
-    "hp": 2061,
-    "attack": 222,
-    "critRate": 13.4,
-    "critDamage": 3,
+    "hp": 1469,
+    "attack": 158,
+    "critRate": 9.899999999999999,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

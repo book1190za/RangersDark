@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_biker_gang_xan",
+  "characterId": "regular_biker_gang_xan",
+  "assetVariantId": "u012e-xan",
+  "role": "Fighter",
+  "names": {
+    "en": "Biker gang Xan",
+    "th": "แซนแก๊งมอเตอร์ไซค์",
+    "zh": "暴走族森",
+    "jp": "暴走族森"
+  },
+  "stats": {
+    "hp": 1802,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Tornado Attack",
+    "description": "สร้างความเสียหายให้ศัตรูภายในระยะที่กำหนด ด้วยพลังทอร์นาโดที่ฝึกฝนด้วยตนเอง\\n\\n* พลังโจมตี x 450% ทำลายพื้นที่",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 450,
+        "targetSide": "enemy"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk04",
+      "name": {
+        "en": "Tornado Attack",
+        "th": "พายุทอร์นาโด",
+        "zh": "龍捲風攻擊"
+      },
+      "cooldownSec": 4,
+      "probability": 0.2800000011920929,
+      "range": 240,
+      "description": {
+        "en": "Damages enemies within a certain range with powerful Tornado Shot trained by himself.\\n\\n*  ATK × 450% Area Damage",
+        "th": "สร้างความเสียหายให้ศัตรูภายในระยะที่กำหนด ด้วยพลังทอร์นาโดที่ฝึกฝนด้วยตนเอง\\n\\n* พลังโจมตี x 450% ทำลายพื้นที่",
+        "zh": "用長期修煉學成的龍捲風攻擊區域內敵人。\\n\\n* 攻擊力 × 450% 範圍傷害"
+      },
+      "raw": {
+        "skillCode": "sk04",
+        "skillType": "DMG",
+        "skillTargetConditionType": null,
+        "targetType": "SEARCH",
+        "range": 240,
+        "nameCode": "sk04_nm",
+        "descriptionCode": "sk04_desc",
+        "factorType": "ATTACK",
+        "factorApplyType": "MUL",
+        "factor": 4.5,
+        "subFactorType": "NONE",
+        "subFactorApplyType": "MUL",
+        "subFactor": 0,
+        "buffFactorType": "NONE",
+        "probability": 0.2800000011920929,
+        "subSkills": [],
+        "iconResourcePath": "skill_icon_tornado.png",
+        "skillDelayTime": 4
+      }
+    },
+    "icon": "rangers/u012e-xan/icons/skill_icon_tornado.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

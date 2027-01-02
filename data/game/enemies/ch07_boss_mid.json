@@ -8,12 +8,12 @@
     "jp": "緑の深淵 · Bloom Witch"
   },
   "description": "Chapter guardian of Verdant Abyss.",
-  "assetVariantId": "u91003-bomby",
+  "assetVariantId": "u91024-rudy",
   "stats": {
-    "hp": 6435,
-    "attack": 1201,
-    "critRate": 29,
-    "critDamage": 3,
+    "hp": 3432,
+    "attack": 250,
+    "critRate": 18.6,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

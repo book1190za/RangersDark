@@ -8,12 +8,12 @@
     "jp": "氷結の峰 · Frost Brute"
   },
   "description": "Chapter 4 campaign enemy.",
-  "assetVariantId": "u1134h-brown",
+  "assetVariantId": "u91032-kaldi",
   "stats": {
-    "hp": 1930,
-    "attack": 48,
-    "critRate": 11.6,
-    "critDamage": 1.8,
+    "hp": 1540,
+    "attack": 39,
+    "critRate": 10.1,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

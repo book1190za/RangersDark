@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Grove Warden"
   },
   "description": "Chapter guardian of Whispering Woods.",
-  "assetVariantId": "u91017-jane",
+  "assetVariantId": "u91077-kingking",
   "stats": {
-    "hp": 2250,
-    "attack": 420,
-    "critRate": 20,
-    "critDamage": 3,
+    "hp": 1650,
+    "attack": 120,
+    "critRate": 15,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

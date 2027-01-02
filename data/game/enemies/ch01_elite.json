@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Root Stalker"
   },
   "description": "Chapter 1 campaign enemy.",
-  "assetVariantId": "u91030-baal",
+  "assetVariantId": "u91004-nikita",
   "stats": {
-    "hp": 1138,
-    "attack": 88,
+    "hp": 975,
+    "attack": 77,
     "critRate": 5,
-    "critDamage": 3,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

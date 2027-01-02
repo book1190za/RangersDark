@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "status": "playable",
+  "source": "LINE Rangers Normal Gacha roster",
+  "generatedAt": "2027-01-02T03:56:06.695Z",
+  "count": 8,
+  "characters": [
+    {
+      "id": "u069e-duncan",
+      "characterId": "regular_hero_duncan",
+      "classId": "regular_hero_duncan",
+      "name": "Hero Duncan",
+      "element": "wood",
+      "role": "mage",
+      "grade": 5,
+      "skillCode": "sk03_duncan",
+      "skillName": "Slow"
+    },
+    {
+      "id": "u012e-xan",
+      "characterId": "regular_biker_gang_xan",
+      "classId": "regular_biker_gang_xan",
+      "name": "Biker gang Xan",
+      "element": "fire",
+      "role": "fighter",
+      "grade": 7,
+      "skillCode": "sk04",
+      "skillName": "Tornado Attack"
+    },
+    {
+      "id": "u105e-chichi",
+      "characterId": "regular_karate_chichi",
+      "classId": "regular_karate_chichi",
+      "name": "Karate CHICHI",
+      "element": "fire",
+      "role": "fighter",
+      "grade": 7,
+      "skillCode": "sk05_chichi",
+      "skillName": "Super Punch"
+    },
+    {
+      "id": "u111e-cherina",
+      "characterId": "regular_ice_cherina",
+      "classId": "regular_ice_cherina",
+      "name": "Ice CHERINA",
+      "element": "water",
+      "role": "mage",
+      "grade": 7,
+      "skillCode": "sk15_cherina",
+      "skillName": "Fighting Spirit"
+    },
+    {
+      "id": "u103e-dwight",
+      "characterId": "regular_freelancer_dwight",
+      "classId": "regular_freelancer_dwight",
+      "name": "Freelancer Dwight",
+      "element": "wood",
+      "role": "support",
+      "grade": 7,
+      "skillCode": "sk30_dwight",
+      "skillName": "First Aid"
+    },
+    {
+      "id": "u099e-alice",
+      "characterId": "regular_rocker_alice",
+      "classId": "regular_rocker_alice",
+      "name": "Rocker ALICE",
+      "element": "fire",
+      "role": "mage",
+      "grade": 7,
+      "skillCode": "sk21_alice",
+      "skillName": "Magic Bombs"
+    },
+    {
+      "id": "u178e-luke",
+      "characterId": "regular_archangel_luke",
+      "classId": "regular_archangel_luke",
+      "name": "Archangel Luke",
+      "element": "water",
+      "role": "mage",
+      "grade": 7,
+      "skillCode": "sk09_luke",
+      "skillName": "Electric Shock"
+    },
+    {
+      "id": "u184e-bernard",
+      "characterId": "regular_lifeguard_bernard",
+      "classId": "regular_lifeguard_bernard",
+      "name": "Lifeguard Bernard",
+      "element": "water",
+      "role": "fighter",
+      "grade": 7,
+      "skillCode": "sk12_bernard",
+      "skillName": "Uppercut"
+    }
+  ]
+}

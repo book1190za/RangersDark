@@ -26,38 +26,33 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Zero Gravity",
-    "description": "ทำให้หินบนพื้นลอยขึ้นแล้วปล่อยให้ร่วงใส่ศัตรู\nสร้างผลลัพธ์ด้านลบให้ศัตรูบนพื้น\n\n*ยกเลิกทักษะอมตะของศัตรู\n*โจมตีทำให้ศัตรูกระเด็นถอยหลัง\n*สร้างความเสียหาย 6000% ของพลังโจมตีลงในพื้นที่",
+    "name": "無重力",
+    "description": "讓地上的石塊浮起並砸向敵人。\n對地面的敵人產生負面效果。\\n\\n*解除敵人的無敵技能 \\n*產生擊退效果 \\n*攻擊力×6000%的範圍傷害 ",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
-    "animation": "skill1",
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "hsk1658_ur",
-      "name": {
-        "en": "Zero Gravity",
-        "th": "ซีโร่ กราวิตี้",
-        "zh": "無重力"
-      },
-      "cooldownSec": 9,
-      "probability": 0.4,
-      "range": 999,
-      "description": {
-        "en": "Floats stones up from the ground\nand drops them on enemies.\nBad effects on ground enemies.\n\n*Cancels enemy invincibility skills\n*Enemy knockback\n*ATK x 6000% Area Damage",
-        "th": "ทำให้หินบนพื้นลอยขึ้นแล้วปล่อยให้ร่วงใส่ศัตรู\nสร้างผลลัพธ์ด้านลบให้ศัตรูบนพื้น\n\n*ยกเลิกทักษะอมตะของศัตรู\n*โจมตีทำให้ศัตรูกระเด็นถอยหลัง\n*สร้างความเสียหาย 6000% ของพลังโจมตีลงในพื้นที่",
-        "zh": "讓地上的石塊浮起並砸向敵人。\n對地面的敵人產生負面效果。\n\n*解除敵人的無敵技能\n*產生擊退效果\n*攻擊力×6000%的範圍傷害"
+    "effects": [
+      {
+        "type": "damage",
+        "value": 140,
+        "hits": 1
       }
-    }
+    ],
+    "animation": "skill1"
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Grove Warden"
   },
   "description": "Chapter 1 campaign enemy.",
-  "assetVariantId": "u1136h-moon",
+  "assetVariantId": "u91001-grey",
   "stats": {
     "hp": 1200,
     "attack": 30,
     "critRate": 0,
-    "critDamage": 3,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

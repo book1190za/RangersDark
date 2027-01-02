@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Aerial Lancer"
   },
   "description": "Chapter 6 campaign enemy.",
-  "assetVariantId": "u91003-bomby",
+  "assetVariantId": "u91042-poppi",
   "stats": {
-    "hp": 2901,
-    "attack": 223,
-    "critRate": 11,
-    "critDamage": 3,
+    "hp": 1853,
+    "attack": 146,
+    "critRate": 8.5,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

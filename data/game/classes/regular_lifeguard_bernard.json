@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_lifeguard_bernard",
+  "characterId": "regular_lifeguard_bernard",
+  "assetVariantId": "u184e-bernard",
+  "role": "Fighter",
+  "names": {
+    "en": "Lifeguard Bernard",
+    "th": "เบอร์นาร์ดไลฟ์การ์ด",
+    "zh": "救生員柏納",
+    "jp": "救生員柏納"
+  },
+  "stats": {
+    "hp": 1799,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Uppercut",
+    "description": "สร้างความเสียหายให้แก่ศัตรู ด้วยการปล่อยอัปเปอร์คัทอันทรงพลังภายในพื้นที่ที่กำหนด\\n\\n* พลังโจมตี × ระยะโจมตี 360%",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 360,
+        "targetSide": "enemy"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk12_bernard",
+      "name": {
+        "en": "Uppercut",
+        "th": "อัปเปอร์คัท",
+        "zh": "上鉤拳"
+      },
+      "cooldownSec": 4,
+      "probability": 0.25999999046325684,
+      "range": 120,
+      "description": {
+        "en": "Greatly damages enemies within a certain area with powerful uppercut.\\n\\n* ATK × 360% Area Damage",
+        "th": "สร้างความเสียหายให้แก่ศัตรู ด้วยการปล่อยอัปเปอร์คัทอันทรงพลังภายในพื้นที่ที่กำหนด\\n\\n* พลังโจมตี × ระยะโจมตี 360%",
+        "zh": "對特定範圍內的敵人發出上鉤拳造成傷害。\\n\\n*攻擊力×360%範圍傷害"
+      },
+      "raw": {
+        "skillCode": "sk12_bernard",
+        "skillType": "DMG",
+        "skillTargetConditionType": null,
+        "targetType": "SEARCH",
+        "range": 120,
+        "nameCode": "sk12_bernard_nm",
+        "descriptionCode": "sk12_bernard_desc",
+        "factorType": "ATTACK",
+        "factorApplyType": "MUL",
+        "factor": 3.5999999046325684,
+        "subFactorType": "NONE",
+        "subFactorApplyType": "MUL",
+        "subFactor": 0,
+        "buffFactorType": "NONE",
+        "probability": 0.25999999046325684,
+        "subSkills": [],
+        "iconResourcePath": "skill_icon_uppercut.png",
+        "skillDelayTime": 4
+      }
+    },
+    "icon": "rangers/u184e-bernard/icons/skill_icon_uppercut.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

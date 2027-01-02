@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Tide Siren"
   },
   "description": "Chapter 3 campaign enemy.",
-  "assetVariantId": "u1090h-boss",
+  "assetVariantId": "u91019-dave",
   "stats": {
-    "hp": 1843,
-    "attack": 142,
-    "critRate": 7.4,
-    "critDamage": 3,
+    "hp": 1326,
+    "attack": 105,
+    "critRate": 6.4,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

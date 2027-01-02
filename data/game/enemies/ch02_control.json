@@ -8,12 +8,12 @@
     "jp": "残り火の峡谷 · Magma Tyrant"
   },
   "description": "Chapter 2 campaign enemy.",
-  "assetVariantId": "u91017-jane",
+  "assetVariantId": "u91007-abby",
   "stats": {
-    "hp": 1310,
-    "attack": 39,
-    "critRate": 1.2,
-    "critDamage": 3,
+    "hp": 1180,
+    "attack": 35,
+    "critRate": 0.7,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

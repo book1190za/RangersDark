@@ -8,12 +8,12 @@
     "jp": "星界の裂け目 · Void Drifter"
   },
   "description": "Chapter 9 campaign enemy.",
-  "assetVariantId": "u91030-baal",
+  "assetVariantId": "u91071-ryo",
   "stats": {
-    "hp": 2262,
-    "attack": 244,
-    "critRate": 14.6,
-    "critDamage": 3,
+    "hp": 1586,
+    "attack": 171,
+    "critRate": 10.6,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

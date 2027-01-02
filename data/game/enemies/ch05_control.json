@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Carrion Overlord"
   },
   "description": "Chapter 5 campaign enemy.",
-  "assetVariantId": "u1136h-moon",
+  "assetVariantId": "u91029-croc",
   "stats": {
-    "hp": 2240,
-    "attack": 67,
-    "critRate": 4.8,
-    "critDamage": 3,
+    "hp": 1720,
+    "attack": 52,
+    "critRate": 2.8,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

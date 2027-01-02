@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Aerial Lancer"
   },
   "description": "Chapter 6 campaign enemy.",
-  "assetVariantId": "u1134h-brown",
+  "assetVariantId": "u91047-mabebe",
   "stats": {
-    "hp": 1530,
-    "attack": 204,
-    "critRate": 6,
-    "critDamage": 3,
+    "hp": 1140,
+    "attack": 152,
+    "critRate": 3.5,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

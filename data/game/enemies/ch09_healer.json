@@ -8,12 +8,12 @@
     "jp": "星界の裂け目 · Astral Keeper"
   },
   "description": "Chapter 9 campaign enemy.",
-  "assetVariantId": "u91022-thor",
+  "assetVariantId": "u91072-amber",
   "stats": {
-    "hp": 4176,
-    "attack": 104,
-    "critRate": 9.6,
-    "critDamage": 3,
+    "hp": 2928,
+    "attack": 73,
+    "critRate": 5.6,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

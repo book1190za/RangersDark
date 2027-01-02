@@ -8,12 +8,12 @@
     "jp": "紅き月 · Moon Stalker"
   },
   "description": "Chapter 8 campaign enemy.",
-  "assetVariantId": "u1134h-brown",
+  "assetVariantId": "u91054-judy",
   "stats": {
-    "hp": 3606,
-    "attack": 277,
-    "critRate": 13.4,
-    "critDamage": 3,
+    "hp": 2203,
+    "attack": 174,
+    "critRate": 9.899999999999999,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

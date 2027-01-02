@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Skyforge Citadel.",
   "assetVariantId": "u91030-baal",
   "stats": {
-    "hp": 7905,
-    "attack": 1275,
-    "critRate": 27.5,
-    "critDamage": 3,
+    "hp": 4465,
+    "attack": 266,
+    "critRate": 21,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

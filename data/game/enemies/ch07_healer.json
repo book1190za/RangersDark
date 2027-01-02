@@ -8,12 +8,12 @@
     "jp": "緑の深淵 · Bloom Witch"
   },
   "description": "Chapter 7 campaign enemy.",
-  "assetVariantId": "u2034h-sally",
+  "assetVariantId": "u91051-kyubae",
   "stats": {
-    "hp": 3432,
-    "attack": 86,
-    "critRate": 7.199999999999999,
-    "critDamage": 3,
+    "hp": 2496,
+    "attack": 62,
+    "critRate": 4.199999999999999,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

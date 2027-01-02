@@ -8,12 +8,12 @@
     "jp": "星界の裂け目 · Void Drifter"
   },
   "description": "Chapter 9 campaign enemy.",
-  "assetVariantId": "u1136h-moon",
+  "assetVariantId": "u91076-spade",
   "stats": {
-    "hp": 3480,
-    "attack": 87,
-    "critRate": 17.6,
-    "critDamage": 1.8,
+    "hp": 2440,
+    "attack": 61,
+    "critRate": 13.6,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Leviathan King"
   },
   "description": "Chapter 3 campaign enemy.",
-  "assetVariantId": "u91005-nut",
+  "assetVariantId": "u91016-obed",
   "stats": {
-    "hp": 1620,
-    "attack": 49,
-    "critRate": 2.4,
-    "critDamage": 3,
+    "hp": 1360,
+    "attack": 41,
+    "critRate": 1.4,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

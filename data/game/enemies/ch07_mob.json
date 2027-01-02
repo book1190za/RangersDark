@@ -8,12 +8,12 @@
     "jp": "緑の深淵 · Thorn Reaper"
   },
   "description": "Chapter 7 campaign enemy.",
-  "assetVariantId": "u1136h-moon",
+  "assetVariantId": "u91048-sena",
   "stats": {
-    "hp": 1859,
-    "attack": 200,
-    "critRate": 12.2,
-    "critDamage": 3,
+    "hp": 1352,
+    "attack": 146,
+    "critRate": 9.2,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

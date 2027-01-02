@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_snow",
+  "names": {
+    "zh": "雪ミク",
+    "en": "Snow Miku",
+    "th": "สโนว์มิกุ",
+    "jp": "雪ミク"
+  },
+  "description": "Official LINE Rangers collaboration character. Original sprite and animation assets are imported from the catalogued game unit."
+}

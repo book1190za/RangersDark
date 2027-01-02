@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_hero_duncan",
+  "characterId": "regular_hero_duncan",
+  "assetVariantId": "u069e-duncan",
+  "role": "Mage",
+  "names": {
+    "en": "Hero Duncan",
+    "th": "ฮีโร่ดันแคน",
+    "zh": "英雄鄧肯",
+    "jp": "英雄鄧肯"
+  },
+  "stats": {
+    "hp": 1783,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Slow",
+    "description": "ใช้เวทมนตร์ควบคุมเวลา ทำให้ความเร็วในการเคลื่อนที่และโจมตีของศัตรูลดลง\\n\\n* ลดความเร็วของศัตรู 80% (8 วิ)\\n* ลดความเร็วการโจมตี 80% (8 วิ)",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "speedDown",
+        "value": 80,
+        "duration": 8,
+        "targetSide": "enemy"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk03_duncan",
+      "name": {
+        "en": "Slow",
+        "th": "สโลว์",
+        "zh": "緩速"
+      },
+      "cooldownSec": 9,
+      "probability": 0.4099999964237213,
+      "range": 30,
+      "description": {
+        "en": "Decreases enemy's move and attack speed for a set time by using time control magic.\\n\\n* Enemy Move Speed 80% Down,\\n  Attack Speed 80% Down (8 sec)",
+        "th": "ใช้เวทมนตร์ควบคุมเวลา ทำให้ความเร็วในการเคลื่อนที่และโจมตีของศัตรูลดลง\\n\\n* ลดความเร็วของศัตรู 80% (8 วิ)\\n* ลดความเร็วการโจมตี 80% (8 วิ)",
+        "zh": "用時光倒流魔法使敵方在一段時間內移動與攻擊速度變慢。\\n\\n* 敵人移動速度-80% (8秒)\\n* 敵人攻擊速度-80% (8秒)"
+      },
+      "raw": {
+        "skillCode": "sk03_duncan",
+        "skillType": "DEBUFF",
+        "skillTargetConditionType": null,
+        "targetType": "SEARCH",
+        "range": 30,
+        "nameCode": "sk03_duncan_nm",
+        "descriptionCode": "sk03_duncan_desc",
+        "factorType": "FIXED",
+        "factorApplyType": "ADD",
+        "factor": 0.20000000298023224,
+        "subFactorType": "FIXED",
+        "subFactorApplyType": "ADD",
+        "subFactor": 8,
+        "buffFactorType": "SPEED",
+        "probability": 0.4099999964237213,
+        "subSkills": [
+          {
+            "skillCode": "sk101",
+            "skillType": "DEBUFF",
+            "skillTargetConditionType": null,
+            "targetType": "SEARCH",
+            "range": 0,
+            "nameCode": "sk03_duncan_nm",
+            "descriptionCode": "sk03_desc",
+            "factorType": "FIXED",
+            "factorApplyType": "ADD",
+            "factor": 0.20000000298023224,
+            "subFactorType": "FIXED",
+            "subFactorApplyType": "ADD",
+            "subFactor": 8,
+            "buffFactorType": "ATKSPD",
+            "probability": 0.4099999964237213,
+            "subSkills": null,
+            "iconResourcePath": "",
+            "skillDelayTime": 4
+          }
+        ],
+        "iconResourcePath": "skill_icon_slow.png",
+        "skillDelayTime": 9
+      }
+    },
+    "icon": "rangers/u069e-duncan/icons/skill_icon_slow.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

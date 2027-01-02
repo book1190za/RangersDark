@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_rocker_alice",
+  "characterId": "regular_rocker_alice",
+  "assetVariantId": "u099e-alice",
+  "role": "Mage",
+  "names": {
+    "en": "Rocker ALICE",
+    "th": "อลิซร็อกเกอร์",
+    "zh": "搖滾歌手艾莉絲",
+    "jp": "搖滾歌手艾莉絲"
+  },
+  "stats": {
+    "hp": 1843,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Magic Bombs",
+    "description": "สร้างระเบิดเวทมนตร์ ทำให้ศัตรูได้รับความเสียหายอย่างต่อเนื่อง ในเวลาที่กำหนด\\n\\n* พลังโจมตี x 200% ทำลายพื้นที่ต่อวินาที (16 วิ)",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damageOverTime",
+        "value": 200,
+        "duration": 16,
+        "targetSide": "enemy"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk21_alice",
+      "name": {
+        "en": "Magic Bombs",
+        "th": "ระเบิดเวทมนตร์",
+        "zh": "魔法爆發"
+      },
+      "cooldownSec": 4,
+      "probability": 0.18000000715255737,
+      "range": 200,
+      "description": {
+        "en": "Detonates a stream of magic bombs, causing continuous damages to multiple enemies for a certain period of time. \\n\\n* ATK × 200% Area Damage per sec (16 sec)",
+        "th": "สร้างระเบิดเวทมนตร์ ทำให้ศัตรูได้รับความเสียหายอย่างต่อเนื่อง ในเวลาที่กำหนด\\n\\n* พลังโจมตี x 200% ทำลายพื้นที่ต่อวินาที (16 วิ)",
+        "zh": "持續對多數敵人使用爆炸魔法，一定時間內造成持續傷害。\\n\\n* 每秒攻擊力  × 200% 範圍傷害(16秒)"
+      },
+      "raw": {
+        "skillCode": "sk21_alice",
+        "skillType": "DOT",
+        "skillTargetConditionType": null,
+        "targetType": "SEARCH",
+        "range": 200,
+        "nameCode": "sk21_alice_nm",
+        "descriptionCode": "sk21_alice_desc",
+        "factorType": "ATTACK",
+        "factorApplyType": "MUL",
+        "factor": 2,
+        "subFactorType": "GRADE",
+        "subFactorApplyType": "ADD",
+        "subFactor": 9,
+        "buffFactorType": "NONE",
+        "probability": 0.18000000715255737,
+        "subSkills": [],
+        "iconResourcePath": "skill_icon_explosion_magic.png",
+        "skillDelayTime": 4
+      }
+    },
+    "icon": "rangers/u099e-alice/icons/skill_icon_explosion_magic.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

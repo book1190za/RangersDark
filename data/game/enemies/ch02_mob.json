@@ -8,12 +8,12 @@
     "jp": "残り火の峡谷 · Ash Raider"
   },
   "description": "Chapter 2 campaign enemy.",
-  "assetVariantId": "u1134h-brown",
+  "assetVariantId": "u91012-hajard",
   "stats": {
-    "hp": 852,
-    "attack": 92,
-    "critRate": 6.2,
-    "critDamage": 3,
+    "hp": 767,
+    "attack": 83,
+    "critRate": 5.7,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {
