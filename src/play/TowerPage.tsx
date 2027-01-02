@@ -17,7 +17,7 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
     finally { setLoading(false) }
   }
   useEffect(() => { void refresh() }, [])
-  const chooseFloor = (floor: number, resume?: { requestId: string; team: StageTeamSlot[] }) => {
+  const chooseFloor = (floor: number, resume?: { requestId: string; team: TowerServerTeamSlot[] }) => {
     if (starting || loading || floor !== (snapshot?.highest_floor ?? 0) + 1 || cleared.has(floor)) return
     setStarting(true)
     const active = snapshot?.active_battle?.floor === floor ? { requestId: snapshot.active_battle.request_id, team: snapshot.active_battle.team } : undefined
