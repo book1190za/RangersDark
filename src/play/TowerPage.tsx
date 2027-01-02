@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { syncPlayerTower, type TowerSync } from './stageBattleApi'
+import { syncPlayerTower, type TowerSync, type StageTeamSlot } from './stageBattleApi'
 import { TOWER_ZONES, towerFloorLabel, towerRewardForFloor } from './towerCatalog'
 import './tower.css'
 
-export default function TowerPage({ onBack, onStart }: { onBack: () => void; onStart: (floor: number) => void }) {
+export default function TowerPage({ onBack, onStart }: { onBack: () => void; onStart: (floor: number, resume?: { requestId: string; team: StageTeamSlot[] }) => void }) {
   const [snapshot, setSnapshot] = useState<TowerSync | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -17,10 +17,11 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
     finally { setLoading(false) }
   }
   useEffect(() => { void refresh() }, [])
-  const chooseFloor = (floor: number) => {
+  const chooseFloor = (floor: number, resume?: { requestId: string; team: StageTeamSlot[] }) => {
     if (starting || loading || floor !== (snapshot?.highest_floor ?? 0) + 1 || cleared.has(floor)) return
     setStarting(true)
-    onStart(floor)
+    const active = snapshot?.active_battle?.floor === floor ? { requestId: snapshot.active_battle.request_id, team: snapshot.active_battle.team } : undefined
+    onStart(floor, resume ?? active)
   }
   const activeFloor = snapshot?.active_battle?.floor ?? null
   return <main className="rd-tower-page">
@@ -37,7 +38,7 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
     </header>
     {loading && <div className="rd-tower-state" role="status">กำลังโหลดความคืบหน้าจากเซิร์ฟเวอร์…</div>}
     {error && <div className="rd-tower-error" role="alert"><span>{error}</span><button onClick={() => void refresh()}>ลองอีกครั้ง</button></div>}
-    {activeFloor && !loading && <div className="rd-tower-active"><div><b>มีการต่อสู้ค้างอยู่ · ชั้น {activeFloor}</b><small>กลับไปเล่นรายการเดิมเพื่อไม่ให้คำขอซ้ำ</small></div><button onClick={() => chooseFloor(activeFloor)}>เล่นต่อ</button></div>}
+    {activeFloor && !loading && <div className="rd-tower-active"><div><b>มีการต่อสู้ค้างอยู่ · ชั้น {activeFloor}</b><small>กลับไปเล่นรายการเดิมเพื่อไม่ให้คำขอซ้ำ</small></div><button onClick={() => chooseFloor(activeFloor, snapshot?.active_battle ? { requestId: snapshot.active_battle.request_id, team: snapshot.active_battle.team } : undefined)}>เล่นต่อ</button></div>}
     <div className="rd-tower-zone-list">
       {TOWER_ZONES.map((zone, zoneIndex) => {
         const first = zoneIndex * 10 + 1
