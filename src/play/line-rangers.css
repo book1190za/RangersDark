@@ -6,3 +6,5 @@
 .ep-game-body:has(.lr-mode) > .ep-game-nav{display:none}
 .ep-game-content:has(.lr-mode){padding:0;min-width:0;overflow:hidden}
 .ep-game-body:has(.lr-mode){min-height:100dvh}
+
+.lr-economy .lr-missile{border-color:#a65d5d;background:linear-gradient(135deg,#713b47,#3c293c);color:#ffe1b5}.lr-economy .lr-missile:disabled{opacity:.55}
