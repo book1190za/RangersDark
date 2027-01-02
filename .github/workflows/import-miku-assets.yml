@@ -67,7 +67,8 @@ jobs:
           cp -a /tmp/miku-import/public/u423e-miku /tmp/miku-import/public/u423u-miku /tmp/miku-import/public/u424e-yukimiku public/rangers/
           cp /tmp/miku-import/characters/*.json data/game/characters/
           cp /tmp/miku-import/classes/*.json data/game/classes/
-      - name: Create imported asset pull request
+      - name: Create imported asset pull request (repository token may not create PRs)
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
