@@ -39,7 +39,7 @@ import TowerPage from './TowerPage'
 import { buildTowerFloor } from './towerCatalog'
 import { type RaidBoss } from './guildApi'
 import { heartbeatPlayerPresence, getOnlinePlayerCount, initializeServerProgress } from './account'
-import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, syncPlayerTower, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
+import { startPlayerStageBattle, finishPlayerStageBattle, failPlayerStageBattle, cancelPlayerStageBattle, startPlayerGuildRaidBattle, finishPlayerGuildRaidBattle, cancelPlayerGuildRaidBattle, startPlayerTowerBattle, finishPlayerTowerBattle, failPlayerTowerBattle, cancelPlayerTowerBattle, getPendingBattleRequest, clearPendingBattleRequestId, type StageBattleFinish, type StageWaveActionLog, type StageTeamSlot } from './stageBattleApi'
 import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLevel, equippedItems, applyServerCollection, applyServerGear } from './collection'
 import { syncPlayerGear } from './gearApi'
 import { effectiveStats } from '@/lib/gear'
@@ -626,7 +626,7 @@ function LangSwitch() {
 
 // ────────────────────────────────────────────────────────────
 
-function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, stageBattleId, raidBattleId, autoNextStage, onToggleAutoNextStage, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
+function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isGuildRaid, isTower, stageBattleId, raidBattleId, autoNextStage, onToggleAutoNextStage, onStageComplete, onStageFail, onRaidComplete, onBack, onRestart, onNext }: {
   formation: Formation
   kits: Map<string, RangerKit>
   seed: number
@@ -635,6 +635,7 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   stageDef: GameplayStage | null
   enemies: GameplayEnemy[]
   isGuildRaid: boolean
+  isTower: boolean
   stageBattleId: string | null
   raidBattleId: string | null
   autoNextStage: boolean
@@ -695,10 +696,10 @@ function BattleView({ formation, kits, seed, data, rules, stageDef, enemies, isG
   // When auto-next is enabled, each newly entered campaign stage starts in AUTO x2.
   // Do not affect guild raids or the completed result screen.
   useEffect(() => {
-    if (!autoNextStage || !stageDef || isGuildRaid || stageComplete) return
+    if (!autoNextStage || !stageDef || isGuildRaid || isTower || stageComplete) return
     setAuto(true)
     setSpeed(2)
-  }, [autoNextStage, stageDef?.id, isGuildRaid, stageComplete])
+  }, [autoNextStage, stageDef?.id, isGuildRaid, isTower, stageComplete])
   const [detailUid, setDetailUid] = useState<string | null>(null)
   const gestureRef = useRef<BattleGesture | null>(null)
   const longPressRef = useRef<number | null>(null)
