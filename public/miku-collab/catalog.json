@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "LINE Rangers Handbook original unit records and official LINE/SNOW MIKU collaboration announcements",
   "retrievedAt": "2027-01-02",
-  "status": "gameplay-integrated-pending-asset-import",
+  "status": "gameplay-integrated",
   "characters": [
     {
       "key": "hatsune-miku",
@@ -238,5 +238,6 @@
       }
     }
   ],
-  "sourceAssetsRepository": "https://github.com/mti0224/rangerbook_res"
+  "sourceAssetsRepository": "https://github.com/mti0224/rangerbook_res",
+  "importedAt": "2027-01-02T04:28:13.734Z"
 }
