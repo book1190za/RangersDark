@@ -474,7 +474,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
         first_clear: result.first_clear,
         rewards: result.rewards ? {
           gold: result.rewards.gold, gems: result.rewards.gems, account_exp: result.rewards.account_exp,
-          hero_exp_each: 0, drop_id: result.rewards.item_id, drop_amount: result.rewards.item_quantity,
+          hero_exp_each: result.rewards.hero_exp_each, drop_id: result.rewards.item_id, drop_amount: result.rewards.item_quantity,
         } : null,
         profile: result.profile,
         characters: result.characters,
