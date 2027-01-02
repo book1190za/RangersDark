@@ -74,7 +74,7 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
     return
    }
    if(tab==='collab'&&collabCharacters.length!==6){setNotice(lang==='th'?'ข้อมูลตัวละครคอลแลปยังโหลดไม่ครบทั้ง 6 ตัว จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้':'The full six-character collaboration pool is not ready. Summoning is paused to protect your rewards.');return}
-   if(tab==='ranger'&&summonCharacters.length!==11){setNotice(lang==='th'?'ข้อมูลตัวละครตู้ปกติยังโหลดไม่ครบ จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้':'The full normal banner roster is not loaded. Summoning is paused to protect your rewards.');return}
+   if(tab==='ranger'&&summonCharacters.length!==13){setNotice(lang==='th'?'ข้อมูลตัวละครตู้ปกติยังโหลดไม่ครบ จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้':'The full normal banner roster is not loaded. Summoning is paused to protect your rewards.');return}
    const response=tab==='collab'
     ?await summonServerCollabCharacters(count,crypto.randomUUID())
     :await summonServerCharacters(count,crypto.randomUUID())
