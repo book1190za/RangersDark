@@ -41,8 +41,8 @@ assert.ok(play.includes('effectiveStats({') && play.includes('heroLevel(collecti
 
 // Client battle and server replay must share the same per-level stat growth.
 assert.match(gear, /HERO_GROWTH\s*=\s*\(HERO_MAX_MUL - 1\) \/ \(HERO_MAX_LEVEL - 1\)/)
-assert.match(serverBattle, /effectiveStats\(base, level, gearItems\)/)
-assert.match(localBattle, /effectiveStats\(base, level, gearItems\)/)
+assert.match(serverBattle, /effectiveStats\(base, level, gearItems, heroElement\)/)
+assert.match(localBattle, /effectiveStats\(base, level, gearItems, heroElement\)/)
 const mul = level => 1 + (2 / 59) * (level - 1)
 const baseHp = 5000, baseAtk = 400, baseDef = 250
 assert.equal(mul(1), 1)
