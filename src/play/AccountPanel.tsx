@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { accountConfigured, completeAuthRedirect, exportLocalPlayerSave, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, signInAsGuest, type AccountSession } from './account'
+import { accountConfigured, completeAuthRedirect, exportLocalPlayerSave, sendPasswordReset, signIn, signOut, signUp, updatePassword, verifySession, initializeServerProgress, validateNewPassword, signInAsGuest, linkGuestAccount, setLinkedAccountPassword, type AccountSession } from './account'
 import './account.css'
 
-type Mode = 'login' | 'register' | 'reset' | 'update'
+type Mode = 'login' | 'register' | 'reset' | 'update' | 'link' | 'link-password'
 
 export default function AccountPanel({ required = false, onSessionChange }: { required?: boolean; onSessionChange?: (authenticated: boolean) => void }) {
   const [session, setSession] = useState<AccountSession | null>(null)
@@ -74,6 +74,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
         setServerProfileStatus('idle')
       }
       if (result.recovery) { setMode('update'); setOpen(true) }
+      if (result.emailChange && result.session && !result.session.user.is_anonymous) { setMode('link-password'); setOpen(true); setMessage('ยืนยันอีเมลแล้ว · ตั้งรหัสผ่านเพื่อให้กลับเข้าไอดีเดิมได้ทุกอุปกรณ์') }
     })()
     const refresh = window.setInterval(() => {
       void verifySession().then(next => {
@@ -89,7 +90,7 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (mode === 'register' || mode === 'update') {
+    if (mode === 'register' || mode === 'update' || mode === 'link' || mode === 'link-password') {
       const passwordError = validateNewPassword(password)
       if (passwordError) { setError(passwordError); setMessage(''); return }
     }
@@ -98,6 +99,26 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
       if (mode === 'reset') {
         await sendPasswordReset(email.trim())
         setMessage('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมลแล้ว กรุณาตรวจกล่องจดหมาย')
+      } else if (mode === 'link') {
+        const result = await linkGuestAccount(email.trim(), password)
+        setSession(result.session)
+        setPassword('')
+        if (result.confirmationRequired) {
+          setMode('login')
+          setMessage('ส่งอีเมลยืนยันการผูกบัญชีแล้ว กรุณากดลิงก์ในอีเมลบนอุปกรณ์นี้ จากนั้นตั้งรหัสผ่านให้เรียบร้อย · ข้อมูลเกมยังอยู่ใน Guest ID เดิม')
+        } else {
+          onSessionChange?.(true)
+          const serverReady = await bootstrapServerProfile()
+          setMode('login')
+          setMessage(serverReady ? 'ผูกบัญชีสำเร็จ · ใช้ไอดีเดิมและข้อมูลเกมเดิมได้แล้ว' : 'ผูกบัญชีสำเร็จ แต่โปรไฟล์เซิร์ฟเวอร์ยังไม่พร้อม กรุณาอย่าเริ่มเล่นจนกว่าจะเชื่อมต่อสำเร็จ')
+        }
+      } else if (mode === 'link-password') {
+        const next = await setLinkedAccountPassword(password)
+        setSession(next)
+        setPassword('')
+        setMode('login')
+        const serverReady = await bootstrapServerProfile()
+        setMessage(serverReady ? 'ผูกบัญชีสำเร็จ · ไอดีเดิมและข้อมูลเกมเดิมปลอดภัยแล้ว' : 'ตั้งรหัสผ่านสำเร็จ แต่โปรไฟล์เซิร์ฟเวอร์ยังไม่พร้อม')
       } else if (mode === 'update') {
         await updatePassword(password)
         setPassword('')
@@ -145,9 +166,9 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
     {open && <div className="rd-account-backdrop" role="presentation" onMouseDown={e => { if (!required && e.target === e.currentTarget) setOpen(false) }}>
       <section className="rd-account-dialog" role="dialog" aria-modal="true" aria-labelledby="rd-account-title">
         <div className="rd-account-kicker">RANGERS DARK · PLAYER ACCOUNT</div>
-        <h2 id="rd-account-title">{mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session?.user.is_anonymous ? 'บัญชี Guest ID' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
+        <h2 id="rd-account-title">{mode === 'link' ? 'ผูก Guest ID เป็นบัญชีถาวร' : mode === 'link-password' ? 'ตั้งรหัสผ่านบัญชีที่ผูกแล้ว' : mode === 'update' || mode === 'reset' ? 'ตั้งรหัสผ่านใหม่' : session?.user.is_anonymous ? 'บัญชี Guest ID' : session ? 'บัญชีสมาชิก' : mode === 'register' ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ'}</h2>
         {!accountConfigured ? <div className="rd-account-warning"><b>ยังไม่เปิดใช้งานระบบสมาชิก</b><p>ต้องตั้งค่า Supabase URL และ Anon Key ใน GitHub Actions ก่อน ระบบจะเปิดให้สมัครสมาชิกได้</p></div>
-          : session && mode !== 'update' ? <div className="rd-account-signed">
+          : session && mode !== 'update' && mode !== 'link' && mode !== 'link-password' ? <div className="rd-account-signed">
             <div className="rd-account-avatar large">{session.user.is_anonymous ? 'G' : (session.user.email?.[0] ?? 'R').toUpperCase()}</div>
             <strong>{session.user.is_anonymous ? 'GUEST-' + session.user.id.slice(0, 8).toUpperCase() : session.user.email ?? 'RangersDark Member'}</strong>
             {session.user.is_anonymous && <div className="rd-guest-expiry"><span>เวลาคงเหลือ</span><b>{guestCountdown}</b><small>หมดอายุ {session.user.guest_expires_at ? new Date(session.user.guest_expires_at).toLocaleString('th-TH') : 'กำลังตรวจสอบ…'}</small></div>}
@@ -160,15 +181,15 @@ export default function AccountPanel({ required = false, onSessionChange }: { re
                   : 'บัญชีเชื่อมต่อแล้ว · กำลังตรวจสอบข้อมูลความคืบหน้าจากเซิร์ฟเวอร์'}</span>
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
-            {session.user.is_anonymous ? <p className="rd-account-foot">Guest ID นี้ผูกกับเบราว์เซอร์เครื่องนี้ อย่าล้างข้อมูลเว็บไซต์หรือออกจากระบบก่อนครบเวลา เพราะจะไม่สามารถกลับมาใช้บัญชีเดิมได้</p> : <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>}
-          </div> : <><button className="rd-account-guest" type="button" disabled={busy || !accountConfigured} onClick={() => void startGuest()}>{busy ? 'กำลังสร้าง Guest ID…' : 'เข้าเล่นทันทีด้วย Guest ID (24 ชั่วโมง)'}</button><form onSubmit={submit}>
-            {mode !== 'update' && <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>}
-            {mode !== 'reset' && <label>{mode === 'update' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="8+ ตัว · พิมพ์เล็ก/ใหญ่ · ตัวเลข · สัญลักษณ์" /></label>}
+            {session.user.is_anonymous ? <><button className="rd-account-submit" type="button" disabled={busy} onClick={() => { setMode('link'); setEmail(''); setPassword(''); setMessage('ผูกอีเมลกับ Guest ID ปัจจุบันเพื่อเก็บไอดีและข้อมูลเดิมไว้'); setError('') }}>ผูกไอดีถาวร</button><p className="rd-account-foot">Guest ID นี้ผูกกับเบราว์เซอร์เครื่องนี้ อย่าล้างข้อมูลเว็บไซต์หรือออกจากระบบก่อนผูกบัญชีให้สำเร็จ</p></> : <button className="rd-account-submit" type="button" disabled={busy} onClick={() => void logout()}>{busy ? 'กำลังดำเนินการ…' : 'ออกจากระบบ'}</button>}
+          </div> : <>{!session && <button className="rd-account-guest" type="button" disabled={busy || !accountConfigured} onClick={() => void startGuest()}>{busy ? 'กำลังสร้าง Guest ID…' : 'เข้าเล่นทันทีด้วย Guest ID (24 ชั่วโมง)'}</button>}<form onSubmit={submit}>
+            {mode !== 'update' && mode !== 'link-password' && <label>อีเมล<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" /></label>}
+            {mode !== 'reset' && <label>{mode === 'update' || mode === 'link-password' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}<input type="password" autoComplete={mode === 'register' || mode === 'update' || mode === 'link' || mode === 'link-password' ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={e => setPassword(e.target.value)} placeholder="8+ ตัว · พิมพ์เล็ก/ใหญ่ · ตัวเลข · สัญลักษณ์" /></label>}
             {message && <p className="rd-account-message">{message}</p>}
             {error && <p className="rd-account-error">{error}</p>}
-            <button className="rd-account-submit" type="submit" disabled={busy}>{busy ? 'กำลังดำเนินการ…' : mode === 'register' ? 'สร้างบัญชีสมาชิก' : mode === 'reset' ? 'ส่งลิงก์ตั้งรหัสผ่าน' : mode === 'update' ? 'บันทึกรหัสผ่านใหม่' : 'เข้าสู่ระบบ'}</button>
+            <button className="rd-account-submit" type="submit" disabled={busy}>{busy ? 'กำลังดำเนินการ…' : mode === 'register' ? 'สร้างบัญชีสมาชิก' : mode === 'reset' ? 'ส่งลิงก์ตั้งรหัสผ่าน' : mode === 'update' || mode === 'link-password' ? 'บันทึกรหัสผ่านใหม่' : mode === 'link' ? 'ผูกบัญชี Guest ID' : 'เข้าสู่ระบบ'}</button>
             <div className="rd-account-links">
-              {mode !== 'login' && mode !== 'update' && <button type="button" onClick={() => { setMode('login'); setMessage(''); setError('') }}>กลับไปเข้าสู่ระบบ</button>}
+              {mode !== 'login' && mode !== 'update' && <button type="button" onClick={() => { setMode('login'); setMessage(''); setError('') }}>กลับไปบัญชี</button>}
               {mode === 'login' && <><button type="button" onClick={() => { setMode('register'); setMessage(''); setError('') }}>สมัครสมาชิกใหม่</button><button type="button" onClick={() => { setMode('reset'); setMessage(''); setError('') }}>ลืมรหัสผ่าน?</button></>}
             </div>
           </form></>}
