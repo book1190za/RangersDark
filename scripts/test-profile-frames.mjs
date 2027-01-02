@@ -40,3 +40,11 @@ try {
 } finally {
   await rm(output, { force: true })
 }
+
+const frameCss = await readFile('src/play/profile-frames.css', 'utf8')
+assert.match(frameCss, /\.rd-frame-dialog\{position:absolute;inset:0;width:auto;height:auto;max-height:none;min-height:0\}/, 'gallery dialog must resize with fixed backdrop on orientation changes')
+assert.match(frameCss, /\.rd-frame-preview \.rd-profile-frame\{width:112px;height:112px\}/, 'frame artwork must be large enough to inspect in gallery cards')
+assert.match(frameCss, /@media\(orientation:landscape\) and \(max-height:600px\)/, 'short landscape screens need a dedicated layout')
+assert.match(frameCss, /\.rd-frame-footer\{display:none\}/, 'short landscape layout must reclaim vertical space for scrollable cards')
+assert.match(frameCss, /\.rd-frame-scroll\{min-height:0;flex:1 1 0%;overscroll-behavior:contain;touch-action:pan-y pinch-zoom\}/, 'scroll area must remain touch-scrollable after viewport resize')
+console.log('✓ Profile frame visibility and landscape orientation regression checks passed')
