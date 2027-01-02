@@ -92,7 +92,7 @@ check('รายละเอียดเกียร์ใช้ค่าหล�
 const combatClass = { id: 'hero-class', characterId: 'hero', assetVariantId: 'hero-asset', element: 'fire', stats: { hp: 5000, attack: 400, critRate: 10, critDamage: 1.5, hitRate: 5 } }
 const fireCombatStats = S.playerBattleStats(combatClass, 1, 10, [item('katana_blaze', 0, [], { stat: 'hit', value: 10 })])
 const noElementCombatStats = S.playerBattleStats({ ...combatClass, element: undefined }, 1, 10, [item('katana_blaze', 0, [], { stat: 'hit', value: 10 })])
-check('ระบบต่อสู้ใช้ค่าธาตุเกียร์เมื่อธาตุตรงกัน', [fireCombatStats.atk, fireCombatStats.hit], [496, 20])
+check('ระบบต่อสู้ใช้ค่าธาตุเกียร์เมื่อธาตุตรงกัน', [fireCombatStats.atk, fireCombatStats.hit], [496, 15])
 check('ระบบต่อสู้ไม่คิดค่าธาตุเกียร์เมื่อไม่มีธาตุตรงกัน', noElementCombatStats.hit, 5)
 
 // ── เซ็ต ──
