@@ -36,6 +36,8 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
  const [pity,setPity]=useState({normal:0,collab:0})
  const gearRequestId=useRef<string|null>(null)
  const gearRequestCount=useRef<number|null>(null)
+ const characterRequestIds=useRef<Record<'ranger'|'collab',string|null>>({ranger:null,collab:null})
+ const characterRequestCounts=useRef<Record<'ranger'|'collab',number|null>>({ranger:null,collab:null})
  const characters=useMemo(()=>Array.from(new Map(data.map(d=>[d.gameplayCharacter.id,d])).values()),[data])
  const classToCharacter=useMemo(()=>Object.fromEntries(data.map(item=>[item.playId,item.gameplayCharacter.id])),[data])
  const summonCharacters=useMemo(()=>characters.filter(row=>isGachaSkillReady(row.gameplayClass)&&!FREE_STARTER_IDS.has(row.gameplayCharacter.id)&&isNormalGachaEligible(row.gameplayCharacter.id)),[characters])
@@ -76,9 +78,14 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
    }
    if(tab==='collab'&&collabCharacters.length!==COLLAB_GACHA_CHARACTER_IDS.length){setNotice(lang==='th'?`ข้อมูลตัวละครคอลแลปยังโหลดไม่ครบทั้ง ${COLLAB_GACHA_CHARACTER_IDS.length} ตัว จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้`:`The full ${COLLAB_GACHA_CHARACTER_IDS.length}-character collaboration pool is not ready. Summoning is paused to protect your rewards.`);return}
    if(tab==='ranger'&&summonCharacters.length!==NORMAL_GACHA_CHARACTER_IDS.length){setNotice(lang==='th'?`ข้อมูลตัวละครตู้ปกติยังโหลดไม่ครบทั้ง ${NORMAL_GACHA_CHARACTER_IDS.length} ตัว จึงหยุดสุ่มเพื่อป้องกันรางวัลที่ใช้งานไม่ได้`:`The full ${NORMAL_GACHA_CHARACTER_IDS.length}-character normal banner roster is not ready. Summoning is paused to protect your rewards.`);return}
+   const banner=tab==='collab'?'collab':'ranger'
+   if(characterRequestIds.current[banner]&&characterRequestCounts.current[banner]!==count){setNotice(lang==='th'?'มีคำขอสุ่มเดิมที่ยังไม่ยืนยัน กรุณาส่งจำนวนครั้งเดิมซ้ำก่อน':'Retry the previous summon with the same count before starting a different pull.');return}
+   const requestId=characterRequestIds.current[banner]??await getPendingGearRequestId('character-summon:'+banner,String(count))
+   characterRequestIds.current[banner]=requestId
+   characterRequestCounts.current[banner]=count
    const response=tab==='collab'
-    ?await summonServerCollabCharacters(count,crypto.randomUUID())
-    :await summonServerCharacters(count,crypto.randomUUID())
+    ?await summonServerCollabCharacters(count,requestId)
+    :await summonServerCharacters(count,requestId)
    const out:PullResult[]=response.results.map(draw=>{
     if(draw.kind==='gold'){
      const amount=Number(draw.amount)||0
@@ -92,6 +99,9 @@ export default function GachaPage({data,onBack}:{data:RangerData[];onBack:()=>vo
    setProfile(current=>({...current,gold:Number(response.profile.gold),gem:Number(response.profile.gems)}))
    if(response.pity){setPity(current=>({...current,[response.pity!.banner]:response.pity!.current}))}
    setResults(out);setRevealed(0);setRevealing(out.length>0);playGameSfx('gacha')
+   await clearPendingGearRequestId('character-summon:'+banner)
+   characterRequestIds.current[banner]=null
+   characterRequestCounts.current[banner]=null
   }catch(error){
    setNotice(error instanceof Error?error.message:'การสุ่มไม่สำเร็จ กรุณาลองใหม่')
   }
