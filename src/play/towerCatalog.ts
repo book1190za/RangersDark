@@ -1,4 +1,5 @@
 import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
+import monsterAssetManifest from '../../data/game/stage-enemy-assets.json'
 
 export const TOWER_ZONES = [
   { name: 'ป่าต้องสาป', en: 'Cursed Forest', boss: 'ราชันหมาป่าคำสาป', map: 1 },
@@ -13,7 +14,7 @@ export const TOWER_ZONES = [
   { name: 'บัลลังก์ทมิฬ', en: 'Dark Throne', boss: 'จักรพรรดิทมิฬ', map: 10 },
 ] as const
 
-const MONSTER_ASSET_SUFFIXES = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+const MONSTER_ASSET_IDS = new Set<string>(monsterAssetManifest)
 const slots = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2']
 
 export type TowerReward = {
@@ -60,8 +61,7 @@ export function buildTowerFloor(floor: number, sourceEnemies: GameplayEnemy[]): 
       const enemyId = prefix + type
       const enemy = sourceEnemies.find(row => row.id === enemyId)
       if (!enemy) throw new Error('ไม่พบมอนสเตอร์หอคอย ' + enemyId)
-      const suffix = enemy.assetVariantId.split('-').at(-1) ?? ''
-      if (!MONSTER_ASSET_SUFFIXES.has(suffix)) throw new Error('มอนสเตอร์หอคอยต้องใช้ Monster Asset เท่านั้น: ' + enemy.assetVariantId)
+      if (!MONSTER_ASSET_IDS.has(enemy.assetVariantId)) throw new Error('มอนสเตอร์หอคอยต้องใช้ Enemy-only Asset เท่านั้น: ' + enemy.assetVariantId)
       return { enemyId, slot: slots[i] }
     }),
   }))
