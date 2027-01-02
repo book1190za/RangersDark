@@ -1,0 +1,94 @@
+import type { GameplayEnemy, GameplayStage } from '@/lib/adventureSchema'
+
+export const TOWER_ZONES = [
+  { name: 'ป่าต้องสาป', en: 'Cursed Forest', boss: 'ราชันหมาป่าคำสาป', map: 1 },
+  { name: 'นครซากโบราณ', en: 'Ancient Ruins', boss: 'โกเลมผู้พิทักษ์', map: 2 },
+  { name: 'วิหารเพลิง', en: 'Fire Temple', boss: 'มังกรเพลิงบรรพกาล', map: 3 },
+  { name: 'นครน้ำแข็ง', en: 'Frozen City', boss: 'ราชินีน้ำแข็ง', map: 4 },
+  { name: 'หุบเหวอสูร', en: 'Demon Abyss', boss: 'จอมมารเงา', map: 5 },
+  { name: 'สุสานจักรกล', en: 'Mechanical Graveyard', boss: 'จักรพรรดิเหล็ก', map: 6 },
+  { name: 'ทะเลวิญญาณ', en: 'Spirit Sea', boss: 'อสูรทะเลลึก', map: 7 },
+  { name: 'ปราสาทโลหิต', en: 'Blood Castle', boss: 'ราชาแวมไพร์', map: 8 },
+  { name: 'ดินแดนสวรรค์', en: 'Celestial Realm', boss: 'เทวทูตตกสวรรค์', map: 9 },
+  { name: 'บัลลังก์ทมิฬ', en: 'Dark Throne', boss: 'จักรพรรดิทมิฬ', map: 10 },
+] as const
+
+const MONSTER_ASSET_SUFFIXES = new Set(['baal', 'bomby', 'della', 'jane', 'nut', 'paul', 'thor'])
+const slots = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2']
+
+export type TowerReward = {
+  gold: number
+  gems: number
+  accountExp: number
+  itemId: 'exp_tome' | 'basic_stone' | 'advanced_stone'
+  itemQuantity: number
+  bossFloor: boolean
+  finalFloor: boolean
+}
+
+export function towerRewardForFloor(floor: number): TowerReward {
+  if (!Number.isInteger(floor) || floor < 1 || floor > 100) throw new Error('ชั้นหอคอยไม่ถูกต้อง')
+  const bossFloor = floor % 10 === 0
+  const itemId = bossFloor ? 'advanced_stone' : floor % 5 === 0 ? 'basic_stone' : 'exp_tome'
+  return {
+    gold: 150 + floor * 35,
+    gems: floor === 100 ? 300 : bossFloor ? 20 + (floor / 10) * 8 : floor % 5 === 0 ? 5 + (floor / 5) * 2 : 0,
+    accountExp: 80 + floor * 15,
+    itemId,
+    itemQuantity: bossFloor ? 2 + Math.floor(floor / 20) : floor % 5 === 0 ? 1 + Math.floor(floor / 25) : 1,
+    bossFloor,
+    finalFloor: floor === 100,
+  }
+}
+
+export function buildTowerFloor(floor: number, sourceEnemies: GameplayEnemy[]): { stage: GameplayStage; enemies: GameplayEnemy[] } {
+  if (!Number.isInteger(floor) || floor < 1 || floor > 100) throw new Error('ชั้นหอคอยต้องอยู่ระหว่าง 1–100')
+  const zoneIndex = Math.ceil(floor / 10)
+  const localFloor = ((floor - 1) % 10) + 1
+  const prefix = 'ch' + String(zoneIndex).padStart(2, '0') + '_'
+  const layouts: string[][] = localFloor <= 3
+    ? [['mob']]
+    : localFloor <= 6
+      ? [['mob', 'control'], ['elite', 'poison']]
+      : localFloor <= 9
+        ? [['elite', 'sniper', 'healer'], ['control', 'poison', 'mob'], ['elite', 'sniper']]
+        : [['boss_mid', 'elite'], ['boss_final']]
+  const waves = layouts.map((types, index) => ({
+    id: 'tower-' + floor + '-wave-' + (index + 1),
+    name: 'Floor ' + floor + ' · Wave ' + (index + 1),
+    enemies: types.map((type, i) => {
+      const enemyId = prefix + type
+      const enemy = sourceEnemies.find(row => row.id === enemyId)
+      if (!enemy) throw new Error('ไม่พบมอนสเตอร์หอคอย ' + enemyId)
+      const suffix = enemy.assetVariantId.split('-').at(-1) ?? ''
+      if (!MONSTER_ASSET_SUFFIXES.has(suffix)) throw new Error('มอนสเตอร์หอคอยต้องใช้ Monster Asset เท่านั้น: ' + enemy.assetVariantId)
+      return { enemyId, slot: slots[i] }
+    }),
+  }))
+  const stage = {
+    id: 'tower-' + floor,
+    chapter: 1,
+    order: floor,
+    names: { th: 'หอคอย · ชั้น ' + floor, en: 'Tower · Floor ' + floor, zh: '高塔 · 第 ' + floor + ' 層', jp: 'タワー · ' + floor + '階' },
+    description: 'หอคอยถาวร · ' + TOWER_ZONES[zoneIndex - 1].name,
+    mapImage: '/maps/map' + zoneIndex + '_full.jpg',
+    waves,
+  } as GameplayStage
+  const scaleHp = 1 + floor * 0.115 + (localFloor === 10 ? 0.25 : 0)
+  const scaleAttack = 1 + floor * 0.075 + (localFloor === 10 ? 0.2 : 0)
+  const selected = new Set(waves.flatMap(wave => wave.enemies.map(row => row.enemyId)))
+  const enemies = sourceEnemies.map(enemy => selected.has(enemy.id) ? {
+    ...enemy,
+    stats: {
+      ...enemy.stats,
+      hp: Math.max(1, Math.round(enemy.stats.hp * scaleHp)),
+      attack: Math.max(1, Math.round(enemy.stats.attack * scaleAttack)),
+    },
+  } : enemy)
+  return { stage, enemies }
+}
+
+export function towerFloorLabel(floor: number): string {
+  const zone = TOWER_ZONES[Math.ceil(floor / 10) - 1]
+  return floor % 10 === 0 ? zone.boss : zone.name
+}
