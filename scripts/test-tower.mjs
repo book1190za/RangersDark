@@ -23,6 +23,11 @@ try {
   const enemies = await Promise.all(files.map(async file => JSON.parse(await readFile(path.join(enemyDir, file), 'utf8'))))
   assert.equal(TOWER_ZONES.length, 10, 'tower must contain exactly ten zones')
   assert.equal(enemies.length, 80, 'tower encounter catalog must use the complete 80-monster asset set')
+  for (let zone = 1; zone <= 10; zone++) {
+    const boss = enemies.find(enemy => enemy.id === 'ch' + String(zone).padStart(2, '0') + '_boss_final')
+    assert.ok(boss, 'every zone must have a final boss')
+    assert.equal(TOWER_ZONES[zone - 1].boss, boss.names.th, 'zone boss label must match the actual monster shown in battle')
+  }
   const enemyOnlyAssets = new Set(JSON.parse(await readFile('data/game/stage-enemy-assets.json', 'utf8')))
   const floors = []
   for (let floor = 1; floor <= 100; floor++) {
