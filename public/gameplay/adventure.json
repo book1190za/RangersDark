@@ -60,7 +60,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -122,7 +123,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -199,7 +201,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -258,7 +261,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -313,7 +317,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -372,7 +377,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -436,7 +442,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -491,7 +498,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -553,7 +561,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -615,7 +624,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -692,7 +702,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -751,7 +762,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -806,7 +818,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -865,7 +878,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -929,7 +943,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -984,7 +999,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -1046,7 +1062,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -1108,7 +1125,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -1185,7 +1203,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "wood"
     },
     {
       "schemaVersion": 1,
@@ -1244,7 +1263,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -1299,7 +1319,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -1358,7 +1379,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -1422,7 +1444,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -1477,7 +1500,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -1539,7 +1563,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -1601,7 +1626,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -1678,7 +1704,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -1737,7 +1764,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -1792,7 +1820,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -1851,7 +1880,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -1915,7 +1945,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -1970,7 +2001,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -2032,7 +2064,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -2094,7 +2127,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -2171,7 +2205,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -2230,7 +2265,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -2285,7 +2321,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -2344,7 +2381,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "wood"
     },
     {
       "schemaVersion": 1,
@@ -2408,7 +2446,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -2463,7 +2502,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -2525,7 +2565,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -2587,7 +2628,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -2664,7 +2706,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -2723,7 +2766,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -2778,7 +2822,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -2837,7 +2882,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -2901,7 +2947,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -2956,7 +3003,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3018,7 +3066,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3080,7 +3129,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3157,7 +3207,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -3216,7 +3267,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -3271,7 +3323,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -3330,7 +3383,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -3394,7 +3448,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "wood"
     },
     {
       "schemaVersion": 1,
@@ -3449,7 +3504,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -3511,7 +3567,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -3573,7 +3630,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -3650,7 +3708,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -3709,7 +3768,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3764,7 +3824,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3823,7 +3884,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3887,7 +3949,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -3942,7 +4005,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -4004,7 +4068,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -4066,7 +4131,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -4143,7 +4209,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -4202,7 +4269,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -4257,7 +4325,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -4316,7 +4385,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "dark"
     },
     {
       "schemaVersion": 1,
@@ -4380,7 +4450,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -4435,7 +4506,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "wood"
     },
     {
       "schemaVersion": 1,
@@ -4497,7 +4569,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 45
+      "skillActivationRate": 45,
+      "element": "water"
     },
     {
       "schemaVersion": 1,
@@ -4559,7 +4632,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 32
+      "skillActivationRate": 32,
+      "element": "wood"
     },
     {
       "schemaVersion": 1,
@@ -4636,7 +4710,8 @@
             }
           ]
         }
-      ]
+      ],
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -4695,7 +4770,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 30
+      "skillActivationRate": 30,
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -4750,7 +4826,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 40,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -4809,7 +4886,8 @@
         "animation": "skill2",
         "effects": []
       },
-      "skillActivationRate": 20
+      "skillActivationRate": 20,
+      "element": "light"
     },
     {
       "schemaVersion": 1,
@@ -4873,7 +4951,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 15,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     },
     {
       "schemaVersion": 1,
@@ -4928,7 +5007,8 @@
         "presentationAnimation": true
       },
       "skillActivationRate": 30,
-      "abilities": []
+      "abilities": [],
+      "element": "fire"
     }
   ],
   "stages": [
