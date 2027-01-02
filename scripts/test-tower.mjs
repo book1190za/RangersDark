@@ -22,6 +22,7 @@ try {
   const files = (await readdir(enemyDir)).filter(file => /^ch\d{2}_.*\.json$/.test(file))
   const enemies = await Promise.all(files.map(async file => JSON.parse(await readFile(path.join(enemyDir, file), 'utf8'))))
   assert.equal(TOWER_ZONES.length, 10, 'tower must contain exactly ten zones')
+  for (let zone = 1; zone <= 10; zone++) await readFile('public/maps/chapter_' + String(zone).padStart(2, '0') + '.svg', 'utf8')
   assert.equal(enemies.length, 80, 'tower encounter catalog must use the complete 80-monster asset set')
   for (let zone = 1; zone <= 10; zone++) {
     const boss = enemies.find(enemy => enemy.id === 'ch' + String(zone).padStart(2, '0') + '_boss_final')
@@ -33,6 +34,7 @@ try {
   for (let floor = 1; floor <= 100; floor++) {
     const built = buildTowerFloor(floor, enemies)
     assert.equal(built.stage.id, 'tower-' + floor)
+    assert.equal(built.stage.mapImage, '/maps/chapter_' + String(Math.ceil(floor / 10)).padStart(2, '0') + '.svg')
     assert.ok(built.stage.waves.length >= 1 && built.stage.waves.length <= 3)
     assert.ok(built.stage.waves.every(wave => wave.enemies.length >= 1 && wave.enemies.length <= 5))
     for (const row of built.stage.waves.flatMap(wave => wave.enemies)) {
