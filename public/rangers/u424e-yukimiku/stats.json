@@ -1,0 +1,24 @@
+{
+  "id": "u424e-yukimiku",
+  "name": {
+    "en": "Snow Miku",
+    "th": "สโนว์มิกุ",
+    "zh": "雪ミク",
+    "jp": "雪ミク"
+  },
+  "grade": 8,
+  "tier": "base8",
+  "suggest": {
+    "element": "water",
+    "category": "int",
+    "role": "mage"
+  },
+  "stats": {
+    "hp": {
+      "initial": 914981
+    },
+    "atk": {
+      "initial": 241301
+    }
+  }
+}

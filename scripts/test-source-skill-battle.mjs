@@ -19,13 +19,16 @@ const rules = {
 try {
   const mhaManifest = JSON.parse(await readFile('public/mha-collab/gameplay-manifest.json', 'utf8'))
   const normalManifest = JSON.parse(await readFile('public/ranger-catalog/regular-playable.json', 'utf8'))
+  const mikuManifest = await readFile('public/miku-collab/gameplay-manifest.json', 'utf8').then(JSON.parse).catch(() => null)
+  const mikuClasses = mikuManifest?.playableClasses?.map(row => row.classId) ?? []
   const playableIds = [
     'brown_test', 'cony', 'james',
     'jessica_guardian', 'moon_blue', 'u2034h-sally',
     ...normalManifest.characters.map(row => row.classId),
     ...mhaManifest.playableClasses.map(row => row.classId),
+    ...mikuClasses,
   ]
-  assert.equal(new Set(playableIds).size, 37, 'the complete authored roster should contain 37 usable classes')
+  assert.equal(new Set(playableIds).size, 37 + mikuClasses.length, 'the complete authored roster should include all imported collaboration classes')
 
   await build({
     entryPoints: { battle: 'src/play/battle.ts', adapter: 'src/lib/gameplayAdapter.ts' },
@@ -97,8 +100,8 @@ try {
   const emptySkillClass = { ...unsupportedClass, id: 'empty_skill_test', skill: { target: { side: 'enemy', count: 1, selector: 'manual' }, effects: [] } }
   const emptySkillBattle = new Battle([[setup('empty_skill', emptySkillClass)], [setup('empty_enemy', enemyClass)]], 789)
   assert.equal(emptySkillBattle.canUse(emptySkillBattle.units.find(unit => unit.team === 0), 'skill1'), false, 'empty source skill must be blocked')
-  console.log('✓ All 37 available playable classes resolve their signature skills through the real battle engine')
-  console.log('✓ Starter, core, normal-gacha and all 23 MHA evolution variants have working battle effects')
+  console.log('✓ All ' + playableIds.length + ' available playable classes resolve their signature skills through the real battle engine')
+  console.log('✓ Starter, core, normal-gacha, all 23 MHA variants and any imported Miku variants have working battle effects')
   console.log('✓ Partially mapped and empty skills remain safely blocked')
 } finally {
   await rm(outputDir, { force: true, recursive: true })

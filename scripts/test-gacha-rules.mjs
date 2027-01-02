@@ -23,16 +23,18 @@ try {
   check('5-star overall chance is exactly 1.5%', rules.GACHA_ITEM_POOL_CHANCE * 0.05, 0.015)
   check('4-star overall chance is exactly 6%', rules.GACHA_ITEM_POOL_CHANCE * 0.20, 0.06)
   check('3-star overall chance is exactly 22.5%', rules.GACHA_ITEM_POOL_CHANCE * 0.75, 0.225)
-  check('Normal Ranger 5-star chance is 0.1364%', rules.gachaRarityChance(11, 5), 0.3 / 11 * 0.05)
-  check('Normal Ranger 4-star chance is 0.5455%', rules.gachaRarityChance(11, 4), 0.3 / 11 * 0.20)
-  check('Normal Ranger 3-star chance is 2.0455%', rules.gachaRarityChance(11, 3), 0.3 / 11 * 0.75)
+  check('Normal Ranger 5-star chance is 0.1154%', rules.gachaRarityChance(13, 5), 0.3 / 13 * 0.05)
+  check('Normal Ranger 4-star chance is 0.4615%', rules.gachaRarityChance(13, 4), 0.3 / 13 * 0.20)
+  check('Normal Ranger 3-star chance is 1.7308%', rules.gachaRarityChance(13, 3), 0.3 / 13 * 0.75)
   check('Collab Ranger 5-star chance is 0.25%', rules.gachaRarityChance(6, 5), 0.3 / 6 * 0.05)
   check('Rarity roll at 4.99% gives 5-star', rules.rollGachaRarity(0.0499), 5)
   check('Rarity roll at 5% gives 4-star', rules.rollGachaRarity(0.05), 4)
   check('Rarity roll at 25% gives 3-star', rules.rollGachaRarity(0.25), 3)
-  check('Normal banner has eleven eligible Rangers', ['jessica','moon','sally','regular_hero_duncan','regular_biker_gang_xan','regular_karate_chichi','regular_ice_cherina','regular_freelancer_dwight','regular_rocker_alice','regular_archangel_luke','regular_lifeguard_bernard'].length, 11)
+  check('Hatsune Miku is eligible in the normal banner', rules.isNormalGachaEligible('miku_hatsune') ? 1 : 0, 1)
+  check('Snow Miku is eligible in the normal banner', rules.isNormalGachaEligible('miku_snow') ? 1 : 0, 1)
+  check('Normal banner has thirteen eligible Rangers', ['jessica','moon','sally','regular_hero_duncan','regular_biker_gang_xan','regular_karate_chichi','regular_ice_cherina','regular_freelancer_dwight','regular_rocker_alice','regular_archangel_luke','regular_lifeguard_bernard','miku_hatsune','miku_snow'].length, 13)
   check('Collaboration banner has six eligible Rangers', rules.COLLAB_GACHA_CHARACTER_IDS.length, 6)
-  check('Each normal Ranger gets 30% / 11', rules.gachaItemChance(11), 0.3 / 11)
+  check('Each normal Ranger gets 30% / 13', rules.gachaItemChance(13), 0.3 / 13)
   check('Each collaboration Ranger gets 30% / 6', rules.gachaItemChance(6), 0.3 / 6)
   check('Gear banner gold chance stays at 60%', rules.GEAR_GACHA_GOLD_CHANCE, 0.60)
   check('Gear banner item pool stays at 40%', rules.GEAR_GACHA_ITEM_POOL_CHANCE, 0.40)
@@ -50,14 +52,14 @@ try {
       if (rarity === 5) five++
       else if (rarity === 4) four++
       else three++
-      if (Math.floor(seeded() * 11) === 0) firstRanger++
+      if (Math.floor(seeded() * 13) === 0) firstRanger++
     }
   }
   check('One-million-pull simulation Gold remains at 70%', gold / samples, 0.70)
   check('One-million-pull simulation 5-star overall remains at 1.5%', five / samples, 0.015)
   check('One-million-pull simulation 4-star overall remains at 6%', four / samples, 0.06)
   check('One-million-pull simulation 3-star overall remains at 22.5%', three / samples, 0.225)
-  check('One-million-pull simulation first normal Ranger remains at 2.727%', firstRanger / samples, 0.3 / 11)
+  check('One-million-pull simulation first normal Ranger remains at 2.3077%', firstRanger / samples, 0.3 / 13)
   check('Ranger individual odds share the remaining pool', rules.gachaItemChance(3), 0.30 / 3)
   check('Gear individual odds share the remaining pool', rules.gearGachaItemChance(18), 0.40 / 18)
   check('Empty summon pool is blocked', rules.hasSummonPool(0) ? 1 : 0, 0)

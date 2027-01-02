@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "source": "LINE Rangers Handbook original unit records and official LINE/SNOW MIKU collaboration announcements",
+  "retrievedAt": "2027-01-02",
+  "status": "gameplay-integrated",
+  "characters": [
+    {
+      "key": "hatsune-miku",
+      "id": "miku_hatsune",
+      "en": "Hatsune Miku",
+      "jp": "初音ミク",
+      "th": "ฮัตสึเนะ มิกุ",
+      "role": "support",
+      "officialType": "Strength",
+      "units": [
+        {
+          "id": "u423e-miku",
+          "grade": "8★",
+          "form": "base",
+          "hp": 1435855,
+          "attack": 128860,
+          "source": "https://rangers.lerico.net/en/ranger/u423e-miku"
+        },
+        {
+          "id": "u423u-miku",
+          "grade": "8+★",
+          "form": "evolved",
+          "hp": 2901857,
+          "attack": 209900,
+          "source": "https://rangers.lerico.net/en/ranger/u423u-miku"
+        }
+      ],
+      "support": {
+        "name": "Heartfelt Song",
+        "effects": [
+          {
+            "type": "speedUp",
+            "value": 15,
+            "duration": 2
+          },
+          {
+            "type": "damageReduction",
+            "value": 15,
+            "duration": 2
+          }
+        ]
+      },
+      "skill": {
+        "name": "Lovely Melody",
+        "effects": [
+          {
+            "type": "damage",
+            "value": 190,
+            "hits": 1
+          },
+          {
+            "type": "skillEvadeDown",
+            "value": 15,
+            "duration": 2
+          }
+        ]
+      }
+    },
+    {
+      "key": "snow-miku",
+      "id": "miku_snow",
+      "en": "Snow Miku",
+      "jp": "雪ミク",
+      "th": "สโนว์มิกุ",
+      "role": "mage",
+      "officialType": "Intelligence",
+      "units": [
+        {
+          "id": "u424e-yukimiku",
+          "grade": "8★",
+          "form": "base",
+          "hp": 914981,
+          "attack": 241301,
+          "source": "https://rangers.lerico.net/en/ranger/u424e-yukimiku"
+        }
+      ],
+      "support": {
+        "name": "Encouraging Song",
+        "effects": [
+          {
+            "type": "shield",
+            "value": 12,
+            "duration": 2
+          }
+        ]
+      },
+      "skill": {
+        "name": "Snow of Hope",
+        "effects": [
+          {
+            "type": "damage",
+            "value": 210,
+            "hits": 1
+          },
+          {
+            "type": "attackDown",
+            "value": 12,
+            "duration": 2
+          },
+          {
+            "type": "speedDown",
+            "value": 12,
+            "duration": 2
+          }
+        ]
+      }
+    }
+  ]
+}

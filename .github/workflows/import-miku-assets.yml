@@ -1,0 +1,90 @@
+name: Import original Hatsune Miku Ranger assets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/miku-import-trigger'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: import-miku-assets
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Import original stage enemy sprite sets required by the full test suite
+        run: npm run import:stage-enemies
+      - name: Regenerate MHA playable classes required by the full test suite
+        run: node scripts/import-mha-gameplay.mjs
+      - name: Sync complete LINE Rangers reference catalog
+        id: catalog_sync
+        run: npm run catalog:sync
+        continue-on-error: true
+      - name: Restore catalog cache if source sync is unavailable
+        if: steps.catalog_sync.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/restore-ranger-catalog-cache.mjs
+      - name: Import curated normal LINE Rangers required by the full test suite
+        run: node scripts/import-regular-rangers.mjs
+      - name: Build character asset and gameplay readiness matrix
+        run: npm run catalog:readiness
+      - name: Validate isolated unreleased character archive
+        run: node scripts/test-ranger-catalog.mjs
+      - name: Download exact original Miku and Snow Miku unit assets
+        run: node scripts/fetch-miku-assets.mjs
+      - name: Generate playable characters, classes and approved original Ranger configs
+        run: node scripts/import-miku-gameplay.mjs
+      - name: Run gameplay regression suite
+        run: npm test
+      - name: Build playable site
+        run: npm run build:play -- --base=/rangerepic/
+      - name: Keep only Miku source assets and generated gameplay records
+        shell: bash
+        run: |
+          mkdir -p /tmp/miku-import/public /tmp/miku-import/characters /tmp/miku-import/classes
+          cp -a public/miku-collab /tmp/miku-import/public/
+          cp -a public/rangers/u423e-miku public/rangers/u423u-miku public/rangers/u424e-yukimiku /tmp/miku-import/public/
+          cp data/game/characters/miku_hatsune.json data/game/characters/miku_snow.json /tmp/miku-import/characters/
+          cp data/game/classes/miku_*.json /tmp/miku-import/classes/
+          git restore --source=HEAD --staged --worktree .
+          git clean -fd
+          mkdir -p public/rangers data/game/characters data/game/classes
+          cp -a /tmp/miku-import/public/miku-collab public/
+          cp -a /tmp/miku-import/public/u423e-miku /tmp/miku-import/public/u423u-miku /tmp/miku-import/public/u424e-yukimiku public/rangers/
+          cp /tmp/miku-import/characters/*.json data/game/characters/
+          cp /tmp/miku-import/classes/*.json data/game/classes/
+      - name: Create imported asset pull request (repository token may not create PRs)
+        continue-on-error: true
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/import-miku-original-assets-clean-20270102
+          base: feat/hatsune-miku-normal-gacha
+          delete-branch: true
+          commit-message: Import original Hatsune Miku Ranger assets
+          title: Import original Hatsune Miku and Snow Miku Ranger assets
+          body: |
+            ## Summary
+            - Download the original SAM sprite resources for the verified Hatsune Miku and Snow Miku unit IDs.
+            - Validate body.sam, body.png, body.plist and thumb.png for every imported unit.
+            - Generate two playable characters and three source-verified unit variants.
+            - Map source signature skills to implemented RangersDark effects and balanced battle stats.
+            - Keep the two characters eligible in the normal gacha, not a separate collaboration banner.
+
+            ## Validation
+            - Full gameplay regression suite
+            - Production play-site build

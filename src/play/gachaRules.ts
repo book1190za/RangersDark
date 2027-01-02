@@ -41,6 +41,7 @@ export const isCollabGachaCharacter = (characterId: string): boolean => COLLAB_G
  * monsters, mascots, archived units, and unknown future IDs remain excluded.
  */
 const CORE_NORMAL_GACHA_IDS = new Set(['jessica', 'moon', 'sally'])
+export const MIKU_NORMAL_GACHA_CHARACTER_IDS = ['miku_hatsune', 'miku_snow'] as const
 const CURATED_NORMAL_GACHA_IDS = new Set([
   'regular_hero_duncan',
   'regular_biker_gang_xan',
@@ -53,7 +54,7 @@ const CURATED_NORMAL_GACHA_IDS = new Set([
 ])
 export const isNormalGachaEligible = (characterId: string): boolean => {
   const id = characterId.toLowerCase()
-  return !isCollabGachaCharacter(id) && (CORE_NORMAL_GACHA_IDS.has(id) || CURATED_NORMAL_GACHA_IDS.has(id))
+  return !isCollabGachaCharacter(id) && (id === 'miku_hatsune' || id === 'miku_snow' || CORE_NORMAL_GACHA_IDS.has(id) || CURATED_NORMAL_GACHA_IDS.has(id))
 }
 
 /** A summonable Ranger must have a non-empty skill whose every effect is implemented. */

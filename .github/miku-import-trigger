@@ -1,0 +1,6 @@
+Start the verified Hatsune Miku original asset import workflow.\n
+Retry original Miku asset import on feature branch.
+
+Run clean Miku-only asset import.
+
+Workflow PR creation is handled manually with repository permissions.
