@@ -40,9 +40,12 @@ export const isCollabGachaCharacter = (characterId: string): boolean => COLLAB_G
  * A "regular_" prefix alone is never proof that an ID is a playable Ranger:
  * monsters, mascots, archived units, and unknown future IDs remain excluded.
  */
-const CORE_NORMAL_GACHA_IDS = new Set(['jessica', 'moon', 'sally'])
 export const MIKU_NORMAL_GACHA_CHARACTER_IDS = ['miku_hatsune', 'miku_snow', 'miku_luka', 'miku_rin'] as const
-const CURATED_NORMAL_GACHA_IDS = new Set([
+/** The normal banner currently contains 3 core, 8 curated and 4 Miku-collab Rangers. */
+export const NORMAL_GACHA_CHARACTER_IDS = [
+  'jessica',
+  'moon',
+  'sally',
   'regular_hero_duncan',
   'regular_biker_gang_xan',
   'regular_karate_chichi',
@@ -51,10 +54,12 @@ const CURATED_NORMAL_GACHA_IDS = new Set([
   'regular_rocker_alice',
   'regular_archangel_luke',
   'regular_lifeguard_bernard',
-])
+  ...MIKU_NORMAL_GACHA_CHARACTER_IDS,
+] as const
+const NORMAL_GACHA_IDS = new Set<string>(NORMAL_GACHA_CHARACTER_IDS)
 export const isNormalGachaEligible = (characterId: string): boolean => {
   const id = characterId.toLowerCase()
-  return !isCollabGachaCharacter(id) && (MIKU_NORMAL_GACHA_CHARACTER_IDS.includes(id as typeof MIKU_NORMAL_GACHA_CHARACTER_IDS[number]) || CORE_NORMAL_GACHA_IDS.has(id) || CURATED_NORMAL_GACHA_IDS.has(id))
+  return !isCollabGachaCharacter(id) && NORMAL_GACHA_IDS.has(id)
 }
 
 /** A summonable Ranger must have a non-empty skill whose every effect is implemented. */
