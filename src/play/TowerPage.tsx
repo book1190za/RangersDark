@@ -45,7 +45,7 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
         const last = first + 9
         const zoneClears = Array.from({ length: 10 }, (_, i) => first + i).filter(floor => cleared.has(floor)).length
         return <section className="rd-tower-zone" key={zone.en}>
-          <div className="rd-tower-zone-heading">
+          <div className="rd-tower-zone-heading" style={{ backgroundImage: `linear-gradient(90deg, rgba(8,16,24,.96), rgba(8,16,24,.72)), url("/maps/chapter_${String(zoneIndex + 1).padStart(2, "0")}.svg")` }}>
             <div><small>ZONE {String(zoneIndex + 1).padStart(2, '0')} · FLOORS {first}–{last}</small><h2>{zone.name}</h2><p>{zone.en} · บอสประจำเขต: {zone.boss}</p></div>
             <span>{zoneClears}/10</span>
           </div>
