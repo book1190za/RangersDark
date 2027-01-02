@@ -49,7 +49,8 @@ export interface StageReplayResult {
 }
 
 type ChargeState = { action: ActionName; targetUid: string; required: number; progress: number }
-const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
+const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1'] as const
+const ENEMY_SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
 function slotKey(slot: StageTeamSlot): string { return slot.row + '-' + slot.lane }
 
 export function playerBattleStats(cls: GameplayClass, level: number, skillRes: number, gearItems: GearItem[] = []): Stats {
