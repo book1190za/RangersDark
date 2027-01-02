@@ -44,22 +44,24 @@ try {
   assert.equal(moved[0]['front-0'], null, 'switching class and slot moves the character')
   assert.equal(moved[0]['back-1'], alt.id)
   assert.equal(moved[1]['back-0'], cls.id, 'other side unchanged')
-  const distinct = Array.from({ length: 4 }, (_, i) => ({
+  const distinct = Array.from({ length: 5 }, (_, i) => ({
     ...rows[0],
     playId: `party_${i}`,
     item: { ...rows[0].item, id: `asset_${i}` },
     gameplayCharacter: { ...rows[0].gameplayCharacter, id: `character_${i}` },
   }))
   const capped = cleanFormation([{
-    'front-0': 'party_0', 'front-1': 'party_1', 'back-0': 'party_2', 'back-1': 'party_3', 'back-2': null,
+    'front-0': 'party_0', 'front-1': 'party_1', 'back-0': 'party_2', 'back-1': 'party_3', 'back-2': 'party_4',
   }, emptyTeam()], distinct)
-  assert.equal(SLOT_KEYS.filter(k => capped[0][k]).length, MAX_BATTLE_RANGERS, 'saved formations are capped at three Rangers')
-  assert.equal(capped[0]['back-1'], null, 'fourth saved Ranger is removed by migration')
-  const blocked = placeClass(capped, distinct, 0, 'back-2', 'party_3')
-  assert.deepEqual(blocked, capped, 'adding a fourth Ranger to an empty slot is blocked')
-  const replaced = placeClass(capped, distinct, 0, 'front-0', 'party_3')
-  assert.equal(SLOT_KEYS.filter(k => replaced[0][k]).length, MAX_BATTLE_RANGERS, 'replacing a Ranger is allowed at the cap')
-  assert.equal(replaced[0]['front-0'], 'party_3')
+  assert.equal(SLOT_KEYS.length, 4, 'formation exposes exactly four slots')
+  assert.equal(SLOT_KEYS.includes('back-2'), false, 'fifth slot is removed from the formation contract')
+  assert.equal(SLOT_KEYS.filter(k => capped[0][k]).length, MAX_BATTLE_RANGERS, 'saved formations keep four Rangers')
+  assert.equal(capped[0]['back-1'], 'party_3', 'fourth saved Ranger is retained')
+  assert.equal(capped[0]['back-2'], undefined, 'legacy fifth slot is discarded during migration')
+  const added = placeClass(capped, distinct, 0, 'back-1', 'party_4')
+  assert.equal(SLOT_KEYS.filter(k => added[0][k]).length, MAX_BATTLE_RANGERS, 'replacing a Ranger keeps the four-Ranger cap')
+  assert.equal(added[0]['back-1'], 'party_4')
+  assert.equal(SLOT_KEYS.includes('back-2'), false, 'there is no fifth slot to add another Ranger')
   assert.deepEqual(cleanFormation(null, rows), [emptyTeam(), emptyTeam()])
   assert.deepEqual(cleanFormation(['bad', 123], rows), [emptyTeam(), emptyTeam()])
   const lobbySource = await readFile('src/play/Lobby.tsx', 'utf8')
@@ -68,5 +70,5 @@ try {
   assert.match(lobbySource, /<HeroArt id=\{row\.item\.id\} config=\{row\.config\} \/>/, 'each selected Ranger uses the same animated HeroArt renderer as the featured Ranger above')
   assert.match(showcaseCss, /\.rd-showcase-art\s*\{[^}]*height:120px/, 'showcase animation has a bounded desktop viewport')
   assert.match(showcaseCss, /\.rd-showcase-art,\.rd-showcase-empty\s*\{height:96px\}/, 'showcase animation has a responsive mobile viewport')
-  console.log('✓ Player roster: authored classes, grouping, migration, duplicate prevention, three-Ranger cap and empty catalogs')
+  console.log('✓ Player roster: authored classes, grouping, migration, duplicate prevention, four-Ranger cap, removed fifth slot and empty catalogs')
 } finally { await rm(output, { force: true }) }
