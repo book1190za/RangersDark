@@ -136,7 +136,7 @@ async function request<T>(body: Record<string, unknown>): Promise<T> {
   }
 }
 
-export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<StageBattleStart> {
+export async function startPlayerStageBattle(stage: { id: string }, team: StageTeamSlot[], requestId: string): Promise<StageBattleStart> {
   return request<StageBattleStart>({
     action: 'start',
     request_id: requestId,
@@ -156,7 +156,7 @@ export async function failPlayerStageBattle(battleId: string): Promise<void> {
 export async function cancelPlayerStageBattle(battleId: string): Promise<void> {
   await request({ action: 'cancel', battle_id: battleId })
 }
-export async function startPlayerGuildRaidBattle(bossId: string, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<GuildRaidBattleStart> {
+export async function startPlayerGuildRaidBattle(bossId: string, team: StageTeamSlot[], requestId: string): Promise<GuildRaidBattleStart> {
   return request<GuildRaidBattleStart>({
     action: 'raid_start',
     request_id: requestId,
@@ -175,7 +175,7 @@ export async function cancelPlayerGuildRaidBattle(battleId: string): Promise<voi
 export async function syncPlayerTower(): Promise<TowerSync> {
   return request<TowerSync>({ action: 'tower_sync' })
 }
-export async function startPlayerTowerBattle(floor: number, team: StageTeamSlot[], requestId: string = crypto.randomUUID()): Promise<TowerBattleStart> {
+export async function startPlayerTowerBattle(floor: number, team: StageTeamSlot[], requestId: string): Promise<TowerBattleStart> {
   return request<TowerBattleStart>({
     action: 'tower_start',
     request_id: requestId,
