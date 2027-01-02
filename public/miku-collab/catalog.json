@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "LINE Rangers Handbook original unit records and official LINE/SNOW MIKU collaboration announcements",
   "retrievedAt": "2027-01-02",
-  "status": "gameplay-integrated",
+  "status": "gameplay-integrated-pending-asset-import",
   "characters": [
     {
       "key": "hatsune-miku",
@@ -109,6 +109,134 @@
           }
         ]
       }
+    },
+    {
+      "key": "megurine-luka",
+      "id": "miku_luka",
+      "en": "Megurine Luka",
+      "jp": "巡音ルカ",
+      "th": "เมกุรีเนะ ลูกะ",
+      "role": "mage",
+      "officialType": "Intelligence",
+      "units": [
+        {
+          "id": "u425e-luka",
+          "grade": "8★",
+          "form": "base",
+          "hp": null,
+          "attack": null,
+          "source": "https://rangers.lerico.net/en/ranger/u425e-luka"
+        },
+        {
+          "id": "u425u-luka",
+          "grade": "8+★",
+          "form": "evolved",
+          "hp": null,
+          "attack": null,
+          "source": "https://rangers.lerico.net/en/ranger/u425u-luka"
+        }
+      ],
+      "sourceSkills": {
+        "special": "Heart Attack",
+        "support": "Song of Advance"
+      },
+      "support": {
+        "name": "Song of Advance",
+        "effects": [
+          {
+            "type": "speedUp",
+            "value": 30,
+            "duration": 2
+          }
+        ]
+      },
+      "skill": {
+        "name": "Heart Attack",
+        "effects": [
+          {
+            "type": "damage",
+            "value": 190,
+            "hits": 1
+          },
+          {
+            "type": "silence",
+            "value": 15,
+            "duration": 2
+          },
+          {
+            "type": "dispelBuffs",
+            "value": 1,
+            "duration": 1
+          }
+        ]
+      }
+    },
+    {
+      "key": "kagamine-rin",
+      "id": "miku_rin",
+      "en": "Kagamine Rin",
+      "jp": "鏡音リン",
+      "th": "คางามิเนะ ริน",
+      "role": "support",
+      "officialType": "Strength",
+      "units": [
+        {
+          "id": "u426e-rin",
+          "grade": "7★",
+          "form": "base",
+          "hp": null,
+          "attack": null,
+          "source": "https://rangers.lerico.net/en/ranger/u426e-rin"
+        },
+        {
+          "id": "u426u-rin",
+          "grade": "7+★",
+          "form": "evolved",
+          "hp": null,
+          "attack": null,
+          "source": "https://rangers.lerico.net/en/ranger/u426u-rin"
+        }
+      ],
+      "sourceSkills": {
+        "special": "Keyboard Performance",
+        "support": "Oath Song"
+      },
+      "support": {
+        "name": "Oath Song",
+        "effects": [
+          {
+            "type": "attackUp",
+            "value": 20,
+            "duration": 2
+          },
+          {
+            "type": "critRateUp",
+            "value": 15,
+            "duration": 2
+          }
+        ]
+      },
+      "skill": {
+        "name": "Keyboard Performance",
+        "effects": [
+          {
+            "type": "damage",
+            "value": 175,
+            "hits": 2
+          },
+          {
+            "type": "evadeDown",
+            "value": 15,
+            "duration": 2
+          },
+          {
+            "type": "skillEvadeDown",
+            "value": 15,
+            "duration": 2
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "sourceAssetsRepository": "https://github.com/mti0224/rangerbook_res"
 }
