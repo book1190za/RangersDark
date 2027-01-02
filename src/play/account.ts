@@ -154,7 +154,7 @@ export async function updatePassword(password: string): Promise<void> {
 export async function linkGuestAccount(email: string, password: string): Promise<{ session: AccountSession; confirmationRequired: boolean }> {
   const session = await validSession()
   if (!session?.user.is_anonymous) throw new Error('ต้องเข้าสู่ระบบด้วย Guest ID ที่ต้องการผูกก่อน')
-  const updated = await request('/auth/v1/user', {
+  const updated = await request('/auth/v1/user?redirect_to=' + encodeURIComponent('https://rangersdark.pages.dev/'), {
     method: 'PUT',
     body: JSON.stringify({ email }),
   }, session.access_token)
