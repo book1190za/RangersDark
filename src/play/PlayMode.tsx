@@ -14,6 +14,7 @@ import { playGameSfx, setMusicScene, unlockGameAudio } from './audio'
 import TeamBuilder from './TeamBuilder'
 import { SLOT_KEYS, emptyTeam, cleanFormation, buildPlayerRoster, filterOwnedRoster, type Formation, type RangerData } from './playerRoster'
 import Lobby from './Lobby'
+import LineRangersMode from './LineRangersMode'
 import { ClassSelection, localizedName, nameOf } from './ClassSelection'
 import { canFullscreen, enterGameFullscreen, inAppBrowser, isIOS, isTouchDevice, openInExternalBrowser, useFullscreen } from './screen'
 import { ui, useLang } from './uiText'
@@ -44,7 +45,7 @@ import { ensureStarterCharacters, useCollection, heroStats, heroPassives, heroLe
 import { syncPlayerGear } from './gearApi'
 import { enemyBattleStats, playerBattleStats } from './stageBattleSimulation'
 
-type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests'
+type Page = 'lobby' | 'stages' | 'tower' | 'setup' | 'characters' | 'gacha' | 'gear' | 'guild' | 'patchnotes' | 'dailyquests' | 'line-rangers'
 const APP_BASE_PATH = (() => {
   const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
   try {
@@ -560,7 +561,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
           {notice && <p className="ep-notice" role="status">{notice}</p>}
           {loadError ? <div className="ep-load-state" role="alert"><h1>ยังไม่สามารถโหลดตัวละครได้</h1><p>{loadError}</p><button className="ep-primary" onClick={() => setAttempt(a => a + 1)}>โหลดใหม่</button></div>
             : !ready ? <div className="ep-load-state" role="status"><div className="pa-spinner" /><p>กำลังโหลดตัวละครและคลาส…</p></div>
-            : stage === 'lobby' ? <Lobby data={ownedData} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
+            : stage === 'lobby' ? <Lobby data={ownedData} onLineRangers={() => setStage('line-rangers')} onBattle={() => setStage('stages')} onCharacters={() => setStage('characters')} onTeam={() => setStage('stages')} onGuild={() => setStage('guild')} onPatchNotes={() => { history.pushState({}, '', '/patch-notes'); setStage('patchnotes') }} onDailyQuests={() => { history.pushState({}, '', appRoute('daily-quests')); setStage('dailyquests') }} onTower={() => { history.pushState({}, '', appRoute('tower')); setStage('tower') }} />
+            : stage === 'line-rangers' ? <LineRangersMode data={ownedData} enemies={enemies} onBack={() => setStage('lobby')} />
             : stage === 'stages' ? <StageSelection stages={stages} enemies={enemies} onBack={() => setStage('lobby')} onSelect={picked => { setTowerMode(false); setBattleEnemies([]); setSelectedStage(picked); setStage('setup') }} />
             : stage === 'tower' ? <TowerPage onBack={() => { history.pushState({}, '', appRoute()); setStage('lobby') }} onStart={startTowerFloor} />
             : stage === 'gacha' ? <GachaPage data={data} onBack={() => setStage('lobby')} />

@@ -10,7 +10,7 @@ import './lobby-clean.css'
 const SHOWCASE_KEY = 'lr:lobby-ranger-showcase:v1'
 function readShowcase(): string[] { try { const value = JSON.parse(localStorage.getItem(SHOWCASE_KEY) ?? '[]'); return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string').slice(0, 3) : [] } catch { return [] } }
 
-export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, onPatchNotes, onDailyQuests, onTower }: { data: RangerData[]; onBattle: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void; onDailyQuests: () => void; onTower: () => void }) {
+export default function Lobby({ data, onBattle, onLineRangers, onCharacters, onTeam, onGuild, onPatchNotes, onDailyQuests, onTower }: { data: RangerData[]; onBattle: () => void; onLineRangers: () => void; onCharacters: () => void; onTeam: () => void; onGuild: () => void; onPatchNotes: () => void; onDailyQuests: () => void; onTower: () => void }) {
   useLang()
   const groups = groupPlayerCharacters(data)
   const [showcaseIds, setShowcaseIds] = useState<string[]>(readShowcase)
@@ -65,6 +65,7 @@ export default function Lobby({ data, onBattle, onCharacters, onTeam, onGuild, o
     <section className="rd-clean-section">
       <div className="rd-clean-section-head"><div><small>GAME MODES</small><h2>เลือกสิ่งที่ต้องการทำ</h2></div><span>{groups.length} เรนเจอร์ที่มี</span></div>
       <div className="rd-clean-mode-grid">
+        <button className="rd-clean-mode mode-stage" onClick={onLineRangers}><span className="rd-clean-art"><img src="/ui/VS.png" alt="" loading="lazy" decoding="async" /></span><span>00 · CLASSIC LANE</span><b>LINE RANGERS BATTLE</b><small>เรียกเรนเจอร์ด้วยแร่ ดันแนวรบ และทำลายฐานศัตรู</small><i>↗</i></button>
         <button className="rd-clean-mode mode-stage" onClick={onBattle}><span className="rd-clean-art"><img src="/ui/allEnemy.png" alt="" loading="lazy" decoding="async" /></span><span>01 · ADVENTURE</span><b>ด่านผจญภัย</b><small>ผ่านด่าน เก็บของ และปลดล็อกเนื้อเรื่อง</small><i>↗</i></button>
         <button className="rd-clean-mode mode-collection" onClick={onCharacters}><span className="rd-clean-art"><img src={hero ? `/rangers/${hero.item.id}/thumb.png` : "/ui/Str.png"} alt="" loading="lazy" decoding="async" /></span><span>02 · COLLECTION</span><b>คลังเรนเจอร์</b><small>ดูตัวละคร สกิล ธาตุ และรายละเอียด</small><i>↗</i></button>
         <button className="rd-clean-mode mode-team" onClick={onTeam}><span className="rd-clean-art"><img src="/ui/VS.png" alt="" loading="lazy" decoding="async" /></span><span>03 · FORMATION</span><b>จัดทีมต่อสู้</b><small>จัดตำแหน่งและเตรียมทีมให้พร้อม</small><i>↗</i></button>
