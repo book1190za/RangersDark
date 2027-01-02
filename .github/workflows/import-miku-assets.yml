@@ -56,8 +56,8 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: chore/import-miku-original-assets
-          base: main
+          branch: chore/import-miku-original-assets-20270102
+          base: feat/hatsune-miku-normal-gacha
           delete-branch: true
           commit-message: Import original Hatsune Miku Ranger assets
           title: Import original Hatsune Miku and Snow Miku Ranger assets
