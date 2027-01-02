@@ -27,7 +27,6 @@ export interface BattleState {
   energy: number
   energyPerSecond: number
   mineLevel: number
-  missileCooldown: number
   playerBaseHp: number
   enemyBaseHp: number
   units: BattleUnit[]
@@ -42,7 +41,7 @@ const MINE_UPGRADE_COST = [0, 180, 360, 620, 900]
 
 export class LineRangersBattle {
   readonly state: BattleState = {
-    elapsed: 0, energy: 240, energyPerSecond: 18, mineLevel: 1, missileCooldown: 0,
+    elapsed: 0, energy: 240, energyPerSecond: 18, mineLevel: 1,
     playerBaseHp: BASE_HP, enemyBaseHp: BASE_HP, units: [], status: 'playing',
   }
   private nextUid = 1
@@ -64,14 +63,6 @@ export class LineRangersBattle {
     return true
   }
 
-  fireMissile(): boolean {
-    if (this.state.status !== 'playing' || this.state.missileCooldown > 0) return false
-    for (const unit of this.state.units) if (unit.side === 'enemy') unit.currentHp -= 350
-    this.state.units = this.state.units.filter(unit => unit.currentHp > 0)
-    this.state.missileCooldown = 12
-    return true
-  }
-
   spawnEnemy(definition: RangerDefinition, count = 1): void {
     if (this.state.status !== 'playing') return
     for (let i = 0; i < Math.max(0, Math.floor(count)); i++) {
@@ -83,8 +74,6 @@ export class LineRangersBattle {
     if (this.state.status !== 'playing' || !Number.isFinite(deltaSeconds) || deltaSeconds <= 0) return this.state
     const dt = Math.min(deltaSeconds, 0.1)
     this.state.elapsed += dt
-    this.state.missileCooldown = Math.max(0, this.state.missileCooldown - dt)
-    if (this.state.missileCooldown < 1e-9) this.state.missileCooldown = 0
     this.state.energy = Math.min(ENERGY_CAP, this.state.energy + this.state.energyPerSecond * dt)
     for (const unit of this.state.units) {
       const direction = unit.side === 'player' ? 1 : -1
