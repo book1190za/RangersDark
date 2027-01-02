@@ -21,6 +21,7 @@ export type TowerReward = {
   gold: number
   gems: number
   accountExp: number
+  heroExpEach: number
   itemId: 'exp_tome' | 'basic_stone' | 'advanced_stone'
   itemQuantity: number
   bossFloor: boolean
@@ -35,6 +36,7 @@ export function towerRewardForFloor(floor: number): TowerReward {
     gold: 150 + floor * 35,
     gems: floor === 100 ? 300 : bossFloor ? 20 + (floor / 10) * 8 : floor % 5 === 0 ? 5 + (floor / 5) * 2 : 0,
     accountExp: 80 + floor * 15,
+    heroExpEach: 120,
     itemId,
     itemQuantity: bossFloor ? 2 + Math.floor(floor / 20) : floor % 5 === 0 ? 1 + Math.floor(floor / 25) : 1,
     bossFloor,
