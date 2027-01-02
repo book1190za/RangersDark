@@ -265,6 +265,8 @@ export interface GameplayClass {
   id: string
   characterId: string
   assetVariantId: string
+  /** Combat element; optional for backward-compatible saved classes. */
+  element?: 'fire' | 'water' | 'wood' | 'light' | 'dark'
   /** Classification label only; it never grants hidden combat effects. */
   role: string
   names: LocalizedNames
