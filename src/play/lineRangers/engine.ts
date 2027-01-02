@@ -84,6 +84,7 @@ export class LineRangersBattle {
     const dt = Math.min(deltaSeconds, 0.1)
     this.state.elapsed += dt
     this.state.missileCooldown = Math.max(0, this.state.missileCooldown - dt)
+    if (this.state.missileCooldown < 1e-9) this.state.missileCooldown = 0
     this.state.energy = Math.min(ENERGY_CAP, this.state.energy + this.state.energyPerSecond * dt)
     for (const unit of this.state.units) {
       const direction = unit.side === 'player' ? 1 : -1
