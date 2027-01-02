@@ -18,7 +18,7 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
   }
   useEffect(() => { void refresh() }, [])
   const chooseFloor = (floor: number, resume?: { requestId: string; team: TowerServerTeamSlot[] }) => {
-    if (starting || loading || floor !== (snapshot?.highest_floor ?? 0) + 1 || cleared.has(floor)) return
+    if (starting || loading || !snapshot || floor !== snapshot.highest_floor + 1 || cleared.has(floor)) return
     setStarting(true)
     const active = snapshot?.active_battle?.floor === floor ? { requestId: snapshot.active_battle.request_id, team: snapshot.active_battle.team } : undefined
     onStart(floor, resume ?? active)
@@ -52,7 +52,7 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
           <div className="rd-tower-floor-grid">
             {Array.from({ length: 10 }, (_, i) => first + i).map(floor => {
               const isCleared = cleared.has(floor)
-              const isUnlocked = floor === (snapshot?.highest_floor ?? 0) + 1 && !isCleared
+              const isUnlocked = !!snapshot && floor === snapshot.highest_floor + 1 && !isCleared
               const isBoss = floor % 10 === 0
               const reward = towerRewardForFloor(floor)
               return <article key={floor} className={'rd-tower-floor' + (isCleared ? ' is-cleared' : isUnlocked ? ' is-unlocked' : ' is-locked') + (isBoss ? ' is-boss' : '')}>
