@@ -7,6 +7,17 @@ type Note = { date: string; version: string; title: string; category: Exclude<Ca
 
 const notes: Note[] = [
   {
+    date: '02 JAN 2027', version: 'SECOND COMMUNITY GIFT CODE', title: 'เพิ่มโค้ดของขวัญพิเศษอีก 1 รายการ', category: 'system', tag: 'COMMUNITY REWARD',
+    summary: 'เพิ่ม DARKGIFT27 สำหรับผู้เล่นทุกคน เป็นรางวัลเสริมที่ตั้งใจให้พอดีกับเศรษฐกิจเกม ไม่สูงจนกลบรางวัลจากการเล่น',
+    items: [
+      'โค้ด DARKGIFT27 รับ 150 เพชรและ 15,000 ทอง',
+      'แลกได้ 1 ครั้งต่อบัญชี โดยใช้ระบบบันทึกการแลกบนเซิร์ฟเวอร์และป้องกันการรับซ้ำ',
+      'ไม่มีจำนวนจำกัดและไม่ตั้งวันหมดอายุ เพื่อให้ผู้เล่นที่กลับมาเล่นภายหลังยังรับได้',
+      'แสดงโค้ดและปุ่มกรอกให้อัตโนมัติในหน้าต่างแลกรหัสของขวัญ',
+    ],
+  },
+
+  {
     date: '02 JAN 2027', version: 'SKILL ANIMATION STALL FIX & 30% SUMMON ODDS', title: 'แก้เกมค้างจากสกิลและลดโอกาสสุ่มตัวละคร', category: 'gameplay', tag: 'BATTLE STABILITY · GACHA',
     summary: 'แก้การจบแอนิเมชันที่ไม่มีเฟรมภาพ และลดโอกาสได้ตัวละครเฉพาะตู้ปกติ/คอลแลป โดยไม่เปลี่ยนเรตตู้เกียร์',
     items: [

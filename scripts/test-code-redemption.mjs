@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 const root = process.cwd()
-const [migration, edge, api, modal, play, selection, notes] = await Promise.all([
+const [migration, secondCodeMigration, edge, api, modal, play, selection, notes] = await Promise.all([
   readFile('supabase/migrations/20270101061525_first_clear_rewards_and_code_redemption.sql', 'utf8'),
+  readFile('supabase/migrations/20270102130000_add_second_community_gift_code.sql', 'utf8'),
   readFile('supabase/functions/player-stage-battle/index.ts', 'utf8'),
   readFile('src/play/stageBattleApi.ts', 'utf8'),
   readFile('src/play/RedeemCode.tsx', 'utf8'),
@@ -15,14 +16,18 @@ assert(migration.includes("values (p_user_id, 'advanced_stone', 1)") && migratio
 assert(migration.includes('create table if not exists private.redemption_codes') && migration.includes('create table if not exists private.player_code_redemptions'), 'promo code and redemption ledger stay in the private schema')
 assert(migration.includes('primary key (user_id, code)'), 'a database uniqueness constraint prevents one account redeeming the same code twice')
 assert(migration.includes("values ('DARK2027', 300, 30000, null, true)"), 'the starter code grants 300 gems and 30000 gold')
+assert(secondCodeMigration.includes("values ('DARKGIFT27', 150, 15000, null, true)"), 'the second community code grants a balanced 150 gems and 15000 gold')
+assert(secondCodeMigration.includes('on conflict (code) do nothing'), 'the second code seed is safe to re-apply')
 assert(migration.includes('for update') && migration.includes('v_code.max_redemptions'), 'code capacity and redemption are serialized server-side')
 assert(migration.includes('revoke all on function private.player_redeem_code(uuid, text) from public, anon, authenticated'), 'redemption RPC is not callable by browser roles')
 assert(edge.includes('body.action === "redeem_code"') && edge.includes('player_redeem_code'), 'authenticated Edge Function routes code claims to the database')
 assert(edge.includes('/^[A-Z0-9-]{4,32}$/'), 'server validates normalized code input')
 assert(api.includes('redeemPlayerCode(code: string)') && api.includes("action: 'redeem_code'"), 'browser uses the authenticated server API')
 assert(modal.includes('DARK2027') && modal.includes('300 เพชร') && modal.includes('30,000 ทอง'), 'the redemption dialog advertises the starter rewards')
+assert(modal.includes('DARKGIFT27') && modal.includes('150 เพชร') && modal.includes('15,000 ทอง'), 'the redemption dialog advertises the second community gift')
 assert(modal.includes('applyServerProfile(result.profile)'), 'successful redemption synchronizes the server wallet into the local profile')
 assert(play.includes('<RedeemCode') && play.includes('firstClearReward && stageDef ? stageGuaranteedItemsFor(stageDef)'), 'the game shows redemption and only displays guaranteed items when the server marks first clear')
 assert(selection.includes('FIRST-CLEAR GUARANTEED ITEMS') && selection.includes('stageGuaranteedItemsFor(detailStage)'), 'stage preview identifies first-clear-only guaranteed rewards')
 assert(notes.includes('FIRST CLEAR + REDEEM CODE'), 'patch notes announce the new rewards and code system')
+assert(notes.includes('DARKGIFT27') && notes.includes('150 เพชร'), 'patch notes explain the second community gift code')
 if (process.exitCode) process.exit(1)
