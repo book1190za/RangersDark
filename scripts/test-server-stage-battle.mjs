@@ -67,7 +67,7 @@ assert.ok(raidFinishMigration.includes('set damage = damage + v_damage') && raid
 assert.equal((edgeEntry.match(/type StageTeamSlot =/g) ?? []).length, 1, 'Edge Function StageTeamSlot declaration must be unique')
 assert.equal((edgeEntry.match(/type StageWaveActionLog =/g) ?? []).length, 1, 'Edge Function StageWaveActionLog declaration must be unique')
 assert.deepEqual(edgeConfig, {}, 'Edge Function must not require a remote import map')
-assert.ok(edgeEntry.includes('function towerStageForFloor') && edgeEntry.includes('TOWER_MONSTER_ASSET_SUFFIXES'), 'server tower encounters must be generated from dedicated monster-only assets')
+assert.ok(edgeEntry.includes('function towerStageForFloor') && edgeEntry.includes('playableAssets.has(enemy.assetVariantId)'), 'server tower encounters must be generated from dedicated monster-only assets')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle({') && edgeEntry.includes('async function finishTowerBattle'), 'tower combat must be replayed by the authoritative server engine')
 assert.ok(edgeEntry.includes('player_tower_start') && edgeEntry.includes('player_tower_finish') && edgeEntry.includes('player_tower_fail'), 'tower battle lifecycle must use server-only database RPCs')
 assert.ok(edgeEntry.includes('scope !== "tower"') === false || edgeEntry.includes('scope !== "campaign" && scope !== "guild-raid" && scope !== "tower"'), 'pending tower challenges must be recoverable with the same idempotency key')
