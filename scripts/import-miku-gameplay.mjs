@@ -20,7 +20,7 @@ for (const character of catalog.characters) {
   }
   const characterErrors = validateCharacter(characterDoc, character.id)
   if (characterErrors.length) throw new Error(character.id + ': ' + characterErrors.join('; '))
-  await fs.writeFile(path.join(root, 'data/game/characters', character.id + '.json'), JSON.stringify(characterDoc, null, 2) + '\\n')
+  await fs.writeFile(path.join(root, 'data/game/characters', character.id + '.json'), JSON.stringify(characterDoc, null, 2) + '\n')
   for (const unit of character.units) {
     const dir = path.join(root, 'public/rangers', unit.id)
     const present = await fs.readdir(dir).catch(() => [])
@@ -28,10 +28,10 @@ for (const character of catalog.characters) {
     if (missing.length) throw new Error(unit.id + ' missing original animation assets: ' + missing.join(', '))
     const element = elementByKey[character.key]
     const ranger = { ...rangerTemplate, id: unit.id, name: character.jp, element, category: categoryByRole[character.role], role: character.role === 'support' ? 'support' : 'mage', approved: true }
-    await fs.writeFile(path.join(dir, 'ranger.json'), JSON.stringify(ranger, null, 2) + '\\n')
+    await fs.writeFile(path.join(dir, 'ranger.json'), JSON.stringify(ranger, null, 2) + '\n')
     const grade = Number(unit.grade.match(/[0-9]+/)?.[0] || 8)
     const stats = { id: unit.id, name: { en: character.en, th: character.th, zh: character.jp, jp: character.jp }, grade, tier: unit.form === 'evolved' ? 'ultra' : 'base8', suggest: { element, category: categoryByRole[character.role], role: character.role }, stats: { hp: { initial: unit.hp }, atk: { initial: unit.attack } } }
-    await fs.writeFile(path.join(dir, 'stats.json'), JSON.stringify(stats, null, 2) + '\\n')
+    await fs.writeFile(path.join(dir, 'stats.json'), JSON.stringify(stats, null, 2) + '\n')
     const classId = character.id + '_' + unit.id
     const hp = Math.round(900 + Math.log10(Math.max(1, unit.hp)) * 220)
     const attack = Math.round(100 + Math.log10(Math.max(1, unit.attack)) * 48)
@@ -46,19 +46,19 @@ for (const character of catalog.characters) {
     }
     const errors = validateClass(cls, classId)
     if (errors.length) throw new Error(classId + ': ' + errors.join('; '))
-    await fs.writeFile(path.join(root, 'data/game/classes', classId + '.json'), JSON.stringify(cls, null, 2) + '\\n')
+    await fs.writeFile(path.join(root, 'data/game/classes', classId + '.json'), JSON.stringify(cls, null, 2) + '\n')
     results.push({ character: character.id, unit: unit.id, classId, element, role: character.role })
   }
 }
 catalog.status = 'gameplay-integrated'
-await fs.writeFile(catalogPath, JSON.stringify(catalog, null, 2) + '\\n')
+await fs.writeFile(catalogPath, JSON.stringify(catalog, null, 2) + '\n')
 const assetsPath = path.join(root, 'public/miku-collab/assets-manifest.json')
 const assets = JSON.parse(await fs.readFile(assetsPath, 'utf8'))
 assets.status = 'gameplay-integrated'
 assets.playableClassCount = results.length
-await fs.writeFile(assetsPath, JSON.stringify(assets, null, 2) + '\\n')
+await fs.writeFile(assetsPath, JSON.stringify(assets, null, 2) + '\n')
 await fs.writeFile(path.join(root, 'public/miku-collab/gameplay-manifest.json'), JSON.stringify({
   schemaVersion: 1, status: 'gameplay-integrated', characterCount: catalog.characters.length,
   playableClassCount: results.length, playableClasses: results, generatedAt: new Date().toISOString()
-}, null, 2) + '\\n')
+}, null, 2) + '\n')
 console.log('Miku gameplay integration ready:', catalog.characters.length, 'characters,', results.length, 'classes.')
