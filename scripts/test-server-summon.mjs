@@ -22,7 +22,7 @@ assert.match(collabMigration, /revoke all on table public\.player_collab_summon_
 assert.match(collabMigration, /security invoker/i, 'collaboration public RPC wrapper must remain SECURITY INVOKER')
 assert.match(page, /summonServerCollabCharacters\(count,crypto\.randomUUID\(\)\)/, 'collaboration banner must call its separate server RPC')
 assert.match(account, /\/rest\/v1\/rpc\/player_collab_summon/, 'collaboration summon client must call protected RPC')
-assert.match(page, /collabCharacters\.length!==COLLAB_GACHA_CHARACTER_IDS\.length/, 'collaboration pulls must be blocked until all six playable heroes are loaded')
+assert.match(page, /collabCharacters\.length!==COLLAB_GACHA_CHARACTER_IDS\.length/, 'collaboration readiness must use its authoritative character allowlist')
 assert.doesNotMatch(page, /disabled title="Server migration in progress"/, 'collaboration banner tab must be enabled')
 assert.match(migration, /security invoker/i, 'public RPC wrapper must remain SECURITY INVOKER')
 assert.match(migration, /revoke all on table public\.player_summon_requests from public, anon, authenticated/i)
