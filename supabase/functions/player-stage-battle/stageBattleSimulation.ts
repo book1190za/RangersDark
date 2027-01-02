@@ -49,7 +49,8 @@ export interface StageReplayResult {
 }
 
 type ChargeState = { action: ActionName; targetUid: string; required: number; progress: number }
-const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
+const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1'] as const
+const ENEMY_SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1', 'back-2'] as const
 function slotKey(slot: StageTeamSlot): string { return slot.row + '-' + slot.lane }
 
 export function playerBattleStats(cls: GameplayClass, level: number, skillRes: number, gearItems: GearItem[] = []): Stats {
@@ -132,7 +133,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
   const { stage, enemies, classes, rules, team, characters, actionLogs, seed } = input
   assert(Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff, 'invalid battle seed')
   assert(Array.isArray(stage.waves) && stage.waves.length > 0, 'stage has no waves')
-  assert(team.length >= 1 && team.length <= 3, 'team size must be 1..3')
+  assert(team.length >= 1 && team.length <= 4, 'team size must be 1..4')
   assert(actionLogs.length === stage.waves.length, 'one action log is required for each wave')
   const owned = new Map(characters.map(row => [row.character_id, Math.max(1, Math.min(60, Math.floor(row.level || 1)))]))
   const seenCharacters = new Set<string>()
@@ -165,7 +166,7 @@ export function simulateStageBattle(input: StageReplayInput): StageReplayResult 
     const enemySetups = wave.enemies.map(entry => {
       const enemy = enemyById.get(entry.enemyId)
       assert(enemy, 'unknown stage enemy: ' + entry.enemyId)
-      assert(SLOT_ORDER.includes(entry.slot as typeof SLOT_ORDER[number]), 'invalid enemy slot')
+      assert(ENEMY_SLOT_ORDER.includes(entry.slot as typeof ENEMY_SLOT_ORDER[number]), 'invalid enemy slot')
       return enemySetup(enemy, entry.slot, rules, input.skillResByAsset)
     })
     assert(enemySetups.length > 0 && enemySetups.length <= 5, 'invalid enemy wave size')

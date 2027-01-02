@@ -11,6 +11,7 @@ const playModeSource = await readFile('src/play/PlayMode.tsx', 'utf8')
 const guildPageSource = await readFile('src/play/GuildPage.tsx', 'utf8')
 const raidStartMigration = await readFile('supabase/migrations/20270101013053_server_authoritative_guild_raid_battles.sql', 'utf8')
 const raidFinishMigration = await readFile('supabase/migrations/20270101162000_guild_raid_keep_partial_damage_on_defeat.sql', 'utf8')
+const fourTeamMigration = await readFile('supabase/migrations/20270102050000_expand_player_teams_to_four.sql', 'utf8')
 const edgeConfig = JSON.parse(await readFile('supabase/functions/player-stage-battle/deno.json', 'utf8'))
 assert.ok(edgeEntry.includes('await import(moduleUrl)'), 'Edge Function must load the published replay bundle dynamically')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle(replayInput)'), 'Edge Function must replay campaign battles on the server')
@@ -30,12 +31,18 @@ assert.ok(replaySource.includes('const autoPlan = entry.automated ? battle.planA
 assert.ok(edgeReplaySource.includes('const autoPlan = entry.automated ? battle.planAuto(actor) : null'), 'Edge replay copy must preserve AUTO RNG synchronization')
 assert.ok(replaySource.includes('if (entry.automated) {\n          assert(autoPlan') && replaySource.includes('battle.perform(actor, autoPlan)'), 'campaign AUTO replay must execute the authoritative server plan instead of a stale-but-valid client action')
 assert.ok(edgeReplaySource.includes('if (entry.automated) {\n          assert(autoPlan') && edgeReplaySource.includes('battle.perform(actor, autoPlan)'), 'Edge AUTO replay must execute the authoritative server plan instead of a stale-but-valid client action')
+assert.ok(replaySource.includes("const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1'] as const") && replaySource.includes('const ENEMY_SLOT_ORDER = [\'front-0\', \'front-1\', \'back-0\', \'back-1\', \'back-2\'] as const'), 'player replay must use four slots without removing the fifth enemy lane')
+assert.ok(edgeReplaySource.includes("const SLOT_ORDER = ['front-0', 'front-1', 'back-0', 'back-1'] as const") && edgeReplaySource.includes('const ENEMY_SLOT_ORDER = [\'front-0\', \'front-1\', \'back-0\', \'back-1\', \'back-2\'] as const'), 'Edge replay must validate four player slots while retaining the fifth enemy lane')
+assert.ok(replaySource.includes("team.length <= 4, 'team size must be 1..4'") && edgeReplaySource.includes("team.length <= 4, 'team size must be 1..4'"), 'client and Edge replays must both accept four-player teams')
 assert.ok(edgeEntry.includes('searchParams.set("v", crypto.randomUUID())'), 'server replay bundle URL must be cache-busted per isolate so stale simulator builds cannot reject valid wins')
 assert.ok(edgeEntry.includes('cache: "no-store"'), 'server replay bundle fetch must bypass intermediary caches')
 assert.ok(edgeEntry.includes('[player-stage-battle] request failed'), 'failed result submissions must leave a safe diagnostic in function logs')
 assert.match(playerCss, /@media \(max-width: 760px\)[\s\S]*?\.ep-game-topbar[\s\S]*?display: grid/, 'game header must stack its controls on narrow viewports')
 assert.match(playerCss, /\.ep-topbar-right[\s\S]*?flex-wrap:wrap/, 'game header controls must wrap instead of overflowing')
 assert.ok(edgeEntry.includes('engine.simulateStageBattle({'), 'Edge Function must replay Guild Raid battles through the shared engine')
+assert.ok(edgeEntry.includes('const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1"] as const;') && edgeEntry.includes('value.length > 4'), 'server campaign and guild raid APIs must accept exactly the four player formation slots')
+assert.ok(fourTeamMigration.includes('jsonb_array_length(p_team) not between 1 and 4') && fourTeamMigration.includes("(x->>'lane')::integer > 1"), 'Supabase campaign and guild raid RPCs must accept four Rangers and remove the fifth back lane')
+
 const raidTimerRule = (playerCss.match(/\.ep-raid-timer\s*\{([^}]*)\}/s)?.[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '')
 const raidTimerZ = Number(raidTimerRule.match(/z-index:\s*(\d+)/)?.[1] ?? 0)
 assert.ok(raidTimerZ > 1000, 'Guild Raid countdown must render above the sticky game header (z-index 1000)')
@@ -158,6 +165,43 @@ assert.deepEqual(edgeResult, result, 'deployed Edge Function replay must match t
 // not only the isolated stat helper. The Edge replay must produce the same result.
 const oneWaveStage = { ...stage, waves: [stage.waves[0]] }
 const oneWaveLogs = [logs[0]]
+const fourTeamClasses = Array.from({ length: 4 }, (_, i) => ({
+  ...playerClass,
+  id: 'brown-class-' + i,
+  characterId: 'brown-' + i,
+  assetVariantId: 'brown-asset-' + i,
+}))
+const fourTeamInput = {
+  ...input,
+  stage: oneWaveStage,
+  actionLogs: oneWaveLogs,
+  classes: fourTeamClasses,
+  team: fourTeamClasses.map((cls, i) => ({
+    classId: cls.id,
+    characterId: cls.characterId,
+    row: i < 2 ? 'front' : 'back',
+    lane: i % 2,
+  })),
+  characters: fourTeamClasses.map(cls => ({ character_id: cls.characterId, level: 1 })),
+}
+const fourTeamResult = simulateStageBattle(fourTeamInput)
+const edgeFourTeamResult = simulateEdgeStageBattle(fourTeamInput)
+assert.deepEqual(edgeFourTeamResult, fourTeamResult, 'four-Ranger campaign replay must match Edge server replay')
+assert.equal(fourTeamResult.winner, 0, 'four Rangers can complete a real campaign battle')
+assert.equal(fourTeamResult.waves[0].playerMaxHp, 4000, 'all four Rangers contribute their HP to actual battle simulation')
+assert.throws(() => simulateStageBattle({
+  ...input, stage: oneWaveStage, actionLogs: oneWaveLogs,
+  team: [{ ...input.team[0], row: 'back', lane: 2 }],
+}), /invalid team slot/, 'the removed fifth player slot is rejected by the simulator')
+const fifthEnemyLaneStage = {
+  ...oneWaveStage,
+  waves: [{ ...oneWaveStage.waves[0], enemies: [{ enemyId: 'weak-enemy', slot: 'back-2' }] }],
+}
+const fifthEnemyLaneLogs = [{ waveIndex: 0, actions: [{ ...oneWaveLogs[0].actions[0], targetUid: '1-back-2' }] }]
+const fifthEnemyLaneResult = simulateStageBattle({ ...input, stage: fifthEnemyLaneStage, actionLogs: fifthEnemyLaneLogs })
+const edgeFifthEnemyLaneResult = simulateEdgeStageBattle({ ...input, stage: fifthEnemyLaneStage, actionLogs: fifthEnemyLaneLogs })
+assert.deepEqual(edgeFifthEnemyLaneResult, fifthEnemyLaneResult, 'five enemy lanes remain supported in both client and Edge replays')
+
 // Keep the target far above cumulative battle damage so the ATK bonus is observable in actual battle output.
 const highHpEnemy = { ...enemy, stats: { ...enemy.stats, hp: 100000000 } }
 const highHpInput = { ...input, enemies: [highHpEnemy] }

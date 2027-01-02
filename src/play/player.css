@@ -663,7 +663,7 @@ body { min-width:320px; min-height:100dvh; overflow-x:hidden; }
 .ep-team-board header { padding-bottom: 16px; border-bottom: 1px solid #ffffff12; }
 .ep-team-board h2 { display: flex; align-items: center; gap: 12px; }
 .ep-team-board h2 small { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; padding: 5px 9px; border: 1px solid #b99b6266; border-radius: 999px; color: #f0d59c; background: #b99b6214; }
-.ep-slots { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+.ep-slots { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
 .ep-app .ep-slot-select { position: relative; min-height: 218px; justify-content: center; border-radius: 13px; background: linear-gradient(155deg,#13252e,#0d1921); transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease; }
 .ep-app .ep-slot-select:not(:disabled):hover { transform: translateY(-3px); border-color: #d7b978; background: linear-gradient(155deg,#233a39,#13242a); box-shadow: 0 10px 24px #0004; }
 .ep-app .filled .ep-slot-select { background: radial-gradient(ellipse at 50% 28%,#d8b96b22,transparent 58%),linear-gradient(155deg,#263a32,#14252c); border-color: #bfa36d; }
