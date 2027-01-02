@@ -33,6 +33,7 @@ async function loadReplayEngine() {
 const SITE = "https://rangersdark.pages.dev";
 const SLOT_ORDER = ["front-0", "front-1", "back-0", "back-1"] as const;
 const MAX_GUILD_RAID_ACTIONS = 500;
+const TOWER_MONSTER_ASSET_SUFFIXES = new Set(["baal", "bomby", "della", "jane", "nut", "paul", "thor"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -325,7 +326,10 @@ function towerStageForFloor(floor: number, catalog: Catalog) {
   layouts.forEach((types, index) => {
     const entries = types.map((type, i) => {
       const enemyId = prefix + type;
-      if (!catalog.enemies.some(enemy => enemy.id === enemyId)) throw new Error("หอคอยอ้างอิงมอนสเตอร์ที่ไม่มีอยู่: " + enemyId);
+      const enemy = catalog.enemies.find(row => row.id === enemyId);
+      if (!enemy) throw new Error("หอคอยอ้างอิงมอนสเตอร์ที่ไม่มีอยู่: " + enemyId);
+      const assetSuffix = enemy.assetVariantId.split("-").at(-1) ?? "";
+      if (!TOWER_MONSTER_ASSET_SUFFIXES.has(assetSuffix)) throw new Error("หอคอยต้องใช้ Monster Asset ที่ไม่ใช่เรนเจอร์ผู้เล่น: " + enemy.assetVariantId);
       return { enemyId, slot: slots[i] };
     });
     waves.push({ id: "tower-" + floor + "-wave-" + (index + 1), name: "Floor " + floor, enemies: entries });
