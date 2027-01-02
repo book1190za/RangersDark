@@ -88,11 +88,11 @@ export default function ProfileFrameCollection({ tier, level, playerName }: { ti
         <footer className="rd-frame-footer"><span>เลือกดูโปรไฟล์ได้ทุกกรอบ · กรอบที่ล็อกจะสวมใส่ไม่ได้จนกว่าจะปลดล็อก</span><button type="button" onClick={close}>ปิดหน้าต่าง</button></footer>
       </section>
     </div>}
-    {preview && open && createPortal(<div className="rd-frame-preview-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null) }}>
-      <section className={'rd-frame-profile-preview ' + preview.className} role="dialog" aria-modal="true" aria-label="ตัวอย่างโปรไฟล์">
+    {preview && open && createPortal(<div className="rd-frame-preview-backdrop" role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 2147483647, display: 'grid', placeItems: 'center', width: '100vw', height: '100dvh', boxSizing: 'border-box', padding: 12, overflowY: 'auto', background: 'rgba(2,7,17,.96)' }} onMouseDown={event => { if (event.target === event.currentTarget) setPreview(null) }}>
+      <section className={'rd-frame-profile-preview ' + preview.className} style={{ position: 'relative', display: 'grid', justifyItems: 'center', alignSelf: 'center', justifySelf: 'center', width: 'min(560px, calc(100vw - 24px))', maxWidth: 560, maxHeight: 'calc(100dvh - 24px)', boxSizing: 'border-box', margin: 'auto', padding: '38px 22px 24px', overflowY: 'auto', border: '1px solid var(--frame-a)', borderRadius: 22, background: 'linear-gradient(150deg,#1d2d3e,#09121f 80%)', boxShadow: '0 25px 90px #000c', textAlign: 'center' }} role="dialog" aria-modal="true" aria-label="ตัวอย่างโปรไฟล์">
         <button type="button" className="rd-frame-preview-close" onClick={() => setPreview(null)} aria-label="ปิดตัวอย่างโปรไฟล์">× ปิด</button>
         <small>RANGERS DARK · PLAYER PROFILE</small>
-        <div className="rd-frame-profile-aura"><span className={'rd-profile-frame ' + preview.className}><span>{initial}</span></span></div>
+        <div className="rd-frame-profile-aura" style={{ display: 'grid', placeItems: 'center', width: 'clamp(150px, 42vh, 280px)', height: 'clamp(150px, 42vh, 280px)', maxWidth: '75vw', margin: '12px auto 8px', flex: 'none', background: 'radial-gradient(circle,var(--frame-a) 0%,transparent 68%)' }}><span className={'rd-profile-frame ' + preview.className} style={{ width: 'clamp(112px, 34vh, 224px)', height: 'clamp(112px, 34vh, 224px)', filter: 'drop-shadow(0 0 24px var(--frame-a))' }}><span style={{ fontSize: 'clamp(42px, 12vh, 76px)' }}>{initial}</span></span></div>
         <h3>{playerName || 'Ranger'}</h3><span className="rd-frame-profile-rank">{preview.rank} · Lv.{level}</span>
         <b className="rd-frame-profile-title">{preview.name}</b>
         <p>{preview.description}</p>
