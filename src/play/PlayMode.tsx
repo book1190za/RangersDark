@@ -92,6 +92,7 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
   const [raidMode, setRaidMode] = useState(false)
   const [towerMode, setTowerMode] = useState(false)
   const [towerFloor, setTowerFloor] = useState(0)
+  const [towerRequestIdOverride, setTowerRequestIdOverride] = useState<string | null>(null)
   const [battleEnemies, setBattleEnemies] = useState<GameplayEnemy[]>([])
   const [formation, setFormation] = useState<Formation>([emptyTeam(), emptyTeam()])
   const [stage, setStage] = useState<Page | 'loading' | 'battle'>(pageFromPath)
@@ -264,7 +265,8 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
             ? JSON.stringify({ floor: towerFloor, team: currentTeam })
             : JSON.stringify({ stageId: targetStage.id, team: currentTeam })
         const pendingScope = raidMode ? 'guild-raid' : towerMode ? 'tower' : 'campaign'
-        const pending = await getPendingBattleRequest(pendingScope, identity, requestContext)
+        const pending = await getPendingBattleRequest(pendingScope, identity, requestContext, towerMode ? towerRequestIdOverride ?? undefined : undefined)
+        if (towerMode) setTowerRequestIdOverride(null)
         let resumeTeam = currentTeam
         if (!pending.contextMatches) {
           const saved = JSON.parse(pending.context) as { stageId?: string; bossId?: string; floor?: number; team?: StageTeamSlot[] }
@@ -422,11 +424,12 @@ export default function PlayMode({ onSessionChange }: { onSessionChange?: (authe
     else if (towerMode) { setTowerMode(false); setSelectedStage(null); setBattleEnemies([]); setStage('tower') }
     else setStage('setup')
   }
-  const startTowerFloor = (floor: number) => {
+  const startTowerFloor = (floor: number, resume?: { requestId: string; team: StageTeamSlot[] }) => {
     try {
       const built = buildTowerFloor(floor, enemies)
       setTowerMode(true)
       setTowerFloor(floor)
+      setTowerRequestIdOverride(resume?.requestId ?? null)
       setBattleEnemies(built.enemies)
       setRaidMode(false)
       setSelectedStage(built.stage)
