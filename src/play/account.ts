@@ -114,9 +114,11 @@ export async function signOut(): Promise<void> {
 export async function completeAuthRedirect(): Promise<{ session: AccountSession | null; recovery: boolean; emailChange: boolean }> {
   const hash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : ''
   const params = new URLSearchParams(hash)
-  let accessToken = params.get('access_token')
-  let refreshToken = params.get('refresh_token')
-  if (!accessToken || !refreshToken) return { session: await verifySession(), recovery: false, emailChange: false }
+  const initialAccessToken = params.get('access_token')
+  const initialRefreshToken = params.get('refresh_token')
+  if (!initialAccessToken || !initialRefreshToken) return { session: await verifySession(), recovery: false, emailChange: false }
+  let accessToken: string = initialAccessToken
+  let refreshToken: string = initialRefreshToken
   try {
     const emailChange = params.get('type') === 'email_change'
     if (emailChange) {
