@@ -26,54 +26,35 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Explosion",
-    "description": "ใช้เหงื่อที่มีคุณสมบัติคล้ายไนโตร\nสร้างความร้อนจากการระเบิดขึ้นมา\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*เพิ่มอัตราความแม่นยำของทักษะ 40% (7 วินาที)\n*เพิ่มอัตราการหลบทักษะ 60% (7 วินาที)\n*ฟื้นฟูพลังชีวิตในพื้นที่ 150% ของพลังชีวิต (ต่อ 1 วินาที) (7 วินาที)",
-    "icon": "",
-    "animation": "skill2",
+    "name": "榴彈砲著彈群集",
+    "description": "利用雙手爆炸翻轉身體並衝向敵人，手掌引發強力爆炸。\n對敵人產生負面效果。\\n\\n*解除敵人的增益效果 \\n*使範圍內敵人的技能抗性減少40% （3秒）\\n*攻擊力×4200%的範圍傷害",
     "target": {
-      "side": "ally",
+      "side": "enemy",
       "count": "all",
       "selector": "random"
     },
     "effects": [
       {
-        "type": "skillHitUp",
-        "value": 40,
-        "duration": 7
+        "type": "damage",
+        "value": 140,
+        "hits": 1
       },
       {
-        "type": "skillEvadeUp",
-        "value": 60,
-        "duration": 7
-      },
-      {
-        "type": "heal",
-        "value": 150,
-        "duration": 7
+        "type": "dispelBuffs"
       }
     ],
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "hsk1653_ba",
-      "name": {
-        "en": "Explosion",
-        "th": "เอ็กโพลชัน",
-        "zh": "爆破"
-      },
-      "cooldownSec": 9,
-      "probability": 0.3,
-      "range": 350,
-      "description": {
-        "en": "Uses sweat like nitroglycerin to generate explosive heat. Good effects on allies.\n\n*Skill Hit Rate +40% (7 sec)\n*Skill Evade Rate +60% (7 sec)\n*HP x 150% Area Recovery (per sec) (7 sec)",
-        "th": "ใช้เหงื่อที่มีคุณสมบัติคล้ายไนโตร\nสร้างความร้อนจากการระเบิดขึ้นมา\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*เพิ่มอัตราความแม่นยำของทักษะ 40% (7 วินาที)\n*เพิ่มอัตราการหลบทักษะ 60% (7 วินาที)\n*ฟื้นฟูพลังชีวิตในพื้นที่ 150% ของพลังชีวิต (ต่อ 1 วินาที) (7 วินาที)",
-        "zh": "使用如硝化甘油般的汗水引出爆破的熱度。\n讓夥伴獲得正面效果。\n\n*提升技能命中率40% （7秒）\n*提升技能閃避機率60% （7秒）\n*體力×150%的範圍體力回復（每秒） （7秒）"
-      }
-    }
+    "animation": "skill1"
   },
   "abilities": [],
   "skillEnabled": true

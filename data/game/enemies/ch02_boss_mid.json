@@ -8,12 +8,12 @@
     "jp": "残り火の峡谷 · Flame Oracle"
   },
   "description": "Chapter guardian of Ember Canyon.",
-  "assetVariantId": "u91022-thor",
+  "assetVariantId": "u91055-eugene",
   "stats": {
-    "hp": 2948,
-    "attack": 550,
-    "critRate": 21.5,
-    "critDamage": 3,
+    "hp": 1947,
+    "attack": 142,
+    "critRate": 15.6,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

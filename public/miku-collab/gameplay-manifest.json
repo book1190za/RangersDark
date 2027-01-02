@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "status": "gameplay-integrated",
+  "characterCount": 2,
+  "playableClassCount": 3,
+  "playableClasses": [
+    {
+      "character": "miku_hatsune",
+      "unit": "u423e-miku",
+      "classId": "miku_hatsune_u423e-miku",
+      "element": "light",
+      "role": "support"
+    },
+    {
+      "character": "miku_hatsune",
+      "unit": "u423u-miku",
+      "classId": "miku_hatsune_u423u-miku",
+      "element": "light",
+      "role": "support"
+    },
+    {
+      "character": "miku_snow",
+      "unit": "u424e-yukimiku",
+      "classId": "miku_snow_u424e-yukimiku",
+      "element": "water",
+      "role": "mage"
+    }
+  ],
+  "generatedAt": "2027-01-02T03:57:44.464Z"
+}

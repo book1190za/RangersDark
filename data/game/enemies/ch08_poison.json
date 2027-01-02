@@ -8,12 +8,12 @@
     "jp": "紅き月 · Bloodbound"
   },
   "description": "Chapter 8 campaign enemy.",
-  "assetVariantId": "u91028-paul",
+  "assetVariantId": "u91068-richard",
   "stats": {
-    "hp": 3170,
-    "attack": 79,
-    "critRate": 16.4,
-    "critDamage": 1.8,
+    "hp": 2260,
+    "attack": 56,
+    "critRate": 12.899999999999999,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

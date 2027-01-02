@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Verdant Abyss.",
   "assetVariantId": "u91028-paul",
   "stats": {
-    "hp": 8866,
-    "attack": 1430,
-    "critRate": 29,
-    "critDamage": 3,
+    "hp": 4888,
+    "attack": 291,
+    "critRate": 21.6,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

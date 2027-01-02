@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Eclipse Throne. Uses dedicated enemy-only Trini boss asset u91086-trini; never reuses a playable Ranger.",
   "assetVariantId": "u91086-trini",
   "stats": {
-    "hp": 11749,
-    "attack": 1895,
-    "critRate": 33.5,
-    "critDamage": 3,
+    "hp": 6157,
+    "attack": 367,
+    "critRate": 23.4,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

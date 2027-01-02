@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Ember Canyon. Uses dedicated enemy-only boss asset u91085-bunnyking; never reuses a playable Ranger.",
   "assetVariantId": "u91085-bunnyking",
   "stats": {
-    "hp": 4061,
-    "attack": 655,
-    "critRate": 21.5,
-    "critDamage": 3,
+    "hp": 2773,
+    "attack": 165,
+    "critRate": 18.6,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

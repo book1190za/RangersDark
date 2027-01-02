@@ -8,12 +8,12 @@
     "jp": "残り火の峡谷 · Cinder Hound"
   },
   "description": "Chapter 2 campaign enemy.",
-  "assetVariantId": "u1137h-cony",
+  "assetVariantId": "u91014-guss",
   "stats": {
-    "hp": 786,
-    "attack": 105,
-    "critRate": 1.2,
-    "critDamage": 3,
+    "hp": 708,
+    "attack": 94,
+    "critRate": 0.7,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

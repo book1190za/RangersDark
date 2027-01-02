@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Mossfang"
   },
   "description": "Chapter 1 campaign enemy.",
-  "assetVariantId": "u91022-thor",
+  "assetVariantId": "u91004-nikita",
   "stats": {
     "hp": 650,
     "attack": 70,
     "critRate": 5,
-    "critDamage": 3,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

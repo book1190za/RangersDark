@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Iron Vanguard"
   },
   "description": "Chapter 6 campaign enemy.",
-  "assetVariantId": "u91028-paul",
+  "assetVariantId": "u91045-tyler",
   "stats": {
-    "hp": 1657,
-    "attack": 179,
-    "critRate": 11,
-    "critDamage": 3,
+    "hp": 1235,
+    "attack": 133,
+    "critRate": 8.5,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

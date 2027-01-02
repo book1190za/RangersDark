@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "source": "LINE Rangers Handbook resource directories",
+  "importedAt": "2027-01-02T03:57:44.423Z",
+  "status": "gameplay-integrated",
+  "characterCount": 2,
+  "unitCount": 3,
+  "results": [
+    {
+      "id": "u423e-miku",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 50570
+        },
+        {
+          "name": "body.png",
+          "bytes": 69682
+        },
+        {
+          "name": "body.sam",
+          "bytes": 109446
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 8350
+        }
+      ]
+    },
+    {
+      "id": "u423u-miku",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 74377
+        },
+        {
+          "name": "body.png",
+          "bytes": 143570
+        },
+        {
+          "name": "body.sam",
+          "bytes": 164773
+        },
+        {
+          "name": "bul3.plist",
+          "bytes": 9796
+        },
+        {
+          "name": "bul3.png",
+          "bytes": 31922
+        },
+        {
+          "name": "bul3.sam",
+          "bytes": 8091
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 9356
+        }
+      ]
+    },
+    {
+      "id": "u424e-yukimiku",
+      "ok": true,
+      "files": [
+        {
+          "name": "body.plist",
+          "bytes": 49302
+        },
+        {
+          "name": "body.png",
+          "bytes": 98205
+        },
+        {
+          "name": "body.sam",
+          "bytes": 132231
+        },
+        {
+          "name": "bul.plist",
+          "bytes": 4063
+        },
+        {
+          "name": "bul.png",
+          "bytes": 15625
+        },
+        {
+          "name": "bul.sam",
+          "bytes": 9326
+        },
+        {
+          "name": "thumb.png",
+          "bytes": 8344
+        }
+      ]
+    }
+  ],
+  "playableClassCount": 3
+}

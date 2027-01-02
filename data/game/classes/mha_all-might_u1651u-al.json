@@ -26,38 +26,38 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Plus Ultra",
-    "description": "กำแสงเอาไว้แน่นแล้วซัดหมัดสแมชอันทรงพลังออกไป\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกทักษะอมตะของศัตรู\n*ทำให้ศัตรูชะงัก (9 วินาที)\n*เคลื่อนย้ายเรนเจอร์ศัตรูลงไปแนวหลัง\n*แม่นดั่งจับวาง (อาจไม่แสดงผลต่ออัตราต้านทักษะและเอฟเฟกต์เฉพาะบางชนิด)",
+    "name": "超越極限",
+    "description": "緊握光輝，\n使出強力的重擊。\n對敵人產生負面效果。\\n\\n*解除敵人的無敵技能 \\n*電暈敵人 （9秒）\\n*將敵人Ranger移動到後方 \\n*絕對命中（※對於技能無效機率、特定的技能、能力、才能和特化效果有可能不會發動）",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
-    "animation": "skill1",
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "usk1651_al",
-      "name": {
-        "en": "Plus Ultra",
-        "th": "พลัส อัลตร้า",
-        "zh": "超越極限"
+    "effects": [
+      {
+        "type": "damage",
+        "value": 320,
+        "hits": 1
       },
-      "cooldownSec": 11,
-      "probability": 0.4,
-      "range": 500,
-      "description": {
-        "en": "Tightly grips the light and\nunleashes a powerful smash.\nBad effects on enemies.\n\n*Cancels enemy invincibility skills\n*Stuns enemies (9 sec)\n*Moves enemies to the back\n*Absolute Accuracy (- May not activate for Skill Cancel Rate and certain Skills, Abilities, Talents, or specialized effects)",
-        "th": "กำแสงเอาไว้แน่นแล้วซัดหมัดสแมชอันทรงพลังออกไป\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกทักษะอมตะของศัตรู\n*ทำให้ศัตรูชะงัก (9 วินาที)\n*เคลื่อนย้ายเรนเจอร์ศัตรูลงไปแนวหลัง\n*แม่นดั่งจับวาง (อาจไม่แสดงผลต่ออัตราต้านทักษะและเอฟเฟกต์เฉพาะบางชนิด)",
-        "zh": "緊握光輝，使出強力的重擊。\n對敵人產生負面效果。\n\n*解除敵人的無敵技能\n*電暈敵人（9秒）\n*將敵人Ranger移動到後方\n*絕對命中（對特定技能與效果可能不發動）"
+      {
+        "type": "stun",
+        "value": 100,
+        "duration": 1
       }
-    }
+    ],
+    "animation": "skill1"
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

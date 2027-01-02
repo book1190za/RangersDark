@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Whispering Woods.",
   "assetVariantId": "u91011-della",
   "stats": {
-    "hp": 3100,
-    "attack": 500,
-    "critRate": 20,
-    "critDamage": 3,
+    "hp": 2350,
+    "attack": 140,
+    "critRate": 18,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

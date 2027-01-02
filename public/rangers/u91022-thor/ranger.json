@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "id": "u91022-thor",
-  "name": "u91022-thor",
+  "name": "thor",
   "form": "body",
   "fps": 30,
   "element": "water",
@@ -9,8 +9,8 @@
   "role": "tank",
   "anchors": {
     "ground": {
-      "x": 99.8,
-      "y": 150.1
+      "x": 50,
+      "y": 70.1
     },
     "hitPoint": {
       "x": 0,
@@ -34,7 +34,7 @@
       "castPre": null,
       "cast": "attack_ready",
       "release": "attack",
-      "releaseFrame": 25,
+      "releaseFrame": 6,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -66,7 +66,7 @@
       "castPre": null,
       "cast": "s_attack_ready",
       "release": "s_attack",
-      "releaseFrame": 29,
+      "releaseFrame": 8,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -96,9 +96,9 @@
     },
     "skill2": {
       "castPre": null,
-      "cast": null,
-      "release": "idle",
-      "releaseFrame": 0,
+      "cast": "s_attack_ready",
+      "release": "s_attack",
+      "releaseFrame": 8,
       "castSpeedCap": null,
       "positioning": "auto",
       "moveSpeedOverride": null,
@@ -171,5 +171,10 @@
       ]
     }
   },
-  "approved": true
+  "approved": false,
+  "face": {
+    "x": 48,
+    "y": 52
+  },
+  "enemyOnly": true
 }

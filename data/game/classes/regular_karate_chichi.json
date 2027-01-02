@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_karate_chichi",
+  "characterId": "regular_karate_chichi",
+  "assetVariantId": "u105e-chichi",
+  "role": "Fighter",
+  "names": {
+    "en": "Karate CHICHI",
+    "th": "ชิชินักคาราเต้",
+    "zh": "武術家琪琪",
+    "jp": "武術家琪琪"
+  },
+  "stats": {
+    "hp": 1815,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Super Punch",
+    "description": "สร้างความเสียหายให้ศัตรู ด้วยเพลงดาบอันทรงพลัง\\n\\n* พลังโจมตี x 750% ทำลาย",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 750,
+        "targetSide": "enemy"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk05_chichi",
+      "name": {
+        "en": "Super Punch",
+        "th": "ซูเปอร์พันช์",
+        "zh": "猛烈一擊"
+      },
+      "cooldownSec": 4,
+      "probability": 0.239999994635582,
+      "range": 120,
+      "description": {
+        "en": "Damages enemies with a flurry of dangerous knife thrusts. \\n\\n* ATK × 750% Damage",
+        "th": "สร้างความเสียหายให้ศัตรู ด้วยเพลงดาบอันทรงพลัง\\n\\n* พลังโจมตี x 750% ทำลาย",
+        "zh": "奮力揮動武器對敵軍造成傷害\\n\\n* 攻擊力 × 750% 傷害"
+      },
+      "raw": {
+        "skillCode": "sk05_chichi",
+        "skillType": "DMG",
+        "skillTargetConditionType": null,
+        "targetType": "SEARCH",
+        "range": 120,
+        "nameCode": "sk05_chichi_nm",
+        "descriptionCode": "sk05_chichi_desc",
+        "factorType": "ATTACK",
+        "factorApplyType": "MUL",
+        "factor": 7.5,
+        "subFactorType": "NONE",
+        "subFactorApplyType": "MUL",
+        "subFactor": 0,
+        "buffFactorType": "NONE",
+        "probability": 0.239999994635582,
+        "subSkills": [],
+        "iconResourcePath": "skill_icon_tornadopunch.png",
+        "skillDelayTime": 4
+      }
+    },
+    "icon": "rangers/u105e-chichi/icons/skill_icon_tornadopunch.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

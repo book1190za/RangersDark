@@ -8,12 +8,12 @@
     "jp": "蝕の玉座 · The Eternal Eclipse"
   },
   "description": "Chapter 10 campaign enemy.",
-  "assetVariantId": "u1137h-cony",
+  "assetVariantId": "u91073-coocoo",
   "stats": {
-    "hp": 3790,
-    "attack": 114,
-    "critRate": 10.799999999999999,
-    "critDamage": 3,
+    "hp": 2620,
+    "attack": 79,
+    "critRate": 6.3,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

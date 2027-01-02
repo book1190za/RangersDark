@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Storm Engineer"
   },
   "description": "Chapter 6 campaign enemy.",
-  "assetVariantId": "u1137h-cony",
+  "assetVariantId": "u91040-pookie",
   "stats": {
-    "hp": 3060,
-    "attack": 77,
-    "critRate": 6,
-    "critDamage": 3,
+    "hp": 2280,
+    "attack": 57,
+    "critRate": 3.5,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

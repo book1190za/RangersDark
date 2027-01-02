@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Iron Vanguard"
   },
   "description": "Chapter 6 campaign enemy.",
-  "assetVariantId": "u91017-jane",
+  "assetVariantId": "u91043-ryoko",
   "stats": {
-    "hp": 2550,
-    "attack": 64,
-    "critRate": 14,
-    "critDamage": 1.8,
+    "hp": 1900,
+    "attack": 48,
+    "critRate": 11.5,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

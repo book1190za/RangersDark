@@ -3,7 +3,7 @@
   "status": "gameplay-integrated",
   "characterCount": 6,
   "playableClassCount": 23,
-  "generatedAt": "2026-12-31T10:47:25.296Z",
+  "generatedAt": "2027-01-02T03:57:21.858Z",
   "playableClasses": [
     {
       "character": "deku",
@@ -189,13 +189,5 @@
       "role": "tank",
       "grade": 9
     }
-  ],
-  "validation": {
-    "status": "passed",
-    "workflowRunId": 52950651489,
-    "checks": [
-      "npm test",
-      "npm run build:play -- --base=/rangerepic/"
-    ]
-  }
+  ]
 }

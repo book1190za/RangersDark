@@ -1,0 +1,24 @@
+{
+  "id": "u423e-miku",
+  "name": {
+    "en": "Hatsune Miku",
+    "th": "ฮัตสึเนะ มิกุ",
+    "zh": "初音ミク",
+    "jp": "初音ミク"
+  },
+  "grade": 8,
+  "tier": "base8",
+  "suggest": {
+    "element": "light",
+    "category": "str",
+    "role": "support"
+  },
+  "stats": {
+    "hp": {
+      "initial": 1435855
+    },
+    "atk": {
+      "initial": 128860
+    }
+  }
+}

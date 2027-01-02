@@ -8,12 +8,12 @@
     "jp": "氷結の峰 · Glacier Scout"
   },
   "description": "Chapter 4 campaign enemy.",
-  "assetVariantId": "u91003-bomby",
+  "assetVariantId": "u91029-croc",
   "stats": {
-    "hp": 1158,
-    "attack": 154,
-    "critRate": 3.5999999999999996,
-    "critDamage": 3,
+    "hp": 924,
+    "attack": 123,
+    "critRate": 2.0999999999999996,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

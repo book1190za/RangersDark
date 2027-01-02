@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Plague Shaman"
   },
   "description": "Chapter guardian of Cursed Wastes.",
-  "assetVariantId": "u91028-paul",
+  "assetVariantId": "u91058-hanabi",
   "stats": {
-    "hp": 5040,
-    "attack": 941,
-    "critRate": 26,
-    "critDamage": 3,
+    "hp": 2838,
+    "attack": 206,
+    "critRate": 17.4,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

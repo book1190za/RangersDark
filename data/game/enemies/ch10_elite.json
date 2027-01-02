@@ -8,12 +8,12 @@
     "jp": "蝕の玉座 · Eclipse Wraith"
   },
   "description": "Chapter 10 campaign enemy.",
-  "assetVariantId": "u91017-jane",
+  "assetVariantId": "u91080-sujin",
   "stats": {
-    "hp": 4311,
-    "attack": 332,
-    "critRate": 15.799999999999999,
-    "critDamage": 3,
+    "hp": 2555,
+    "attack": 202,
+    "critRate": 11.3,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

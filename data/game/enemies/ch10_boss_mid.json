@@ -8,12 +8,12 @@
     "jp": "蝕の玉座 · Night Sovereign"
   },
   "description": "Chapter guardian of Eclipse Throne.",
-  "assetVariantId": "u91005-nut",
+  "assetVariantId": "u91036-mumu",
   "stats": {
-    "hp": 8528,
-    "attack": 1592,
-    "critRate": 33.5,
-    "critDamage": 3,
+    "hp": 4323,
+    "attack": 314,
+    "critRate": 20.4,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

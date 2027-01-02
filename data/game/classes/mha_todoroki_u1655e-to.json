@@ -26,15 +26,19 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Flashfire Fist: Phosphor",
-    "description": "ปลดปล่อยเคล็ดวิชาแฟลชไฟร์ด้วยน้ำแข็งและเปลวเพลิงพร้อมกันเพื่อเค้นพลังระดับขีดสุดออกมา\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*เพิ่มอัตราการติดคริติคอล 30% (7 วินาที)\n*เพิ่มอัตราการหลบหลีก 30% (7 วินาที)",
-    "icon": "",
-    "animation": "skill2",
+    "name": "赫灼熱拳「燐」",
+    "description": "同時用冰火發動赫灼的奧義，\n 施展極限的力量。\n 讓夥伴獲得正面效果。\\n\\n*提升爆擊機率30% （7秒）\\n*提升閃避機率30% （7秒）",
     "target": {
       "side": "ally",
       "count": "all",
@@ -43,32 +47,16 @@
     "effects": [
       {
         "type": "critRateUp",
-        "value": 30,
-        "duration": 7
+        "value": 20,
+        "duration": 2
       },
       {
-        "type": "evadeUp",
-        "value": 30,
-        "duration": 7
+        "type": "damageReduction",
+        "value": 15,
+        "duration": 2
       }
     ],
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "sk1655_to",
-      "name": {
-        "en": "Flashfire Fist: Phosphor",
-        "th": "หมัดแฟลชไฟร์ \"ฟอสเฟอร์\"",
-        "zh": "赫灼熱拳「燐」"
-      },
-      "cooldownSec": 9,
-      "probability": 0.3,
-      "range": 330,
-      "description": {
-        "en": "Unleashes ultimate power, simultaneously activating the secrets of Flashfire using ice and fire. \n Good effects on allies.\n\n*Critical Rate +30% (7 sec)\n*Evade Rate +30% (7 sec)",
-        "th": "ปลดปล่อยเคล็ดวิชาแฟลชไฟร์ด้วยน้ำแข็งและเปลวเพลิงพร้อมกันเพื่อเค้นพลังระดับขีดสุดออกมา\nสร้างผลลัพธ์ด้านบวกให้แก่พรรคพวก\n\n*เพิ่มอัตราการติดคริติคอล 30% (7 วินาที)\n*เพิ่มอัตราการหลบหลีก 30% (7 วินาที)",
-        "zh": "同時用冰火發動赫灼的奧義，施展極限的力量。\n讓夥伴獲得正面效果。\n\n*提升爆擊機率30% （7秒）\n*提升閃避機率30% （7秒）"
-      }
-    }
+    "animation": "skill1"
   },
   "abilities": [],
   "skillEnabled": true

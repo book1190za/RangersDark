@@ -8,12 +8,12 @@
     "jp": "緑の深淵 · Spore Hunter"
   },
   "description": "Chapter 7 campaign enemy.",
-  "assetVariantId": "u91022-thor",
+  "assetVariantId": "u91049-convini",
   "stats": {
-    "hp": 3253,
-    "attack": 250,
-    "critRate": 12.2,
-    "critDamage": 3,
+    "hp": 2028,
+    "attack": 160,
+    "critRate": 9.2,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

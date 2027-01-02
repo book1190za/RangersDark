@@ -8,12 +8,12 @@
     "jp": "緑の深淵 · Worldroot Horror"
   },
   "description": "Chapter 7 campaign enemy.",
-  "assetVariantId": "u91030-baal",
+  "assetVariantId": "u91046-creamy",
   "stats": {
-    "hp": 2860,
-    "attack": 86,
-    "critRate": 7.199999999999999,
-    "critDamage": 3,
+    "hp": 2080,
+    "attack": 62,
+    "critRate": 4.199999999999999,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

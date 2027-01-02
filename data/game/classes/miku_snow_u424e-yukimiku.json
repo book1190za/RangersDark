@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "miku_snow_u424e-yukimiku",
+  "characterId": "miku_snow",
+  "assetVariantId": "u424e-yukimiku",
+  "role": "Mage",
+  "names": {
+    "zh": "雪ミク",
+    "en": "Snow Miku · 8★",
+    "th": "สโนว์มิกุ · 8★",
+    "jp": "雪ミク · 8★"
+  },
+  "stats": {
+    "hp": 2212,
+    "attack": 358,
+    "critRate": 12,
+    "critDamage": 3,
+    "hitRate": 95
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "Basic attack based on the original Ranger unit.",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "allAllies",
+    "description": "Encouraging Song",
+    "animation": "skill2",
+    "effects": [
+      {
+        "type": "shield",
+        "value": 12,
+        "duration": 2
+      }
+    ]
+  },
+  "skill": {
+    "name": "Snow of Hope",
+    "description": "Snow of Hope — original collaboration skill adapted to RangersDark combat balance.",
+    "icon": "",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": "all",
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 210,
+        "hits": 1
+      },
+      {
+        "type": "attackDown",
+        "value": 12,
+        "duration": 2
+      },
+      {
+        "type": "speedDown",
+        "value": 12,
+        "duration": 2
+      }
+    ]
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

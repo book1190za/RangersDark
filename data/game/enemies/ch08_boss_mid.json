@@ -8,12 +8,12 @@
     "jp": "紅き月 · Scarlet Seer"
   },
   "description": "Chapter guardian of Crimson Moon.",
-  "assetVariantId": "u1090h-boss",
+  "assetVariantId": "u91057-koichi",
   "stats": {
-    "hp": 7133,
-    "attack": 1331,
-    "critRate": 30.5,
-    "critDamage": 3,
+    "hp": 3729,
+    "attack": 271,
+    "critRate": 19.2,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

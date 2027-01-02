@@ -8,12 +8,12 @@
     "jp": "蝕の玉座 · Dread Knight"
   },
   "description": "Chapter 10 campaign enemy.",
-  "assetVariantId": "u91011-della",
+  "assetVariantId": "u91081-romi",
   "stats": {
-    "hp": 2464,
-    "attack": 265,
-    "critRate": 15.799999999999999,
-    "critDamage": 3,
+    "hp": 1703,
+    "attack": 183,
+    "critRate": 11.3,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

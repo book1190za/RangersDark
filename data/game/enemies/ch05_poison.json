@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Rot Walker"
   },
   "description": "Chapter 5 campaign enemy.",
-  "assetVariantId": "u1138h-james",
+  "assetVariantId": "u91039-adi",
   "stats": {
-    "hp": 2240,
-    "attack": 56,
-    "critRate": 12.8,
-    "critDamage": 1.8,
+    "hp": 1720,
+    "attack": 43,
+    "critRate": 10.8,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

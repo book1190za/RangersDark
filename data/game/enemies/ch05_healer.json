@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Plague Shaman"
   },
   "description": "Chapter 5 campaign enemy.",
-  "assetVariantId": "u1090h-boss",
+  "assetVariantId": "u91035-kirara",
   "stats": {
-    "hp": 2688,
-    "attack": 67,
-    "critRate": 4.8,
-    "critDamage": 3,
+    "hp": 2064,
+    "attack": 52,
+    "critRate": 2.8,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

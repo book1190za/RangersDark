@@ -26,38 +26,43 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Smiles Are Best",
-    "description": "หมุนตัวรอบหนึ่งอยู่ตรงนั้นพร้อมกับแจกรอยยิ้มอันสดใสเบิกบาน\nสร้างผลลัพธ์ด้านบวกให้แก่ตนเอง\n\n*สร้างบาเรีย (5 วินาที)\n*เพิ่มอัตราความแม่นยำของทักษะ 40% (12 วินาที)\n*เพิ่มอัตราการหลบทักษะ 40% (12 วินาที)",
+    "name": "笑容無敵",
+    "description": "當場轉一圈展現燦爛笑容。\n讓自己獲得正面效果。\\n\\n*形成防護罩 （5秒）\\n*提升技能命中率40% （12秒）\\n*提升技能閃避機率40% （12秒）",
     "target": {
       "side": "ally",
-      "count": 1,
+      "count": "all",
       "selector": "random"
     },
-    "effects": [],
-    "animation": "skill1",
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "sk1658_ur",
-      "name": {
-        "en": "Smiles Are Best",
-        "th": "รอยยิ้มสำคัญที่สุด",
-        "zh": "笑容無敵"
+    "effects": [
+      {
+        "type": "shield",
+        "value": 35,
+        "duration": 1
       },
-      "cooldownSec": 15,
-      "probability": 0.25,
-      "range": null,
-      "description": {
-        "en": "Spins in place and flashes a bright, sunny smile.\nGood effects on self.\n\n*Creates a shield (5 sec)\n*Skill Hit Rate +40% (12 sec)\n*Skill Evade Rate +40% (12 sec)",
-        "th": "หมุนตัวรอบหนึ่งอยู่ตรงนั้นพร้อมกับแจกรอยยิ้มอันสดใสเบิกบาน\nสร้างผลลัพธ์ด้านบวกให้แก่ตนเอง\n\n*สร้างบาเรีย (5 วินาที)\n*เพิ่มอัตราความแม่นยำของทักษะ 40% (12 วินาที)\n*เพิ่มอัตราการหลบทักษะ 40% (12 วินาที)",
-        "zh": "當場轉一圈展現燦爛笑容。\n讓自己獲得正面效果。\n\n*形成防護罩（5秒）\n*提升技能命中率40%（12秒）\n*提升技能閃避機率40%（12秒）"
+      {
+        "type": "critRateUp",
+        "value": 20,
+        "duration": 2
+      },
+      {
+        "type": "damageReduction",
+        "value": 15,
+        "duration": 2
       }
-    }
+    ],
+    "animation": "skill1"
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

@@ -8,12 +8,12 @@
     "jp": "星界の裂け目 · Star Eater"
   },
   "description": "Chapter 9 campaign enemy.",
-  "assetVariantId": "u1138h-james",
+  "assetVariantId": "u91066-koji",
   "stats": {
-    "hp": 3959,
-    "attack": 305,
-    "critRate": 14.6,
-    "critDamage": 3,
+    "hp": 2379,
+    "attack": 188,
+    "critRate": 10.6,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

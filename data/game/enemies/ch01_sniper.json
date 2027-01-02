@@ -8,12 +8,12 @@
     "jp": "ささやきの森 · Root Stalker"
   },
   "description": "Chapter 1 campaign enemy.",
-  "assetVariantId": "u1090h-boss",
+  "assetVariantId": "u91008-colo",
   "stats": {
     "hp": 600,
     "attack": 80,
     "critRate": 0,
-    "critDamage": 3,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

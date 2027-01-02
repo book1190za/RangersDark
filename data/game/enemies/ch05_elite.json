@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Dune Stalker"
   },
   "description": "Chapter 5 campaign enemy.",
-  "assetVariantId": "u2034h-sally",
+  "assetVariantId": "u91033-cenovis",
   "stats": {
-    "hp": 2548,
-    "attack": 196,
-    "critRate": 9.8,
-    "critDamage": 3,
+    "hp": 1677,
+    "attack": 132,
+    "critRate": 7.8,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

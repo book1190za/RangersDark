@@ -12,10 +12,10 @@
       "description": "Final chapter boss of Whispering Woods.",
       "assetVariantId": "u91011-della",
       "stats": {
-        "hp": 3100,
-        "attack": 500,
-        "critRate": 20,
-        "critDamage": 3,
+        "hp": 2350,
+        "attack": 140,
+        "critRate": 18,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -72,12 +72,12 @@
         "jp": "ささやきの森 · Grove Warden"
       },
       "description": "Chapter guardian of Whispering Woods.",
-      "assetVariantId": "u91017-jane",
+      "assetVariantId": "u91077-kingking",
       "stats": {
-        "hp": 2250,
-        "attack": 420,
-        "critRate": 20,
-        "critDamage": 3,
+        "hp": 1650,
+        "attack": 120,
+        "critRate": 15,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -134,12 +134,12 @@
         "jp": "ささやきの森 · Ancient Treant"
       },
       "description": "Chapter 1 campaign enemy.",
-      "assetVariantId": "u1138h-james",
+      "assetVariantId": "u91005-nut",
       "stats": {
         "hp": 1000,
         "attack": 30,
         "critRate": 0,
-        "critDamage": 3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -211,12 +211,12 @@
         "jp": "ささやきの森 · Root Stalker"
       },
       "description": "Chapter 1 campaign enemy.",
-      "assetVariantId": "u91030-baal",
+      "assetVariantId": "u91002-ro-515",
       "stats": {
-        "hp": 1138,
-        "attack": 88,
+        "hp": 975,
+        "attack": 77,
         "critRate": 5,
-        "critDamage": 3,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -270,12 +270,12 @@
         "jp": "ささやきの森 · Grove Warden"
       },
       "description": "Chapter 1 campaign enemy.",
-      "assetVariantId": "u1136h-moon",
+      "assetVariantId": "u91006-izac",
       "stats": {
         "hp": 1200,
         "attack": 30,
         "critRate": 0,
-        "critDamage": 3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -325,12 +325,12 @@
         "jp": "ささやきの森 · Mossfang"
       },
       "description": "Chapter 1 campaign enemy.",
-      "assetVariantId": "u91022-thor",
+      "assetVariantId": "u91004-nikita",
       "stats": {
         "hp": 650,
         "attack": 70,
         "critRate": 5,
-        "critDamage": 3,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -384,12 +384,12 @@
         "jp": "ささやきの森 · Mossfang"
       },
       "description": "Chapter 1 campaign enemy.",
-      "assetVariantId": "u2034h-sally",
+      "assetVariantId": "u91001-grey",
       "stats": {
         "hp": 1000,
         "attack": 25,
         "critRate": 8,
-        "critDamage": 1.8,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -448,12 +448,12 @@
         "jp": "ささやきの森 · Root Stalker"
       },
       "description": "Chapter 1 campaign enemy.",
-      "assetVariantId": "u1090h-boss",
+      "assetVariantId": "u91008-colo",
       "stats": {
         "hp": 600,
         "attack": 80,
         "critRate": 0,
-        "critDamage": 3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -502,13 +502,13 @@
         "th": "หุบเขาเพลิง · ทรราชแมกมา",
         "jp": "残り火の峡谷 · Magma Tyrant"
       },
-      "description": "Final chapter boss of Ember Canyon.",
-      "assetVariantId": "u1136h-moon",
+      "description": "Final chapter boss of Ember Canyon. Uses dedicated enemy-only boss asset u91085-bunnyking; never reuses a playable Ranger.",
+      "assetVariantId": "u91085-bunnyking",
       "stats": {
-        "hp": 4061,
-        "attack": 655,
-        "critRate": 21.5,
-        "critDamage": 3,
+        "hp": 2773,
+        "attack": 165,
+        "critRate": 18.6,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -565,12 +565,12 @@
         "jp": "残り火の峡谷 · Flame Oracle"
       },
       "description": "Chapter guardian of Ember Canyon.",
-      "assetVariantId": "u91022-thor",
+      "assetVariantId": "u91055-eugene",
       "stats": {
-        "hp": 2948,
-        "attack": 550,
-        "critRate": 21.5,
-        "critDamage": 3,
+        "hp": 1947,
+        "attack": 142,
+        "critRate": 15.6,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -627,12 +627,12 @@
         "jp": "残り火の峡谷 · Magma Tyrant"
       },
       "description": "Chapter 2 campaign enemy.",
-      "assetVariantId": "u91017-jane",
+      "assetVariantId": "u91010-cater",
       "stats": {
-        "hp": 1310,
-        "attack": 39,
-        "critRate": 1.2,
-        "critDamage": 3,
+        "hp": 1180,
+        "attack": 35,
+        "critRate": 0.7,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -704,12 +704,12 @@
         "jp": "残り火の峡谷 · Cinder Hound"
       },
       "description": "Chapter 2 campaign enemy.",
-      "assetVariantId": "u91011-della",
+      "assetVariantId": "u91007-abby",
       "stats": {
-        "hp": 1490,
-        "attack": 115,
-        "critRate": 6.2,
-        "critDamage": 3,
+        "hp": 1151,
+        "attack": 91,
+        "critRate": 5.7,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -763,12 +763,12 @@
         "jp": "残り火の峡谷 · Flame Oracle"
       },
       "description": "Chapter 2 campaign enemy.",
-      "assetVariantId": "u2032h-jessica",
+      "assetVariantId": "u91013-isabel",
       "stats": {
-        "hp": 1572,
-        "attack": 39,
-        "critRate": 1.2,
-        "critDamage": 3,
+        "hp": 1416,
+        "attack": 35,
+        "critRate": 0.7,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -818,12 +818,12 @@
         "jp": "残り火の峡谷 · Ash Raider"
       },
       "description": "Chapter 2 campaign enemy.",
-      "assetVariantId": "u1134h-brown",
+      "assetVariantId": "u91009-vincent",
       "stats": {
-        "hp": 852,
-        "attack": 92,
-        "critRate": 6.2,
-        "critDamage": 3,
+        "hp": 767,
+        "attack": 83,
+        "critRate": 5.7,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -877,12 +877,12 @@
         "jp": "残り火の峡谷 · Ash Raider"
       },
       "description": "Chapter 2 campaign enemy.",
-      "assetVariantId": "u91003-bomby",
+      "assetVariantId": "u91012-hajard",
       "stats": {
-        "hp": 1310,
-        "attack": 33,
-        "critRate": 9.2,
-        "critDamage": 1.8,
+        "hp": 1180,
+        "attack": 30,
+        "critRate": 8.7,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -941,12 +941,12 @@
         "jp": "残り火の峡谷 · Cinder Hound"
       },
       "description": "Chapter 2 campaign enemy.",
-      "assetVariantId": "u1137h-cony",
+      "assetVariantId": "u91014-guss",
       "stats": {
-        "hp": 786,
-        "attack": 105,
-        "critRate": 1.2,
-        "critDamage": 3,
+        "hp": 708,
+        "attack": 94,
+        "critRate": 0.7,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -998,10 +998,10 @@
       "description": "Final chapter boss of Sunken Kingdom.",
       "assetVariantId": "u91017-jane",
       "stats": {
-        "hp": 5022,
-        "attack": 810,
-        "critRate": 23,
-        "critDamage": 3,
+        "hp": 3196,
+        "attack": 190,
+        "critRate": 19.2,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1058,12 +1058,12 @@
         "jp": "沈没王国 · Abyss Guard"
       },
       "description": "Chapter guardian of Sunken Kingdom.",
-      "assetVariantId": "u1137h-cony",
+      "assetVariantId": "u91044-akira",
       "stats": {
-        "hp": 3645,
-        "attack": 680,
-        "critRate": 23,
-        "critDamage": 3,
+        "hp": 2244,
+        "attack": 163,
+        "critRate": 16.2,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1120,12 +1120,12 @@
         "jp": "沈没王国 · Leviathan King"
       },
       "description": "Chapter 3 campaign enemy.",
-      "assetVariantId": "u91005-nut",
+      "assetVariantId": "u91016-obed",
       "stats": {
-        "hp": 1620,
-        "attack": 49,
-        "critRate": 2.4,
-        "critDamage": 3,
+        "hp": 1360,
+        "attack": 41,
+        "critRate": 1.4,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1197,12 +1197,12 @@
         "jp": "沈没王国 · Tide Siren"
       },
       "description": "Chapter 3 campaign enemy.",
-      "assetVariantId": "u1090h-boss",
+      "assetVariantId": "u91015-caco",
       "stats": {
-        "hp": 1843,
-        "attack": 142,
-        "critRate": 7.4,
-        "critDamage": 3,
+        "hp": 1326,
+        "attack": 105,
+        "critRate": 6.4,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -1256,12 +1256,12 @@
         "jp": "沈没王国 · Abyss Guard"
       },
       "description": "Chapter 3 campaign enemy.",
-      "assetVariantId": "u91030-baal",
+      "assetVariantId": "u91019-dave",
       "stats": {
-        "hp": 1944,
-        "attack": 49,
-        "critRate": 2.4,
-        "critDamage": 3,
+        "hp": 1632,
+        "attack": 41,
+        "critRate": 1.4,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1311,12 +1311,12 @@
         "jp": "沈没王国 · Reef Marauder"
       },
       "description": "Chapter 3 campaign enemy.",
-      "assetVariantId": "u1138h-james",
+      "assetVariantId": "u91021-liam",
       "stats": {
-        "hp": 1053,
-        "attack": 113,
-        "critRate": 7.4,
-        "critDamage": 3,
+        "hp": 884,
+        "attack": 95,
+        "critRate": 6.4,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -1370,12 +1370,12 @@
         "jp": "沈没王国 · Reef Marauder"
       },
       "description": "Chapter 3 campaign enemy.",
-      "assetVariantId": "u91022-thor",
+      "assetVariantId": "u91018-aron",
       "stats": {
-        "hp": 1620,
-        "attack": 41,
-        "critRate": 10.4,
-        "critDamage": 1.8,
+        "hp": 1360,
+        "attack": 34,
+        "critRate": 9.4,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1434,12 +1434,12 @@
         "jp": "沈没王国 · Tide Siren"
       },
       "description": "Chapter 3 campaign enemy.",
-      "assetVariantId": "u2034h-sally",
+      "assetVariantId": "u91020-rio",
       "stats": {
-        "hp": 972,
-        "attack": 130,
-        "critRate": 2.4,
-        "critDamage": 3,
+        "hp": 816,
+        "attack": 109,
+        "critRate": 1.4,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1491,10 +1491,10 @@
       "description": "Final chapter boss of Frostbound Peaks.",
       "assetVariantId": "u91022-thor",
       "stats": {
-        "hp": 5983,
-        "attack": 965,
-        "critRate": 24.5,
-        "critDamage": 3,
+        "hp": 3619,
+        "attack": 216,
+        "critRate": 19.8,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1551,12 +1551,12 @@
         "jp": "氷結の峰 · Snow Witch"
       },
       "description": "Chapter guardian of Frostbound Peaks.",
-      "assetVariantId": "u91030-baal",
+      "assetVariantId": "u91037-kimura",
       "stats": {
-        "hp": 4343,
-        "attack": 811,
-        "critRate": 24.5,
-        "critDamage": 3,
+        "hp": 2541,
+        "attack": 185,
+        "critRate": 16.8,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1613,12 +1613,12 @@
         "jp": "氷結の峰 · Glacier Colossus"
       },
       "description": "Chapter 4 campaign enemy.",
-      "assetVariantId": "u91028-paul",
+      "assetVariantId": "u91026-eric",
       "stats": {
-        "hp": 1930,
-        "attack": 58,
-        "critRate": 3.5999999999999996,
-        "critDamage": 3,
+        "hp": 1540,
+        "attack": 46,
+        "critRate": 2.0999999999999996,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1690,12 +1690,12 @@
         "jp": "氷結の峰 · Glacier Scout"
       },
       "description": "Chapter 4 campaign enemy.",
-      "assetVariantId": "u1137h-cony",
+      "assetVariantId": "u91023-lukie",
       "stats": {
-        "hp": 2195,
-        "attack": 169,
-        "critRate": 8.6,
-        "critDamage": 3,
+        "hp": 1502,
+        "attack": 119,
+        "critRate": 7.1,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -1749,12 +1749,12 @@
         "jp": "氷結の峰 · Snow Witch"
       },
       "description": "Chapter 4 campaign enemy.",
-      "assetVariantId": "u91011-della",
+      "assetVariantId": "u91031-gerard",
       "stats": {
-        "hp": 2316,
-        "attack": 58,
-        "critRate": 3.5999999999999996,
-        "critDamage": 3,
+        "hp": 1848,
+        "attack": 46,
+        "critRate": 2.0999999999999996,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1804,12 +1804,12 @@
         "jp": "氷結の峰 · Frost Brute"
       },
       "description": "Chapter 4 campaign enemy.",
-      "assetVariantId": "u91017-jane",
+      "assetVariantId": "u91025-jerome",
       "stats": {
-        "hp": 1255,
-        "attack": 135,
-        "critRate": 8.6,
-        "critDamage": 3,
+        "hp": 1001,
+        "attack": 108,
+        "critRate": 7.1,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -1863,12 +1863,12 @@
         "jp": "氷結の峰 · Frost Brute"
       },
       "description": "Chapter 4 campaign enemy.",
-      "assetVariantId": "u1134h-brown",
+      "assetVariantId": "u91027-ruru",
       "stats": {
-        "hp": 1930,
-        "attack": 48,
-        "critRate": 11.6,
-        "critDamage": 1.8,
+        "hp": 1540,
+        "attack": 39,
+        "critRate": 10.1,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1927,12 +1927,12 @@
         "jp": "氷結の峰 · Glacier Scout"
       },
       "description": "Chapter 4 campaign enemy.",
-      "assetVariantId": "u91003-bomby",
+      "assetVariantId": "u91029-croc",
       "stats": {
-        "hp": 1158,
-        "attack": 154,
-        "critRate": 3.5999999999999996,
-        "critDamage": 3,
+        "hp": 924,
+        "attack": 123,
+        "critRate": 2.0999999999999996,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -1981,13 +1981,13 @@
         "th": "ดินแดนต้องสาป · จ้าวซากศพ",
         "jp": "呪われた荒野 · Carrion Overlord"
       },
-      "description": "Final chapter boss of Cursed Wastes.",
-      "assetVariantId": "u1137h-cony",
+      "description": "Final chapter boss of Cursed Wastes. Uses dedicated enemy-only boss asset u91082-death; never reuses a playable Ranger.",
+      "assetVariantId": "u91082-death",
       "stats": {
-        "hp": 6944,
-        "attack": 1120,
-        "critRate": 26,
-        "critDamage": 3,
+        "hp": 4042,
+        "attack": 241,
+        "critRate": 20.4,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2044,12 +2044,12 @@
         "jp": "呪われた荒野 · Plague Shaman"
       },
       "description": "Chapter guardian of Cursed Wastes.",
-      "assetVariantId": "u91028-paul",
+      "assetVariantId": "u91058-hanabi",
       "stats": {
-        "hp": 5040,
-        "attack": 941,
-        "critRate": 26,
-        "critDamage": 3,
+        "hp": 2838,
+        "attack": 206,
+        "critRate": 17.4,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2106,12 +2106,12 @@
         "jp": "呪われた荒野 · Carrion Overlord"
       },
       "description": "Chapter 5 campaign enemy.",
-      "assetVariantId": "u1136h-moon",
+      "assetVariantId": "u91032-kaldi",
       "stats": {
-        "hp": 2240,
-        "attack": 67,
-        "critRate": 4.8,
-        "critDamage": 3,
+        "hp": 1720,
+        "attack": 52,
+        "critRate": 2.8,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2183,12 +2183,12 @@
         "jp": "呪われた荒野 · Dune Stalker"
       },
       "description": "Chapter 5 campaign enemy.",
-      "assetVariantId": "u2034h-sally",
+      "assetVariantId": "u91033-cenovis",
       "stats": {
-        "hp": 2548,
-        "attack": 196,
-        "critRate": 9.8,
-        "critDamage": 3,
+        "hp": 1677,
+        "attack": 132,
+        "critRate": 7.8,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -2242,12 +2242,12 @@
         "jp": "呪われた荒野 · Plague Shaman"
       },
       "description": "Chapter 5 campaign enemy.",
-      "assetVariantId": "u1090h-boss",
+      "assetVariantId": "u91035-kirara",
       "stats": {
-        "hp": 2688,
-        "attack": 67,
-        "critRate": 4.8,
-        "critDamage": 3,
+        "hp": 2064,
+        "attack": 52,
+        "critRate": 2.8,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2297,12 +2297,12 @@
         "jp": "呪われた荒野 · Rot Walker"
       },
       "description": "Chapter 5 campaign enemy.",
-      "assetVariantId": "u91005-nut",
+      "assetVariantId": "u91038-tevez",
       "stats": {
-        "hp": 1456,
-        "attack": 157,
-        "critRate": 9.8,
-        "critDamage": 3,
+        "hp": 1118,
+        "attack": 120,
+        "critRate": 7.8,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -2356,12 +2356,12 @@
         "jp": "呪われた荒野 · Rot Walker"
       },
       "description": "Chapter 5 campaign enemy.",
-      "assetVariantId": "u1138h-james",
+      "assetVariantId": "u91039-adi",
       "stats": {
-        "hp": 2240,
-        "attack": 56,
-        "critRate": 12.8,
-        "critDamage": 1.8,
+        "hp": 1720,
+        "attack": 43,
+        "critRate": 10.8,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2420,12 +2420,12 @@
         "jp": "呪われた荒野 · Dune Stalker"
       },
       "description": "Chapter 5 campaign enemy.",
-      "assetVariantId": "u91022-thor",
+      "assetVariantId": "u91034-yena",
       "stats": {
-        "hp": 1344,
-        "attack": 179,
-        "critRate": 4.8,
-        "critDamage": 3,
+        "hp": 1032,
+        "attack": 138,
+        "critRate": 2.8,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2477,10 +2477,10 @@
       "description": "Final chapter boss of Skyforge Citadel.",
       "assetVariantId": "u91030-baal",
       "stats": {
-        "hp": 7905,
-        "attack": 1275,
-        "critRate": 27.5,
-        "critDamage": 3,
+        "hp": 4465,
+        "attack": 266,
+        "critRate": 21,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2537,12 +2537,12 @@
         "jp": "天空鍛冶要塞 · Storm Engineer"
       },
       "description": "Chapter guardian of Skyforge Citadel.",
-      "assetVariantId": "u1138h-james",
+      "assetVariantId": "u91067-mundo",
       "stats": {
-        "hp": 5738,
-        "attack": 1071,
-        "critRate": 27.5,
-        "critDamage": 3,
+        "hp": 3135,
+        "attack": 228,
+        "critRate": 18,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2599,12 +2599,12 @@
         "jp": "天空鍛冶要塞 · Skyforge Titan"
       },
       "description": "Chapter 6 campaign enemy.",
-      "assetVariantId": "u2032h-jessica",
+      "assetVariantId": "u91041-cheroki",
       "stats": {
-        "hp": 2550,
-        "attack": 77,
-        "critRate": 6,
-        "critDamage": 3,
+        "hp": 1900,
+        "attack": 57,
+        "critRate": 3.5,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2676,12 +2676,12 @@
         "jp": "天空鍛冶要塞 · Aerial Lancer"
       },
       "description": "Chapter 6 campaign enemy.",
-      "assetVariantId": "u91003-bomby",
+      "assetVariantId": "u91042-poppi",
       "stats": {
-        "hp": 2901,
-        "attack": 223,
-        "critRate": 11,
-        "critDamage": 3,
+        "hp": 1853,
+        "attack": 146,
+        "critRate": 8.5,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -2735,12 +2735,12 @@
         "jp": "天空鍛冶要塞 · Storm Engineer"
       },
       "description": "Chapter 6 campaign enemy.",
-      "assetVariantId": "u1137h-cony",
+      "assetVariantId": "u91040-pookie",
       "stats": {
-        "hp": 3060,
-        "attack": 77,
-        "critRate": 6,
-        "critDamage": 3,
+        "hp": 2280,
+        "attack": 57,
+        "critRate": 3.5,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2790,12 +2790,12 @@
         "jp": "天空鍛冶要塞 · Iron Vanguard"
       },
       "description": "Chapter 6 campaign enemy.",
-      "assetVariantId": "u91028-paul",
+      "assetVariantId": "u91045-tyler",
       "stats": {
-        "hp": 1657,
-        "attack": 179,
-        "critRate": 11,
-        "critDamage": 3,
+        "hp": 1235,
+        "attack": 133,
+        "critRate": 8.5,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -2849,12 +2849,12 @@
         "jp": "天空鍛冶要塞 · Iron Vanguard"
       },
       "description": "Chapter 6 campaign enemy.",
-      "assetVariantId": "u91017-jane",
+      "assetVariantId": "u91043-ryoko",
       "stats": {
-        "hp": 2550,
-        "attack": 64,
-        "critRate": 14,
-        "critDamage": 1.8,
+        "hp": 1900,
+        "attack": 48,
+        "critRate": 11.5,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2913,12 +2913,12 @@
         "jp": "天空鍛冶要塞 · Aerial Lancer"
       },
       "description": "Chapter 6 campaign enemy.",
-      "assetVariantId": "u1134h-brown",
+      "assetVariantId": "u91047-mabebe",
       "stats": {
-        "hp": 1530,
-        "attack": 204,
-        "critRate": 6,
-        "critDamage": 3,
+        "hp": 1140,
+        "attack": 152,
+        "critRate": 3.5,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -2970,10 +2970,10 @@
       "description": "Final chapter boss of Verdant Abyss.",
       "assetVariantId": "u91028-paul",
       "stats": {
-        "hp": 8866,
-        "attack": 1430,
-        "critRate": 29,
-        "critDamage": 3,
+        "hp": 4888,
+        "attack": 291,
+        "critRate": 21.6,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3030,12 +3030,12 @@
         "jp": "緑の深淵 · Bloom Witch"
       },
       "description": "Chapter guardian of Verdant Abyss.",
-      "assetVariantId": "u91003-bomby",
+      "assetVariantId": "u91024-rudy",
       "stats": {
-        "hp": 6435,
-        "attack": 1201,
-        "critRate": 29,
-        "critDamage": 3,
+        "hp": 3432,
+        "attack": 250,
+        "critRate": 18.6,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3092,12 +3092,12 @@
         "jp": "緑の深淵 · Worldroot Horror"
       },
       "description": "Chapter 7 campaign enemy.",
-      "assetVariantId": "u91030-baal",
+      "assetVariantId": "u91046-creamy",
       "stats": {
-        "hp": 2860,
-        "attack": 86,
-        "critRate": 7.199999999999999,
-        "critDamage": 3,
+        "hp": 2080,
+        "attack": 62,
+        "critRate": 4.199999999999999,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3169,12 +3169,12 @@
         "jp": "緑の深淵 · Spore Hunter"
       },
       "description": "Chapter 7 campaign enemy.",
-      "assetVariantId": "u91022-thor",
+      "assetVariantId": "u91049-convini",
       "stats": {
-        "hp": 3253,
-        "attack": 250,
-        "critRate": 12.2,
-        "critDamage": 3,
+        "hp": 2028,
+        "attack": 160,
+        "critRate": 9.2,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -3228,12 +3228,12 @@
         "jp": "緑の深淵 · Bloom Witch"
       },
       "description": "Chapter 7 campaign enemy.",
-      "assetVariantId": "u2034h-sally",
+      "assetVariantId": "u91051-kyubae",
       "stats": {
-        "hp": 3432,
-        "attack": 86,
-        "critRate": 7.199999999999999,
-        "critDamage": 3,
+        "hp": 2496,
+        "attack": 62,
+        "critRate": 4.199999999999999,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3283,12 +3283,12 @@
         "jp": "緑の深淵 · Thorn Reaper"
       },
       "description": "Chapter 7 campaign enemy.",
-      "assetVariantId": "u1136h-moon",
+      "assetVariantId": "u91052-ralph",
       "stats": {
-        "hp": 1859,
-        "attack": 200,
-        "critRate": 12.2,
-        "critDamage": 3,
+        "hp": 1352,
+        "attack": 146,
+        "critRate": 9.2,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -3342,12 +3342,12 @@
         "jp": "緑の深淵 · Thorn Reaper"
       },
       "description": "Chapter 7 campaign enemy.",
-      "assetVariantId": "u91005-nut",
+      "assetVariantId": "u91048-sena",
       "stats": {
-        "hp": 2860,
-        "attack": 72,
-        "critRate": 15.2,
-        "critDamage": 1.8,
+        "hp": 2080,
+        "attack": 52,
+        "critRate": 12.2,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3406,12 +3406,12 @@
         "jp": "緑の深淵 · Spore Hunter"
       },
       "description": "Chapter 7 campaign enemy.",
-      "assetVariantId": "u1138h-james",
+      "assetVariantId": "u91053-guru",
       "stats": {
-        "hp": 1716,
-        "attack": 229,
-        "critRate": 7.199999999999999,
-        "critDamage": 3,
+        "hp": 1248,
+        "attack": 166,
+        "critRate": 4.199999999999999,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3460,13 +3460,13 @@
         "th": "จันทราโลหิต · อาร์คอนสีชาด",
         "jp": "紅き月 · Crimson Archon"
       },
-      "description": "Final chapter boss of Crimson Moon.",
-      "assetVariantId": "u1138h-james",
+      "description": "Final chapter boss of Crimson Moon. Uses dedicated enemy-only boss asset u91083-crow; never reuses a playable Ranger.",
+      "assetVariantId": "u91083-crow",
       "stats": {
-        "hp": 9827,
-        "attack": 1585,
-        "critRate": 30.5,
-        "critDamage": 3,
+        "hp": 5311,
+        "attack": 316,
+        "critRate": 22.2,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3523,12 +3523,12 @@
         "jp": "紅き月 · Scarlet Seer"
       },
       "description": "Chapter guardian of Crimson Moon.",
-      "assetVariantId": "u1090h-boss",
+      "assetVariantId": "u91057-koichi",
       "stats": {
-        "hp": 7133,
-        "attack": 1331,
-        "critRate": 30.5,
-        "critDamage": 3,
+        "hp": 3729,
+        "attack": 271,
+        "critRate": 19.2,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3585,12 +3585,12 @@
         "jp": "紅き月 · Crimson Archon"
       },
       "description": "Chapter 8 campaign enemy.",
-      "assetVariantId": "u91011-della",
+      "assetVariantId": "u91056-tunga",
       "stats": {
-        "hp": 3170,
-        "attack": 95,
-        "critRate": 8.4,
-        "critDamage": 3,
+        "hp": 2260,
+        "attack": 68,
+        "critRate": 4.8999999999999995,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3662,12 +3662,12 @@
         "jp": "紅き月 · Moon Stalker"
       },
       "description": "Chapter 8 campaign enemy.",
-      "assetVariantId": "u1134h-brown",
+      "assetVariantId": "u91054-judy",
       "stats": {
-        "hp": 3606,
-        "attack": 277,
-        "critRate": 13.4,
-        "critDamage": 3,
+        "hp": 2203,
+        "attack": 174,
+        "critRate": 9.899999999999999,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -3721,12 +3721,12 @@
         "jp": "紅き月 · Scarlet Seer"
       },
       "description": "Chapter 8 campaign enemy.",
-      "assetVariantId": "u91003-bomby",
+      "assetVariantId": "u91064-navy",
       "stats": {
-        "hp": 3804,
-        "attack": 95,
-        "critRate": 8.4,
-        "critDamage": 3,
+        "hp": 2712,
+        "attack": 68,
+        "critRate": 4.8999999999999995,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3776,12 +3776,12 @@
         "jp": "紅き月 · Bloodbound"
       },
       "description": "Chapter 8 campaign enemy.",
-      "assetVariantId": "u2032h-jessica",
+      "assetVariantId": "u91065-dunce",
       "stats": {
-        "hp": 2061,
-        "attack": 222,
-        "critRate": 13.4,
-        "critDamage": 3,
+        "hp": 1469,
+        "attack": 158,
+        "critRate": 9.899999999999999,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -3835,12 +3835,12 @@
         "jp": "紅き月 · Bloodbound"
       },
       "description": "Chapter 8 campaign enemy.",
-      "assetVariantId": "u91028-paul",
+      "assetVariantId": "u91068-richard",
       "stats": {
-        "hp": 3170,
-        "attack": 79,
-        "critRate": 16.4,
-        "critDamage": 1.8,
+        "hp": 2260,
+        "attack": 56,
+        "critRate": 12.899999999999999,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3899,12 +3899,12 @@
         "jp": "紅き月 · Moon Stalker"
       },
       "description": "Chapter 8 campaign enemy.",
-      "assetVariantId": "u91017-jane",
+      "assetVariantId": "u91069-craig",
       "stats": {
-        "hp": 1902,
-        "attack": 254,
-        "critRate": 8.4,
-        "critDamage": 3,
+        "hp": 1356,
+        "attack": 181,
+        "critRate": 4.8999999999999995,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -3956,10 +3956,10 @@
       "description": "Final chapter boss of Astral Rift.",
       "assetVariantId": "u91003-bomby",
       "stats": {
-        "hp": 10788,
-        "attack": 1740,
-        "critRate": 32,
-        "critDamage": 3,
+        "hp": 5734,
+        "attack": 342,
+        "critRate": 22.8,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4016,12 +4016,12 @@
         "jp": "星界の裂け目 · Astral Keeper"
       },
       "description": "Chapter guardian of Astral Rift.",
-      "assetVariantId": "u2032h-jessica",
+      "assetVariantId": "u91050-eva",
       "stats": {
-        "hp": 7830,
-        "attack": 1462,
-        "critRate": 32,
-        "critDamage": 3,
+        "hp": 4026,
+        "attack": 293,
+        "critRate": 19.8,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4078,12 +4078,12 @@
         "jp": "星界の裂け目 · Eclipse Devourer"
       },
       "description": "Chapter 9 campaign enemy.",
-      "assetVariantId": "u1090h-boss",
+      "assetVariantId": "u91070-piki",
       "stats": {
-        "hp": 3480,
-        "attack": 104,
-        "critRate": 9.6,
-        "critDamage": 3,
+        "hp": 2440,
+        "attack": 73,
+        "critRate": 5.6,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4155,12 +4155,12 @@
         "jp": "星界の裂け目 · Star Eater"
       },
       "description": "Chapter 9 campaign enemy.",
-      "assetVariantId": "u1138h-james",
+      "assetVariantId": "u91066-koji",
       "stats": {
-        "hp": 3959,
-        "attack": 305,
-        "critRate": 14.6,
-        "critDamage": 3,
+        "hp": 2379,
+        "attack": 188,
+        "critRate": 10.6,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -4214,12 +4214,12 @@
         "jp": "星界の裂け目 · Astral Keeper"
       },
       "description": "Chapter 9 campaign enemy.",
-      "assetVariantId": "u91022-thor",
+      "assetVariantId": "u91071-ryo",
       "stats": {
-        "hp": 4176,
-        "attack": 104,
-        "critRate": 9.6,
-        "critDamage": 3,
+        "hp": 2928,
+        "attack": 73,
+        "critRate": 5.6,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4269,12 +4269,12 @@
         "jp": "星界の裂け目 · Void Drifter"
       },
       "description": "Chapter 9 campaign enemy.",
-      "assetVariantId": "u91030-baal",
+      "assetVariantId": "u91072-amber",
       "stats": {
-        "hp": 2262,
-        "attack": 244,
-        "critRate": 14.6,
-        "critDamage": 3,
+        "hp": 1586,
+        "attack": 171,
+        "critRate": 10.6,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -4328,12 +4328,12 @@
         "jp": "星界の裂け目 · Void Drifter"
       },
       "description": "Chapter 9 campaign enemy.",
-      "assetVariantId": "u1136h-moon",
+      "assetVariantId": "u91076-spade",
       "stats": {
-        "hp": 3480,
-        "attack": 87,
-        "critRate": 17.6,
-        "critDamage": 1.8,
+        "hp": 2440,
+        "attack": 61,
+        "critRate": 13.6,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4392,12 +4392,12 @@
         "jp": "星界の裂け目 · Star Eater"
       },
       "description": "Chapter 9 campaign enemy.",
-      "assetVariantId": "u91005-nut",
+      "assetVariantId": "u91075-crocky",
       "stats": {
-        "hp": 2088,
-        "attack": 278,
-        "critRate": 9.6,
-        "critDamage": 3,
+        "hp": 1464,
+        "attack": 195,
+        "critRate": 5.6,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4446,13 +4446,13 @@
         "th": "บัลลังก์สุริยคราส · สุริยคราสนิรันดร์",
         "jp": "蝕の玉座 · The Eternal Eclipse"
       },
-      "description": "Final chapter boss of Eclipse Throne.",
-      "assetVariantId": "u1090h-boss",
+      "description": "Final chapter boss of Eclipse Throne. Uses dedicated enemy-only Trini boss asset u91086-trini; never reuses a playable Ranger.",
+      "assetVariantId": "u91086-trini",
       "stats": {
-        "hp": 11749,
-        "attack": 1895,
-        "critRate": 33.5,
-        "critDamage": 3,
+        "hp": 6157,
+        "attack": 367,
+        "critRate": 23.4,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4509,12 +4509,12 @@
         "jp": "蝕の玉座 · Night Sovereign"
       },
       "description": "Chapter guardian of Eclipse Throne.",
-      "assetVariantId": "u91005-nut",
+      "assetVariantId": "u91036-mumu",
       "stats": {
-        "hp": 8528,
-        "attack": 1592,
-        "critRate": 33.5,
-        "critDamage": 3,
+        "hp": 4323,
+        "attack": 314,
+        "critRate": 20.4,
+        "critDamage": 1.5,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4571,12 +4571,12 @@
         "jp": "蝕の玉座 · The Eternal Eclipse"
       },
       "description": "Chapter 10 campaign enemy.",
-      "assetVariantId": "u1137h-cony",
+      "assetVariantId": "u91073-coocoo",
       "stats": {
-        "hp": 3790,
-        "attack": 114,
-        "critRate": 10.799999999999999,
-        "critDamage": 3,
+        "hp": 2620,
+        "attack": 79,
+        "critRate": 6.3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4648,12 +4648,12 @@
         "jp": "蝕の玉座 · Eclipse Wraith"
       },
       "description": "Chapter 10 campaign enemy.",
-      "assetVariantId": "u91017-jane",
+      "assetVariantId": "u91080-sujin",
       "stats": {
-        "hp": 4311,
-        "attack": 332,
-        "critRate": 15.799999999999999,
-        "critDamage": 3,
+        "hp": 2555,
+        "attack": 202,
+        "critRate": 11.3,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -4707,12 +4707,12 @@
         "jp": "蝕の玉座 · Night Sovereign"
       },
       "description": "Chapter 10 campaign enemy.",
-      "assetVariantId": "u1134h-brown",
+      "assetVariantId": "u91074-dice",
       "stats": {
-        "hp": 4548,
-        "attack": 114,
-        "critRate": 10.799999999999999,
-        "critDamage": 3,
+        "hp": 3144,
+        "attack": 79,
+        "critRate": 6.3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4762,12 +4762,12 @@
         "jp": "蝕の玉座 · Dread Knight"
       },
       "description": "Chapter 10 campaign enemy.",
-      "assetVariantId": "u91011-della",
+      "assetVariantId": "u91081-romi",
       "stats": {
-        "hp": 2464,
-        "attack": 265,
-        "critRate": 15.799999999999999,
-        "critDamage": 3,
+        "hp": 1703,
+        "attack": 183,
+        "critRate": 11.3,
+        "critDamage": 2,
         "hitRate": 90
       },
       "normalAttack": {
@@ -4821,12 +4821,12 @@
         "jp": "蝕の玉座 · Dread Knight"
       },
       "description": "Chapter 10 campaign enemy.",
-      "assetVariantId": "u2032h-jessica",
+      "assetVariantId": "u91079-didier",
       "stats": {
-        "hp": 3790,
-        "attack": 95,
-        "critRate": 18.799999999999997,
-        "critDamage": 1.8,
+        "hp": 2620,
+        "attack": 66,
+        "critRate": 14.3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {
@@ -4885,12 +4885,12 @@
         "jp": "蝕の玉座 · Eclipse Wraith"
       },
       "description": "Chapter 10 campaign enemy.",
-      "assetVariantId": "u91028-paul",
+      "assetVariantId": "u91084-ade",
       "stats": {
-        "hp": 2274,
-        "attack": 303,
-        "critRate": 10.799999999999999,
-        "critDamage": 3,
+        "hp": 1572,
+        "attack": 210,
+        "critRate": 6.3,
+        "critDamage": 2,
         "hitRate": 100
       },
       "normalAttack": {

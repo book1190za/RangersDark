@@ -8,12 +8,12 @@
     "jp": "呪われた荒野 · Dune Stalker"
   },
   "description": "Chapter 5 campaign enemy.",
-  "assetVariantId": "u91022-thor",
+  "assetVariantId": "u91034-yena",
   "stats": {
-    "hp": 1344,
-    "attack": 179,
-    "critRate": 4.8,
-    "critDamage": 3,
+    "hp": 1032,
+    "attack": 138,
+    "critRate": 2.8,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

@@ -8,12 +8,12 @@
     "jp": "氷結の峰 · Frost Brute"
   },
   "description": "Chapter 4 campaign enemy.",
-  "assetVariantId": "u91017-jane",
+  "assetVariantId": "u91025-jerome",
   "stats": {
-    "hp": 1255,
-    "attack": 135,
-    "critRate": 8.6,
-    "critDamage": 3,
+    "hp": 1001,
+    "attack": 108,
+    "critRate": 7.1,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {

@@ -8,12 +8,12 @@
     "jp": "沈没王国 · Abyss Guard"
   },
   "description": "Chapter 3 campaign enemy.",
-  "assetVariantId": "u91030-baal",
+  "assetVariantId": "u91019-dave",
   "stats": {
-    "hp": 1944,
-    "attack": 49,
-    "critRate": 2.4,
-    "critDamage": 3,
+    "hp": 1632,
+    "attack": 41,
+    "critRate": 1.4,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

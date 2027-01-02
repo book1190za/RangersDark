@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Frostbound Peaks.",
   "assetVariantId": "u91022-thor",
   "stats": {
-    "hp": 5983,
-    "attack": 965,
-    "critRate": 24.5,
-    "critDamage": 3,
+    "hp": 3619,
+    "attack": 216,
+    "critRate": 19.8,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

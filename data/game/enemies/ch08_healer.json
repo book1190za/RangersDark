@@ -8,12 +8,12 @@
     "jp": "紅き月 · Scarlet Seer"
   },
   "description": "Chapter 8 campaign enemy.",
-  "assetVariantId": "u91003-bomby",
+  "assetVariantId": "u91064-navy",
   "stats": {
-    "hp": 3804,
-    "attack": 95,
-    "critRate": 8.4,
-    "critDamage": 3,
+    "hp": 2712,
+    "attack": 68,
+    "critRate": 4.8999999999999995,
+    "critDamage": 2,
     "hitRate": 100
   },
   "normalAttack": {

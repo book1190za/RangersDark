@@ -10,10 +10,10 @@
   "description": "Final chapter boss of Crimson Moon. Uses dedicated enemy-only boss asset u91083-crow; never reuses a playable Ranger.",
   "assetVariantId": "u91083-crow",
   "stats": {
-    "hp": 9827,
-    "attack": 1585,
-    "critRate": 30.5,
-    "critDamage": 3,
+    "hp": 5311,
+    "attack": 316,
+    "critRate": 22.2,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

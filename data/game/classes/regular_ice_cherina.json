@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "regular_ice_cherina",
+  "characterId": "regular_ice_cherina",
+  "assetVariantId": "u111e-cherina",
+  "role": "Mage",
+  "names": {
+    "en": "Ice CHERINA",
+    "th": "เชริน่าน้ำแข็ง",
+    "zh": "寒冰小櫻",
+    "jp": "寒冰小櫻"
+  },
+  "stats": {
+    "hp": 1793,
+    "attack": 120,
+    "critRate": 10,
+    "critDamage": 3,
+    "hitRate": 100
+  },
+  "normalAttack": {
+    "target": "single",
+    "hits": 1,
+    "description": "โจมตีศัตรู 1 ตัว",
+    "animation": "attack",
+    "skillGaugeGain": 5
+  },
+  "normalSupport": {
+    "target": "singleAlly",
+    "description": "",
+    "animation": "skill2",
+    "effects": []
+  },
+  "skill": {
+    "name": "Fighting Spirit",
+    "description": "สร้างความเสียหายให้กับศัตรูด้วยพลังสปิริตที่มีทั้งหมด และทำให้ศัตรูอยู่ในสภาพมึนงงระยะหนึ่ง \\n\\n* พลังโจมตี × ความเสียหาย 350%\\n* มึนงง (9 วินาที)",
+    "animation": "skill1",
+    "target": {
+      "side": "enemy",
+      "count": 1,
+      "selector": "random"
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "value": 350,
+        "targetSide": "enemy"
+      },
+      {
+        "type": "stun",
+        "value": 100,
+        "duration": 9,
+        "targetSide": "enemy"
+      }
+    ],
+    "source": {
+      "provider": "LINE Rangers reference catalog",
+      "code": "sk15_cherina",
+      "name": {
+        "en": "Fighting Spirit",
+        "th": "พลังสปิริต",
+        "zh": "全力一擊"
+      },
+      "cooldownSec": 4,
+      "probability": 0.3700000047683716,
+      "range": 15,
+      "description": {
+        "en": "Greatly damages enemy with all strengths and stuns them for a short period of time. \\n\\n* ATK × 350% Damage\\n* Stun (9 sec)",
+        "th": "สร้างความเสียหายให้กับศัตรูด้วยพลังสปิริตที่มีทั้งหมด และทำให้ศัตรูอยู่ในสภาพมึนงงระยะหนึ่ง \\n\\n* พลังโจมตี × ความเสียหาย 350%\\n* มึนงง (9 วินาที)",
+        "zh": "使出全身的力量攻擊敵人，造成大量傷害並使敵人暫時陷入無法行動的狀態。\\n\\n*攻擊力× 350%傷害\\n*昏迷(9秒)"
+      },
+      "raw": {
+        "skillCode": "sk15_cherina",
+        "skillType": "STUN",
+        "skillTargetConditionType": null,
+        "targetType": "SEARCH",
+        "range": 15,
+        "nameCode": "sk15_cherina_nm",
+        "descriptionCode": "sk15_cherina_desc",
+        "factorType": "ATTACK",
+        "factorApplyType": "MUL",
+        "factor": 3.5,
+        "subFactorType": "GRADE",
+        "subFactorApplyType": "ADD",
+        "subFactor": 2,
+        "buffFactorType": "NONE",
+        "probability": 0.3700000047683716,
+        "subSkills": [],
+        "iconResourcePath": "skill_icon_masrshaled.png",
+        "skillDelayTime": 4
+      }
+    },
+    "icon": "rangers/u111e-cherina/icons/skill_icon_masrshaled.png"
+  },
+  "abilities": [],
+  "skillEnabled": true
+}

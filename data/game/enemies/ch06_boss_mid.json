@@ -8,12 +8,12 @@
     "jp": "天空鍛冶要塞 · Storm Engineer"
   },
   "description": "Chapter guardian of Skyforge Citadel.",
-  "assetVariantId": "u1138h-james",
+  "assetVariantId": "u91067-mundo",
   "stats": {
-    "hp": 5738,
-    "attack": 1071,
-    "critRate": 27.5,
-    "critDamage": 3,
+    "hp": 3135,
+    "attack": 228,
+    "critRate": 18,
+    "critDamage": 1.5,
     "hitRate": 100
   },
   "normalAttack": {

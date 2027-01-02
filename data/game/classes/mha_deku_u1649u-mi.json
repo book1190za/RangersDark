@@ -26,38 +26,38 @@
   },
   "normalSupport": {
     "target": "singleAlly",
-    "description": "",
+    "description": "A quick tactical assist.",
     "animation": "skill2",
-    "effects": []
+    "effects": [
+      {
+        "type": "shield",
+        "value": 4,
+        "duration": 1
+      }
+    ]
   },
   "skill": {
-    "name": "Detroit Smash Quintuple",
-    "description": "กระโดดพุ่งเข้าใส่ศัตรูอย่างรวดเร็วแล้วฟาดกำปั้นลงไปสุดแรง\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกภาวะอมตะของศัตรูอย่างต่อเนื่อง (9 วินาที)\n*ลดอัตราการหลบทักษะของศัตรู 50% (9 วินาที)\n*มอบผลลัพธ์สะพรึงกลัวให้ศัตรูบางส่วน (9 วินาที)\n*สร้างความเสียหาย 4200% ของพลังโจมตีลงในพื้นที่",
+    "name": "底特律爆碎風五重",
+    "description": "迅速朝敵人飛跳，\n 使勁地揮出拳頭。\n 對敵人產生負面效果。\\n\\n*解除敵人的持續無敵狀態 （9秒）\\n*使敵人的技能閃避機率減少50% （9秒）\\n*對部分敵人產生恐怖效果 （9秒）\\n*攻擊力×4200%的範圍傷害",
     "target": {
       "side": "enemy",
       "count": "all",
       "selector": "random"
     },
-    "effects": [],
-    "animation": "skill1",
-    "source": {
-      "provider": "LINE Rangers reference catalog",
-      "code": "usk1649_mi",
-      "name": {
-        "en": "Detroit Smash Quintuple",
-        "th": "ดีทรอยต์สแมช ควินทูเพิล",
-        "zh": "底特律爆碎風五重"
+    "effects": [
+      {
+        "type": "damage",
+        "value": 320,
+        "hits": 1
       },
-      "cooldownSec": 11,
-      "probability": 0.4,
-      "range": 450,
-      "description": {
-        "en": "Jumps swiftly toward enemies and\nstrikes with a powerful punch.\nBad effects on enemies.\n\n*Continuously cancels enemy invincibility (9 sec)\n*Enemy Skill Evade Rate -50% (9 sec)\n*Fear effect on some enemies (9 sec)\n*ATK x 4200% Area Damage",
-        "th": "กระโดดพุ่งเข้าใส่ศัตรูอย่างรวดเร็วแล้วฟาดกำปั้นลงไปสุดแรง\nสร้างผลลัพธ์ด้านลบให้ศัตรู\n\n*ยกเลิกภาวะอมตะของศัตรูอย่างต่อเนื่อง (9 วินาที)\n*ลดอัตราการหลบทักษะของศัตรู 50% (9 วินาที)\n*มอบผลลัพธ์สะพรึงกลัวให้ศัตรูบางส่วน (9 วินาที)\n*สร้างความเสียหาย 4200% ของพลังโจมตีลงในพื้นที่",
-        "zh": "迅速朝敵人飛跳，使勁揮出拳頭。\n對敵人產生負面效果。\n\n*解除敵人的持續無敵狀態（9秒）\n*使敵人的技能閃避機率減少50%（9秒）\n*對部分敵人產生恐怖效果（9秒）\n*攻擊力×4200%的範圍傷害"
+      {
+        "type": "stun",
+        "value": 100,
+        "duration": 1
       }
-    }
+    ],
+    "animation": "skill1"
   },
   "abilities": [],
-  "skillEnabled": false
+  "skillEnabled": true
 }

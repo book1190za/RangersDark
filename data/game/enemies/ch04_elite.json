@@ -8,12 +8,12 @@
     "jp": "氷結の峰 · Glacier Scout"
   },
   "description": "Chapter 4 campaign enemy.",
-  "assetVariantId": "u1137h-cony",
+  "assetVariantId": "u91023-lukie",
   "stats": {
-    "hp": 2195,
-    "attack": 169,
-    "critRate": 8.6,
-    "critDamage": 3,
+    "hp": 1502,
+    "attack": 119,
+    "critRate": 7.1,
+    "critDamage": 2,
     "hitRate": 90
   },
   "normalAttack": {
