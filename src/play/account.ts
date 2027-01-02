@@ -296,6 +296,20 @@ export type ServerSummonResponse = {
   request_id: string
   results: ServerSummonDraw[]
   profile: ServerProgressSnapshot['profile']
+  pity?: { banner: 'normal' | 'collab'; current: number; remaining: number }
+}
+
+export type ServerGachaPityStatus = { normal: number; collab: number }
+
+/** Read the independent, server-persisted character pity counters for both banners. */
+export async function getServerGachaPityStatus(): Promise<ServerGachaPityStatus> {
+  const session = await validSession()
+  if (!session) throw new Error('กรุณาเข้าสู่ระบบใหม่')
+  const result = await request('/rest/v1/rpc/player_gacha_pity_status', { method: 'POST', body: '{}' }, session.access_token) as ServerGachaPityStatus
+  if (!result || !Number.isInteger(result.normal) || !Number.isInteger(result.collab) || result.normal < 0 || result.normal > 99 || result.collab < 0 || result.collab > 99) {
+    throw new Error('ข้อมูลการันตีจากเซิร์ฟเวอร์ไม่ถูกต้อง')
+  }
+  return result
 }
 
 /** Charge currency and award normal-banner draws atomically on the server. */
