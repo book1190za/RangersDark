@@ -61,6 +61,8 @@ export default function TowerPage({ onBack, onStart }: { onBack: () => void; onS
                 <small>{towerFloorLabel(floor)}</small>
                 <div className="rd-tower-reward">
                   <span>◈ {reward.gold.toLocaleString('th-TH')}</span>
+                  <span>✧ +{reward.accountExp} EXP บัญชี</span>
+                  <span>★ +{reward.heroExpEach} EXP / เรนเจอร์</span>
                   {reward.gems > 0 && <span>✦ {reward.gems}</span>}
                   <span>＋ {reward.itemQuantity} {reward.itemId === 'advanced_stone' ? 'หินขั้นสูง' : reward.itemId === 'basic_stone' ? 'หินพื้นฐาน' : 'ตำราประสบการณ์'}</span>
                 </div>
