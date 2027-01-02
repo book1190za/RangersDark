@@ -42,9 +42,9 @@ const cors = {
 };
 type Catalog = {
   characters: Array<{ id: string }>;
-  classes: Array<{ id: string; characterId: string; assetVariantId: string; stats: unknown }>;
+  classes: Array<{ id: string; characterId: string; assetVariantId: string; element?: 'fire' | 'water' | 'wood' | 'light' | 'dark'; stats: unknown }>;
   rules: unknown;
-  enemies: Array<{ id: string; assetVariantId: string; stats: any; names: any; normalAttack: any; normalSupport?: any; skill?: any; skillActivationRate?: number; abilities: any[] }>;
+  enemies: Array<{ id: string; assetVariantId: string; element?: 'fire' | 'water' | 'wood' | 'light' | 'dark'; stats: any; names: any; normalAttack: any; normalSupport?: any; skill?: any; skillActivationRate?: number; abilities: any[] }>;
   stages: Array<{ id: string; chapter: number; order: number; waves: Array<{ enemies: Array<{ enemyId: string }> }> }>;
 };
 
@@ -80,17 +80,27 @@ async function getCatalog(): Promise<Catalog> {
   // still holds a previous skill-gauge configuration. Both sides must replay
   // against freshly fetched files from the same production origin.
   const cacheBust = Date.now().toString(36) + "-" + crypto.randomUUID();
-  const [gameRes, adventureRes] = await Promise.all([
+  const [gameRes, adventureRes, rangerRes] = await Promise.all([
     fetch(SITE + "/gameplay/index.json?v=" + cacheBust, { cache: "no-store", headers: { "Cache-Control": "no-store" } }),
     fetch(SITE + "/gameplay/adventure.json?v=" + cacheBust, { cache: "no-store", headers: { "Cache-Control": "no-store" } }),
+    fetch(SITE + "/rangers/index.json?v=" + cacheBust, { cache: "no-store", headers: { "Cache-Control": "no-store" } }),
   ]);
-  if (!gameRes.ok || !adventureRes.ok) throw new Error("ไม่สามารถโหลดข้อมูลเกมจากเว็บหลักได้");
+  if (!gameRes.ok || !adventureRes.ok || !rangerRes.ok) throw new Error("ไม่สามารถโหลดข้อมูลเกมจากเว็บหลักได้");
   const game = await gameRes.json();
   const adventure = await adventureRes.json();
-  if (!Array.isArray(game.classes) || !Array.isArray(game.characters) || !Array.isArray(adventure.enemies) || !Array.isArray(adventure.stages) || game.rules?.schemaVersion !== 1) {
+  const rangerIndex = await rangerRes.json();
+  if (!Array.isArray(game.classes) || !Array.isArray(game.characters) || !Array.isArray(adventure.enemies) || !Array.isArray(adventure.stages) || !Array.isArray(rangerIndex.rangers) || game.rules?.schemaVersion !== 1) {
     throw new Error("ข้อมูลเกมบนเว็บหลักไม่ถูกต้อง");
   }
-  return { characters: game.characters, classes: game.classes, rules: game.rules, enemies: adventure.enemies, stages: adventure.stages };
+  const validElements = new Set(['fire', 'water', 'wood', 'light', 'dark']);
+  const assetElements = new Map(rangerIndex.rangers
+    .filter((row: any) => typeof row?.id === 'string' && validElements.has(row.element))
+    .map((row: any) => [row.id, row.element]));
+  const classes = game.classes.map((cls: any) => ({
+    ...cls,
+    element: validElements.has(cls.element) ? cls.element : assetElements.get(cls.assetVariantId),
+  }));
+  return { characters: game.characters, classes, rules: game.rules, enemies: adventure.enemies, stages: adventure.stages };
 }
 
 function env(name: string): string {
