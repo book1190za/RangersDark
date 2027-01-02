@@ -93,7 +93,7 @@ try {
    stats:enemyBattleStats(cls.stats,0),passives:[],level:1}
  }
  function buildLogs(stage,enemyMap,classes,level,seed,mixedManual=false){
-  const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0}]
+  const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0},{row:'back',lane:1}]
   const players=classes.map((cls,index)=>makePlayerSetup(cls,level,slots[index])), logs=[]
   let carryHp=null,carryGauge=0
   for(let waveIndex=0;waveIndex<stage.waves.length;waveIndex++){
@@ -163,7 +163,7 @@ try {
  let wins=0,losses=0,teamScenarios=0
  const slots=[{row:'front',lane:0},{row:'front',lane:1},{row:'back',lane:0}]
  for(const stage of sorted){
-  for(let teamSize=1;teamSize<=3;teamSize++){
+  for(let teamSize=1;teamSize<=4;teamSize++){
    const teamSlots=slots.slice(0,teamSize)
    const high=Array.from({length:teamSize},(_,i)=>makePlayerClass('win',i))
    const highTeam=high.map((cls,i)=>({classId:cls.id,characterId:cls.characterId,...teamSlots[i]}))
@@ -189,10 +189,10 @@ try {
    losses++;teamScenarios++
   }
  }
- console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages and 1–3 Ranger team sizes ('+teamScenarios+' team scenarios), including reversed actor selection.')
+ console.log('Campaign battle replay verified: '+wins+' wins and '+losses+' losses across all 100 stages and 1–4 Ranger team sizes ('+teamScenarios+' team scenarios), including reversed actor selection.')
  let mixedScenarios=0
  for(const stage of sorted){
-  const mixed=Array.from({length:3},(_,i)=>makePlayerClass('win',i))
+  const mixed=Array.from({length:4},(_,i)=>makePlayerClass('win',i))
   const mixedTeam=mixed.map((cls,i)=>({classId:cls.id,characterId:cls.characterId,...slots[i]}))
   const mixedCharacters=mixed.map(cls=>({character_id:cls.characterId,level:60}))
   const mixedSeed=0x135000+stage.chapter*100+stage.order
@@ -204,12 +204,13 @@ try {
   assert.deepEqual(mixedEdgeResult,mixedResult,stage.id+': Edge replay must match client for mixed manual/AUTO skill battle')
   mixedScenarios++
  }
- console.log('Campaign mixed-control replay verified: '+mixedScenarios+' three-Ranger stages with alternating manual skills and AUTO actions.')
+ console.log('Campaign mixed-control replay verified: '+mixedScenarios+' four-Ranger stages with alternating manual skills and AUTO actions.')
  let realRosterScenarios=0
  const realTeamIds=[
   ['brown_test','mha_bakugo_u1653h-ba','mha_ochaco_u1658e-ur'],
   ['brown_test','mha_bakugo_u1653e-ba','mha_todoroki_u1655e-to'],
   ['mha_bakugo_u1653e-ba','mha_ochaco_u1658e-ur','mha_todoroki_u1655e-to'],
+  ['brown_test','mha_bakugo_u1653e-ba','mha_ochaco_u1658e-ur','mha_todoroki_u1655e-to'],
  ]
  const realTeams=await Promise.all(realTeamIds.map(async ids=>Promise.all(ids.map(async id=>{
   const raw=JSON.parse(await readFile(path.join('data/game/classes',id+'.json'),'utf8'))
